@@ -2408,10 +2408,12 @@ html .hh-brand .face{background:#C4622D}
 .hh-wl-tips li{display:flex;align-items:center;gap:12px;font:400 14.5px/1.4 var(--h-ui);color:#30384A}
 .hh-wl-tips b{font:600 14.5px/1.4 var(--h-ui) !important;color:#1E2D4A}
 .hh-wl-tips a b{text-decoration:underline;text-decoration-color:rgba(138,59,24,.4);text-underline-offset:3px}
-.hh-wl-bun{flex:none;position:relative;width:36px;height:36px}
-.hh-wl-bun .hx-rab{position:absolute;inset:3px;border-radius:50%;background:#FBE3D0;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(196,98,45,.35)}
-.hh-wl-badge{position:absolute;left:0;bottom:1px;width:14px;height:14px;border-radius:50%;background:#C4622D;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px #FFF9F2}
-.hh-wl-badge .hx-ic{width:9px;height:9px}
+/* the same Home button as the top right corner of every app (the rabbit
+   on its peach circle, the terracotta house badge), at the Directory icon's size */
+.hh-wl-bun{flex:none;position:relative;width:44px;height:44px;margin:-4px;display:grid;place-items:center;transform:scale(.82)}
+.hh-wl-bun .hx-rab{width:32px;height:32px;border-radius:50%;background:#FBE3D0;display:block;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(196,98,45,.35)}
+.hh-wl-badge{position:absolute;left:3px;bottom:4px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#C4622D;color:#fff;box-shadow:0 0 0 2px #FFF9F2}
+.hh-wl-badge .hx-ic{width:10px;height:10px}
 .hh-wl-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
 .hh-wl .hh-wl-go{flex:1 1 150px;height:48px;border-radius:999px;background:#8A3B18;color:#fff;font:600 16px var(--h-ui);display:flex;align-items:center;justify-content:center;gap:8px}
 .hh-wl-go .hx-ic{width:18px;height:18px}

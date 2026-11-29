@@ -1890,7 +1890,7 @@
       '<p class="hh-wl-p">This is my blog, set up like a phone. I write about tech, movies and TV, the words I learn, and whatever’s on my mind.</p>' +
       '<div class="hh-wl-sub">Apps to start with</div><div class="hh-wl-apps">' + apps + '</div>' +
       '<button type="button" class="hh-wl-more">See what every app does <span aria-hidden="true">›</span></button>' +
-      '<ul class="hh-wl-tips"><li><span class="hh-wl-bun" aria-hidden="true"><span class="hx-rab">' + RABBIT + '</span><span class="hh-wl-badge">' + ic('house', 2.6) + '</span></span><span>In any app, tap <b>the bunny</b> to come back home.</span></li>' +
+      '<ul class="hh-wl-tips"><li><span class="hh-wl-bun" aria-hidden="true"><span class="hx-rab">' + RABBIT + '</span><span class="hh-wl-badge">' + ic('house', 2.4) + '</span></span><span>In any app, tap <b>the bunny</b> to come back home.</span></li>' +
       (APPS.directory ? '<li><span class="hh-wl-ai sm" aria-hidden="true">' + tile('directory') + '</span><span><a href="' + esc(APPS.directory[2]) + '"><b>Directory</b></a> has every page in one place.</span></li>' : '') + '</ul>' +
       '<div class="hh-wl-row"><a class="hh-wl-go" href="' + esc(APPS.blog[2]) + '">' + ic('doc', 2.2) + 'Start reading</a><a class="hh-wl-ab" href="' + esc(APPS.about[2] || '/about/') + '">About me</a></div>' +
       '<p class="hh-wl-cl">Prefer a regular blog? <a href="' + esc(location.pathname) + '?hutch=off">Switch to Classic</a></p>' +

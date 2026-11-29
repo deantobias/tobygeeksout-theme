@@ -501,6 +501,10 @@
       }, 120);
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
+    /* Nov 29 (Toby: the words sat across the lines, not on them): a font
+       that arrives later (a slow connection, or a weight first used on this
+       page) changes where the words sit, so line them up again */
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitSoon);
 
     /* ---------- start ---------- */
     function now0(l, i) { root.classList.add('still'); setLevel(l, i, 'plain'); setTimeout(function () { root.classList.remove('still'); }, 60); }

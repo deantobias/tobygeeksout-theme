@@ -171,7 +171,8 @@ html.hx-dark .hx-mem{
   font:500 min(calc(var(--lh) * .56),20px)/var(--lh) var(--hand);color:var(--pmut);font-size-adjust:.47}
 .hxm-pl .hxm-plt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hxm-pin{width:1.45em;height:1.45em;flex:none;transform:translateY(-.18em);margin-left:-2px;overflow:visible}
-.hx-mem .hxm-tt{position:relative;margin:var(--lh) 0 0;font:700 min(calc(var(--lh) * .86),30px)/var(--lh) var(--hand);color:var(--ink);font-size-adjust:.47;letter-spacing:0}
+/* Nov 29 (Toby): a blank line between the title and the words, in both handwriting and typed */
+.hx-mem .hxm-tt{position:relative;margin:var(--lh) 0 var(--lh);font:700 min(calc(var(--lh) * .86),30px)/var(--lh) var(--hand);color:var(--ink);font-size-adjust:.47;letter-spacing:0}
 .hxm-tt:focus{outline:none}
 .hxm-wd{position:relative;font:600 min(calc(var(--lh) * .68),23px)/var(--lh) var(--hand);color:var(--ink);font-size-adjust:.47}
 /* Nov 26 (Toby): a darker pen everywhere, and bigger on phones (reads like 20px print) */
@@ -304,7 +305,7 @@ html.hx-dark .hx-mem{
 .hx-mem.typed .hxm-pg .hxm-wd,.hx-mem.typed .hxm-pg .hxm-wd *{font-family:var(--font-reading,Georgia,serif) !important;font-size-adjust:none}
 .hx-mem.typed .hxm-pg .hxm-wd{font-weight:400;font-size:min(calc(var(--lh) * .56),18px)}
 .hx-mem.typed .hxm-pg .hxm-wd b,.hx-mem.typed .hxm-pg .hxm-wd strong{font-weight:600}
-.hx-mem.typed .hxm-pg .hxm-tt{font-family:var(--font-reading,Georgia,serif) !important;font-weight:600;font-size:min(calc(var(--lh) * .74),25px);font-size-adjust:none;margin-bottom:var(--lh)}
+.hx-mem.typed .hxm-pg .hxm-tt{font-family:var(--font-reading,Georgia,serif) !important;font-weight:600;font-size:min(calc(var(--lh) * .74),25px);font-size-adjust:none}
 .hx-mem.typed .hxm-pg .hxm-ya,.hx-mem.typed .hxm-pg .hxm-ya *{font-family:var(--font-reading,Georgia,serif) !important;font-weight:600;font-style:italic;font-size-adjust:none}
 .hx-mem.typed .hxm-pg .hxm-ya{font-size:min(calc(var(--lh) * .95),36px)}
 .hx-mem.typed .hxm-pg .hxm-plt{font-family:var(--font-reading,Georgia,serif) !important;font-style:italic;font-size:min(calc(var(--lh) * .5),16px)}

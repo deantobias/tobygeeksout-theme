@@ -1887,7 +1887,7 @@
     wCard = el('<div class="hh-wl" role="dialog" aria-modal="true" aria-labelledby="hh-wl-h">' +
       '<button type="button" class="hh-wl-x" aria-label="Close">' + ic('close', 2.4) + '</button>' +
       '<div class="hh-wl-hd"><img class="hh-wl-face" src="' + esc(av) + '" alt=""><div><div class="hh-wl-tag">Welcome</div><h2 class="hh-wl-h" id="hh-wl-h" tabindex="-1">Hi, I’m Toby.</h2></div></div>' +
-      '<p class="hh-wl-p">This is my blog, set up like a phone. I write about tech, movies and TV, the words I learn, and whatever’s on my mind.</p>' +
+      '<p class="hh-wl-p">This is my blog, set up like a home screen full of apps and widgets. I call it Hutch. I write about tech, movies and TV, the words I learn, and whatever’s on my mind.</p>' +
       '<div class="hh-wl-sub">Apps to start with</div><div class="hh-wl-apps">' + apps + '</div>' +
       '<button type="button" class="hh-wl-more">See what every app does <span aria-hidden="true">›</span></button>' +
       '<ul class="hh-wl-tips"><li><span class="hh-wl-bun" aria-hidden="true"><span class="hx-rab">' + RABBIT + '</span><span class="hh-wl-badge">' + ic('house', 2.4) + '</span></span><span>In any app, tap <b>the bunny</b> to come back home.</span></li>' +

@@ -2430,6 +2430,11 @@ html.hutch .hh-wl-go .hx-ic{width:18px;height:18px}
 @media (max-width:699px) and (max-height:700px){
   .hh-wl{padding-top:18px}
   .hh-wl-tips{display:none}
+  /* Nov 29: the Hutch line made the words one line longer; a little less
+     space between parts keeps the card from scrolling on an iPhone SE */
+  .hh-wl-sub{margin-top:12px}
+  .hh-wl-row{margin-top:12px}
+  .hh-wl-cl{margin-top:10px}
 }
 @media (prefers-reduced-motion:reduce){
   .hh-wl,.hh-wl.on{transition:opacity .2s;transform:none}

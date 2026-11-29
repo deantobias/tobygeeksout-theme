@@ -17213,8 +17213,13 @@ html.hutch .otp { right: 16px; bottom: calc(82px + env(safe-area-inset-bottom));
 .otp-ring-svg .tr { stroke: var(--color-text-light); }
 .otp-ring-svg .fl { stroke: var(--color-terra); }
 .otp-lines { width: 18px; height: 18px; }
-.otp-ring.pop { animation: otp-pop 0.45s ease; }
-@keyframes otp-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+/* Nov 29, 2026: bigger pop plus a terracotta glow, the first one was too easy to miss */
+.otp-ring.pop { animation: otp-pop 0.6s ease; }
+@keyframes otp-pop {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(196, 98, 45, 0.45); }
+  35% { transform: scale(1.28); box-shadow: 0 0 0 6px rgba(196, 98, 45, 0.3); }
+  100% { transform: scale(1); box-shadow: 0 0 0 10px rgba(196, 98, 45, 0); }
+}
 
 /* tapped heading: quick terracotta highlight so the eye finds it */
 .post-body h2.otp-flash { border-radius: 4px; animation: otp-flash 1.6s ease; }

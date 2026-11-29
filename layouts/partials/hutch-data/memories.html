@@ -13,6 +13,11 @@
            photo or a book or movie poster)
        ln / lu  the check-in place and its map link; with no check-in,
            the place in "... ago today in Albuquerque, New Mexico."
+       mp  (Nov 29, Toby) the map boxes he puts in a post himself
+           (table.post-inline-map, not a check-in), in order: {n name,
+           la/lo from its OpenStreetMap link, u that link}. Their map
+           pictures are not his photos and their names are not his words,
+           so the boxes are left out of ph, x and h.
        la / lo  the check-in's latitude and longitude, when it has them
            (Nov 26: the little map beside the polaroid)
        x   the post's words (up to about 700 characters), plain
@@ -24,15 +29,28 @@
 {{- range (where site.RegularPages "Type" "post").ByDate.Reverse -}}
   {{- $p := . -}}
   {{- $inCat := false -}}
+  {{- $cnt := string $p.Content -}}
   {{- range $p.Params.categories -}}{{- if eq (lower (string .)) "on this day" -}}{{- $inCat = true -}}{{- end -}}{{- end -}}
   {{- if or $inCat (hasPrefix (trim $p.Title " ") "On This Day") -}}
+    {{- $mp := slice -}}
+    {{- range findRE `(?is)<table[^>]*post-inline-map.*?</table>` $cnt -}}
+      {{- $tb := . -}}
+      {{- $mu := "" -}}
+      {{- with findRE `href="[^"]*mlat=[^"]*"` $tb 1 -}}{{- $mu = htmlUnescape (replaceRE `^href="(.*)"$` "$1" (index . 0)) -}}{{- end -}}
+      {{- $mla := replaceRE `(?s)^.*[?&]mlat=(-?[\d.]+).*$` "$1" $mu -}}
+      {{- $mlo := replaceRE `(?s)^.*[?&]mlon=(-?[\d.]+).*$` "$1" $mu -}}
+      {{- $mn := "" -}}
+      {{- with findRE `(?is)class="post-inline-map-name".*?</p>` $tb 1 -}}{{- $mn = trim (htmlUnescape (plainify (replaceRE `(?is)^class="post-inline-map-name"[^>]*>` "" (index . 0)))) " \n\t" -}}{{- end -}}
+      {{- if and $mu (ne $mla $mu) (ne $mlo $mu) -}}{{- $mp = $mp | append (dict "n" $mn "la" $mla "lo" $mlo "u" $mu) -}}{{- end -}}
+    {{- end -}}
+    {{- $cnt = replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" $cnt -}}
     {{- $posters := slice -}}
-    {{- range findRE `(?s)(?:book|movie)-card-poster[^>]*>\s*<img[^>]+src="[^"]+"` $p.Content -}}
+    {{- range findRE `(?s)(?:book|movie)-card-poster[^>]*>\s*<img[^>]+src="[^"]+"` $cnt -}}
       {{- $posters = $posters | append (htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" .)) -}}
     {{- end -}}
     {{- $ph := slice -}}
     {{- $seen := slice -}}
-    {{- range findRE `<img[^>]+>` $p.Content -}}
+    {{- range findRE `<img[^>]+>` $cnt -}}
       {{- $tag := . -}}
       {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" $tag) -}}
       {{- if and (or (in $u "cdn.uploads.micro.blog") (in $u "/uploads/")) (not (in $posters $u)) (not (in $seen $u)) -}}
@@ -48,7 +66,7 @@
     {{- end -}}
     {{/* Nov 25, 2026: a check-in post starts with the place name Micro.blog adds;
          loc-strip drops it so the memory starts with Toby's own words. */}}
-    {{- $pc := partial "loc-strip.html" (dict "page" $p "html" $p.Content) -}}
+    {{- $pc := partial "loc-strip.html" (dict "page" $p "html" $cnt) -}}
     {{- $plain := trim (replaceRE `\s+` " " ($pc | plainify | htmlUnescape)) " " -}}
     {{- $y := 0 -}}
     {{- with findRE `(?i)\b(\d{1,3})\s+years?\s+ago` $plain 1 -}}{{- $y = int (replaceRE `(?i)^(\d+).*$` "$1" (index . 0)) -}}{{- end -}}
@@ -96,6 +114,7 @@
           "m" (gt (len $plain) (len $x)) -}}
     {{- with $ln -}}{{- $item = merge $item (dict "ln" . "lu" $lu) -}}{{- end -}}
     {{- if and $la $lo -}}{{- $item = merge $item (dict "la" $la "lo" $lo) -}}{{- end -}}
+    {{- if gt (len $mp) 0 -}}{{- $item = merge $item (dict "mp" $mp) -}}{{- end -}}
     {{/* like the Classic page (otd-items.html): no photo of his own, no memory */}}
     {{- if gt (len $ph) 0 -}}{{- $out = $out | append $item -}}{{- end -}}
   {{- end -}}

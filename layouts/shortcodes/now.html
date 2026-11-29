@@ -117,7 +117,7 @@
     {{- range findRE `(?s)(?:book|movie)-card-poster[^>]*>\s*<img[^>]+src="[^"]+"` $p.Content -}}
       {{- $posters = $posters | append (htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" .)) -}}
     {{- end -}}
-    {{- range findRE `<img[^>]+>` $p.Content -}}
+    {{- range findRE `<img[^>]+>` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" $p.Content) -}}
       {{- $tag := . -}}
       {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" $tag) -}}
       {{- if and (not (index $shot "src")) (or (in $u "cdn.uploads.micro.blog") (in $u "/uploads/")) (not (in $posters $u)) -}}
@@ -154,7 +154,7 @@
   {{- $m := index . 0 -}}
   {{- if not ($m.Date.Before $makeCutoff) -}}
     {{- $make = $m -}}
-    {{- range findRE `<img[^>]+src="[^"]+"` $m.Content -}}
+    {{- range findRE `<img[^>]+src="[^"]+"` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" $m.Content) -}}
       {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) -}}
       {{- if and (not $makeSrc) (or (in $u "cdn.uploads.micro.blog") (in $u "/uploads/")) -}}{{- $makeSrc = $u -}}{{- end -}}
     {{- end -}}

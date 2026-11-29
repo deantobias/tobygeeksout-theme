@@ -11,6 +11,9 @@
 {{- $rbs := findRE `(?is)<blockquote\b[^>]*\bclass=["'][^"']*\breblog[^>]*>.*?</blockquote>` $h -}}
 {{- range $i, $b := $rbs -}}{{- $h = replace $h $b (printf "<!--hxrb%d-->" $i) -}}{{- end -}}
 {{- $h = replaceRE `(?is)<(script|style|iframe|video|audio|figure|picture|object|noscript)\b.*?</(script|style|iframe|video|audio|figure|picture|object|noscript)>` "" $h -}}
+{{/* Nov 29 (Toby): a map box he put in the post (table.post-inline-map)
+     is a map picture and a place name; on a card it would be a lone link */}}
+{{- $h = replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" $h -}}
 {{- $h = replaceRE `(?i)<(img|source|embed|input|br\s+class="[^"]*")\b[^>]*>` "" $h -}}
 {{- $h = replaceRE `(?i)\s(style|onclick|onload|onerror)="[^"]*"` "" $h -}}
 {{- range $i, $b := $rbs -}}

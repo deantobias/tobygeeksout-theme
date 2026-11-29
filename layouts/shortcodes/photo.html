@@ -48,7 +48,7 @@
     {{- end -}}
     {{- $srcs := slice -}}
     {{- $alts := slice -}}
-    {{- range findRE `<img[^>]+>` $p.Content -}}
+    {{- range findRE `<img[^>]+>` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" $p.Content) -}}
       {{- $tag := . -}}
       {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" $tag) -}}
       {{- if and (or (in $u "cdn.uploads.micro.blog") (in $u "/uploads/")) (not (in $posters $u)) -}}

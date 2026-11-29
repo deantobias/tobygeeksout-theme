@@ -151,6 +151,18 @@ html.hx-dark .hx-mem{
 .hxm-drawn{position:absolute;inset:0;width:100%;height:100%}
 .hxm-mpin{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-26px 0 0 -13px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .hxm-mcap{display:block;padding:4px 2px 5px;text-align:center;font:500 12px/1.2 var(--h-ui);color:#424B5E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Nov 29 (Toby): two places, two little maps stacked like prints. The
+   first place sits on top and higher; the second peeks out below it, its
+   name showing. Pointing at one brings it to the front. */
+.hxm-shot.two .hxm-map{width:calc(var(--lh) * 3.3)}
+.hxm-shot.two .hxm-m0{bottom:calc(var(--lh) * 3.1);right:calc(var(--lh) * -2.2);z-index:4}
+.hxm-shot.two .hxm-m1{bottom:calc(var(--lh) * .2);right:calc(var(--lh) * -3.4);z-index:3;transform:rotate(-5deg)}
+.hxm-shot.two .hxm-m1:hover{transform:rotate(-3deg) scale(1.03)}
+.hxm-shot.two .hxm-map:hover,.hxm-shot.two .hxm-map:focus-visible{z-index:5}
+/* phones: the second map hangs a little lower, so its pin shows too */
+.hx-mem[data-mode="one"] .hxm-shot.two .hxm-m0{bottom:calc(var(--lh) * 3.3)}
+.hx-mem[data-mode="one"] .hxm-shot.two .hxm-m1{bottom:calc(var(--lh) * -.5)}
+.hxm-osm{position:absolute;right:0;bottom:0;padding:1px 4px;border-radius:5px 0 0 0;background:rgba(255,255,255,.86);font:500 12px/1.25 var(--h-ui);color:#30353F;white-space:nowrap}
 
 /* the writing: all one pen, every line on a ruled line */
 .hxm-ya{position:relative;display:block;height:calc(var(--lh) * 2);padding-top:var(--lh);white-space:nowrap;
@@ -278,6 +290,7 @@ html.hx-dark .hx-mem{
   .hxm-cover,.hxm-cover:not(.open){transition:opacity .25s,visibility 0s .25s}
   .hxm-cover:hover,.hxm-cover.open{transform:none}
   .hxm-map:hover{transform:rotate(7deg)}
+  .hxm-shot.two .hxm-m1:hover{transform:rotate(-5deg)}
   .hx-mem[data-mode="one"] .hxm-ixp,.hx-mem[data-mode="one"] .hxm-ixp.away{transform:none;transition:opacity .25s,visibility 0s .25s}
   .hx-mem[data-mode="one"] .hxm-ixp.away{opacity:0}
 }

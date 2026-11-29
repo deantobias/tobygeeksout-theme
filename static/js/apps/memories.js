@@ -55,7 +55,20 @@
     function years(p) { return p.y ? p.y + (p.y === 1 ? ' year' : ' years') + ' ago' : ''; }
     /* Nov 26 (Toby): just the place, not the city after it ("John Marshall Park",
        not "John Marshall Park, Washington, DC"); the check-in's name can't be edited */
-    function place(p) { return p.ln ? String(p.ln).split(',')[0].replace(/[\s.;]+$/, '').trim() : ''; }
+    function place(p) {
+      if (p.ln) return String(p.ln).split(',')[0].replace(/[\s.;]+$/, '').trim();
+      /* Nov 29 (Toby): no check-in, but map boxes in the post: their names */
+      return (maps(p) || []).map(function (m) { return m.n; }).filter(Boolean).join(' · ');
+    }
+    /* Nov 29 (Toby): the map boxes he puts in a post himself (not a
+       check-in), two at most, each with its own spot and link */
+    function maps(p) {
+      if (!p.mp || !p.mp.length) return null;
+      return p.mp.slice(0, 2).map(function (m) {
+        var la = parseFloat(m.la), lo = parseFloat(m.lo);
+        return { n: String(m.n || '').split(',')[0].trim(), u: m.u, sp: isFinite(la) && isFinite(lo) && Math.abs(la) <= 85 ? [la, lo] : null };
+      });
+    }
     /* the spot: from the check-in, or from its OpenStreetMap link */
     function spot(p) {
       var la = parseFloat(p.la), lo = parseFloat(p.lo);
@@ -197,15 +210,27 @@
       s += '<button type="button" class="hxm-ph" data-k="0" aria-label="' + esc('See the whole photo' + (n > 1 ? ', 1 of ' + n : '')) + '"><i class="hxm-tape" aria-hidden="true"></i>' +
         (n ? img(ph[0], 800, ph[0].a || p.t) : '<span class="hxm-blank">' + esc(p.t) + '</span>') +
         '<span class="hxm-cap">' + esc(p.tk || p.dl) + '</span>' + (n ? '<span class="hxm-exp" aria-hidden="true">' + ic('big') + '</span>' : '') + (n > 1 ? '<span class="hxm-cnt">' + ic('stack') + n + ' photos</span>' : '') + '</button>';
-      var chip = pl ? '<a class="hxm-map" href="' + esc(mapUrl(p, sp)) + '" target="_blank" rel="noopener" aria-label="' + esc('Map of ' + pl) + '">' +
-        '<span class="hxm-mbox">' + (sp ? tiles(sp) : DRAWN) + MPIN + '</span><span class="hxm-mcap">' + (sp ? '© OpenStreetMap' : 'Map') + '</span></a>' : '';
+      var ms = !p.ln && maps(p), chip;
+      if (ms && ms.length > 1) {
+        /* Nov 29 (Toby): two places, two little maps stacked like prints,
+           the first one on top; each is named and opens its own map */
+        chip = ms.map(function (m, k) {
+          return '<a class="hxm-map hxm-m' + k + '" href="' + esc(m.u) + '" target="_blank" rel="noopener" aria-label="' + esc('Map of ' + (m.n || 'place ' + (k + 1))) + '">' +
+            '<span class="hxm-mbox">' + (m.sp ? tiles(m.sp) : DRAWN) + MPIN + (m.sp ? '<span class="hxm-osm">© OpenStreetMap</span>' : '') + '</span>' +
+            '<span class="hxm-mcap">' + esc(m.n || 'Map') + '</span></a>';
+        }).join('');
+      } else {
+        if (ms) { sp = ms[0].sp; p = Object.create(p); p.lu = ms[0].u; }
+        chip = pl ? '<a class="hxm-map" href="' + esc(mapUrl(p, sp)) + '" target="_blank" rel="noopener" aria-label="' + esc('Map of ' + pl) + '">' +
+          '<span class="hxm-mbox">' + (sp ? tiles(sp) : DRAWN) + MPIN + '</span><span class="hxm-mcap">' + (sp ? '© OpenStreetMap' : 'Map') + '</span></a>' : '';
+      }
       /* Nov 26 (Toby): "View on Instagram" goes in the bottom bar, not on its own
          lines, so a page only scrolls when there are more words to read */
       var w = ig(p), words = w.h ? '<div class="hxm-wd hxm-html">' + w.h + '</div>' : (p.x ? '<div class="hxm-wd"><p>' + esc(p.x.replace(/\s*▶?\s*view (this )?(post |photo )?on instagram\s*$/i, '')) + '</p></div>' : '<div class="hxm-wd"></div>');
       var nav = '<button type="button" class="hxm-nv" data-go="-1" aria-label="Newer memory"' + (i === 0 ? ' disabled' : '') + '>' + ic('l') + 'Newer</button>' +
         '<button type="button" class="hxm-nv o" data-go="1" aria-label="Older memory"' + (i === P.length - 1 ? ' disabled' : '') + '>Older' + ic('r') + '</button>';
       return '<div class="hxm-in"><button type="button" class="hxm-back" data-a="index">' + ic('l') + 'Index</button>' +
-        '<div class="hxm-shot' + (chip ? '' : ' solo') + (n > 1 ? ' multi' : '') + '">' + s + chip + '</div>' +
+        '<div class="hxm-shot' + (chip ? '' : ' solo') + (n > 1 ? ' multi' : '') + (ms && ms.length > 1 ? ' two' : '') + '">' + s + chip + '</div>' +
         '<div class="hxm-ya">' + esc(years(p) || 'On this day') + '</div>' +
         /* Nov 26 (Toby): the Instagram link sits at the end of the place's line */
         (pl || w.ig ? '<div class="hxm-pl">' + (pl ? PIN + '<span class="hxm-plt">' + esc(pl) + '</span>' : '') +

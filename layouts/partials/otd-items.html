@@ -30,7 +30,7 @@
   {{- $title := trim .Title " \n\t" -}}
   {{- if or (in (lower (delimit (.Params.categories | default (slice)) "|")) "on this day") (hasPrefix $title "On This Day") -}}
     {{- $img := "" -}}{{- $alt := "" -}}
-    {{- range findRE `<img[^>]+>` .Content -}}
+    {{- range findRE `<img[^>]+>` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" .Content) -}}
       {{- $tag := . -}}
       {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" $tag) -}}
       {{- if and (not $img) (or (in $u "cdn.uploads.micro.blog") (in $u "/uploads/")) -}}

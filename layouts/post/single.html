@@ -243,6 +243,35 @@
         <p class="toc-title">In this post</p>
         <ol id="toc-list"></ol>
       </aside>
+      {{/* "On this page" circle TOC (Nov 29, 2026, Toby; mockup
+           v8-toc-circle-scroll-demo). The TOC for phones, foldables,
+           small tablets and any tablet held upright; the sidebar above
+           stays for desktop, laptops and sideways tablets (the split is
+           one media query, used in custom.css section 32 and 140 and in
+           the script below). A round button in the bottom corner whose
+           ring is cut into one piece per H2, each piece as long as its
+           section; read sections fill terracotta. Tap it for the list.
+           Hutch shows this same page, so Hutch gets it too (it sits
+           above Hutch's Surprise button there). Hidden until the script
+           confirms 3+ H2s. Styled in custom.css section 140. */}}
+      <nav class="otp" id="otp" aria-label="On this page" hidden>
+        <div class="otp-panel" id="otp-panel" role="dialog" aria-label="Sections in this post">
+          <div class="otp-head">
+            <p class="otp-title">On this page</p>
+            <button type="button" class="otp-x" aria-label="Close">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <ol class="otp-list" id="otp-list"></ol>
+        </div>
+        <button type="button" class="otp-pill" id="otp-pill" aria-expanded="false" aria-controls="otp-panel" aria-label="On this page: show the sections in this post">
+          <span class="otp-hint" aria-hidden="true">On this page</span>
+          <span class="otp-ring">
+            <svg class="otp-ring-svg" viewBox="0 0 40 40" aria-hidden="true"></svg>
+            <svg class="otp-lines" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
+          </span>
+        </button>
+      </nav>
     {{ end }}
   </div>
 
@@ -728,6 +757,151 @@
       });
     }, { passive: true });
   })();
+</script>
+
+<script>
+/* "On this page" circle TOC (Nov 29, 2026, Toby) - markup above the
+   sidebar's script, styles in custom.css section 140.
+   - A heading counts as reached when it scrolls up to the reading line,
+     40% down the screen.
+   - Short sections at the end: if the page runs out of room before
+     their headings can reach that line, the last stretch of scrolling
+     is shared between them, so each still gets its turn, in order. The
+     ring is full once the end of the post is on screen.
+   - Ring: one piece per H2, sized by section length. Read = terracotta,
+     the current one fills as you go.
+   - "On this page" slides out of the circle once, the first time a
+     heading is reached, then it's circle only. Small pop on each new
+     heading. Tapping a section scrolls there and briefly highlights its
+     heading (handy when a short last section can't reach the top).
+   - Does nothing while the sidebar is showing (same media query as CSS).
+   Geometry is re-read every frame (photos load late and move things);
+   the ring is only rewritten when it actually changed. */
+(function () {
+  var nav = document.getElementById('otp');
+  var body = document.querySelector('.post-body');
+  if (!nav || !body) return;
+  var heads = [].slice.call(body.querySelectorAll('h2'));
+  if (heads.length < 3) return;
+  nav.hidden = false;
+
+  var pill = document.getElementById('otp-pill');
+  var list = document.getElementById('otp-list');
+  var svg = nav.querySelector('.otp-ring-svg');
+  var ring = nav.querySelector('.otp-ring');
+  var closeBtn = nav.querySelector('.otp-x');
+  var SIDEBAR = window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1024px) and (hover: hover) and (pointer: fine)');
+  var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function absTop(el) { return el.getBoundingClientRect().top + window.scrollY; }
+  function headerOff() {
+    var cs = getComputedStyle(document.documentElement);
+    return (parseInt(cs.getPropertyValue('--header-actual-h'), 10) || parseInt(cs.getPropertyValue('--header-h'), 10) || 90) + 24;
+  }
+
+  function geometry() {
+    var vh = window.innerHeight, line = vh * 0.4;
+    var maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+    var tops = heads.map(absTop);
+    var bodyEnd = absTop(body) + body.offsetHeight;
+    var E = Math.min(maxScroll, Math.max(0, bodyEnd - vh));
+    var t = tops.map(function (v) { return Math.max(0, v - line); });
+    var last = t.length - 1;
+    if (t[last] > E - 40) {
+      var L = Math.min(vh * 0.6, E), from = E - L, k = 0;
+      while (k < t.length && t[k] <= from) k++;
+      var m = t.length - k;
+      for (var j = 0; j < m; j++) t[k + j] = from + L * (j + 1) / (m + 1);
+    }
+    var sizes = tops.map(function (v, i) { return Math.max(1, (i < last ? tops[i + 1] : bodyEnd) - v); });
+    return { t: t, E: E, sizes: sizes, maxScroll: maxScroll };
+  }
+
+  var items = heads.map(function (h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#' + h.id;
+    var dot = document.createElement('span');
+    dot.className = 'otp-dot';
+    a.appendChild(dot);
+    a.appendChild(document.createTextNode(h.textContent));
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      close(false);
+      var G = geometry();
+      var target = Math.min(absTop(h) - headerOff(), G.maxScroll);
+      if (target < G.t[i] + 2) target = G.t[i] + 2;
+      window.scrollTo({ top: target, behavior: REDUCE.matches ? 'auto' : 'smooth' });
+      h.classList.remove('otp-flash'); void h.offsetWidth; h.classList.add('otp-flash');
+      setTimeout(function () { h.classList.remove('otp-flash'); }, 1800);
+    });
+    li.appendChild(a);
+    list.appendChild(li);
+    return li;
+  });
+
+  var lastKey = '';
+  function draw(a, within, sizes) {
+    var total = sizes.reduce(function (x, y) { return x + y; }, 0);
+    var r = 17, C = 2 * Math.PI * r, gap = 4, acc = 0, out = '';
+    var key = a + ':' + Math.round(within * 100) + ':' + sizes.map(function (v) { return Math.round(v / total * 200); }).join(',');
+    if (key === lastKey) return;
+    lastKey = key;
+    sizes.forEach(function (v, i) {
+      var slot = C * v / total, len = Math.max(1, slot - gap), off = -(acc + gap / 2);
+      acc += slot;
+      out += '<circle class="tr" cx="20" cy="20" r="17" fill="none" stroke-width="3" stroke-dasharray="' + len + ' ' + C + '" stroke-dashoffset="' + off + '"/>';
+      var f = i < a ? 1 : (i === a ? within : 0);
+      if (f > 0) out += '<circle class="fl" cx="20" cy="20" r="17" fill="none" stroke-width="3" stroke-dasharray="' + (len * f) + ' ' + C + '" stroke-dashoffset="' + off + '"/>';
+    });
+    svg.innerHTML = out;
+  }
+
+  var cur = -2, hinted = false, raf = 0;
+  function update() {
+    raf = 0;
+    if (SIDEBAR.matches) return;
+    var G = geometry(), t = G.t, y = window.scrollY + 1, a = -1;
+    for (var i = 0; i < t.length; i++) if (t[i] <= y) a = i;
+    var next = a < t.length - 1 ? t[a + 1] : G.E;
+    var within = a < 0 ? 0 : Math.max(0, Math.min(1, (y - t[a]) / Math.max(1, next - t[a])));
+    if (a === t.length - 1 && y >= G.E - 3) within = 1;
+    draw(a, within, G.sizes);
+    if (a === cur) return;
+    var first = cur === -2;
+    cur = a;
+    items.forEach(function (li, j) {
+      li.className = (j < a ? 'done' : '') + (j === a ? 'active' : '');
+      var link = li.firstChild;
+      if (j === a) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+    });
+    if (a >= 0 && !first) { ring.classList.remove('pop'); void ring.offsetWidth; ring.classList.add('pop'); }
+    if (a >= 0 && !hinted) {
+      hinted = true;
+      nav.classList.add('otp-hinting');
+      setTimeout(function () { nav.classList.remove('otp-hinting'); }, 3000);
+    }
+  }
+  function soon() { if (!raf) raf = requestAnimationFrame(update); }
+
+  function open() { nav.classList.add('open'); pill.setAttribute('aria-expanded', 'true'); }
+  function close(focusPill) {
+    if (!nav.classList.contains('open')) return;
+    nav.classList.remove('open'); pill.setAttribute('aria-expanded', 'false');
+    if (focusPill) pill.focus();
+  }
+  pill.addEventListener('click', function () { if (nav.classList.contains('open')) close(false); else open(); });
+  closeBtn.addEventListener('click', function () { close(true); });
+  document.addEventListener('click', function (e) { if (!nav.contains(e.target)) close(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(true); });
+
+  window.addEventListener('scroll', soon, { passive: true });
+  window.addEventListener('resize', soon);
+  window.addEventListener('load', soon);
+  if (SIDEBAR.addEventListener) SIDEBAR.addEventListener('change', function () { close(false); soon(); });
+  soon();
+})();
 </script>
 {{ end }}
 

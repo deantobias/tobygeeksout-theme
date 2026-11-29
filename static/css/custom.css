@@ -2685,6 +2685,12 @@ body.tgo-search-empty .site-footer {
 
 /* ------------------------------------------------------------
    32. TABLE OF CONTENTS (desktop only, Long Read posts)
+   Nov 29, 2026 (Toby): the sidebar now starts at 1024px AND only on
+   a sideways screen or a mouse-driven one (was min-width 640px).
+   Phones, foldables, small tablets and upright tablets get the
+   "On this page" circle instead (section 140). Same query in
+   section 140 and the circle's script in post/single.html - keep
+   all three in step. The sidebar's look is unchanged.
    ------------------------------------------------------------ */
 
 .post-layout { display: block; }
@@ -2692,7 +2698,7 @@ body.tgo-search-empty .site-footer {
 
 .post-layout:not(:has(#toc-list li)) { display: block !important; }
 
-@media (min-width: 640px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .post-layout article { min-height: 100vh; }
 
   .post-layout {
@@ -17045,3 +17051,181 @@ html.sr-has-q .sr-page .sr-extras { display: none; }
   .sr-page a.sr-way:hover { transform: none; }
 }
 /* end section 139 */
+
+/* ============================================================
+   SECTION 140 - "On this page" circle TOC (Nov 29, 2026, Toby;
+   mockup v8-toc-circle-scroll-demo). The table of contents for
+   phones, foldables, small tablets and upright tablets; desktop,
+   laptops and sideways tablets keep the section 32 sidebar.
+   Markup + script: layouts/post/single.html (only on posts with
+   3+ H2s). A round button, bottom right: its ring has one piece
+   per heading, sized by section length; read pieces are terracotta.
+   Tap for the list (dots on a line, current one terracotta).
+   Colors are sky tokens, so day/dusk/night/Halloween all follow.
+   Placement: phones sit it above the Back pill (section 46);
+   768px+ has no tab bar or Back pill; Hutch puts it above the
+   Surprise button. Motion stops for Reduce Motion.
+   ============================================================ */
+.otp {
+  position: fixed;
+  right: 16px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 1002;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  font-family: var(--font-body);
+}
+.otp[hidden] { display: none; }
+@media (max-width: 767px) {
+  .otp {
+    right: 12px;
+    bottom: calc(var(--tab-bar-h, calc(64px + env(safe-area-inset-bottom))) + 62px);
+  }
+}
+html.hutch .otp { right: 16px; bottom: calc(82px + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .otp { display: none !important; }
+}
+@media print { .otp { display: none !important; } }
+
+/* the list */
+.otp-panel {
+  display: none;
+  width: min(288px, calc(100vw - 24px));
+  max-height: min(60vh, 440px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 10px 12px;
+  border-radius: 20px;
+  background: var(--color-bg-card);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 10px 30px rgba(23, 30, 48, 0.22);
+}
+.otp.open .otp-panel { display: block; }
+.otp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 10px;
+  margin: 0 0 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+.otp-title {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: 1.1rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+.otp-x {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -8px -6px -8px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.otp-x svg { width: 20px; height: 20px; }
+.otp-list { list-style: none; margin: 0; padding: 0; position: relative; color: var(--color-text); }
+.otp-list::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 20px;
+  bottom: 20px;
+  width: 2px;
+  background: currentColor;
+  opacity: 0.25;
+}
+.otp-list li { margin: 0; padding: 0; }
+.otp-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+.otp-dot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-left: 4px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: var(--color-bg-card);
+}
+.otp-list li.done .otp-dot { background: currentColor; }
+.otp-list li.active a { background: var(--color-terra-light); font-weight: 600; }
+.otp-list li.active .otp-dot { width: 14px; height: 14px; margin-left: 2px; border: 0; background: var(--color-terra); }
+
+/* the round button */
+.otp-pill {
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 28px;
+  background: var(--color-bg-card);
+  color: var(--color-text);
+  box-shadow: 0 6px 18px rgba(23, 30, 48, 0.2);
+  cursor: pointer;
+  font: inherit;
+  transition: padding 0.35s ease;
+}
+.otp-hint {
+  overflow: hidden;
+  max-width: 0;
+  opacity: 0;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: max-width 0.4s ease, opacity 0.25s ease, margin 0.4s ease;
+}
+.otp.otp-hinting .otp-pill { padding-left: 16px; }
+.otp.otp-hinting .otp-hint { max-width: 140px; opacity: 1; margin-right: 8px; }
+.otp-ring {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--color-navy);
+}
+.otp-ring-svg { position: absolute; inset: 0; width: 40px; height: 40px; transform: rotate(-90deg); }
+.otp-ring-svg .tr { stroke: var(--color-text-light); }
+.otp-ring-svg .fl { stroke: var(--color-terra); }
+.otp-lines { width: 18px; height: 18px; }
+.otp-ring.pop { animation: otp-pop 0.45s ease; }
+@keyframes otp-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+/* tapped heading: quick terracotta highlight so the eye finds it */
+.post-body h2.otp-flash { border-radius: 4px; animation: otp-flash 1.6s ease; }
+@keyframes otp-flash {
+  0%, 40% { background: rgba(196, 98, 45, 0.22); box-shadow: 0 0 0 6px rgba(196, 98, 45, 0.22); }
+  100% { background: transparent; box-shadow: 0 0 0 6px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otp-pill, .otp-hint { transition: none; }
+  .otp-ring.pop { animation: none; }
+  .post-body h2.otp-flash { animation: none; background: rgba(196, 98, 45, 0.22); box-shadow: 0 0 0 6px rgba(196, 98, 45, 0.22); }
+}
+/* end section 140 */

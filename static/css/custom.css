@@ -17234,3 +17234,12 @@ html.hutch .otp { right: 16px; bottom: calc(82px + env(safe-area-inset-bottom));
   .post-body h2.otp-flash { animation: none; background: rgba(196, 98, 45, 0.22); box-shadow: 0 0 0 6px rgba(196, 98, 45, 0.22); }
 }
 /* end section 140 */
+
+/* Nov 29, 2026 (Toby): the credit under a picture that isn't his own photo
+   (Unsplash, or one he marks class="ai"); post/single.html adds it */
+.post-body .img-credit{display:block;margin:-0.75rem auto var(--space-lg);text-align:right;max-width:600px;
+  font-family:var(--font-body);font-size:0.8125rem;font-style:normal;line-height:1.4;
+  color:var(--color-text);color:color-mix(in srgb,var(--color-text) 85%,var(--color-bg))}
+.post-body figure .img-credit{margin:0.375rem 0 0}
+.post-body .img-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.post-body .img-credit--ai{font-weight:600}

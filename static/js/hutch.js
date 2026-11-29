@@ -206,6 +206,9 @@
     knowember: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18 M7.5 15h9"/>',
     tinkering: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
     house: '<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/>',
+    /* Nov 29 (Toby): the welcome card's "New here?" and Start reading */
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.7"/><path d="M12 17.2h.01"/>',
+    doc: '<path d="M5 4h10l4 4v12H5z"/><path d="M9 11h6 M9 15h6"/>',
     search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="M20 20l-4.1-4.1"/>',
     back: '<path d="M19 12H5 M11 18l-6-6 6-6"/>',
     fwd: '<path d="M5 12h14 M13 6l6 6-6 6"/>',
@@ -331,7 +334,8 @@
        profile?"): the profile only repeats the blog. micro.blog/ is the
        Timeline when signed in, and Micro.blog's own welcome page for
        anyone who isn't. The profile stays in the Follow app. */
-    mb: ['Micro.blog', '#4A6FA5', 'https://micro.blog/'],
+    /* Nov 29 (Toby): his own profile, not the Micro.blog timeline */
+    mb: ['Micro.blog', '#4A6FA5', 'https://micro.blog/tobygeeksout'],
     /* Nov 8 (Toby): The Long Road Here and Knowember join (the Classic
        footer's "Get to know me" line). A fourth item is the full name for
        the app's bar. */
@@ -520,7 +524,7 @@
   /* the desktop: a mouse or trackpad on a wide screen (same test as the boot screen) */
   var DESK = window.matchMedia ? matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1000px)') : { matches: false };
   function syncScrim() {
-    var on = !!(openSheetEl && (openSheetEl.id === 'hutch-drawer' || openSheetEl.id === 'hutch-settings' || DESK.matches)); /* Settings is a short panel too (Nov 5) */
+    var on = !!(openSheetEl && (openSheetEl.id === 'hutch-drawer' || openSheetEl.id === 'hutch-settings' || openSheetEl.id === 'hutch-guide' || DESK.matches)); /* Settings is a short panel too (Nov 5) */
     if (on && !scrim) {
       scrim = el('<div class="hx-scrim" aria-hidden="true"></div>');
       document.body.appendChild(scrim);
@@ -782,7 +786,7 @@
     }
     var ql = q.toLowerCase(), terms = ql.split(/\s+/).filter(Boolean), html = '';
     /* other words that find an app (Nov 8) */
-    var ALSO = { den: ['watching', 'reading'], mb: ['microblog', 'timeline'], follow: ['subscribe', 'newsletter'], longroad: ['the long road here', 'history', 'blogs'], knowember: ['get to know'], memories: ['on this day', 'journal', 'throwback'], directory: ['pages', 'slash', 'find your way', 'sitemap'], uses: ['geek gear', 'gear'] };
+    var ALSO = { den: ['watching', 'reading'], mb: ['microblog', 'profile'], follow: ['subscribe', 'newsletter'], longroad: ['the long road here', 'history', 'blogs'], knowember: ['get to know'], memories: ['on this day', 'journal', 'throwback'], directory: ['pages', 'slash', 'find your way', 'sitemap'], uses: ['geek gear', 'gear'] };
     var apps = Object.keys(APPS).filter(function (k) { return (k !== 'reading' && (APPS[k][3] || APPS[k][0]).toLowerCase().indexOf(ql) > -1) || (ALSO[k] || []).some(function (w) { return w.indexOf(ql) === 0; }); });
     if (apps.length) html += '<div class="hx-lab">Apps</div><ul class="hx-res">' + apps.map(function (k) {
       var a = APPS[k], inner = tile(k) + '<span><span class="hx-t">' + hi(a[0], terms) + '</span></span>';
@@ -1807,6 +1811,133 @@
     }
   }
 
+  /* ---------- welcome card (Nov 29, Toby, mockups v300-v315) ----------
+     The first time someone opens the home screen: who Toby is, the apps to
+     start with, the bunny and the Directory, Start reading / About me, the
+     Classic switch. Closing it leaves a small "New here?" button by the
+     greeting that opens it again. "Don't show this again" (or the button's
+     own x) puts both away for good, in that browser.
+       hutch-welcome  (none) not seen yet   seen  closed, button stays
+                      off    put away for good */
+  var WDESC = {
+    about: 'Who I am', archive: 'Every post, by month', blog: 'Every post, newest first',
+    calendar: 'Posts by the day', contact: 'Send me a message', den: 'What I’m watching and reading',
+    directory: 'Every page in one place', follow: 'Ways to keep up with me', knowember: 'A November blogging challenge',
+    memories: 'Old photos on their day', mb: 'My profile, to follow me there', now: 'What I’m up to these days',
+    photos: 'My photos', pulse: 'My blog’s stats', settings: 'Sky, fonts and theme', surprise: 'A random post',
+    words: 'A word I’ve learned, most days'
+  };
+  var WSTART = ['blog', 'den', 'pulse', 'memories'];
+  var guideEl = null;
+  /* the app guide: every app on the home screen or in All apps, A to Z,
+     each one opening its app */
+  function appGuide() {
+    if (!guideEl) {
+      var keys = Object.keys(APPS).filter(function (k) { return !NOHOME[k] && WDESC[k]; })
+        .sort(function (a, b) { return APPS[a][0].localeCompare(APPS[b][0]); });
+      guideEl = sheet('hutch-guide', '<h2 class="hx-gd-h">What each app does</h2><div class="hx-scroll"><ul class="hx-gd">' + keys.map(function (k) {
+        var a = APPS[k], inner = '<span class="hx-gd-i">' + tile(k) + '</span><span class="hx-gd-t"><b>' + esc(a[0]) + '</b><span>' + esc(WDESC[k]) + '</span></span>';
+        var ext = a[2] && /^https?:/.test(a[2]) ? ' target="_blank" rel="noopener"' : '';
+        return '<li>' + (a[2] ? '<a href="' + esc(a[2]) + '"' + ext + '>' + inner + '</a>' : '<button type="button" data-sheet="' + k + '">' + inner + '</button>') + '</li>';
+      }).join('') + '</ul></div>');
+      guideEl.setAttribute('aria-label', 'What each app does');
+    }
+    openSheet(guideEl, '.hx-close');
+  }
+  var wCard = null, wScrim = null, wChip = null, wBack = null;
+  function welcomeChip() {
+    if (wChip || !homeEl || ls('hutch-welcome') === 'off') return;
+    var sg = homeEl.querySelector('.hh-status .hh-sg'); if (!sg) return;
+    wChip = el('<span class="hh-new"><button type="button" class="hh-new-go">' + ic('help', 2.2) + 'New here?</button>' +
+      '<button type="button" class="hh-new-x" aria-label="Don’t show New here again" title="Don’t show again">' + ic('close', 2.4) + '</button></span>');
+    sg.appendChild(wChip);
+    wChip.querySelector('.hh-new-go').addEventListener('click', function () { welcomeOpen(this); });
+    wChip.querySelector('.hh-new-x').addEventListener('click', function () { ls('hutch-welcome', 'off'); wChip.remove(); wChip = null; });
+  }
+  function welcomeClose(go) {
+    if (!wCard) return;
+    var off = wCard.querySelector('#hh-wl-dont').checked;
+    ls('hutch-welcome', off ? 'off' : 'seen');
+    wCard.classList.remove('on'); wScrim.classList.remove('on');
+    var c = wCard, sc = wScrim; wCard = wScrim = null;
+    setTimeout(function () { c.remove(); sc.remove(); }, 260);
+    document.removeEventListener('keydown', welcomeKey);
+    if (off) { if (wChip) { wChip.remove(); wChip = null; } }
+    else welcomeChip();
+    if (go) return;
+    var f = wBack && document.body.contains(wBack) ? wBack : wChip && wChip.querySelector('.hh-new-go');
+    if (f) f.focus();
+  }
+  function welcomeKey(e) {
+    if (e.key === 'Escape') { welcomeClose(); return; }
+    if (e.key !== 'Tab' || !wCard) return;
+    var f = [].filter.call(wCard.querySelectorAll('a[href],button,input'), function (x) { return x.offsetParent; });
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+  function welcomeOpen(from) {
+    if (wCard || !homeEl) return;
+    wBack = from || null;
+    var av = PAGE.avatar || 'https://tobygeeksout.micro.blog/uploads/2026/tobyavatartrans.png';
+    var apps = WSTART.filter(function (k) { return APPS[k]; }).map(function (k) {
+      return '<a class="hh-wl-app" href="' + esc(APPS[k][2]) + '"><span class="hh-wl-ai">' + tile(k) + '</span><span class="hh-wl-at"><b>' + esc(APPS[k][0]) + '</b><span>' + esc(WDESC[k]) + '</span></span></a>';
+    }).join('');
+    wScrim = el('<div class="hh-wl-scrim" aria-hidden="true"></div>');
+    wCard = el('<div class="hh-wl" role="dialog" aria-modal="true" aria-labelledby="hh-wl-h">' +
+      '<button type="button" class="hh-wl-x" aria-label="Close">' + ic('close', 2.4) + '</button>' +
+      '<div class="hh-wl-hd"><img class="hh-wl-face" src="' + esc(av) + '" alt=""><div><div class="hh-wl-tag">Welcome</div><h2 class="hh-wl-h" id="hh-wl-h" tabindex="-1">Hi, I’m Toby.</h2></div></div>' +
+      '<p class="hh-wl-p">This is my blog, set up like a phone. I write about tech, movies and TV, the words I learn, and whatever’s on my mind.</p>' +
+      '<div class="hh-wl-sub">Apps to start with</div><div class="hh-wl-apps">' + apps + '</div>' +
+      '<button type="button" class="hh-wl-more">See what every app does <span aria-hidden="true">›</span></button>' +
+      '<ul class="hh-wl-tips"><li><span class="hh-wl-bun" aria-hidden="true"><span class="hx-rab">' + RABBIT + '</span><span class="hh-wl-badge">' + ic('house', 2.6) + '</span></span><span>In any app, tap <b>the bunny</b> to come back home.</span></li>' +
+      (APPS.directory ? '<li><span class="hh-wl-ai sm" aria-hidden="true">' + tile('directory') + '</span><span><a href="' + esc(APPS.directory[2]) + '"><b>Directory</b></a> has every page in one place.</span></li>' : '') + '</ul>' +
+      '<div class="hh-wl-row"><a class="hh-wl-go" href="' + esc(APPS.blog[2]) + '">' + ic('doc', 2.2) + 'Start reading</a><a class="hh-wl-ab" href="' + esc(APPS.about[2] || '/about/') + '">About me</a></div>' +
+      '<p class="hh-wl-cl">Prefer a regular blog? <a href="' + esc(location.pathname) + '?hutch=off">Switch to Classic</a></p>' +
+      '<label class="hh-wl-dont"><input type="checkbox" id="hh-wl-dont"> Don’t show this again</label></div>');
+    document.body.appendChild(wScrim); document.body.appendChild(wCard);
+    void wCard.offsetWidth; wScrim.classList.add('on'); wCard.classList.add('on');
+    wScrim.addEventListener('click', function () { welcomeClose(); });
+    wCard.querySelector('.hh-wl-x').addEventListener('click', function () { welcomeClose(); });
+    wCard.querySelector('.hh-wl-more').addEventListener('click', function () { welcomeClose(true); appGuide(); });
+    /* a link out (an app, About, Classic) closes the card the same way */
+    wCard.addEventListener('click', function (e) { if (e.target.closest('a[href]')) welcomeClose(true); });
+    document.addEventListener('keydown', welcomeKey);
+    setTimeout(function () { var h = wCard && wCard.querySelector('#hh-wl-h'); if (h) h.focus({ preventScroll: true }); }, 60);
+  }
+  function welcome() {
+    if (!homeEl || isEmbed) return;
+    var st = ls('hutch-welcome');
+    if (st === 'off') return;
+    if (st === 'seen') { welcomeChip(); return; }
+    /* after the boot screen, when it plays */
+    setTimeout(function () { welcomeOpen(); }, document.getElementById('hutch-boot') ? 2300 : 700);
+  }
+
+  /* Nov 29 (Toby): on laptops, the first visit of the day, a short line
+     types itself out after the greeting, stays a moment, then fades (phones
+     have the boot screen). Not while the welcome card is speaking, and not
+     for readers who turn motion off. */
+  function hello() {
+    if (!homeEl || isEmbed || calm || !DESK.matches) return;
+    var st = ls('hutch-welcome');
+    if (st !== 'seen' && st !== 'off') return;
+    var today = new Date().toDateString();
+    if (ls('hutch-hello-day') === today) return;
+    var sg = homeEl.querySelector('.hh-status .hh-sg');
+    if (!sg) return;
+    ls('hutch-hello-day', today);
+    var line = 'Movies, tech, words, and whatever\u2019s on my mind.', k = 0;
+    var t = el('<span class="hh-typed" aria-hidden="true"><span class="tx"></span><i></i></span>'), tx = t.querySelector('.tx');
+    sg.insertBefore(t, sg.querySelector('.hh-new'));
+    setTimeout(function step() {
+      tx.textContent = line.slice(0, ++k);
+      if (k < line.length) { setTimeout(step, 45); return; }
+      t.classList.add('done');
+      setTimeout(function () { t.classList.add('gone'); setTimeout(function () { t.remove(); }, 700); }, 4000);
+    }, 900);
+  }
+
   function boot(force) {
     if (!force) {
       var today = new Date().toDateString();
@@ -2301,6 +2432,9 @@
         var extra = j === 2 && n > 3 ? '<em>+' + (n - 3) + '</em>' : '';
         /* Nov 14 (Toby, v146): one photo shows whole; a tall one sits in a
            square (640px high at most) with a soft blur of itself in the gaps */
+        /* Nov 29 (Toby): a small tag on a picture that isn't his own photo */
+        var src = /(^|\/\/)images\.unsplash\.com\//i.test(u) ? 'Unsplash' : x.ai && x.ai.indexOf(u) > -1 ? 'AI-generated' : '';
+        if (src) extra += '<span class="hbl-src">' + src + '</span>';
         return '<button type="button" class="hbl-pc" data-pi="' + j + '" aria-label="Photo ' + (j + 1) + ' of ' + n + '">' + (j === 0 ? '<span class="hbl-big" aria-hidden="true">' + sv('big', 2.2) + '</span>' : '') + '<img src="' + esc(hsz(u, im.length === 1 ? 1200 : 700)) + '" alt="" loading="lazy" decoding="async">' + extra + '</button>';
       }).join('') + '</div>';
     }
@@ -3396,7 +3530,7 @@
   if (isWin) document.addEventListener('submit', function (e) { if (e.target && e.target.tagName === 'FORM' && !e.target.target) e.target.target = '_top'; }, true);
   var isBlogApp = !isEmbed && path === '/' && /[?&]app=blog\b/.test(location.search) && HOME && HOME.tl && HOME.tl.length > 0;
   if (isEmbed) buildEmbed();
-  else if (isHome && HOME) { buildHome(); boot(false); setTimeout(preload, 1500); }
+  else if (isHome && HOME) { buildHome(); boot(false); welcome(); hello(); setTimeout(preload, 1500); }
   else { if (isHome) { de.classList.remove('hutch-hs'); de.classList.add('hutch-app'); } buildFrame(); if (isBlogApp) buildBlog(); else if (PAGE.type === 'post' && PAGE.kind === 'page' && PAGE.title) postExtras(); if (PAGE.type === 'post' && PAGE.kind === 'page') toReplies(); topButton(); if (!(PAGE.type === 'post' && PAGE.kind === 'page')) setTimeout(warmLinks, 600); }
 
   de.classList.add('hutch-ready'); /* lets hutch.css show the page if no app took it over */

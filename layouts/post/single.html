@@ -1196,6 +1196,40 @@
 {{ $mvBook := or (in $mvC "book-card") (in $mvC "review-card--book") }}
 {{ $mvYes := or (in $mvC "themoviedb.org/movie/") (in $mvC "trakt.tv/movies/") (in .Params.categories "Movie Reviews") (in .Title "🎬") (in .Title "🎥") (in $mvC "🎬") }}
 {{ if and $mvCard $mvYes (not $mvTV) (not $mvBook) }}
+<script>
+/* Nov 29, 2026 (Toby): a small credit under a picture that isn't his own
+   photo. Unsplash pictures are found by their address and say
+   "Photo: Unsplash" (or "Photo: Jane Doe / Unsplash" when the picture has
+   data-credit="Jane Doe"). A picture he marks class="ai" says
+   "AI-generated image". A credit he already wrote under it is left alone. */
+(function () {
+  var body = document.querySelector('.post-body');
+  if (!body) return;
+  [].forEach.call(body.querySelectorAll('img'), function (img) {
+    var ai = img.classList.contains('ai'), uns = /(^|\/\/)images\.unsplash\.com\//i.test(img.getAttribute('src') || '');
+    if (!ai && !uns) return;
+    var fig = img.closest('figure'), host = fig || img;
+    if (!fig) {
+      if (host.parentElement && host.parentElement.tagName === 'A') host = host.parentElement;
+      var blk = host.parentElement;
+      if (blk && blk !== body && /^(P|DIV)$/.test(blk.tagName) && !blk.textContent.trim() && blk.querySelectorAll('img').length === 1) host = blk;
+    }
+    var near = (fig ? fig.textContent : (host.nextElementSibling ? host.nextElementSibling.textContent : '')) || '';
+    if (uns ? /unsplash/i.test(near) : /\bAI\b/.test(near)) return;
+    var c = document.createElement(fig ? 'span' : 'p');
+    c.className = 'img-credit' + (ai ? ' img-credit--ai' : '');
+    if (ai) c.textContent = 'AI-generated image';
+    else {
+      var who = (img.getAttribute('data-credit') || '').trim();
+      c.appendChild(document.createTextNode('Photo: ' + (who ? who + ' / ' : '')));
+      var a = document.createElement('a');
+      a.href = 'https://unsplash.com/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Unsplash';
+      c.appendChild(a);
+    }
+    if (fig) fig.appendChild(c); else host.parentNode.insertBefore(c, host.nextSibling);
+  });
+})();
+</script>
 <script id="tgo-mv-data" data-title="{{ .Title }}">
 (function () {
   var TKEY = '23c84564f461db4829e7142a226cf1b00b1b1f8a87afb1601b081221f74f29cc'; /* public API key, not a secret */

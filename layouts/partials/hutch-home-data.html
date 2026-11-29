@@ -228,15 +228,17 @@
     {{- range findRE `(?s)(?:(?:book|movie)-card-poster|review-top-poster|watch-log-poster)[^>]*>\s*<img[^>]+src="[^"]+"` .Content -}}
       {{- $posters = $posters | append (htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" .)) -}}
     {{- end -}}
-    {{- $img := "" -}}{{- $imgs := slice -}}{{- $ni := 0 -}}
+    {{- $img := "" -}}{{- $imgs := slice -}}{{- $ni := 0 -}}{{- $ai := slice -}}
     {{/* Nov 22 (Toby: a Tab Dump without its pictures): a post's pictures
-         from Unsplash count too, like his own uploads */}}
-    {{- range findRE `<img[^>]+src="[^"]+"` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" .Content) -}}
+         from Unsplash count too, like his own uploads.
+         ai (Nov 29, Toby): the ones he marks class="ai", so the card can
+         label them (Unsplash ones are known by their address) */}}
+    {{- range findRE `<img[^>]+>` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" .Content) -}}
       {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) -}}
-      {{- if and (or (in $u "cdn.uploads.micro.blog") (in $u "/uploads/") (in $u "images.unsplash.com")) (not (in $posters $u)) (not (in $imgs $u)) -}}
+      {{- if and (in . "src=") (or (in $u "cdn.uploads.micro.blog") (in $u "/uploads/") (in $u "images.unsplash.com")) (not (in $posters $u)) (not (in $imgs $u)) -}}
         {{- if not $img -}}{{- $img = $u -}}{{- end -}}
         {{- $ni = add $ni 1 -}}
-        {{- if lt (len $imgs) 3 -}}{{- $imgs = $imgs | append $u -}}{{- end -}}
+        {{- if lt (len $imgs) 3 -}}{{- $imgs = $imgs | append $u -}}{{- if findRE `class="(?:[^"]*\s)?ai(?:\s[^"]*)?"` . 1 -}}{{- $ai = $ai | append $u -}}{{- end -}}{{- end -}}
       {{- end -}}
     {{- end -}}
     {{- $micro := not .Title -}}
@@ -414,7 +416,7 @@
         {{- $lu = printf "https://www.openstreetmap.org/?mlat=%v&mlon=%v#map=15/%v/%v" .latitude .longitude .latitude .longitude -}}
       {{- end -}}
     {{- end -}}{{- end -}}
-    {{- $tl = $tl | append (dict "ln" $ln "lu" $lu "t" .Title "u" .RelPermalink "d" (.Date.Format "Jan 2") "y" (.Date.Format "2006") "tm" (.Date.Format "3:04 PM") "iso" (.Date.Format "2006-01-02") "img" $img "imgs" $imgs "ni" $ni "x" (trim $x " \n\t") "xf" (trim $xf " \n\t") "xh" $xh "bd" $bd "m" $micro "k" $k "min" .ReadingTime "c" $cat "cs" $cs "rs" $rs "wl" $wl "dn" $dn "wn" $wn "nw" $nw "mo" $mo "rb" (in $xh "reblog")) -}}
+    {{- $tl = $tl | append (dict "ln" $ln "lu" $lu "t" .Title "u" .RelPermalink "d" (.Date.Format "Jan 2") "y" (.Date.Format "2006") "tm" (.Date.Format "3:04 PM") "iso" (.Date.Format "2006-01-02") "img" $img "imgs" $imgs "ni" $ni "ai" $ai "x" (trim $x " \n\t") "xf" (trim $xf " \n\t") "xh" $xh "bd" $bd "m" $micro "k" $k "min" .ReadingTime "c" $cat "cs" $cs "rs" $rs "wl" $wl "dn" $dn "wn" $wn "nw" $nw "mo" $mo "rb" (in $xh "reblog")) -}}
   {{- end -}}
   {{- end -}}
 {{- end -}}

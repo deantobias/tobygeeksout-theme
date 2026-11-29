@@ -1474,12 +1474,12 @@ html:not(.hbl-two) .hbl-right .hx-arr{display:none}
    sheets that slide up from the bottom. */
 .hx-close{display:none}
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){
-  .hx-sheet,#hutch-drawer,#hutch-settings{inset:0;margin:auto;width:min(720px,calc(100% - 48px));height:fit-content;max-height:min(86vh,860px);
+  .hx-sheet,#hutch-drawer,#hutch-settings,#hutch-guide{inset:0;margin:auto;width:min(720px,calc(100% - 48px));height:fit-content;max-height:min(86vh,860px);
     border-radius:24px;box-shadow:0 24px 60px rgba(15,23,38,.28);padding-bottom:0;
     transform:translateY(16px) scale(.98);opacity:0;transition:transform .22s ease,opacity .18s ease,visibility 0s .22s}
   #hutch-settings{width:min(600px,calc(100% - 48px))}
   #hutch-drawer{width:min(760px,calc(100% - 48px))}
-  .hx-sheet.open,#hutch-drawer.open,#hutch-settings.open{transform:none;opacity:1;transition:transform .22s ease,opacity .18s ease}
+  .hx-sheet.open,#hutch-drawer.open,#hutch-settings.open,#hutch-guide.open{transform:none;opacity:1;transition:transform .22s ease,opacity .18s ease}
   /* Search: the window's ✕ closes it, so the box's own clear ✕ steps aside
      (one ✕, not two side by side); the keyboard clears the box */
   #hutch-search .hx-field .hx-x{display:none}
@@ -2370,3 +2370,114 @@ html .hh-brand .face{background:#C4622D}
   #hutch-home:not(.nonow) .hh-now .hh-nitem b{font-size:18px;line-height:1.25}
   #hutch-home:not(.nonow) .hh-now .hh-nitem i,#hutch-home:not(.nonow) .hh-now .hh-nitem em{font-size:15px;line-height:1.35}
 }
+
+/* ---------- Welcome card, "New here?" and the app guide (Nov 29, Toby,
+   mockups v300-v315). The card is the same light paper as the Word Nerd
+   card, day or night; on phones it rises above the dock, on wider screens
+   it sits in the middle. ---------- */
+.hh-wl-scrim{position:fixed;inset:0;z-index:9790;background:rgba(15,23,38,.42);opacity:0;transition:opacity .25s}
+.hh-wl-scrim.on{opacity:1}
+.hh-wl{position:fixed;z-index:9800;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));max-height:calc(100vh - 108px);max-height:calc(100dvh - 108px);overflow:auto;overscroll-behavior:contain;
+  background:#FFF9F2;color:#1E2D4A;border-radius:26px;padding:22px 20px 16px;box-shadow:0 24px 60px -18px rgba(15,23,38,.55);font-family:var(--h-ui);-webkit-font-smoothing:antialiased;
+  opacity:0;transform:translateY(16px);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.hh-wl.on{opacity:1;transform:none}
+.hh-wl *{box-sizing:border-box}
+.hh-wl a{color:inherit;text-decoration:none}
+.hh-wl b{font-weight:700}
+.hh-wl :focus-visible{outline:3px solid #C4622D;outline-offset:2px}
+.hh-wl-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:#F1E7DC;color:#1E2D4A;display:grid;place-items:center;cursor:pointer}
+.hh-wl-x .hx-ic{width:18px;height:18px}
+.hh-wl-hd{display:flex;align-items:center;gap:14px;padding-right:40px}
+.hh-wl-face{width:56px;height:56px;border-radius:50%;flex:none;object-fit:cover;background:#FBE3D0;box-shadow:inset 0 0 0 2px #fff}
+.hh-wl-tag,.hh-wl-sub{font:700 12px/1 var(--h-ui);letter-spacing:.12em;text-transform:uppercase;color:#8A3B18}
+.hh-wl .hh-wl-h{font:700 26px/1.15 var(--h-ui) !important;letter-spacing:0;margin:4px 0 0;color:#1E2D4A;outline:none}
+.hh-wl-p{font:400 15.5px/1.55 var(--h-ui);color:#30384A;margin:12px 0 0}
+.hh-wl-sub{margin:16px 0 8px}
+.hh-wl-apps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hh-wl-app{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:#F6EEE5;min-width:0}
+.hh-wl-app:hover{background:#F1E5D8}
+.hh-wl-ai{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 2px rgba(30,45,74,.14)}
+.hh-wl-ai .hh-tile{width:100%;height:100%;display:grid;place-items:center;background:none;box-shadow:none}
+.hh-wl-ai .hx-art{width:30px;height:30px}
+.hh-wl-ai.sm{width:36px;height:36px}.hh-wl-ai.sm .hx-art{width:27px;height:27px}
+.hh-wl-at{min-width:0;display:flex;flex-direction:column}
+.hh-wl-at b{font:700 14.5px/1.25 var(--h-ui) !important;color:#1E2D4A}
+.hh-wl-at span{font:400 13px/1.3 var(--h-ui);color:#30384A}
+.hh-wl-more{display:inline-block;margin:8px 0 0;padding:4px 0;border:0;background:none;cursor:pointer;font:600 14.5px var(--h-ui);color:#8A3B18;text-decoration:underline;text-underline-offset:3px}
+.hh-wl-tips{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hh-wl-tips li{display:flex;align-items:center;gap:12px;font:400 14.5px/1.4 var(--h-ui);color:#30384A}
+.hh-wl-tips b{font:600 14.5px/1.4 var(--h-ui) !important;color:#1E2D4A}
+.hh-wl-tips a b{text-decoration:underline;text-decoration-color:rgba(138,59,24,.4);text-underline-offset:3px}
+.hh-wl-bun{flex:none;position:relative;width:36px;height:36px}
+.hh-wl-bun .hx-rab{position:absolute;inset:0;border-radius:50%;background:#FBE3D0;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(196,98,45,.35)}
+.hh-wl-badge{position:absolute;left:-3px;bottom:-2px;width:17px;height:17px;border-radius:50%;background:#C4622D;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px #FFF9F2}
+.hh-wl-badge .hx-ic{width:11px;height:11px}
+.hh-wl-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.hh-wl .hh-wl-go{flex:1 1 150px;height:48px;border-radius:999px;background:#8A3B18;color:#fff;font:600 16px var(--h-ui);display:flex;align-items:center;justify-content:center;gap:8px}
+.hh-wl-go .hx-ic{width:18px;height:18px}
+.hh-wl .hh-wl-ab{flex:1 1 120px;height:48px;border-radius:999px;background:#F1E7DC;color:#1E2D4A;font:600 16px var(--h-ui);display:flex;align-items:center;justify-content:center}
+.hh-wl-cl{font:400 14px/1.4 var(--h-ui);color:#424B5E;margin:12px 0 0;text-align:center}
+.hh-wl .hh-wl-cl a{color:#8A3B18;font-weight:600}
+.hh-wl-dont{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #EADFD2;font:500 14px var(--h-ui);color:#30384A;cursor:pointer}
+.hh-wl-dont input{width:18px;height:18px;margin:0;accent-color:#8A3B18}
+@media (min-width:700px){
+  .hh-wl{left:50%;right:auto;bottom:auto;top:50%;width:480px;padding:26px 26px 18px;transform:translate(-50%,-46%)}
+  .hh-wl.on{transform:translate(-50%,-50%)}
+}
+/* a short phone: the four apps and the buttons first; the two tips wait */
+@media (max-width:699px) and (max-height:700px){
+  .hh-wl{padding-top:18px}
+  .hh-wl-tips{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .hh-wl,.hh-wl.on{transition:opacity .2s;transform:none}
+  @media (min-width:700px){.hh-wl,.hh-wl.on{transform:translate(-50%,-50%)}}
+}
+/* "New here?" beside the greeting */
+.hh-new{display:inline-flex;align-items:center;gap:2px;margin-left:6px;height:28px;padding:0 3px 0 0;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:0 2px 8px -3px rgba(15,23,38,.3);flex:none}
+.hh-new button{border:0;background:none;color:#1E2D4A;cursor:pointer;font:600 13px var(--h-ui);display:inline-flex;align-items:center}
+.hh-new-go{gap:5px;height:28px;padding:0 6px 0 8px}
+.hh-new-go .hx-ic{width:16px;height:16px;color:#8A3B18}
+.hh-new-x{width:22px;height:22px;border-radius:50%;justify-content:center;background:#F1E7DC !important}
+.hh-new-x .hx-ic{width:12px;height:12px}
+.hh-new button:focus-visible{outline:3px solid #C4622D;outline-offset:1px;border-radius:999px}
+.hh-status .hh-sg > .hh-new{overflow:visible}
+/* the app guide: the same short panel as Settings */
+#hutch-guide{top:auto;max-height:88vh;max-height:88dvh;border-radius:28px 28px 0 0;box-shadow:0 -8px 30px rgba(15,23,38,.18)}
+#hutch-guide .hx-sh-in{flex:0 1 auto;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+#hutch-guide .hx-scroll{flex:0 1 auto}
+.hx-gd-h{font:700 22px/1.2 var(--h-ui) !important;margin:4px 4px 10px;color:inherit}
+.hx-gd{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.hx-gd a,.hx-gd button{display:flex;align-items:center;gap:12px;width:100%;padding:8px 6px;border:0;border-radius:14px;background:none;color:inherit;text-align:left;cursor:pointer}
+.hx-gd a:hover,.hx-gd button:hover{background:#F6EEE5}
+html.hx-dark .hx-gd a:hover,html.hx-dark .hx-gd button:hover{background:#222A3B}
+.hx-gd a:focus-visible,.hx-gd button:focus-visible{outline:3px solid #C4622D;outline-offset:-3px}
+.hx-gd-i{flex:none;width:44px;height:44px}
+.hx-gd-i .hh-tile{width:44px;height:44px}
+.hx-gd-t{min-width:0;display:flex;flex-direction:column;gap:1px}
+.hx-gd-t b{font:700 15.5px/1.25 var(--h-ui)}
+.hx-gd-t span{font:400 14px/1.35 var(--h-ui);color:#424B5E}
+html.hx-dark .hx-gd-t span{color:#C3CAD7}
+@media (min-width:700px){
+  #hutch-guide{left:0;right:0;width:min(620px,100%);margin:0 auto}
+  .hx-gd{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}
+}
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){
+  #hutch-guide{inset:0;margin:auto;height:fit-content;max-height:min(86vh,860px);border-radius:24px;width:min(620px,calc(100% - 48px))}
+  #hutch-guide .hx-sh-in{padding-bottom:22px}
+  #hutch-guide .hx-close{display:grid;place-items:center;position:absolute;top:12px;right:14px;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:#F2ECE5;color:#1E2D4A;cursor:pointer}
+  #hutch-guide .hx-close .hx-ic{width:20px;height:20px}
+  #hutch-guide .hx-close:focus-visible{outline:3px solid #C4622D;outline-offset:2px}
+  html.hx-dark #hutch-guide .hx-close{background:#222A3B;color:#F3EEE7}
+  #hutch-guide .hx-gd-h{margin-right:52px}
+}
+
+/* the line that types itself out after the greeting on laptops, once a day (Nov 29, Toby) */
+.hh-typed{display:inline-flex;align-items:center;flex:none;margin-left:2px;font-weight:500;transition:opacity .6s}
+.hh-typed::before{content:"\00B7";margin:0 8px 0 4px;opacity:.7}
+.hh-typed i{display:inline-block;width:2px;height:1.05em;margin-left:2px;background:#C4622D;animation:hh-caret 1s steps(1) infinite}
+.hh-typed.done i{animation:hh-caret 1s steps(1) 2;opacity:0}
+.hh-typed.gone{opacity:0}
+@keyframes hh-caret{0%{opacity:1}50%{opacity:0}}
+/* a small tag on a Blog card picture that isn't his own photo (Nov 29, Toby) */
+.hbl-src{position:absolute;right:8px;bottom:8px;z-index:1;padding:3px 8px;border-radius:999px;background:rgba(20,22,28,.74);color:#fff;font:600 12px/1.25 var(--h-ui);letter-spacing:.01em;pointer-events:none}

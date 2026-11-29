@@ -304,9 +304,9 @@ html.hx-dark .hx-mem{
 .hx-mem.typed .hxm-pg .hxm-wd,.hx-mem.typed .hxm-pg .hxm-wd *{font-family:var(--font-reading,Georgia,serif) !important;font-size-adjust:none}
 .hx-mem.typed .hxm-pg .hxm-wd{font-weight:400;font-size:min(calc(var(--lh) * .56),18px)}
 .hx-mem.typed .hxm-pg .hxm-wd b,.hx-mem.typed .hxm-pg .hxm-wd strong{font-weight:600}
-.hx-mem.typed .hxm-pg .hxm-tt{font-family:var(--font-reading,Georgia,serif) !important;font-weight:600;font-size:min(calc(var(--lh) * .66),22px);font-size-adjust:none}
+.hx-mem.typed .hxm-pg .hxm-tt{font-family:var(--font-reading,Georgia,serif) !important;font-weight:600;font-size:min(calc(var(--lh) * .74),25px);font-size-adjust:none;margin-bottom:var(--lh)}
 .hx-mem.typed .hxm-pg .hxm-ya,.hx-mem.typed .hxm-pg .hxm-ya *{font-family:var(--font-reading,Georgia,serif) !important;font-weight:600;font-style:italic;font-size-adjust:none}
-.hx-mem.typed .hxm-pg .hxm-ya{font-size:min(calc(var(--lh) * .7),24px)}
+.hx-mem.typed .hxm-pg .hxm-ya{font-size:min(calc(var(--lh) * .95),36px)}
 .hx-mem.typed .hxm-pg .hxm-plt{font-family:var(--font-reading,Georgia,serif) !important;font-style:italic;font-size:min(calc(var(--lh) * .5),16px)}
 /* Nov 29: phones held sideways (short) place the map by its top, so the two
    stacked maps need their own spots there too */

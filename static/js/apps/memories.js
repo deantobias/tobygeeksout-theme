@@ -151,6 +151,25 @@
         '<button type="button" class="hxm-lbp" aria-label="Previous photo">' + ic('l') + '</button><img alt=""><button type="button" class="hxm-lbn" aria-label="Next photo">' + ic('r') + '</button>' +
         '<div class="hxm-lbc"></div><div class="hxm-lbk" aria-live="polite"></div></div></div>');
     root.classList.add('shut');
+    /* Nov 29 (Toby, mockups v316-v318): "Aa" on a memory page switches the
+       handwriting to his regular reading font (70s or Modern, as he picked),
+       for readers who find script hard to read. Kept in their browser. */
+    var typed = false;
+    try { typed = localStorage.getItem('hxm-typed') === '1'; } catch (e) {}
+    root.classList.toggle('typed', typed);
+    /* it lives in the app bar, beside the bunny, while a memory is open
+       (the polaroid and maps fill the page's corners) */
+    var aaB = ctx.el('<button type="button" class="hb-btn hb-aa" aria-label="Typed text" hidden><span aria-hidden="true">Aa</span></button>');
+    function aaSync() { aaB.setAttribute('aria-pressed', String(typed)); aaB.title = typed ? 'Back to handwriting' : 'Typed text'; aaB.classList.toggle('on', typed); }
+    aaSync();
+    ctx.bar.insertBefore(aaB, ctx.bar.querySelector('.hb-home'));
+    function setTyped(v) {
+      typed = v; root.classList.toggle('typed', v);
+      try { if (v) localStorage.setItem('hxm-typed', '1'); else localStorage.removeItem('hxm-typed'); } catch (e) {}
+      aaSync();
+      if (cur >= 0) { sizes(); snap(); }
+    }
+    aaB.addEventListener('click', function () { setTyped(!typed); });
     var desk = root.querySelector('.hxm-desk'), book = root.querySelector('.hxm-book'), pg = root.querySelector('.hxm-pg'),
       ixp = root.querySelector('.hxm-ixp'), cover = root.querySelector('.hxm-cover'), ribbon = root.querySelector('.hxm-ribbon'), lb = root.querySelector('.hxm-lb');
     document.body.appendChild(root);
@@ -339,6 +358,7 @@
       }
       de.classList.toggle('hxm-read', level > 0);
       root.classList.toggle('shut', level === 0);
+      aaB.hidden = level !== 2;
     }
     function go(i) {
       if (i < 0 || i >= P.length || (level === 2 && i === cur)) return; /* already open: no page turn to the same page */

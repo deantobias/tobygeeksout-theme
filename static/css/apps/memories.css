@@ -294,3 +294,23 @@ html.hx-dark .hx-mem{
   .hx-mem[data-mode="one"] .hxm-ixp,.hx-mem[data-mode="one"] .hxm-ixp.away{transform:none;transition:opacity .25s,visibility 0s .25s}
   .hx-mem[data-mode="one"] .hxm-ixp.away{opacity:0}
 }
+
+/* Nov 29 (Toby, mockups v316-v318): "Aa" switches the handwriting to his
+   reading font (70s Fraunces or Modern Lora). The polaroid's date stays
+   handwritten, it's part of the photo. */
+#hutch-bar .hb-aa span{font:600 18px/1 var(--font-reading,Georgia,serif)}
+#hutch-bar .hb-aa.on span{font:700 22px/1 'Hutch Caveat','Caveat','Segoe Print','Bradley Hand',cursive}
+#hutch-bar .hb-aa[hidden]{display:none}
+.hx-mem.typed .hxm-pg .hxm-wd,.hx-mem.typed .hxm-pg .hxm-wd *{font-family:var(--font-reading,Georgia,serif) !important;font-size-adjust:none}
+.hx-mem.typed .hxm-pg .hxm-wd{font-weight:400;font-size:min(calc(var(--lh) * .56),18px)}
+.hx-mem.typed .hxm-pg .hxm-wd b,.hx-mem.typed .hxm-pg .hxm-wd strong{font-weight:600}
+.hx-mem.typed .hxm-pg .hxm-tt{font-family:var(--font-reading,Georgia,serif) !important;font-weight:600;font-size:min(calc(var(--lh) * .66),22px);font-size-adjust:none}
+.hx-mem.typed .hxm-pg .hxm-ya,.hx-mem.typed .hxm-pg .hxm-ya *{font-family:var(--font-reading,Georgia,serif) !important;font-weight:600;font-style:italic;font-size-adjust:none}
+.hx-mem.typed .hxm-pg .hxm-ya{font-size:min(calc(var(--lh) * .7),24px)}
+.hx-mem.typed .hxm-pg .hxm-plt{font-family:var(--font-reading,Georgia,serif) !important;font-style:italic;font-size:min(calc(var(--lh) * .5),16px)}
+/* Nov 29: phones held sideways (short) place the map by its top, so the two
+   stacked maps need their own spots there too */
+.hx-mem.short .hxm-shot.two .hxm-map{width:max(calc(var(--lh) * 3.2),112px)}
+.hx-mem.short .hxm-shot.two .hxm-m0{top:calc(var(--lh) * -.2);bottom:auto;right:calc(var(--lh) * -2.1)}
+.hx-mem.short .hxm-shot.two .hxm-m1{top:calc(var(--lh) * 2.7);bottom:auto;right:calc(var(--lh) * -1.2)}
+.hx-mem.short .hxm-shot.two .hxm-mbox{aspect-ratio:4/3}

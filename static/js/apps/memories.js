@@ -271,6 +271,15 @@
       pg.style.setProperty('--phl', phl);
     }
     /* every line of writing sits on a ruled line (Nov 26, Toby) */
+    var tailC = null;
+    function tails(e) {
+      try {
+        tailC = tailC || document.createElement('canvas').getContext('2d');
+        var cs = getComputedStyle(e);
+        tailC.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+        return Math.ceil(tailC.measureText('gjpqy').actualBoundingBoxDescent || parseFloat(cs.fontSize) * 0.25);
+      } catch (x) { return 5; }
+    }
     function snap() {
       var ya = pg.querySelector('.hxm-ya'), wd = pg.querySelector('.hxm-wd'), inn = pg.querySelector('.hxm-in');
       if (!ya || !wd || !pg.clientHeight) return;
@@ -286,7 +295,10 @@
         t.insertBefore(pr, t.firstChild);
         var off = e === ya ? lh : 0, b = pr.getBoundingClientRect().top - e.getBoundingClientRect().top - off;
         t.removeChild(pr);
-        var sh = Math.round(lh - Math.max(3, lh * 0.12) - b);
+        /* handwriting sits on the line, its tails dipping below like real
+           writing; typed text sits between two lines (Nov 29, Toby), so its
+           baseline rises by the font's tails (g, y, p) plus a little air */
+        var sh = Math.round(lh - (typed ? tails(t) + Math.max(3, lh * 0.08) : Math.max(3, lh * 0.12)) - b);
         if (e === wd) wd.style.paddingTop = Math.max(0, sh) + 'px'; else e.style.top = sh + 'px';
       });
       /* the ruled lines run from under the headline to the end of the words (or the bottom of the page) */

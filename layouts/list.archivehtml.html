@@ -7,9 +7,11 @@
        out on purpose: the newest post is the first row below. */}}
   {{ $allPosts := where .Site.Pages "Type" "post" }}
   {{/* Dec 1, 2026: tag-... categories are hashtags, so they stay out
-       of the count and the "Browse all" list (see post-tags.html). */}}
+       of the count and the "Browse all" list; they get their own Tags
+       fold right under Categories instead. */}}
   {{ $catList := slice }}
-  {{ range ($.Site.GetPage "taxonomyTerm" "categories").Pages }}{{ if not (in .RelPermalink "/categories/tag-") }}{{ $catList = $catList | append . }}{{ end }}{{ end }}
+  {{ $tagList := slice }}
+  {{ range ($.Site.GetPage "taxonomyTerm" "categories").Pages }}{{ if in .RelPermalink "/categories/tag-" }}{{ $tagList = $tagList | append . }}{{ else }}{{ $catList = $catList | append . }}{{ end }}{{ end }}
   <header class="cat-mast archive-mast archive-page-header">
     <h1 class="cat-title">Archive</h1>
     {{ if gt (len $allPosts) 0 }}
@@ -44,6 +46,24 @@
     </details>
     <script>
       if (location.hash === '#categories') document.getElementById('categories').open = true;
+    </script>
+  {{ end }}
+  {{/* Tags (Dec 1, 2026, Toby): tag-... categories (tag-blogvent),
+       shown as #blogvent, in their own fold under Categories. Same
+       look as the Categories fold (section 14); .archive-tags-fold only
+       tightens the gap between the two (section 141). Hidden until the
+       first tag exists. /archive/#tags opens it. */}}
+  {{ with $tagList }}
+    <details class="archive-categories-fold archive-tags-fold" id="tags">
+      <summary>Browse all {{ len . }} {{ if eq (len .) 1 }}tag{{ else }}tags{{ end }}</summary>
+      <div class="archive_categories">
+        {{ range . }}
+          <p><a href="{{ .Permalink }}">#{{ substr (path.Base (strings.TrimSuffix "/" .RelPermalink)) 4 }}</a></p>
+        {{ end }}
+      </div>
+    </details>
+    <script>
+      if (location.hash === '#tags') document.getElementById('tags').open = true;
     </script>
   {{ end }}
   <p class="archive-calendar-link archive-utility-links">

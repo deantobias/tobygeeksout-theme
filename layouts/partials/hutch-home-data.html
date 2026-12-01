@@ -158,7 +158,7 @@
 {{- end -}}
 
 {{- $cats := slice -}}
-{{- range $site.Taxonomies.categories.ByCount -}}{{- if not (hasPrefix (lower .Name) "tag-") -}}{{- /* tag- = hashtag, not a category (Dec 1, 2026, post-tags.html) */ -}}
+{{- range $site.Taxonomies.categories.ByCount -}}{{- if not (hasPrefix (lower .Name) "tag-") -}}{{- /* tag- = hashtag, not a category (Dec 1, 2026; listed in the Archive Tags section) */ -}}
   {{- $cats = $cats | append (dict "n" .Page.Title "c" .Count "u" .Page.RelPermalink) -}}
 {{- end -}}{{- end -}}
 

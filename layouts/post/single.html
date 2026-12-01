@@ -90,7 +90,7 @@
             <a href="{{ "/categories/" | absURL }}{{ $top | urlize }}" class="post-category">{{ $top }}</a>
           {{ end }}
         {{ else if .Params.categories }}
-          {{ range .Params.categories }}{{ if not (hasPrefix (lower .) "tag-") }}{{/* tag- = hashtag, not a category (Dec 1, 2026, post-tags.html) */}}
+          {{ range .Params.categories }}{{ if not (hasPrefix (lower .) "tag-") }}{{/* tag- = hashtag, not a category (Dec 1, 2026; listed in the Archive Tags section) */}}
             <a href="{{ "/categories/" | absURL }}{{ . | urlize }}" class="post-category">{{ . }}</a>
           {{ end }}{{ end }}
         {{ end }}
@@ -314,11 +314,6 @@
     </div>
     {{ end }}
   {{ end }}{{ end }}
-
-  {{/* Hashtags (Dec 1, 2026, Toby): tag-... categories show here as
-       #links, at the very end of the post (after the check-in card,
-       before "This post"). Prints nothing when a post has no tags. */}}
-  {{ partial "post-tags.html" . }}
 
   {{/* This post (Sept 29, 2026) — Copy link + Reply by email moved out
        of Connect & Share to sit right under the post body: they're

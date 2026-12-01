@@ -36,7 +36,7 @@
 
   {{ $days = $days | append (.Date.Format "2006-01-02") }}
 
-  {{ range .Params.categories }}{{ if not (hasPrefix (lower (printf "%v" .)) "tag-") }}{{/* tag- = hashtag, not a category (Dec 1, 2026, post-tags.html) */}}
+  {{ range .Params.categories }}{{ if not (hasPrefix (lower (printf "%v" .)) "tag-") }}{{/* tag- = hashtag, not a category (Dec 1, 2026; listed in the Archive Tags section) */}}
     {{ $k := printf "%v" . }}
     {{ $cats = merge $cats (dict $k (add (int (index $cats $k | default 0)) 1)) }}
   {{ end }}{{ end }}

@@ -25,7 +25,7 @@
      partials/photo-deck.html, CSS section 126. */}}
 {{ $isPhotos := eq (lower .Title) "photos" }}
 {{/* Dec 1, 2026 (Toby): a tag-... category is a hashtag, so its page
-     reads "#blogvent", not "Tag-Blogvent" (see post-tags.html). */}}
+     reads "#blogvent", not "Tag-Blogvent" (Archive Tags section). */}}
 {{ $catName := .Title }}
 {{ if in .RelPermalink "/categories/tag-" }}{{ $catName = printf "#%s" (substr (path.Base (strings.TrimSuffix "/" .RelPermalink)) 4) }}{{ end }}
 

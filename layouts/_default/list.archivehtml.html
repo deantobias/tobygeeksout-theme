@@ -7,7 +7,7 @@
        out on purpose: the newest post is the first row below. */}}
   {{ $allPosts := where .Site.Pages "Type" "post" }}
   {{/* Dec 1, 2026: tag-... categories are hashtags, so they stay out
-       of the count and the "Browse all" list (see post-tags.html). */}}
+       of the count and the "Browse all" list. */}}
   {{ $catList := slice }}
   {{ range ($.Site.GetPage "taxonomyTerm" "categories").Pages }}{{ if not (in .RelPermalink "/categories/tag-") }}{{ $catList = $catList | append . }}{{ end }}{{ end }}
   <header class="cat-mast archive-mast archive-page-header">

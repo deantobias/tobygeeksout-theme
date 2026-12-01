@@ -2571,3 +2571,8 @@ html.hutch-dkden #hutch-drawer:not(.q) [data-k]{display:revert !important}
 html.hutch-dkden #hutch-drawer:not(.q) [data-dd],html.hutch-dkden #hutch-drawer:not(.q) [data-kd]{display:none !important}
 /* Dec 1 (Toby): summaries past the third post only on the laptop home */
 #hutch-home:not(.dkden) .hh-posts .hh-row:nth-of-type(n+4) .x{display:none !important}
+/* Dec 1 (Toby: "a shadow or line" under the Den and photo cards): the
+   area clipped the cards' soft shadow 9px below them, leaving a hard
+   edge; the shadow may now spill past the area's edge (Safari, which
+   can't do this, still clips it as before) */
+#hutch-home.dkden .hh-area{overflow:clip !important;overflow-clip-margin:32px}

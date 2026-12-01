@@ -1769,15 +1769,25 @@
        posts are added one at a time, as long as the card doesn't grow and
        nothing runs past the screen. */
     var pc = homeEl.querySelector('.hh-posts'), xr = pc ? [].slice.call(pc.querySelectorAll('.hh-row')).slice(3) : [];
-    xr.forEach(function (r) { r.classList.remove('on'); });
-    if (xr.length && !homeEl.classList.contains('fit2')) {
+    /* areaOver: the same test as over() above, kept apart because the
+       Word Nerd step below reuses the name over for its own test */
+    var areaOver = function () { var ab = a.getBoundingClientRect(); return [].some.call(a.children, function (c) { return c.getBoundingClientRect().bottom > ab.bottom + 1; }); };
+    var addRows = function () {
+      xr.forEach(function (r) { r.classList.remove('on'); });
+      if (!xr.length || homeEl.classList.contains('fit2')) return;
       var h0 = pc.getBoundingClientRect().height, padB = parseFloat(getComputedStyle(pc).paddingBottom) || 0;
+      /* laptop layout (Dec 1, Toby): a post that's a few pixels short may
+         still come in, the Den row below giving up those pixels (up to
+         16, and never under its 248px) */
+      var dn = homeEl.classList.contains('dkden') && homeEl.querySelector('.hh-den');
+      var slack = dn ? Math.min(16, Math.max(0, dn.getBoundingClientRect().height - 250)) : 0;
       for (var xi = 0; xi < xr.length; xi++) {
         xr[xi].classList.add('on');
         var pr = pc.getBoundingClientRect();
-        if (pr.height > h0 + 1 || xr[xi].getBoundingClientRect().bottom > pr.bottom - padB + 1 || over()) { xr[xi].classList.remove('on'); break; }
+        if (pr.height > h0 + 1 + slack || xr[xi].getBoundingClientRect().bottom > pr.bottom - padB + 1 || areaOver()) { xr[xi].classList.remove('on'); break; }
       }
-    }
+    };
+    addRows();
     /* the Word Nerd card: shorten the definition until it fits its card */
     var wc = homeEl.querySelector('.hh-word'), def = wc && wc.querySelector('.def');
     var defs = wc && wc.querySelector('.defs'), wide = defs && getComputedStyle(defs).display !== 'none';
@@ -1897,6 +1907,10 @@
         wmo.textContent = '+' + (wtot - wvis) + ' more'; wmo.style.display = wtot - wvis > 0 ? '' : 'none';
       }
     }
+    /* Dec 1 (Toby: the 4th and 5th posts went missing on the laptop):
+       Word Nerd's pills make its row taller, and so the Recent Geekouts
+       card beside it, so the extra posts are counted again once they're in */
+    if (homeEl.classList.contains('dkden')) addRows();
     /* phones (Nov 25): the ASL pill and "+N more" step aside when the
        card has no room left for them (a short phone like the iPhone SE) */
     var wph = homeEl.querySelector('.hh-word .hh-wph');

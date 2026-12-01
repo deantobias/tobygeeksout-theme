@@ -476,7 +476,9 @@
      widget (watching, reading, latest ratings) and a photo. From the
      archive, Top categories and the photo strip leave the laptop. */
   var LAPMQ = window.matchMedia ? matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape) and (hover: hover) and (pointer: fine)') : { matches: false };
-  var DKDEN = ['den', 'surprise', 'settings', 'follow', KNOW ? 'knowember' : 'memories'].filter(function (k) { return APPS[k] && offDock(k) && k !== DOCK6; });
+  /* Dec 1 (Toby, live): two rows of six, eleven apps and All apps */
+  var DKDEN = ['den', 'surprise', 'settings', 'follow', KNOW ? 'knowember' : 'memories', 'photos', 'words', 'calendar', 'directory', 'pulse', 'uses', 'longroad']
+    .filter(function (k) { return APPS[k] && offDock(k) && k !== DOCK6; }).slice(0, 11);
   /* Nov 27 (Toby): on laptops and big screens (Windows and Mac) Word Nerd
      lists two meanings at most, "+N more" for the rest, so its row stays
      short and Currently and Top categories don't sit around empty space.
@@ -1651,7 +1653,9 @@
       homeEl.classList.add('noex');
       wcard.style.minHeight = Math.ceil(Math.min(wneed, 340)) + 'px';
     }
-    var wMeas = wcard && DKMQ.matches && innerHeight >= 650;
+    /* not on the laptop layout (Dec 1): there Word Nerd takes the room
+       left by the apps and the Den, and its pills show only if they fit */
+    var wMeas = wcard && DKMQ.matches && innerHeight >= 650 && !homeEl.classList.contains('dkden');
     if (wMeas) wMeasure(1);
     var z = 1;
     if (strip && window.matchMedia && matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape)').matches) {

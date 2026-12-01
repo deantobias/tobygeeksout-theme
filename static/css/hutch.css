@@ -2499,7 +2499,7 @@ html.hx-dark .hx-gd-t span{color:#C3CAD7}
 .hh-den,.hh-dkden,.hh-otdw,.hh-word .pos .pr{display:none}
 #hutch-home.dkden .hh-area{grid-template-columns:repeat(3,minmax(0,1fr)) !important;
   grid-template-areas:"word posts otdw" "apps posts otdw" "den den photo" !important;
-  grid-template-rows:minmax(0,1fr) auto minmax(268px,.9fr) !important;column-gap:20px !important;row-gap:20px !important;align-content:stretch !important;
+  grid-template-rows:minmax(0,1fr) auto minmax(248px,.9fr) !important;column-gap:20px !important;row-gap:20px !important;align-content:stretch !important;
   padding-bottom:9px !important}
 /* 20px from the cards to the dock too (the dock sits 11px into its bar) */
 #hutch-home.dkden .hh-hello,#hutch-home.dkden .hh-quad,#hutch-home.dkden .hh-arch,#hutch-home.dkden .hh-cats,

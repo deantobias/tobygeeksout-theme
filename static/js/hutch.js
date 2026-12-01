@@ -1267,6 +1267,9 @@
          photo much taller (or wider) than its box shows whole instead, on
          a soft blurred copy of itself (Nov 3, Toby) */
       ? '<a class="hh-wg hh-photo" href="/photo/#post=' + encodeURIComponent(p.u || '') + '" aria-label="Photos: ' + esc(p.t || 'latest photo') + '"><img class="bg" src="' + esc(hsz(p.src, 400)) + '" alt="" aria-hidden="true" decoding="async"><img class="main" src="' + esc(hsz(p.src, 1200)) + '" alt="" decoding="async">' + (p.n > 1 ? '<span class="n">+' + (p.n - 1) + '</span>' : '') +
+        /* Dec 1 (Toby): "Photos ›" in the top corner on the laptop, like
+           Den ›, Word Nerd › and Memories › on the other cards */
+        '<span class="pgo" aria-hidden="true">Photos ›</span>' +
         '<div class="cap"><small>' + esc(p.d) + '</small><b>' + esc(p.t || 'Latest photo') + '</b></div></a>'
       : '<a class="hh-wg hh-photo" href="/photo/"><span class="ph"></span><div class="cap"><small>Photos</small><b>Open Photos</b></div></a>';
     var word = w.w
@@ -1471,6 +1474,7 @@
   function brandFit() {
     var b = homeEl && homeEl.querySelector('.hh-brand'); if (!b) return;
     b.classList.remove('sm', 'low', 'xs', 'off');
+    wPlace();
     if (getComputedStyle(b).display === 'none') return;
     var hit = function () {
       var r = b.getBoundingClientRect();
@@ -1479,6 +1483,12 @@
         return !(r.right + 12 < q.left || r.left - 12 > q.right || r.bottom + 12 < q.top || r.top - 12 > q.bottom);
       });
     };
+    /* Dec 1 (Toby): on the laptop "New here?" sits before the face and
+       the logo moves over for it; where that would run into the dock, the
+       button goes down to its "?" icon first, before the logo shrinks */
+    var nb = wChip && wChip.classList.contains('bot');
+    var wSet = function () { homeEl.style.setProperty('--wnw', wChip.getBoundingClientRect().width + 'px'); };
+    if (nb) { wSet(); if (hit()) { wChip.classList.add('ic'); wSet(); } }
     if (hit()) b.classList.add('sm');
     /* laptops: no free sky above the mountains, so it rests on the
        mountains beside the dock instead */
@@ -1500,6 +1510,26 @@
        and face vanished when the photo strip came in) */
     if (hit()) b.classList.add('xs');
     if (hit()) b.classList.add('off');
+    /* the button lines up with the middle of the face */
+    if (nb) {
+      var fc = b.querySelector('.face'), fr = (fc && !b.classList.contains('off') ? fc : b).getBoundingClientRect(), hr = homeEl.getBoundingClientRect();
+      wChip.style.top = Math.round((fr.top + fr.bottom) / 2 - hr.top - wChip.getBoundingClientRect().height / 2) + 'px';
+    }
+  }
+  /* "New here?" lives by the greeting, or on the laptop at the bottom
+     left before the face and logo (Dec 1, Toby) */
+  function wPlace() {
+    if (!wChip || !homeEl) return;
+    var bot = homeEl.classList.contains('dkden') && !!homeEl.querySelector('.hh-brand');
+    wChip.classList.remove('ic'); wChip.style.top = '';
+    if (bot) {
+      if (wChip.parentNode !== homeEl) homeEl.appendChild(wChip);
+      wChip.classList.add('bot'); homeEl.classList.add('wnew');
+    } else {
+      var sg = homeEl.querySelector('.hh-status .hh-sg');
+      if (sg && wChip.parentNode !== sg) sg.appendChild(wChip);
+      wChip.classList.remove('bot'); homeEl.classList.remove('wnew'); homeEl.style.removeProperty('--wnw');
+    }
   }
   /* Currently on every screen (Nov 9, Toby picked D in mockup v108, then
      "all screens, centered"): each item is centered in its space (.ctr when
@@ -1993,22 +2023,44 @@
   function welcomeChip() {
     if (wChip || !homeEl || ls('hutch-welcome') === 'off') return;
     var sg = homeEl.querySelector('.hh-status .hh-sg'); if (!sg) return;
-    wChip = el('<span class="hh-new"><button type="button" class="hh-new-go">' + ic('help', 2.2) + 'New here?</button>' +
+    wChip = el('<span class="hh-new"><button type="button" class="hh-new-go" aria-label="New here?" title="New here?">' + ic('help', 2.2) + '<span class="t">New here?</span></button>' +
       '<button type="button" class="hh-new-x" aria-label="Don’t show New here again" title="Don’t show again">' + ic('close', 2.4) + '</button></span>');
     sg.appendChild(wChip);
     wChip.querySelector('.hh-new-go').addEventListener('click', function () { welcomeOpen(this); });
-    wChip.querySelector('.hh-new-x').addEventListener('click', function () { ls('hutch-welcome', 'off'); wChip.remove(); wChip = null; });
+    wChip.querySelector('.hh-new-x').addEventListener('click', function () { ls('hutch-welcome', 'off'); wChip.remove(); wChip = null; homeEl.classList.remove('wnew'); homeEl.style.removeProperty('--wnw'); brandFit(); });
+    if (homeEl.classList.contains('dkden')) brandFit();
   }
   function welcomeClose(go) {
     if (!wCard) return;
     var off = wCard.querySelector('#hh-wl-dont').checked;
     ls('hutch-welcome', off ? 'off' : 'seen');
-    wCard.classList.remove('on'); wScrim.classList.remove('on');
     var c = wCard, sc = wScrim; wCard = wScrim = null;
-    setTimeout(function () { c.remove(); sc.remove(); }, 260);
     document.removeEventListener('keydown', welcomeKey);
     if (off) { if (wChip) { wChip.remove(); wChip = null; } }
     else welcomeChip();
+    /* Dec 1 (Toby): closing the card, it shrinks into the "New here?"
+       button, which then glows, so people see where to find it again.
+       Not when it's put away for good, when a link in it was used, or
+       when the device asks for less motion (it just fades, as before) */
+    var gb = !off && !go && wChip && wChip.querySelector('.hh-new-go'), tr = gb && gb.getBoundingClientRect();
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    sc.classList.remove('on');
+    if (gb && tr.width && c.animate && !still) {
+      var cr = c.getBoundingClientRect();
+      var dx = (tr.left + tr.width / 2) - (cr.left + cr.width / 2), dy = (tr.top + tr.height / 2) - (cr.top + cr.height / 2);
+      var sk = Math.max(tr.width / cr.width, 0.04);
+      c.style.transformOrigin = '50% 50%'; c.style.pointerEvents = 'none';
+      var an = c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sk + ')', opacity: 0.25 }],
+        { duration: 560, easing: 'cubic-bezier(.55,0,.75,.2)', fill: 'forwards' });
+      var ch = wChip, done = function () {
+        c.remove(); sc.remove();
+        if (ch) { ch.classList.remove('hi'); void ch.offsetWidth; ch.classList.add('hi'); setTimeout(function () { ch.classList.remove('hi'); }, 1900); }
+      };
+      an.onfinish = done; setTimeout(function () { if (c.parentNode) done(); }, 900);
+    } else {
+      c.classList.remove('on');
+      setTimeout(function () { c.remove(); sc.remove(); }, 260);
+    }
     if (go) return;
     var f = wBack && document.body.contains(wBack) ? wBack : wChip && wChip.querySelector('.hh-new-go');
     if (f) f.focus();

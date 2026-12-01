@@ -2586,3 +2586,30 @@ html.hutch-dkden #hutch-drawer:not(.q) [data-dd],html.hutch-dkden #hutch-drawer:
    its sides, and Word Nerd and the posts get the room */
 #hutch-home.dkden .hh-area{padding-left:max(40px,4vw) !important;padding-right:max(40px,4vw) !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.7fr) !important}
 @media (min-height:900px){#hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(248px,330px) !important}}
+/* Dec 1 (Toby): the photo card's "Photos ›" label, on the laptop only.
+   The whole card already opens Photos at this photo. Dark see-through
+   pill: white on it stays above 7:1 even over a white photo; a "+N"
+   count for a post with more photos moves to the other corner */
+.hh-photo .pgo{display:none}
+#hutch-home.dkden .hh-photo .pgo{display:block;position:absolute;top:12px;right:12px;font:700 12px/1 var(--h-ui);letter-spacing:.06em;text-transform:uppercase;
+  color:#fff;background:rgba(15,23,38,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:999px;padding:7px 11px 7px 12px}
+#hutch-home.dkden .hh-photo .n{right:auto;left:12px;top:12px;font-size:12px;background:rgba(15,23,38,.72)}
+/* Dec 1 (Toby): on the laptop "New here?" sits at the bottom left, before
+   the face and logo, and the logo moves over for it (hutch.js wPlace,
+   brandFit). Short of room, it goes down to its "?" icon (.ic) */
+#hutch-home .hh-new.bot{position:absolute;z-index:2;left:clamp(24px,4vw,72px);top:auto;margin:0;height:38px;padding:0 5px 0 0;gap:4px;
+  background:rgba(255,255,255,.92);box-shadow:0 4px 14px -4px rgba(15,23,38,.35)}
+#hutch-home .hh-new.bot .hh-new-go{height:38px;padding:0 6px 0 12px;gap:7px;font:600 14px var(--h-ui)}
+html.hutch #hutch-home .hh-new.bot .hh-new-go .hx-ic{width:19px;height:19px}
+#hutch-home .hh-new.bot .hh-new-x{width:26px;height:26px}
+#hutch-home .hh-new.bot.ic{padding:0;gap:0}
+#hutch-home .hh-new.bot.ic .t,#hutch-home .hh-new.bot.ic .hh-new-x{display:none}
+#hutch-home .hh-new.bot.ic .hh-new-go{width:42px;height:42px;padding:0;justify-content:center}
+#hutch-home .hh-new.bot.ic .hh-new-go .hx-ic{width:22px;height:22px}
+#hutch-home.wnew .hh-brand{left:calc(clamp(24px,4vw,72px) + var(--wnw,0px) + 14px)}
+/* Dec 1 (Toby): when the welcome card closes it shrinks into "New here?"
+   (hutch.js welcomeClose), and the button glows twice to show where it is */
+@keyframes hh-new-hi{0%{box-shadow:0 0 0 0 rgba(196,98,45,.55),0 2px 8px -3px rgba(15,23,38,.3)}
+  70%{box-shadow:0 0 0 12px rgba(196,98,45,0),0 2px 8px -3px rgba(15,23,38,.3)}100%{box-shadow:0 0 0 0 rgba(196,98,45,0),0 2px 8px -3px rgba(15,23,38,.3)}}
+.hh-new.hi{animation:hh-new-hi .9s ease-out 2}
+@media (prefers-reduced-motion:reduce){.hh-new.hi{animation:none;outline:3px solid #C4622D;outline-offset:2px}}

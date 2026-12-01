@@ -2055,8 +2055,11 @@
       /* Dec 1 (Toby: "it did not zoom in to the icon"): an even move the
          whole way, so the eye can follow it to the button, and the card
          stays solid until it's nearly there */
-      var to = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sk + ')';
-      var an = c.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.8 }, { transform: to, opacity: 0.35 }],
+      /* starting from where the card already sits: on wider screens it's
+         centered with its own translate(-50%,-50%), kept under the move */
+      var base = getComputedStyle(c).transform; if (!base || base === 'none') base = '';
+      var to = 'translate(' + dx + 'px,' + dy + 'px) ' + base + ' scale(' + sk + ')';
+      var an = c.animate([{ transform: base || 'none', opacity: 1 }, { opacity: 1, offset: 0.8 }, { transform: to, opacity: 0.35 }],
         { duration: 750, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' });
       var ch = wChip, done = function () {
         c.remove(); sc.remove();

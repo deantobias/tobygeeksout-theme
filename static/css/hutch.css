@@ -2634,3 +2634,15 @@ html.hutch #hutch-home .hh-new.bot .hh-new-go .hx-ic{width:19px;height:19px}
    closer, and the newest one's summary is one line on the laptop */
 #hutch-home.dkden .hh-posts .hh-row{padding-top:5px;padding-bottom:5px}
 #hutch-home.dkden .hh-posts .hh-row.feat .x{-webkit-line-clamp:1}
+/* Dec 1 (Toby: "the dock can be tighter"): with the dock's icons now as
+   small as the apps by Word Nerd, the dock bar and the search box are
+   shorter on the laptop, and the room goes to the cards */
+#hutch-home.dkden .hh-bottom{height:62px;border-radius:24px;padding:0 10px;gap:5px}
+#hutch-home.dkden .hh-dock{height:auto;padding:0 2px}
+#hutch-home.dkden .hh-bottom .hh-search{height:46px;font-size:15.5px}
+/* ...and the face and logo sit a little lower on the mountains on the
+   laptop when they'd touch the cards, instead of shrinking right down */
+#hutch-home.dkden .hh-brand.low{bottom:calc(10px + env(safe-area-inset-bottom))}
+/* the bunny moves a little further right on the laptop, past the photo
+   card's edge, still on the ridge (the ridge there is at 51.2%) */
+#hutch-home.dkden .hh-bunny{left:calc(98.5% - 11px);bottom:51.2%}

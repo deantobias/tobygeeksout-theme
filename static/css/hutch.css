@@ -2649,3 +2649,9 @@ html.hutch #hutch-home .hh-new.bot .hh-new-go .hx-ic{width:19px;height:19px}
 /* the welcome card on its way into "New here?" (hutch.js welcomeClose) */
 .hh-wl.fly{will-change:transform,opacity;overflow:hidden;box-shadow:0 10px 28px -10px rgba(15,23,38,.45)}
 .hh-wl.fly > *{opacity:0;transition:opacity .14s}
+/* Dec 1 (Toby): no frosted-glass blur behind the cards, the dock and the
+   status bar on the laptop. The cards are 90% white, so it barely showed,
+   but it's the slowest thing for a computer to draw: on Toby's Lenovo
+   (no graphics driver) the home screen went from about 7 frames a second
+   to about 40 without it, and older or weaker computers gain the same way */
+html.hutch-dkden #hutch-home,html.hutch-dkden #hutch-home *{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}

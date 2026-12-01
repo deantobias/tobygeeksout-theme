@@ -1768,7 +1768,8 @@
     }
     /* the dock's icons match the home screen's apps on laptops, even when
        the cards were shrunk to fit (Nov 6, Toby: the dock looked bigger) */
-    var appT = homeEl.querySelector('.hh-dkapps .hh-tile');
+    /* Dec 1 (Toby): on the laptop layout, the apps by Word Nerd */
+    var appT = homeEl.querySelector(homeEl.classList.contains('dkden') ? '.hh-dkden .hh-tile' : '.hh-dkapps .hh-tile');
     if (appT && appT.offsetParent) homeEl.style.setProperty('--dockt', appT.getBoundingClientRect().width.toFixed(1) + 'px');
     else homeEl.style.removeProperty('--dockt');
     /* Top categories: as many chips as fit its card (Nov 3) */
@@ -1808,9 +1809,10 @@
       var h0 = pc.getBoundingClientRect().height, padB = parseFloat(getComputedStyle(pc).paddingBottom) || 0;
       /* laptop layout (Dec 1, Toby): a post that's a few pixels short may
          still come in, the Den row below giving up those pixels (up to
-         16, and never under its 248px) */
+         28, Dec 1 so four posts fit at 100% on Toby's Lenovo; never under
+         its 248px) */
       var dn = homeEl.classList.contains('dkden') && homeEl.querySelector('.hh-den');
-      var slack = dn ? Math.min(16, Math.max(0, dn.getBoundingClientRect().height - 250)) : 0;
+      var slack = dn ? Math.min(28, Math.max(0, dn.getBoundingClientRect().height - 250)) : 0;
       for (var xi = 0; xi < xr.length; xi++) {
         xr[xi].classList.add('on');
         var pr = pc.getBoundingClientRect();

@@ -90,7 +90,12 @@
     {{- $t := trim (. | plainify | htmlUnescape) " \n\t" -}}
     {{- if and (not $ex) (not (findRE `\bdefine-[\w-]+-text\b` $open)) -}}{{- $ex = $t -}}{{- end -}}
   {{- end -}}
-  {{- $word = dict "w" $w "pos" $pos "def" $def "n" (len $senses) "ms" (first 4 $senses) "ex" $ex "u" .RelPermalink "d" (.Date.Format "Jan 2") -}}
+  {{/* pr (Dec 1, Toby, mockup v330): the pronunciation, shown beside the part of speech on laptops */}}
+  {{- $pr := "" -}}
+  {{- with findRE `(?s)<span\b[^>]*\bclass=["'][^"']*\bdefine-pron\b[^"']*["'][^>]*>.*?</span>` $c 1 -}}
+    {{- $pr = trim (index . 0 | plainify | htmlUnescape) " \n\t ·•|/" -}}
+  {{- end -}}
+  {{- $word = dict "pr" $pr "w" $w "pos" $pos "def" $def "n" (len $senses) "ms" (first 4 $senses) "ex" $ex "u" .RelPermalink "d" (.Date.Format "Jan 2") -}}
 {{- end -}}{{- end -}}
 
 {{- $photo := dict -}}
@@ -512,7 +517,11 @@
          rated on Trakt (= finished) and show the next one (Nov 3) */}}
     {{/* rev: titles with a review post, kept out of Trakt's list like the Watching page does */}}
     {{- $nw := partial "now-watching.html" (dict "days" 90) -}}
-    {{- $now = dict "w" $w "ws" $ws "r" $r "rev" $nw.reviewed -}}
+    {{/* h (Dec 1, Toby, mockup v330): his three latest ratings for the
+         laptop's Den widget, newest first, from the Den's own History */}}
+    {{- $h := slice -}}
+    {{- range first 3 .history -}}{{- $h = $h | append (dict "t" .t "n" (lower (replaceRE `[^\pL\pN]+` "" .t)) "kind" .kind "cover" .cover "r" .r "u" .url "season" .season) -}}{{- end -}}
+    {{- $now = dict "w" $w "ws" $ws "r" $r "rev" $nw.reviewed "h" $h -}}
   {{- end -}}
 {{- end -}}
 

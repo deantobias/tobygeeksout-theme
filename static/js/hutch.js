@@ -183,6 +183,10 @@
     den: '<path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" fill="currentColor"/>',
     surprise: '<path d="M3.5 7h3c1.5 0 2.5.8 3.3 2l4.4 6c.8 1.2 1.8 2 3.3 2h3"/><path d="M3.5 17h3c1.5 0 2.5-.8 3.3-2l.8-1.1"/><path d="M13.4 10.1l.8-1.1c.8-1.2 1.8-2 3.3-2h3"/><path d="M18 4.5 20.5 7 18 9.5"/><path d="M18 14.5l2.5 2.5-2.5 2.5"/>',
     uses: '<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 19h19"/>',
+    /* Dec 1 (Toby, v332): Under the Hood (/colophon/), a car with its hood up,
+       and My Chipotle Order, a burrito bowl */
+    colophon: '<path d="M4 17.5v-3l2-4.5h12l2 4.5v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M7 10l2.5-5h5L17 10"/><path d="M7.5 15h1 M15.5 15h1"/>',
+    chipotle: '<path d="M3.5 11.5h17a8.5 7 0 0 1-17 0z"/><path d="M6.5 11.5c.5-2.5 2.5-4 4.5-3.5 1-2 4-2 5 0 1.5-.5 3 1 3.5 3.5"/>',
     /* Nov 27 (Toby): Directory, a signpost ("Find Your Way Around") */
     directory: '<path d="M12 3v18"/><path d="M5 5.5h11l2.5 2.5L16 10.5H5z"/><path d="M19 13H8l-2.5 2.5L8 18h11z"/>',
     follow: '<path d="M4.5 4.5a15 15 0 0 1 15 15"/><path d="M4.5 10.8a8.7 8.7 0 0 1 8.7 8.7"/><circle cx="5.3" cy="18.7" r="1.6"/>',
@@ -262,6 +266,16 @@
     mb: '<defs><linearGradient id="%ID%m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C649"/><stop offset="1" stop-color="#F09434"/></linearGradient></defs>' +
       '<g transform="translate(7 7.5) scale(1.42)"><circle cx="12" cy="10.6" r="4.6" fill="#FFFAB0"/><path d="M12 0C5.4 0 0 4.9 0 10.95 0 17 5.4 21.9 12 21.9c1.4 0 2.85-.25 4.2-.7.15-.05.35 0 .45.1 1 1.35 2.55 2.3 4.25 2.7l.25-.1v-.3a4.65 4.65 0 01.2-5.9C22.9 15.85 24 13.5 24 10.95 24 4.9 18.55 0 12 0zm-.05 5.2c.15 0 .3.1.35.25L13.55 9l3.85.1c.15 0 .3.1.35.2.05.15 0 .3-.15.4L14.55 12l1.1 3.6c.05.15 0 .3-.15.4h-.4l-3.15-2.15L8.8 16h-.4c-.15-.1-.2-.25-.15-.4l1.1-3.6L6.3 9.7c-.15-.1-.2-.25-.15-.4.05-.1.2-.2.35-.2l3.85-.1 1.25-3.55c.05-.15.2-.25.35-.25z" fill="url(#%ID%m)"/></g>',
     tinkering: '<g transform="translate(5 5) scale(1.58)"><path d="' + svgPath(IC.tinkering) + '" fill="#5B6B7A"/></g><circle cx="12" cy="36" r="2" fill="#F2B544"/>',
+    /* Dec 1 (Toby, v332): a navy car with its terracotta hood up, headlights on */
+    colophon: '<path d="M14 23l4.5-11h11L34 23z" fill="#C4622D"/><path d="M17.5 14.5h13" stroke="#E8A07A" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<path d="M8 33.5V29l3.2-6.2a3 3 0 0 1 2.7-1.8h20.2a3 3 0 0 1 2.7 1.8L40 29v4.5a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z" fill="#1E2D4A"/>' +
+      '<circle cx="14" cy="29.5" r="2.6" fill="#F2B544"/><circle cx="34" cy="29.5" r="2.6" fill="#F2B544"/><path d="M20 30h8" stroke="#5B7A8C" stroke-width="2" stroke-linecap="round"/>' +
+      '<rect x="10.5" y="35" width="5" height="4.5" rx="1.2" fill="#1E2D4A"/><rect x="32.5" y="35" width="5" height="4.5" rx="1.2" fill="#1E2D4A"/>',
+    /* a burrito bowl: rice, beans, salsa, corn, guacamole */
+    chipotle: '<path d="M7 23h34a17 13.5 0 0 1-34 0z" fill="#8C6A4F"/><path d="M7 23h34" stroke="#6E5240" stroke-width="1.6"/>' +
+      '<path d="M11 23c.8-5 4.8-8 8.5-7 2-4.2 8.2-4.2 10 0 3.5-1 7 2 7.5 7z" fill="#F4E3BD"/>' +
+      '<circle cx="16.5" cy="20" r="2.7" fill="#7A8F6A"/><circle cx="23.5" cy="17.6" r="2.4" fill="#C4622D"/><circle cx="30.5" cy="19.8" r="2.6" fill="#E3B341"/>' +
+      '<circle cx="20.5" cy="21.6" r="1.6" fill="#3E2A1E"/><circle cx="27" cy="21.8" r="1.7" fill="#7A8F6A"/><circle cx="34" cy="21.6" r="1.4" fill="#C4622D"/>',
     settings: '<g transform="translate(5 5) scale(1.58)"><path d="' + svgPath(IC.settings) + '" fill="#6B7280"/><circle cx="12" cy="12" r="3.3" fill="#FFFDF8"/></g>',
     /* Nov 16 (Toby, v159): The Queue, three posters stacked up with a
        gold bookmark on the front one, saved to watch later */
@@ -342,6 +356,9 @@
     longroad: ['Long Road', '#B5663A', '/the-long-road-here/', 'The Long Road Here'],
     knowember: ['Knowember', '#C8402F', '/knowember/'],
     tinkering: ['Tinkering Log', '#5B6B7A', '/changelog/'],
+    /* Dec 1 (Toby, v332): two of his slash pages join All apps */
+    colophon: ['Under the Hood', '#1E2D4A', '/colophon/'],
+    chipotle: ['Chipotle', '#8C6A4F', '/chipotle/', 'My Chipotle Order'],
     settings: ['Settings', '#6B7280', null]
   };
   var NAVDOCK = null;
@@ -440,7 +457,11 @@
   /* Nov 27 (Toby): Directory takes Uses' spot everywhere. Uses is one of
      his slash pages, so it lives in the Directory now; it stays an app for
      its own page (title and icon in the bar) and can still be searched. */
-  var NOHOME = { tinkering: 1, reading: 1, longroad: 1, blaugust: 1, uses: 1 };
+  var NOHOME = { tinkering: 1, reading: 1, longroad: 1, blaugust: 1, uses: 1, colophon: 1, chipotle: 1 };
+  /* Dec 1 (Toby, v332): these stay off the home screen but fill out All
+     apps, so readers find his pages without opening the Directory (more
+     slash pages will join later) */
+  var DRAWX = { uses: 1, longroad: 1, tinkering: 1, colophon: 1, chipotle: 1 };
   if (!KNOW) NOHOME.knowember = 1;
   /* laptops (Nov 25): Memories in Knowember's place from December 1.
      Nov 27 (Toby): from today, since Knowember moved into About. */
@@ -449,6 +470,13 @@
   var DKAPPS = DK_ORDER.concat(Object.keys(APPS).filter(function (k) { return DK_ORDER.indexOf(k) < 0; }))
     .filter(function (k, i, all) { return APPS[k] && !NOHOME[k] && !NODK[k] && k !== 'blog' && DOCK.indexOf(k) < 0 && k !== DOCK6 && all.indexOf(k) === i; }).slice(0, 18);
   var DKMQ = window.matchMedia ? matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape)') : { matches: false };
+  /* Dec 1 (Toby, mockups v327-v332): laptops (a mouse or trackpad on a
+     wide window) get their own home screen: Word Nerd with five apps and
+     All apps on the left, Recent Geekouts, a big On This Day, then one Den
+     widget (watching, reading, latest ratings) and a photo. From the
+     archive, Top categories and the photo strip leave the laptop. */
+  var LAPMQ = window.matchMedia ? matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape) and (hover: hover) and (pointer: fine)') : { matches: false };
+  var DKDEN = ['den', 'surprise', 'settings', 'follow', KNOW ? 'knowember' : 'memories'].filter(function (k) { return APPS[k] && offDock(k) && k !== DOCK6; });
   /* Nov 27 (Toby): on laptops and big screens (Windows and Mac) Word Nerd
      lists two meanings at most, "+N more" for the rest, so its row stays
      short and Currently and Top categories don't sit around empty space.
@@ -647,10 +675,10 @@
         /* taller phones show the tablets' five by On This Day (Nov 25, mockup v220) */
         onPt = DOCK.concat(TQUAD);
       /* on desktop, the apps already by the date don't repeat here */
-      var keys = Object.keys(APPS).filter(function (k) { return !NOHOME[k]; }).sort(function (a, b) { return APPS[a][0].localeCompare(APPS[b][0]); });
+      var keys = Object.keys(APPS).filter(function (k) { return !NOHOME[k] || DRAWX[k]; }).sort(function (a, b) { return APPS[a][0].localeCompare(APPS[b][0]); });
       drawer = sheet('hutch-drawer',
         '<label class="hx-field"><span class="hs-ic">' + ic('search') + '</span><input type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off"></label>' +
-        '<div class="hx-lab">All apps</div><div class="hx-scroll"><div class="hx-dgrid">' + keys.map(function (k) { return '<div data-k="' + k + '" data-n="' + APPS[k][0].toLowerCase() + '"' + (onPh.indexOf(k) > -1 ? ' data-ph' : '') + (onTb.indexOf(k) > -1 ? ' data-tb' : '') + (onPt.indexOf(k) > -1 ? ' data-pt' : '') + (DKAPPS.indexOf(k) > -1 ? ' data-dk' : '') + (DK10.indexOf(k) > -1 ? ' data-k10' : '') + (TQUAD.indexOf(k) > -1 ? ' data-k5' : '') + '>' + appIcon(k) + '</div>'; }).join('') + '</div></div>');
+        '<div class="hx-lab">All apps</div><div class="hx-scroll"><div class="hx-dgrid">' + keys.map(function (k) { return '<div data-k="' + k + '" data-n="' + APPS[k][0].toLowerCase() + '"' + (onPh.indexOf(k) > -1 ? ' data-ph' : '') + (onTb.indexOf(k) > -1 ? ' data-tb' : '') + (onPt.indexOf(k) > -1 ? ' data-pt' : '') + (DKAPPS.indexOf(k) > -1 ? ' data-dk' : '') + (DK10.indexOf(k) > -1 ? ' data-k10' : '') + (TQUAD.indexOf(k) > -1 ? ' data-k5' : '') + (DOCK.indexOf(k) > -1 || k === DOCK6 ? ' data-dd' : '') + '>' + appIcon(k) + '</div>'; }).join('') + '</div></div>');
       var inp = drawer.querySelector('input');
       inp.addEventListener('input', function () {
         var q = inp.value.trim().toLowerCase();
@@ -1071,7 +1099,7 @@
         var sh = h.show, e = h.episode; if (!sh || !sh.ids || !e || seen[sh.ids.trakt]) return;
         seen[sh.ids.trakt] = 1;
         if (REV.indexOf(tnorm(sh.title)) > -1) return; /* reviewed = finished */
-        list.push({ title: sh.title, tmdb: sh.ids.tmdb || 0, season: e.season > 0 ? e.season : 1, ep: e.number || 0, epn: e.title || '', last: Date.parse(h.watched_at) || 0 });
+        list.push({ title: sh.title, tmdb: sh.ids.tmdb || 0, slug: sh.ids.slug || '', season: e.season > 0 ? e.season : 1, ep: e.number || 0, epn: e.title || '', last: Date.parse(h.watched_at) || 0 });
       });
       try { localStorage.setItem(TRAKT_KEY, JSON.stringify({ t: Date.now(), rated: rated, list: list.slice(0, 12) })); } catch (e) {}
       done();
@@ -1081,6 +1109,87 @@
         if (d && d.poster) { ls('tgo_poster_v1_' + w.tmdb, JSON.stringify({ t: Date.now(), u: d.poster })); done(); }
       }).catch(function () {});
     }).catch(function () {});
+  }
+  /* ---------- Laptop Den widget (Dec 1, Toby, mockups v328-v332) ----------
+     One card, three shelves of covers: the last three shows he watched
+     (Trakt and his Now Watching posts, newest first), the book he's
+     reading, and his three latest ratings. Every cover opens its own
+     screen in the Den. */
+  function nowWatchList(c, N, k) {
+    var done = function (n, season, at) { return c && (c.rated[n] || []).some(function (q) { return (q.s === 0 || q.s >= (season || 0)) && q.at >= at; }); };
+    var by = {};
+    (N.ws && N.ws.length ? N.ws : (N.w ? [N.w] : [])).forEach(function (x) {
+      if (!x || !x.t) return;
+      var n = x.n || tnorm(x.t), at = +x.at || Date.parse(x.date) || 0;
+      if (done(n, x.season, at) || (by[n] && by[n].at >= at)) return;
+      by[n] = { at: at, x: x };
+    });
+    ((c && c.list) || []).forEach(function (t) {
+      var n = tnorm(t.title), p = by[n];
+      if (done(n, t.season, t.last) || (p && p.at >= t.last)) return;
+      var pc = ls('tgo_poster_v1_' + t.tmdb), d = new Date(t.last);
+      by[n] = { at: t.last, x: { t: t.title, n: n, kind: 'TV', season: Math.max(t.season || 0, (p && p.x.season) || 0), ep: t.ep, epn: t.epn, tmdb: t.tmdb, slug: t.slug,
+        cover: (p && p.x.cover) || (pc && (JSON.parse(pc) || {}).u) || '', d: MN3[d.getMonth()] + ' ' + d.getDate() } };
+    });
+    return Object.keys(by).map(function (n) { return by[n]; }).sort(function (a, b) { return b.at - a.at; }).slice(0, k).map(function (o) { return o.x; });
+  }
+  /* episodes in the season so far, for the progress bar (saved a day) */
+  function seasonEps(x) {
+    if (!x.slug || !x.season) return 0;
+    var c = null; try { c = JSON.parse(ls('tgo_home_eps_v1_' + x.slug) || 'null'); } catch (e) {}
+    if (c && Date.now() - c.t < 864e5) return c.s[x.season] || 0;
+    if (!seasonEps.asked[x.slug]) {
+      seasonEps.asked[x.slug] = 1;
+      fetch('https://api.trakt.tv/shows/' + encodeURIComponent(x.slug) + '/seasons?extended=full', { headers: { 'trakt-api-version': '2', 'trakt-api-key': TRAKT_ID } })
+        .then(function (q) { if (!q.ok) throw 0; return q.json(); }).then(function (list) {
+          var s = {}; (list || []).forEach(function (z) { s[z.number] = z.aired_episodes || z.episode_count || 0; });
+          ls('tgo_home_eps_v1_' + x.slug, JSON.stringify({ t: Date.now(), s: s }));
+          denSwap();
+        }).catch(function () {});
+    }
+    return 0;
+  }
+  seasonEps.asked = {};
+  function denPoster(x) {
+    if (x.cover || !x.tmdb || denPoster.asked[x.tmdb]) return;
+    denPoster.asked[x.tmdb] = 1;
+    fetch('https://perch-app.pages.dev/poster?tmdb=' + x.tmdb).then(function (q) { return q.json(); }).then(function (d) {
+      if (d && d.poster) { ls('tgo_poster_v1_' + x.tmdb, JSON.stringify({ t: Date.now(), u: d.poster })); denSwap(); }
+    }).catch(function () {});
+  }
+  denPoster.asked = {};
+  function tmdbSz(u) { return String(u || '').replace(/(image\.tmdb\.org\/t\/p\/)w\d+\//, '$1w342/'); }
+  function denStars(r) {
+    var row = function (fill) { var o = ''; for (var i = 0; i < 5; i++) o += '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>'; return '<span class="' + fill + '">' + o + '</span>'; };
+    return '<span class="hh-dst" role="img" aria-label="' + r + ' out of 5 stars">' + row('o') + '<span class="f" style="width:' + Math.max(0, Math.min(100, r / 5 * 100)) + '%">' + row('i') + '</span></span>';
+  }
+  function denCard() {
+    var N = (HOME && HOME.now) || {}, den = APPS.den[2] || '/watching/';
+    var ws = nowWatchList(traktRated(), N, 3), r = N.r && N.r.t ? N.r : null, hs = (N.h || []).filter(function (x) { return x && x.t; }).slice(0, 3);
+    if (!ws.length && !r && !hs.length) return '';
+    var cv = function (u) { return u ? '<img src="' + esc(tmdbSz(u)) + '" alt="" loading="lazy" decoding="async">' : '<span class="cv"></span>'; };
+    /* every cover has the same four rows (cover, name, a line, a bar or
+       an empty bar spot), so all the covers line up at one size */
+    var bar = function (f) { return f > 0 ? '<span class="bar"><i style="width:' + Math.max(4, Math.min(100, Math.round(f * 100))) + '%"></i></span>' : '<span class="bar no"></span>'; };
+    var sec = function (cls, label, items) { return '<div class="hh-dsec ' + cls + '"><small>' + label + '</small><div class="hh-dshelf">' + items + '</div></div>'; };
+    var out = '';
+    if (ws.length) out += sec('w', 'Watching', ws.map(function (x) {
+      denPoster(x);
+      var eps = x.eps || seasonEps(x), sub = x.kind === 'TV' ? (x.season ? 'S' + x.season + (x.ep ? ' · E' + x.ep : '') : 'TV') : (x.y || 'Movie');
+      return '<a class="hh-dp" href="' + esc(den + '#open=w-' + encodeURIComponent(x.n || tnorm(x.t))) + '" aria-label="' + esc(x.t + ', ' + sub) + '">' + cv(x.cover) + '<b>' + esc(x.t) + '</b><span>' + esc(sub) + '</span>' + bar(x.ep && eps ? x.ep / eps : 0) + '</a>';
+    }).join(''));
+    if (r) out += sec('r', 'Reading', '<a class="hh-dp" href="' + esc(den + '#open=r-' + encodeURIComponent(r.n || tnorm(r.t))) + '" aria-label="' + esc(r.t) + '">' + cv(r.cover) +
+      '<b>' + esc(r.t.replace(/\s*\([^)]*\)\s*$/, '')) + '</b><span>' + (r.page ? 'Page ' + r.page + (r.total ? ' of ' + r.total : '') : esc(r.who ? 'by ' + r.who : '')) + '</span>' + bar(r.pct > 0 ? r.pct / 100 : 0) + '</a>');
+    if (hs.length) out += sec('h', 'Latest ratings', hs.map(function (x) {
+      return '<a class="hh-dp" href="' + esc(den + '#open=u-' + encodeURIComponent(x.u)) + '" aria-label="' + esc(x.t + ', ' + x.r + ' out of 5 stars') + '">' + cv(x.cover) + '<b>' + esc(x.t) + '</b>' + denStars(+x.r || 0) + bar(0) + '</a>';
+    }).join(''));
+    return '<section class="hh-wg hh-den" aria-label="Den"><div class="hh-wtag">Currently<a href="' + esc(den) + '">Den ›</a></div><div class="hh-dgrid">' + out + '</div></section>';
+  }
+  function denSwap() {
+    if (!homeEl) return;
+    var old = homeEl.querySelector('.hh-den'), html = denCard();
+    if (!old || old.outerHTML === html) return;
+    old.insertAdjacentHTML('beforebegin', html); old.remove();
   }
   function nowCard() {
     var out = '';
@@ -1116,6 +1225,15 @@
       '<div class="hh-alist">' + archRows(5) + '</div><div class="hh-afoot"><span>Older posts, picked at random</span>' +
       '<button type="button" class="hh-shuf" aria-label="Shuffle: more older posts">' + ic('surprise') + '<span>Shuffle</span></button></div></section>';
     out += nowCard();
+    /* laptops (Dec 1): the Den widget, the five apps with All apps, and a
+       big On This Day; CSS shows them only with #hutch-home.dkden */
+    out += denCard();
+    out += '<div class="hh-dkden">' + DKDEN.map(function (k) { return appIcon(k); }).join('') +
+      '<button type="button" class="hh-ic hh-allic" data-sheet="apps" aria-label="All apps"><span class="hh-tile hx-full"><svg class="hx-art" viewBox="0 0 48 48" aria-hidden="true">' +
+      [15, 24, 33].map(function (y) { return [15, 24, 33].map(function (x) { return '<circle cx="' + x + '" cy="' + y + '" r="3.4" fill="' + (x === 24 && y === 24 ? '#C4622D' : '#5B7A8C') + '"/>'; }).join(''); }).join('') +
+      '</svg></span><span>All apps</span></button></div>';
+    var big = otdCard();
+    if (big) out += '<section class="hh-wg hh-otdw" aria-label="On This Day">' + big.replace('/photos/400x/', '/photos/600x/') + '</section>';
     var cats = ((HOME && HOME.cats) || []).filter(function (c) { return !/^micro$/i.test(c.n); }).slice(0, 12);
     if (cats.length) out += '<section class="hh-wg hh-cats" aria-label="Top categories"><div class="hh-wtag">Top categories<a href="' + esc(APPS.archive[2]) + '">See all ›</a></div><div class="hh-chips">' +
       cats.map(function (c) { return '<a href="' + esc(c.u) + '">' + esc(c.n) + '<span>' + c.c + '</span></a>'; }).join('') + '</div></section>';
@@ -1155,7 +1273,7 @@
          room for more than one meaning, so they're listed, numbered, as
          many as fit (fit() below). The phone keeps one, with "+2 more". */
       ? '<a class="hh-wg hh-word' + (w.ms && w.ms.length > 1 ? ' multi' : '') + '" href="' + APPS.words[2] + '" aria-label="Word Nerd: ' + esc(w.w) + '"><div class="hh-wtag">Word Nerd Alert<span class="wsee" aria-hidden="true"><span class="wl">Word Nerd </span>›</span></div><div class="w">' + esc(w.w) + '</div>' +
-        '<div class="pos"><span class="pt">' + esc(w.pos || '') + '</span>' + (w.n > 1 ? '<span class="more">+' + (w.n - 1) + ' more</span>' : '') + '</div><div class="def">' + esc(w.def || '') + '</div>' +
+        '<div class="pos"><span class="pt">' + esc(w.pos || '') + '</span>' + (w.pr ? '<span class="pr">' + esc(w.pr) + '</span>' : '') + (w.n > 1 ? '<span class="more">+' + (w.n - 1) + ' more</span>' : '') + '</div><div class="def">' + esc(w.def || '') + '</div>' +
         (w.ms && w.ms.length > 1 ? '<ol class="defs">' + w.ms.map(function (m, i) { return '<li><b>' + (i + 1) + '</b>' + esc(m) + '</li>'; }).join('') + '</ol>' : '') +
         /* Nov 27 (Toby): no example quote on the card any more; the
            "Also inside" pills say there's an example in the post */
@@ -1218,6 +1336,7 @@
     /* a show finished since this page was built: swap Currently once his Trakt ratings come in;
        checked again every 10 minutes and whenever he comes back to the screen */
     if (window.matchMedia && (matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape)').matches || matchMedia('(min-width:520px) and (min-height:380px) and (max-width:1099px), (min-width:1100px) and (min-height:380px) and (max-width:1399px) and (pointer:coarse), (min-width:1100px) and (min-height:380px) and (max-height:699px) and (pointer:coarse), (min-width:1400px) and (orientation:portrait)').matches) && homeEl.querySelector('.hh-area .hh-cats')) traktFresh(function () {
+      denSwap();
       var old = homeEl.querySelector('.hh-now'), html = nowCard();
       if (old && old.outerHTML === html) return;
       if (old) old.remove();
@@ -1226,6 +1345,7 @@
       fit();
     });
     var nowSwap = function () {
+      denSwap();
       var old = homeEl.querySelector('.hh-now'), html = nowCard();
       if (old && old.outerHTML === html) return;
       if (old) old.remove();
@@ -1327,6 +1447,9 @@
     homeEl.classList.toggle('dk5', five);
     homeEl.classList.toggle('dk5s', fs);
     homeEl.classList.toggle('dk-full', DKFULL && (!five || DKAPPS.length <= DK10.length));
+    var lap = LAPMQ.matches && !!homeEl.querySelector('.hh-area .hh-dkden');
+    homeEl.classList.toggle('dkden', lap);
+    de.classList.toggle('hutch-dkden', lap);
     de.classList.toggle('hutch-dk5', five);
     de.classList.toggle('hutch-dk5s', fs);
   }
@@ -1825,7 +1948,8 @@
     directory: 'Every page in one place', follow: 'Ways to keep up with me', knowember: 'A November blogging challenge',
     memories: 'Old photos on their day', mb: 'My profile, to follow me there', now: 'What I’m up to these days',
     photos: 'My photos', pulse: 'My blog’s stats', settings: 'Sky, fonts and theme', surprise: 'A random post',
-    words: 'A word I’ve learned, most days'
+    words: 'A word I’ve learned, most days', uses: 'The gear and apps I use', longroad: 'How I got here',
+    tinkering: 'What changed on the site', colophon: 'How this site is built', chipotle: 'My go-to order'
   };
   var WSTART = ['blog', 'den', 'pulse', 'memories'];
   var guideEl = null;

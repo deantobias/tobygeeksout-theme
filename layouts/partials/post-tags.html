@@ -1,0 +1,30 @@
+{{- /* ------------------------------------------------------------------
+     layouts/partials/post-tags.html  (Dec 1, 2026, Toby)
+
+     Hashtags at the end of a single post. A "tag" is an ordinary
+     Micro.blog category whose name starts with tag- (tag-blogvent).
+     Here it shows as #blogvent, linking to that category's page
+     (/categories/tag-blogvent/, whose heading reads #blogvent).
+     Everywhere else categories are listed it is left out: the pill
+     above the title and Keep reading (cat-priority.html), untitled
+     posts' pill row and More like this (post/single.html), Archive,
+     home Browse by Category, Search, /feeds, The Pulse, Blaugust
+     stats, and Hutch's data (archive, calendar, home, small, page).
+     Search the theme for "tag-" to find every spot.
+
+     The # word keeps Toby's own spelling after "tag-".
+     Posts with no tag- categories print nothing.
+     Called from post/single.html after the check-in card.
+     Styled in custom.css section 141.
+     ------------------------------------------------------------------ */ -}}
+{{- $tags := slice -}}
+{{- range .Params.categories -}}
+  {{- if hasPrefix (lower .) "tag-" -}}{{- $tags = $tags | append . -}}{{- end -}}
+{{- end -}}
+{{- with $tags }}
+  <nav class="post-tags" aria-label="Tags">
+    {{- range . }}
+    <a class="post-tag p-category" href="{{ "/categories/" | absURL }}{{ . | urlize }}/">#{{ substr . 4 }}</a>
+    {{- end }}
+  </nav>
+{{- end -}}

@@ -20,6 +20,9 @@
      categories ("Blaugust 2026") roll over with no edit here.
      Micro and Bookshelf never count: Micro is a placement category,
      Bookshelf is retired (see project_category_model).
+     Tags (Dec 1, 2026): a category named tag-... is a hashtag, not a
+     category, so it never comes back from here (post-tags.html shows
+     it at the end of the post instead).
 
      Matching is case-insensitive. "Applachian Life" is the site's
      current spelling; both spellings are listed so a rename later
@@ -83,7 +86,7 @@
 {{- $rest := slice -}}
 {{- range $cats -}}
   {{- $lc := lower . -}}
-  {{- if and (not (in $used $lc)) (not (in $skip $lc)) -}}
+  {{- if and (not (in $used $lc)) (not (in $skip $lc)) (not (hasPrefix $lc "tag-")) -}}
     {{- $n := 0 -}}
     {{- with index site.Taxonomies.categories (urlize .) }}{{ $n = len . }}{{ end -}}
     {{- $rest = $rest | append (dict "name" . "n" $n) -}}

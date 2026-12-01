@@ -12,7 +12,7 @@
 {{ $allPosts := where site.Pages "Type" "post" }}
 {{ $topics := slice }}
 {{ range site.Taxonomies.categories.ByCount }}
-  {{ if and (lt (len $topics) 8) (ne (lower .Name) "micro") }}
+  {{ if and (lt (len $topics) 8) (ne (lower .Name) "micro") (not (hasPrefix (lower .Name) "tag-")) }}
     {{ $count := .Count }}
     {{ with site.GetPage (printf "/categories/%s" (urlize .Name)) }}
       {{ $topics = $topics | append (dict "title" .Title "url" .RelPermalink "count" $count) }}

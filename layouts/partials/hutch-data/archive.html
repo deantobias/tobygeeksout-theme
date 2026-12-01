@@ -10,7 +10,9 @@
               t "" = untitled micro, s = short summary (clean-summary cut)
      ============================================================ */}}
 {{- $posts := where .Site.Pages "Type" "post" -}}
-{{- $terms := ($.Site.GetPage "taxonomyTerm" "categories").Pages -}}
+{{- /* Dec 1, 2026: tag-... categories are hashtags, not folders */ -}}
+{{- $terms := slice -}}
+{{- range ($.Site.GetPage "taxonomyTerm" "categories").Pages -}}{{- if not (in .RelPermalink "/categories/tag-") -}}{{- $terms = $terms | append . -}}{{- end -}}{{- end -}}
 {{- $idx := dict -}}
 {{- $cats := slice -}}
 {{- range $i, $t := $terms -}}

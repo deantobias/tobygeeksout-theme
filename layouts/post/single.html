@@ -90,9 +90,9 @@
             <a href="{{ "/categories/" | absURL }}{{ $top | urlize }}" class="post-category">{{ $top }}</a>
           {{ end }}
         {{ else if .Params.categories }}
-          {{ range .Params.categories }}
+          {{ range .Params.categories }}{{ if not (hasPrefix (lower .) "tag-") }}{{/* tag- = hashtag, not a category (Dec 1, 2026, post-tags.html) */}}
             <a href="{{ "/categories/" | absURL }}{{ . | urlize }}" class="post-category">{{ . }}</a>
-          {{ end }}
+          {{ end }}{{ end }}
         {{ end }}
       </div>
       {{ if .Title }}
@@ -315,6 +315,11 @@
     {{ end }}
   {{ end }}{{ end }}
 
+  {{/* Hashtags (Dec 1, 2026, Toby): tag-... categories show here as
+       #links, at the very end of the post (after the check-in card,
+       before "This post"). Prints nothing when a post has no tags. */}}
+  {{ partial "post-tags.html" . }}
+
   {{/* This post (Sept 29, 2026) — Copy link + Reply by email moved out
        of Connect & Share to sit right under the post body: they're
        about THIS post, so they come first. Copy link uses
@@ -473,7 +478,7 @@
     {{/* Real topic categories of the current post (meta categories excluded) */}}
     {{ $currentCats := slice }}
     {{ range .Params.categories }}
-      {{ if and (ne . "Long Read") (ne . "Short Stack") (ne . "The Friday Haul") }}
+      {{ if and (ne . "Long Read") (ne . "Short Stack") (ne . "The Friday Haul") (not (hasPrefix (lower .) "tag-")) }}
         {{ $currentCats = $currentCats | append . }}
       {{ end }}
     {{ end }}
@@ -533,7 +538,7 @@
               {{ $tagCat := .cat }}
               {{ if eq $tagCat "" }}
                 {{ range $p.Params.categories }}
-                  {{ if and (eq $tagCat "") (ne . "Long Read") (ne . "Short Stack") (ne . "The Friday Haul") }}
+                  {{ if and (eq $tagCat "") (ne . "Long Read") (ne . "Short Stack") (ne . "The Friday Haul") (not (hasPrefix (lower .) "tag-")) }}
                     {{ $tagCat = . }}
                   {{ end }}
                 {{ end }}

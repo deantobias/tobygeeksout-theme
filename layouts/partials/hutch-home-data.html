@@ -158,9 +158,9 @@
 {{- end -}}
 
 {{- $cats := slice -}}
-{{- range $site.Taxonomies.categories.ByCount -}}
+{{- range $site.Taxonomies.categories.ByCount -}}{{- if not (hasPrefix (lower .Name) "tag-") -}}{{- /* tag- = hashtag, not a category (Dec 1, 2026, post-tags.html) */ -}}
   {{- $cats = $cats | append (dict "n" .Page.Title "c" .Count "u" .Page.RelPermalink) -}}
-{{- end -}}
+{{- end -}}{{- end -}}
 
 {{- $words := slice -}}
 {{- range .words -}}
@@ -338,8 +338,8 @@
       {{- with $names -}}{{- $x = printf "🍿 Watch Log · %s" (delimit . " · ") | truncate 220 | htmlUnescape -}}{{- end -}}
       {{- if $items -}}{{- $wl = dict "h" $wh "it" $items -}}{{- end -}}
     {{- end -}}
-    {{- $cat := "" -}}{{- with .Params.categories -}}{{- $cat = index . 0 -}}{{- end -}}
-    {{- $cs := slice -}}{{- range .Params.categories -}}{{- $cs = $cs | append . -}}{{- end -}}
+    {{- $cs := slice -}}{{- range .Params.categories -}}{{- if not (hasPrefix (lower .) "tag-") -}}{{- $cs = $cs | append . -}}{{- end -}}{{- end -}}
+    {{- $cat := "" -}}{{- with $cs -}}{{- $cat = index . 0 -}}{{- end -}}
     {{- $dn := index $denBy .RelPermalink -}}
     {{- $wn := index $wnBy .RelPermalink -}}
     {{- $k := cond $micro "m" "p" -}}

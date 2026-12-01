@@ -6,7 +6,10 @@
        side padding at the archive's 30px boxes. Latest date is left
        out on purpose: the newest post is the first row below. */}}
   {{ $allPosts := where .Site.Pages "Type" "post" }}
-  {{ $catList := ($.Site.GetPage "taxonomyTerm" "categories").Pages }}
+  {{/* Dec 1, 2026: tag-... categories are hashtags, so they stay out
+       of the count and the "Browse all" list (see post-tags.html). */}}
+  {{ $catList := slice }}
+  {{ range ($.Site.GetPage "taxonomyTerm" "categories").Pages }}{{ if not (in .RelPermalink "/categories/tag-") }}{{ $catList = $catList | append . }}{{ end }}{{ end }}
   <header class="cat-mast archive-mast archive-page-header">
     <h1 class="cat-title">Archive</h1>
     {{ if gt (len $allPosts) 0 }}
@@ -19,7 +22,7 @@
     {{ end }}
   </header>
   <div>
-  {{ $list := ($.Site.GetPage "taxonomyTerm" "categories").Pages }}
+  {{ $list := $catList }}
   {{ if gt (len $list) 0 }}
     {{/* Collapsed by default (Toby, July 11 2026): the post list is
          what greets readers; tap the summary to browse by topic.

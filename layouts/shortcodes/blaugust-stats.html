@@ -51,7 +51,7 @@
   {{- range .Params.categories -}}
     {{- $k := printf "%v" . -}}
     {{- $lk := lower $k -}}
-    {{- if and (ne $k $cat) (ne $lk "micro") (ne $lk "bookshelf") -}}
+    {{- if and (ne $k $cat) (ne $lk "micro") (ne $lk "bookshelf") (not (hasPrefix $lk "tag-")) -}}
       {{- $cats = merge $cats (dict $k (add (int (index $cats $k | default 0)) 1)) -}}
     {{- end -}}
   {{- end -}}

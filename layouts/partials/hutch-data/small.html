@@ -57,7 +57,7 @@
       {{- $name := . -}}
       {{- if in (slice "Movie Reviews" "TV Reviews") $name -}}{{- $name = "Reel and Remote" -}}{{- end -}}
       {{- $k := urlize $name -}}
-      {{- if and (lt (len $cats) 3) (not (in $seen $k)) (not (findRE `(?i)^(micro|spotlight|blaugust.*|100\s*days\s*to\s*offload|#?100daystooffload)$` $name 1)) -}}
+      {{- if and (lt (len $cats) 3) (not (in $seen $k)) (not (findRE `(?i)^(micro|spotlight|blaugust.*|100\s*days\s*to\s*offload|#?100daystooffload)$` $name 1)) (not (hasPrefix (lower $name) "tag-")) -}}
         {{- $seen = $seen | append $k -}}
         {{- $cp := $.Site.GetPage (printf "/categories/%s" $k) -}}
         {{- $u := printf "/categories/%s/" $k -}}{{- with $cp -}}{{- $u = .RelPermalink -}}{{- end -}}

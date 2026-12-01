@@ -223,7 +223,9 @@
 {{- end -}}
 {{- end -}}
 </div>
-{{- $all := site.Taxonomies.categories.Alphabetical -}}
+{{- /* Dec 1, 2026: tag-... categories are hashtags, left out here */ -}}
+{{- $all := slice -}}
+{{- range site.Taxonomies.categories.Alphabetical -}}{{- if not (hasPrefix (lower .Name) "tag-") -}}{{- $all = $all | append . -}}{{- end -}}{{- end -}}
 <details class="fd-all">
 <summary>See all {{ len $all }} categories</summary>
 <div class="fd-chips">

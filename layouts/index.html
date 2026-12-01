@@ -473,7 +473,7 @@
   {{ $catShown := 0 }}
   {{ $catItems := slice }}
   {{ range site.Taxonomies.categories.ByCount }}
-    {{ if and (lt $catShown 6) (not (in $catSkip (lower .Name))) }}
+    {{ if and (lt $catShown 6) (not (in $catSkip (lower .Name))) (not (hasPrefix (lower .Name) "tag-")) }}
       {{ $count := .Count }}
       {{ with site.GetPage (printf "/categories/%s" (urlize .Name)) }}
         {{ $catShown = add $catShown 1 }}

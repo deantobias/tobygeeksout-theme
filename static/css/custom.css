@@ -17243,3 +17243,52 @@ html.hutch .otp { right: 16px; bottom: calc(82px + env(safe-area-inset-bottom));
 .post-body figure .img-credit{margin:0.375rem 0 0}
 .post-body .img-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .post-body .img-credit--ai{font-weight:600}
+
+
+/* ============================================================
+   SECTION 141 - Hashtags at the end of single posts
+   (Dec 1, 2026, Toby)
+   ============================================================
+   partials/post-tags.html prints a post's tag-... categories as
+   #links (tag-blogvent -> #blogvent) after the check-in card and
+   right above the "This post" row. Same width and side margins as
+   .post-actions so the two line up at every size. Caption size
+   (0.875rem). Colour is --color-terra-text, the small-text
+   terracotta the sky engine keeps at 4.5:1 or better in every sky
+   (#A65326 by day: 5.1:1 on the cream page, 5.4:1 on white).
+   No underline at rest; it comes back on hover and keyboard focus.
+   ============================================================ */
+.post-tags {
+  max-width: 980px;
+  margin: var(--space-xl) auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.post-tags + .post-actions { margin-top: var(--space-md); }
+.post-tag {
+  color: var(--color-terra-text);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.post-tag:hover,
+.post-tag:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+@media (max-width: 1023px) {
+  .post-tags { margin-left: var(--space-xl); margin-right: var(--space-xl); }
+}
+@media (max-width: 599px) {
+  .post-tags { margin-left: var(--space-md); margin-right: var(--space-md); }
+}
+@media print {
+  .post-tags { margin: 12px 0 0; }
+  .post-tag { color: #000000; }
+}
+/* end section 141 */

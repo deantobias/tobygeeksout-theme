@@ -24,6 +24,10 @@
 {{/* Oct 28, 2026 (Toby): Photos gets packed photo-mosaic cards -
      partials/photo-deck.html, CSS section 126. */}}
 {{ $isPhotos := eq (lower .Title) "photos" }}
+{{/* Dec 1, 2026 (Toby): a tag-... category is a hashtag, so its page
+     reads "#blogvent", not "Tag-Blogvent" (see post-tags.html). */}}
+{{ $catName := .Title }}
+{{ if in .RelPermalink "/categories/tag-" }}{{ $catName = printf "#%s" (substr (path.Base (strings.TrimSuffix "/" .RelPermalink)) 4) }}{{ end }}
 
 <div class="cat-mast">
   {{/* Back link (Aug 1, 2026, Toby): the full category list lives in the
@@ -32,7 +36,7 @@
   {{/* Word of the Day shows as "Word Nerd Alert" (Toby, Oct 28): the
        category keeps its name because the home page, Perch and the
        URL all depend on it; only the heading changes. */}}
-  <h1 class="cat-title">{{ if $isWNA }}Word Nerd Alert{{ else }}{{ .Title | safeHTML }}{{ end }}</h1>
+  <h1 class="cat-title">{{ if $isWNA }}Word Nerd Alert{{ else }}{{ $catName | safeHTML }}{{ end }}</h1>
   {{ if gt $count 0 }}
     {{ $latest := index $pages 0 }}
     {{ $oldest := index $pages (sub $count 1) }}
@@ -69,7 +73,7 @@
 
   <section class="cat-feature{{ if $photo }} cat-feature--photo{{ end }}">
     <div class="cat-feature-text">
-      <p class="cat-kicker">Latest in {{ $.Title | safeHTML }}</p>
+      <p class="cat-kicker">Latest in {{ $catName | safeHTML }}</p>
       <h2 class="cat-feature-title">
         <a href="{{ .Permalink }}">{{ if .Title }}{{ .Title }}{{ else }}{{ .Date.Format "January 2, 2006" }}{{ end }}</a>
       </h2>

@@ -2613,3 +2613,11 @@ html.hutch #hutch-home .hh-new.bot .hh-new-go .hx-ic{width:19px;height:19px}
   70%{box-shadow:0 0 0 12px rgba(196,98,45,0),0 2px 8px -3px rgba(15,23,38,.3)}100%{box-shadow:0 0 0 0 rgba(196,98,45,0),0 2px 8px -3px rgba(15,23,38,.3)}}
 .hh-new.hi{animation:hh-new-hi .9s ease-out 2}
 @media (prefers-reduced-motion:reduce){.hh-new.hi{animation:none;outline:3px solid #C4622D;outline-offset:2px}}
+/* Dec 1 (Toby: "tighter the two widgets on the bottom"): less space
+   around the covers inside Movies, TV & Books (top and bottom padding,
+   under the header, under Watching / Reading / Latest ratings), so the
+   covers get that height; 76px is what's left under and over a cover */
+#hutch-home.dkden .hh-den{padding:10px 18px 10px}
+#hutch-home.dkden .hh-dgrid{margin-top:4px}
+#hutch-home.dkden .hh-dsec > small{margin-bottom:6px}
+#hutch-home.dkden .hh-dp img,#hutch-home.dkden .hh-dp .cv{width:min(100%,150px,calc((100cqh - 76px) * .6667),calc((100cqw - 118px) / 7))}

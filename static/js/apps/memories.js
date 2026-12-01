@@ -119,8 +119,10 @@
     }
     function toc(band) {
       var test = (BANDS.filter(function (b) { return b[0] === band; })[0] || BANDS[0])[2], h = '', key = '';
+      /* Dec 1 (Toby): the memory on the sticky note isn't listed again below it */
+      var top = TI >= 0 ? TI : 0;
       P.forEach(function (p, j) {
-        if (!test(p)) return;
+        if (j === top || !test(p)) return;
         var k = p.d.slice(0, 7);
         if (k !== key) {
           key = k;

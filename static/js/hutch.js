@@ -2052,6 +2052,9 @@
       var dx = (tr.left + tr.width / 2) - (cr.left + cr.width / 2), dy = (tr.top + tr.height / 2) - (cr.top + cr.height / 2);
       var sk = Math.max(tr.width / cr.width, 0.04);
       c.style.transformOrigin = '50% 50%'; c.style.pointerEvents = 'none';
+      /* the words fade out first and only the card's shape travels, which
+         the browser can move smoothly (Dec 1, Toby: "not smooth") */
+      c.classList.add('fly');
       /* Dec 1 (Toby: "it did not zoom in to the icon"): an even move the
          whole way, so the eye can follow it to the button, and the card
          stays solid until it's nearly there */

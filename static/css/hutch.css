@@ -2576,3 +2576,13 @@ html.hutch-dkden #hutch-drawer:not(.q) [data-dd],html.hutch-dkden #hutch-drawer:
    edge; the shadow may now spill past the area's edge (Safari, which
    can't do this, still clips it as before) */
 #hutch-home.dkden .hh-area{overflow:clip !important;overflow-clip-margin:32px}
+/* Dec 1 (Toby): room to breathe at the sides, a gap between the two rows
+   of apps so a label never touches the icon under it, and on taller
+   screens (900px and up) the Movies, TV & Books row and the photo beside
+   it grow up to 330px, so the posters and covers come out bigger */
+#hutch-home.dkden .hh-dkden{row-gap:14px}
+/* the third column (On This Day and the photo) is narrower, so the
+   photo card is closer to a photo's shape, with less blurred fill at
+   its sides, and Word Nerd and the posts get the room */
+#hutch-home.dkden .hh-area{padding-left:max(40px,4vw) !important;padding-right:max(40px,4vw) !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.7fr) !important}
+@media (min-height:900px){#hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(248px,330px) !important}}

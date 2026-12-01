@@ -1498,6 +1498,12 @@ html:not(.hbl-two) .hbl-right .hx-arr{display:none}
      on the right of Settings) */
   .hx-close{top:20px;right:20px}
   .hx-set h2,#hutch-win .hx-wtitle{margin:0 48px 14px 4px;line-height:40px}
+  /* Dec 1 (Toby: "the x circle is too obvious"): a plain ✕ that gets its
+     circle only on hover, and the search boxes in All apps and Search stop
+     short of it, so the ✕ never sits on the box's edge */
+  .hx-close{background:transparent}
+  html.hx-dark .hx-close{background:transparent}
+  #hutch-drawer .hx-field,#hutch-search .hx-field{margin-right:50px}
   #hutch-search .hx-field{margin-right:52px}
 }
 /* Blog's More sheet and Settings (Nov 22, Toby: on an iPhone, Safari makes
@@ -2499,9 +2505,11 @@ html.hx-dark .hx-gd-t span{color:#C3CAD7}
 .hh-den,.hh-dkden,.hh-otdw,.hh-word .pos .pr{display:none}
 #hutch-home.dkden .hh-area{grid-template-columns:repeat(3,minmax(0,1fr)) !important;
   grid-template-areas:"word posts otdw" "apps posts otdw" "den den photo" !important;
-  grid-template-rows:minmax(0,1fr) auto minmax(248px,.9fr) !important;column-gap:20px !important;row-gap:20px !important;align-content:stretch !important;
+  grid-template-rows:auto auto minmax(248px,268px) !important;column-gap:20px !important;row-gap:20px !important;align-content:start !important;
   padding-bottom:9px !important}
-/* 20px from the cards to the dock too (the dock sits 11px into its bar) */
+/* 20px from the cards to the dock too (the dock sits 11px into its bar).
+   Dec 1 (Toby): the Den and photo row stays 268px tall on bigger screens;
+   any spare room is left as sky above the dock */
 #hutch-home.dkden .hh-hello,#hutch-home.dkden .hh-quad,#hutch-home.dkden .hh-arch,#hutch-home.dkden .hh-cats,
 #hutch-home.dkden .hh-now,#hutch-home.dkden .hh-strip{display:none !important}
 #hutch-home.dkden .hh-word{grid-area:word !important;align-self:stretch !important;min-height:0 !important;height:auto !important;max-height:none !important;margin:0 !important}
@@ -2517,7 +2525,7 @@ html.hx-dark .hx-gd-t span{color:#C3CAD7}
 
 /* On This Day, big: the polaroid on top, the words under it */
 #hutch-home.dkden .hh-otdw{grid-area:otdw;display:flex;padding:0;min-height:0}
-#hutch-home.dkden .hh-otdw .hh-otd{flex:1;flex-direction:column;align-items:stretch;gap:12px;padding:16px 20px 18px;border:0;border-radius:0;min-height:0}
+#hutch-home.dkden .hh-otdw .hh-otd{flex:1;flex-direction:column;align-items:stretch;gap:22px;padding:16px 20px 18px;border:0;border-radius:0;min-height:0}
 /* the polaroid takes the room the words leave, so taller screens get a bigger photo */
 #hutch-home.dkden .hh-otdw .hh-otd .pr{align-self:center;padding:8px 8px 24px;transform:rotate(-2.5deg);flex:1 1 0;min-height:0;display:flex;max-width:100%}
 #hutch-home.dkden .hh-otdw .hh-otd .pr img{height:100%;width:auto;max-width:100%;max-height:330px;aspect-ratio:4/3;object-fit:cover;min-height:0}
@@ -2530,18 +2538,20 @@ html.hx-dark .hx-gd-t span{color:#C3CAD7}
 /* the Den widget: three shelves of covers */
 #hutch-home.dkden .hh-den{grid-area:den;display:flex;flex-direction:column;padding:14px 18px 16px;min-height:0}
 /* the covers grow with the card on taller screens (a 1080p monitor), up to 150px wide */
-.hh-dgrid{display:flex;margin-top:8px;min-height:0;flex:1 1 auto;contain:size}
-/* contain:size: the covers fill the card's height but never ask for more,
-   so the laptop's fit-to-screen pass (hutch.js fit) never shrinks the page for them */
-.hh-dsec{display:flex;flex-direction:column;padding:0 18px;border-left:1px solid #E6DCCF;min-width:0;min-height:0}
+.hh-dgrid{display:flex;margin-top:8px;min-height:0;flex:1 1 auto;container-type:size}
+/* container-type:size: the covers size to the card's height but never ask
+   for more, so the laptop's fit-to-screen pass (hutch.js fit) never shrinks
+   the page for them; on a tall screen the shelves sit centered. Every
+   cover is the same width: a seventh of the shelf, less the gaps */
+.hh-dsec{display:flex;flex-direction:column;justify-content:center;padding:0 18px;border-left:1px solid #E6DCCF;min-width:0;min-height:0}
 .hh-dsec:first-child{border-left:0;padding-left:0}
 .hh-dsec:last-child{padding-right:0}
 .hh-dsec.w,.hh-dsec.h{flex:3 1 0}
 .hh-dsec.r{flex:1 1 0}
 .hh-dsec > small{font:600 12.5px/1 var(--h-ui);color:#5A4A3C;margin:0 0 10px}
-.hh-dshelf{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px;min-width:0;min-height:0;flex:1 1 auto}
-.hh-dp{display:grid;grid-template-rows:minmax(0,1fr) 19px 17px 8px;justify-items:center;align-items:center;text-align:center;row-gap:2px;min-width:0;min-height:0;color:inherit;text-decoration:none}
-.hh-dp img,.hh-dp .cv{height:100%;width:auto;max-width:100%;max-height:225px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#D9D2C8;box-shadow:0 4px 12px rgba(30,45,74,.28);min-height:0;align-self:end;margin-bottom:4px}
+.hh-dshelf{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;min-width:0;flex:none}
+.hh-dp{display:grid;grid-template-rows:auto 19px 17px 8px;justify-items:center;align-items:center;align-content:start;text-align:center;row-gap:2px;min-width:0;color:inherit;text-decoration:none}
+.hh-dp img,.hh-dp .cv{width:min(100%,150px,calc((100cqh - 80px) * .6667),calc((100cqw - 118px) / 7));height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#D9D2C8;box-shadow:0 4px 12px rgba(30,45,74,.28);margin-bottom:4px}
 .hh-dp b{font:600 13.5px/1.25 var(--h-ui);color:#1F2433;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hh-dp > span:not(.bar):not(.hh-dst){font:400 12.5px/1.3 var(--h-ui);color:#4A5468;white-space:nowrap}
 .hh-dp .bar{display:block;width:80%;max-width:90px;height:5px;border-radius:9px;background:#E5DDD5;overflow:hidden}
@@ -2555,7 +2565,9 @@ html.hx-dark .hx-gd-t span{color:#C3CAD7}
 .hh-dst .i svg{fill:#B85A28;stroke:#B85A28;stroke-width:1.8}
 .hh-dst span{display:inline-flex;gap:1px}
 
-/* All apps on the laptop lists every app that isn't in the dock, the five
-   by Word Nerd too, like a phone's app drawer (Dec 1, v332) */
+/* All apps on the laptop lists the apps that aren't already on the home
+   screen or in the dock (Dec 1, Toby: no repeats) */
 html.hutch-dkden #hutch-drawer:not(.q) [data-k]{display:revert !important}
-html.hutch-dkden #hutch-drawer:not(.q) [data-dd]{display:none !important}
+html.hutch-dkden #hutch-drawer:not(.q) [data-dd],html.hutch-dkden #hutch-drawer:not(.q) [data-kd]{display:none !important}
+/* Dec 1 (Toby): summaries past the third post only on the laptop home */
+#hutch-home:not(.dkden) .hh-posts .hh-row:nth-of-type(n+4) .x{display:none !important}

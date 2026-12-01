@@ -680,7 +680,7 @@
       var keys = Object.keys(APPS).filter(function (k) { return !NOHOME[k] || DRAWX[k]; }).sort(function (a, b) { return APPS[a][0].localeCompare(APPS[b][0]); });
       drawer = sheet('hutch-drawer',
         '<label class="hx-field"><span class="hs-ic">' + ic('search') + '</span><input type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off"></label>' +
-        '<div class="hx-lab">All apps</div><div class="hx-scroll"><div class="hx-dgrid">' + keys.map(function (k) { return '<div data-k="' + k + '" data-n="' + APPS[k][0].toLowerCase() + '"' + (onPh.indexOf(k) > -1 ? ' data-ph' : '') + (onTb.indexOf(k) > -1 ? ' data-tb' : '') + (onPt.indexOf(k) > -1 ? ' data-pt' : '') + (DKAPPS.indexOf(k) > -1 ? ' data-dk' : '') + (DK10.indexOf(k) > -1 ? ' data-k10' : '') + (TQUAD.indexOf(k) > -1 ? ' data-k5' : '') + (DOCK.indexOf(k) > -1 || k === DOCK6 ? ' data-dd' : '') + '>' + appIcon(k) + '</div>'; }).join('') + '</div></div>');
+        '<div class="hx-lab">All apps</div><div class="hx-scroll"><div class="hx-dgrid">' + keys.map(function (k) { return '<div data-k="' + k + '" data-n="' + APPS[k][0].toLowerCase() + '"' + (onPh.indexOf(k) > -1 ? ' data-ph' : '') + (onTb.indexOf(k) > -1 ? ' data-tb' : '') + (onPt.indexOf(k) > -1 ? ' data-pt' : '') + (DKAPPS.indexOf(k) > -1 ? ' data-dk' : '') + (DK10.indexOf(k) > -1 ? ' data-k10' : '') + (TQUAD.indexOf(k) > -1 ? ' data-k5' : '') + (DOCK.indexOf(k) > -1 || k === DOCK6 ? ' data-dd' : '') + (DKDEN.indexOf(k) > -1 ? ' data-kd' : '') + '>' + appIcon(k) + '</div>'; }).join('') + '</div></div>');
       var inp = drawer.querySelector('input');
       inp.addEventListener('input', function () {
         var q = inp.value.trim().toLowerCase();
@@ -1185,7 +1185,7 @@
     if (hs.length) out += sec('h', 'Latest ratings', hs.map(function (x) {
       return '<a class="hh-dp" href="' + esc(den + '#open=u-' + encodeURIComponent(x.u)) + '" aria-label="' + esc(x.t + ', ' + x.r + ' out of 5 stars') + '">' + cv(x.cover) + '<b>' + esc(x.t) + '</b>' + denStars(+x.r || 0) + bar(0) + '</a>';
     }).join(''));
-    return '<section class="hh-wg hh-den" aria-label="Den"><div class="hh-wtag">Currently<a href="' + esc(den) + '">Den ›</a></div><div class="hh-dgrid">' + out + '</div></section>';
+    return '<section class="hh-wg hh-den" aria-label="Movies, TV and Books"><div class="hh-wtag">Movies, TV &amp; Books<a href="' + esc(den) + '">Den ›</a></div><div class="hh-dgrid">' + out + '</div></section>';
   }
   function denSwap() {
     if (!homeEl) return;
@@ -1250,7 +1250,8 @@
     var day = now.toLocaleDateString('en-US', { weekday: 'long' }), mon = now.toLocaleDateString('en-US', { month: 'long' });
     /* the featured post's first lines: the Blog list's clean excerpt when it has this post */
     /* Nov 24 (Toby): the next two posts get their first lines too (laptops show one line) */
-    (HOME.recent || []).slice(0, 3).forEach(function (r) {
+    /* Dec 1 (Toby): every post on the laptop home gets its first line */
+    (HOME.recent || []).forEach(function (r) {
       var tlx = (HOME.tl || []).filter(function (t) { return t.u === r.u; })[0];
       if (tlx && tlx.x && !(tlx.wl && tlx.wl.it)) r.x = tlx.x;
     });
@@ -1258,7 +1259,7 @@
       /* Nov 5 (v64, Toby): the newest post is featured, its title bigger
          than the rest on every screen; the desktop adds its first lines */
       return '<a class="hh-row' + (i ? '' : ' feat') + '" href="' + esc(r.u) + '">' + (r.img ? '<img src="' + esc(hsz(r.img, i ? 200 : 400)) + '" alt="" loading="' + (i < 3 ? 'eager' : 'lazy') + '" decoding="async">' : '') +
-        '<div><div class="t">' + esc(r.t) + '</div><div class="d">' + esc(r.d) + '</div>' + (i < 3 && r.x ? '<div class="x">' + esc(r.x) + '</div>' : '') + '</div></a>';
+        '<div><div class="t">' + esc(r.t) + '</div><div class="d">' + esc(r.d) + '</div>' + (r.x ? '<div class="x">' + esc(r.x) + '</div>' : '') + '</div></a>';
     }).join('') || '<div class="hh-empty">No posts yet.</div>';
     var p = HOME.photo || {}, w = HOME.word || {};
     var photo = p.src
@@ -1855,7 +1856,9 @@
       /* the grid's rows may stay or get shorter (a meaning stepped aside for
          the pills), never taller (Nov 25) */
       var rowsOk = function (now, was) {
-        if (now === was) return true;
+        /* laptop layout (Dec 1): Word Nerd's row may grow, the Den row below
+           gives up the room (it never goes under its 248px) */
+        if (now === was || homeEl.classList.contains('dkden')) return true;
         var n = now.split(' ').map(parseFloat), w = was.split(' ').map(parseFloat);
         return n.length === w.length && n.every(function (v, i) { return !(v > w[i] + 1); });
       };

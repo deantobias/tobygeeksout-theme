@@ -17347,3 +17347,43 @@ html.tgo-snow-off snow-fall { display: none !important; }
   .tg-mark--tag { width: 102px; margin: 0 0 6px 12px; }
 }
 /* end section 143 */
+
+
+/* ============================================================
+   SECTION 144 - Centered Markdown photos (Dec 2, 2026, Toby)
+   ============================================================
+   Since Dec 2 Toby centers photos the Markdown way, so the post
+   gets a Markdown button (see partials/md-link.html):
+       <div style="text-align:center;...">
+       (blank line)
+       ![alt](photo.jpg)
+       (blank line)
+       </div>
+   which comes out as .post-body > div > p > img. Every photo rule
+   above (sections 17, 18 and 99) only looks at photos sitting right
+   in .post-body (> img or > p > img), so these photos got none of
+   them: no rounded corners, and a square photo grew to the full
+   column width and taller than the screen.
+   Here each one gets the same look as a lone photo: full width with
+   rounded corners on phones; from 600px up, no taller than ~80% of
+   the window, centered, aspect ratio kept. Each centered photo is
+   its own block, so they stack and never join the 2-column mosaic.
+   Only class-less divs count, and only a photo that is the sole
+   thing in its paragraph, so map boxes, Perch's Markdown map
+   (its picture sits inside a link) and other cards are untouched. */
+.post-body > div:not([class]) > p > img:only-child {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+@media (min-width: 600px) {
+  .post-body > div:not([class]) > p > img:only-child {
+    width: auto;
+    max-width: 100%;
+    max-height: 80vh;
+    max-height: 80svh;
+  }
+}
+/* end section 144 */

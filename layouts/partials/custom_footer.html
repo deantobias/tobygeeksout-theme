@@ -1396,3 +1396,27 @@ document.addEventListener('click', function (e) {
   window.addEventListener('resize', schedule);
 })();
 </script>
+
+<!-- Dec 1, 2026 (Toby): Snow fall plugin. The plugin's pale flakes vanish on
+     the cream page by day, so this picks the flake color from the page
+     background: pale on dark skies, soft blue-gray on light ones. Works in
+     Classic and Hutch, and checks again each minute as the sky changes.
+     Styles are in custom.css section 142. -->
+<script>
+(function () {
+  function tint() {
+    var s = document.querySelector('snow-fall');
+    if (!s) return;
+    var c = getComputedStyle(document.body).backgroundColor;
+    if (/^rgba\(0, 0, 0, 0\)$|transparent/.test(c)) c = getComputedStyle(document.documentElement).backgroundColor;
+    var m = c.match(/[\d.]+/g);
+    if (!m || m.length < 3) return;
+    var light = (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255 > 0.5;
+    s.style.setProperty('--snow-fall-color', light ? '#8FA6C0' : '#E0F7FA');
+  }
+  window.addEventListener('load', function () { tint(); setInterval(tint, 60000); });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.tgo-sky-btn')) setTimeout(tint, 1200);
+  });
+})();
+</script>

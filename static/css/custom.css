@@ -17258,3 +17258,24 @@ html.hutch .otp { right: 16px; bottom: calc(82px + env(safe-area-inset-bottom));
    ============================================================ */
 .archive-categories-fold.archive-tags-fold { margin-top: 0.75rem; }
 /* end section 141 */
+
+
+/* ============================================================
+   SECTION 142 - Snow fall plugin (Dec 1, 2026, Toby)
+   ============================================================
+   The Micro.blog Snow fall plugin adds a <snow-fall> element to the
+   end of the page. On its own it has no z-index, so Hutch's cards
+   covered it. Classic: over the page, under pop-ups and menus (1000
+   and up). Hutch: the home screen is its own layer at 9500 and the
+   apps open at 9690 to 9800, so snow sits at 9850, over the apps but
+   under Hutch's start-up screen (9900 and up). It never blocks taps
+   (the plugin sets pointer-events: none). The flake color is set by
+   the script in custom_footer.html. Readers who ask for less motion
+   get no snow.
+   ============================================================ */
+snow-fall { z-index: 990; }
+html.hutch snow-fall { z-index: 9850; }
+@media (prefers-reduced-motion: reduce) {
+  snow-fall { display: none !important; }
+}
+/* end section 142 */

@@ -67,7 +67,10 @@
     var L = {{ . | jsonify | safeJS }}, H = document.documentElement.classList.contains('hutch');
     var vid = document.querySelector('video, source[src*=".m3u8"], [data-src*=".m3u8"]');
     L.forEach(function (u) {
-      if (!H) { document.write('<script src="' + u + '"><\/script>'); return; }
+      /* Dec 1, 2026: the Snow fall plugin waits for the page-loaded signal,
+         which has already passed when Hutch adds a script late, so snow
+         loads the Classic way in Hutch too */
+      if (!H || /snow/i.test(u)) { document.write('<script src="' + u + '"><\/script>'); return; }
       if (/hls|studio/i.test(u) && !vid) return;
       var sc = document.createElement('script'); sc.src = u; sc.async = false; document.body.appendChild(sc);
     });

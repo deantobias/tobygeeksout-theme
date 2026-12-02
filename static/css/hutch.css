@@ -2659,10 +2659,10 @@ html.hutch #hutch-home .hh-new.bot .hh-new-go .hx-ic{width:19px;height:19px}
    to about 40 without it, and older or weaker computers gain the same way */
 html.hutch-dkden #hutch-home,html.hutch-dkden #hutch-home *{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
 /* Dec 1 (Toby): snow on the mountains' peaks while the Snow fall plugin
-   is on (hutch.js snowCaps), softer under the night and dusk skies */
-.hh-snow{display:none;fill:#F6F9FC;opacity:.92}
+   is on (hutch.js snowCaps): bright white by day and by night
+   (Toby: "more white, not gray white") */
+.hh-snow{display:none;fill:#FFFFFF}
 #hutch-home.snow .hh-snow{display:inline}
-#hutch-home:is([data-sky="night"],[data-sky="dusk"]) .hh-snow{fill:#C8D2E4;opacity:.55}
 /* Dec 1 (Toby): the bunny's once-a-day "Hey!" (hutch.js hey), the same
    navy bubble in Caveat as the rabbit on the Traditional home page,
    cream under the night and dusk skies; he hops twice as he says it */

@@ -1288,13 +1288,14 @@
     /* the ridge stretches to any screen; the rabbit sits on the tall right peak on its own, so it never stretches */
     var ridge = '<div class="hh-ridgebox" aria-hidden="true"><svg class="hh-ridge hh-ridge-phone" viewBox="0 0 400 260" preserveAspectRatio="none">' +
       '<path fill="var(--r1)" opacity=".45" d="M0 190 L50 164 L100 186 L160 150 L220 180 L262 140 L300 96 L338 132 L370 150 L400 140 L400 260 L0 260Z"/>' +
-      '<path class="hh-snow" d="M287.9 110 L300 96 L314.8 110 L310 107.5 L305.5 111.5 L300.5 107 L295 112 L291 108.5Z M148.3 157 L160 150 L174 157 L168 156 L163 158.5 L157 156 L152.5 158.5Z M40.4 169 L50 164 L61.4 169 L56 168 L52 170 L47.5 168 L43.5 170Z"/>' +
+      '<path class="hh-snow" d="M277.5 122 L300 96 L327.5 122 L322 119 L317 123.5 L311 119 L305 124 L299 119.5 L293 124 L287.5 119.5 L282 123Z M148.3 157 L160 150 L174 157 L168 156 L163 158.5 L157 156 L152.5 158.5Z M40.4 169 L50 164 L61.4 169 L56 168 L52 170 L47.5 168 L43.5 170Z"/>' +
       '<path fill="var(--r2)" opacity=".8" d="M0 220 L70 192 L130 214 L195 184 L255 212 L320 190 L400 210 L400 260 L0 260Z"/></svg>' +
       /* wide screens: the tall peak sits at the far right, clear of the taskbar */
       '<svg class="hh-ridge hh-ridge-wide" viewBox="0 0 400 260" preserveAspectRatio="none">' +
       '<path fill="var(--r1)" opacity=".45" d="M0 200 L50 176 L100 194 L160 166 L220 188 L280 160 L322 132 L360 96 L384 122 L400 130 L400 260 L0 260Z"/>' +
-      /* Dec 1 (Toby): snow on the peaks while the Snow fall plugin is on */
-      '<path class="hh-snow" d="M345.2 110 L360 96 L372.9 110 L368 107.5 L363.5 111.5 L358.5 107 L353 112 L349 108.5Z M147 172 L160 166 L176 172 L170 171 L165 173.5 L159 171 L153 173.5Z M39.6 181 L50 176 L63.9 181 L58 180 L54 182 L49 180 L44 182Z"/>' +
+      /* Dec 1 (Toby): snow on the peaks while the Snow fall plugin is on,
+         a deeper cap on the tallest one */
+      '<path class="hh-snow" d="M332.5 122 L360 96 L384 122 L379 119 L374 123.5 L368 119 L362 124 L356 119.5 L350 124 L344 119.5 L338 123Z M147 172 L160 166 L176 172 L170 171 L165 173.5 L159 171 L153 173.5Z M39.6 181 L50 176 L63.9 181 L58 180 L54 182 L49 180 L44 182Z"/>' +
       '<path fill="var(--r2)" opacity=".8" d="M0 226 L70 202 L130 220 L195 196 L255 216 L320 198 L360 206 L400 196 L400 260 L0 260Z"/></svg>' +
       '<svg class="hh-bunny" viewBox="0 0 20 24"><g fill="var(--r2)" opacity=".8" transform="translate(1 1)"><ellipse cx="9" cy="17" rx="8" ry="6.5"/><circle cx="15" cy="10" r="4.6"/><ellipse cx="13" cy="2" rx="1.6" ry="6"/><ellipse cx="17" cy="2" rx="1.6" ry="6"/><circle cx="2" cy="16" r="2.2"/></g></svg></div>';
     /* Nov 25 (Toby, mockups v215-v219): a status bar across the top, like a
@@ -1520,7 +1521,8 @@
       wChip.style.top = Math.round((fr.top + fr.bottom) / 2 - hr.top - wChip.getBoundingClientRect().height / 2) + 'px';
     }
   }
-  /* Dec 1 (Toby): on the laptop the bunny stands just right of the dock,
+  /* Dec 1 (Toby): on the laptop the bunny stands a little right of the dock
+     (48px, "too close to the dock"),
      on the front hill, so his "Hey!" has open room on his right (his
      face's side) under the photo card. Height from the front ridge's
      line (the wide ridge's second path) at that spot. */
@@ -1531,7 +1533,7 @@
     var dk = homeEl.classList.contains('dkden') && homeEl.querySelector('.hh-bottom'), box = homeEl.querySelector('.hh-ridgebox');
     if (!dk || !box) return;
     var bx = box.getBoundingClientRect(), d = dk.getBoundingClientRect(); if (!bx.width || !d.width) return;
-    var x = d.right + 18, vx = (x + 10 - bx.left) / bx.width * 400, y = 226;
+    var x = d.right + 48, vx = (x + 10 - bx.left) / bx.width * 400, y = 226;
     for (var i = 1; i < R2.length; i++) if (vx <= R2[i][0]) { var a = R2[i - 1], c = R2[i]; y = a[1] + (c[1] - a[1]) * (vx - a[0]) / (c[0] - a[0]); break; }
     bun.style.left = Math.round(x - bx.left) + 'px';
     bun.style.bottom = ((1 - y / 260) * 100 - 1.2).toFixed(1) + '%';

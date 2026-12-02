@@ -30,11 +30,17 @@
      and it doesn't break anything. <a>, <img> and every other tag
      still skip it.
 
+     Dec 2 (Toby): map boxes don't count either. A table with the
+     post-inline-map class is taken out before the check, the same way
+     as the hashtag line. In BonBon the map shows blank or as code, and
+     Toby is fine with that; the photos are what matter.
+
      Used by post/single.html (the Markdown pill) and md-list.html
      (Hutch's list). Returns a string. */ -}}
 {{- $url := "" -}}
 {{- if and (eq .Type "post") (hasSuffix .Permalink ".html") -}}
   {{- $raw := replaceRE `(?s)<p class="post-tags">.*?</p>` "" .RawContent -}}
+  {{- $raw = replaceRE `(?is)<table\b[^>]*\bpost-inline-map\b.*?</table>` "" $raw -}}
   {{- $raw = replaceRE `\r?\n[ \t]*\r?\n` "\n\n" (replace $raw "\r\n" "\n") -}}
   {{- $keep := slice -}}
   {{- range split $raw "\n\n" -}}

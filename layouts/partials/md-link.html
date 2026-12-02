@@ -21,14 +21,19 @@
      p, section, center, blockquote, lists, headings...) starts a line
      and Markdown image or link syntax follows it before the next blank
      line (an HTML block runs until a blank line). HTML on its own (a
-     centering div around an <img> tag, a <br>, the hashtag line) is
-     still fine.
+     centering div, a <br>, the hashtag line) is still fine, as long
+     as it doesn't hold a photo.
+     Dec 2 (Toby: "if it involves an image it is very important to show
+     in Markdown; if it can't, skip"): photos must show in BonBon, so
+     only Markdown photos count. Any <img> tag skips the link too, since
+     it isn't sure a Markdown reader shows it. (If a post with an <img>
+     tag turns out to look right in BonBon, take img back out of $bad.)
      Used by post/single.html (the Markdown pill) and md-list.html
      (Hutch's list). Returns a string. */ -}}
 {{- $url := "" -}}
 {{- if and (eq .Type "post") (hasSuffix .Permalink ".html") -}}
   {{- $raw := .RawContent -}}
-  {{- $bad := findRE `(?i)<(table|iframe|script|style|video|audio|embed|object|form|input|select|textarea|button|svg|canvas)\b` $raw 1 -}}
+  {{- $bad := findRE `(?i)<(table|iframe|script|style|video|audio|embed|object|form|input|select|textarea|button|svg|canvas|img|picture)\b` $raw 1 -}}
   {{- $sc := findRE `\{\{\s*[<%]` $raw 1 -}}
   {{- $mixed := false -}}
   {{- $blocks := split (replaceRE `\r?\n[ \t]*\r?\n` "\n\n" (replace $raw "\r\n" "\n")) "\n\n" -}}

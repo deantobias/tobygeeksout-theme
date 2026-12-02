@@ -29,6 +29,7 @@
       l: '<path d="M15 6l-6 6 6 6"/>', r: '<path d="M9 6l6 6-6 6"/>',
       x: '<path d="M6 6l12 12M18 6L6 18"/>',
       link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+      markdown: '<rect x="2" y="5.5" width="20" height="13" rx="2"/><path d="M5.5 15V9l2.5 3 2.5-3v6"/><path d="M16.5 9v6"/><path d="M14 12.5l2.5 2.5 2.5-2.5"/>',
       big: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
       pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'
     };
@@ -54,7 +55,12 @@
       var inner = ic('pin') + '<span>' + esc(p.ln) + '</span>' + (ext && p.lu ? ic('open') : '');
       return p.lu ? '<a class="' + cls + '" href="' + esc(p.lu) + '" aria-label="' + esc(p.ln + ', open the map') + '">' + inner + '</a>' : '<span class="' + cls + '">' + inner + '</span>';
     }
-    function readMore(p) { return '<a class="hxp-read" href="' + esc(p.u) + '">View the post<span class="hxp-sr"> about ' + esc(p.l) + '</span>' + ic('open') + '</a>'; }
+    /* Dec 2 (Toby): and the post's Markdown copy, on posts from Dec 1, 2026 on */
+    function readMore(p) {
+      var md = ctx.md ? ctx.md(p.u) : '';
+      return '<a class="hxp-read" href="' + esc(p.u) + '">View the post<span class="hxp-sr"> about ' + esc(p.l) + '</span>' + ic('open') + '</a>' +
+        (md ? '<a class="hxp-read hxp-md" href="' + esc(md) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">' + ic('markdown') + 'Markdown</a>' : '');
+    }
 
     /* Nov 24 (Toby, mockup v210): a screen 1000px wide or more (the big
        iPad Pro held upright) gets the sideways layout too: words beside the
@@ -234,7 +240,8 @@
           '<button type="button" class="hxp-arrow r" data-step="1" aria-label="Next">' + ic('r') + '</button></div>' +
         '<div class="hxv-dots">' + dots(n) + '</div>' +
         '<div class="hxv-bot"><div class="hxv-cap"><b>' + esc(p.t || p.l) + '</b><small><span>' + esc(p.dl) + '</span>' + (p.ln ? '<span class="hxv-sep" aria-hidden="true">·</span>' + place(p, 'hxv-loc') : '') + '</small>' + (p.c ? '<p>' + esc(p.c) + '</p>' : '') + '</div>' +
-          '<a class="hxv-act" href="' + esc(p.u) + '"' + (p.m ? '>View the post' + ic('open') : ' data-pl>' + ic('link') + 'Permalink') + '</a></div>';
+          (ctx.md && ctx.md(p.u) ? '<span class="hxv-acts"><a class="hxv-act hxv-md" href="' + esc(ctx.md(p.u)) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">' + ic('markdown') + 'Markdown</a>' : '') +
+          '<a class="hxv-act" href="' + esc(p.u) + '"' + (p.m ? '>View the post' + ic('open') : ' data-pl>' + ic('link') + 'Permalink') + '</a>' + (ctx.md && ctx.md(p.u) ? '</span>' : '') + '</div>';
       var sync = function (kk) {
         stepK = kk;
         det.querySelector('.hxv-n').textContent = n > 1 ? (kk + 1) + ' of ' + n : '';

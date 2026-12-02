@@ -315,3 +315,10 @@ html.hx-dark .hx-mem{
 .hx-mem.short .hxm-shot.two .hxm-m0{top:calc(var(--lh) * -.2);bottom:auto;right:calc(var(--lh) * -2.1)}
 .hx-mem.short .hxm-shot.two .hxm-m1{top:calc(var(--lh) * 2.7);bottom:auto;right:calc(var(--lh) * -1.2)}
 .hx-mem.short .hxm-shot.two .hxm-mbox{aspect-ratio:4/3}
+/* Dec 2 (Toby): Markdown sits right after the date link (posts from Dec 1,
+   2026 on); the pages' arrows stay at the right */
+.hx-mem .hxm-perma:has(+ .hxm-md){margin-right:0}
+.hx-mem .hxm-perma.hxm-md{margin-right:auto;margin-left:10px}
+/* narrow screens: just its icon, so Newer and Older keep their room */
+@media (max-width:560px){.hx-mem .hxm-perma.hxm-md{margin-left:2px;padding:0 8px;min-width:40px;justify-content:center}.hx-mem .hxm-md span{display:none}.hx-mem .hxm-md svg{width:18px;height:18px}}
+@media (max-width:400px){.hx-mem .hxm-perma.hxm-md{min-width:28px;padding:0 4px;margin-left:0}.hx-mem .hxm-tb:has(.hxm-md){gap:4px}}

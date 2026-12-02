@@ -57,7 +57,8 @@
     var SV = {
       mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
       link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
-      reply: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'
+      reply: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+      markdown: '<rect x="2" y="5.5" width="20" height="13" rx="2"/><path d="M5.5 15V9l2.5 3 2.5-3v6"/><path d="M16.5 9v6"/><path d="M14 12.5l2.5 2.5 2.5-2.5"/>'
     };
     function sv(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SV[k] + '</svg>'; }
     function key(u) { try { return new URL(u, location.href).pathname; } catch (e) { return u; } }
@@ -113,6 +114,7 @@
       var r = rbe && rbe.meta ? '<a class="reply-by-email" href="' + esc(rbe.href || '/reply-by-email/') + '" data-meta="' + esc(rbe.meta) + '">' + sv('mail') + '<span>Reply by email</span></a>' : '';
       return '<div class="hx-tp" data-tp="' + esc(k) + '"><span class="tl">This post</span><div class="hx-tpb">' + r +
         '<button type="button" data-copy="' + esc(k) + '">' + sv('link') + '<span aria-live="polite">Copy link</span></button>' +
+        (mdLink(k) ? '<a class="hx-md" href="' + esc(mdLink(k)) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">' + sv('markdown') + '<span>Markdown</span></a>' : '') +
         '<button type="button" class="cv' + (open[k] ? ' on' : '') + '" data-conv="' + esc(k) + '" aria-expanded="' + (open[k] ? 'true' : 'false') + '">' + sv('reply') + '<span>' + (open[k] ? 'Hide' : label(n)) + '</span></button></div></div>' + box(k);
     }
     /* refresh every bar and box for a post that's on screen */
@@ -227,6 +229,18 @@
      circle with a small colored picture inside, like Google's own apps.
      48 x 48 drawings. Calendar shows today's date and Now shows the time
      (data-live, kept current by liveIcons() below). */
+  /* Dec 2 (Toby): a post's Markdown copy (Micro.blog's Markdown plugin,
+     the same address ending in .md), opened in BonBon, the Markdown
+     browser, like the Markdown pill on single posts. Only posts from
+     Dec 1, 2026 on (Blogvent and everything new): older posts mix HTML
+     into their Markdown, which BonBon can't show. '' when there's none. */
+  function mdLink(u) {
+    try {
+      var a = new URL(u, location.href), m = a.pathname.match(/^\/(\d{4})\/(\d{2})\/(\d{2})\/[^\/]+\.html$/);
+      if (!m || m[1] + m[2] + m[3] < '20261201') return '';
+      return 'https://demo.bonbonweb.org/?url=' + encodeURIComponent(a.href.replace(/\.html$/, '.md'));
+    } catch (e) { return ''; }
+  }
   function svgPath(str) { var m = str.match(/d="([^"]+)"\/>$/); return m ? m[1] : ''; }
   var ART = {
     blog: '<rect x="11" y="8" width="23" height="31" rx="3.5" fill="#C4622D"/><path d="M16 16h13M16 21h13M16 26h8" stroke="#FFE7D6" stroke-width="2.6" stroke-linecap="round"/><path d="M29 38.5l1-4.5 9.5-9.5 3.5 3.5-9.5 9.5z" fill="#F2B544"/><path d="M38 26l3.5 3.5" stroke="#1E2D4A" stroke-width="2.2"/>',
@@ -2505,7 +2519,7 @@
       try {
         mod({
           key: k, app: a, bar: bar, page: PAGE, data: J('hutch-app-data'), path: path,
-          ic: ic, art: art, esc: esc, el: el, ls: ls, phase: PHASE, dark: DARK, calm: calm,
+          ic: ic, art: art, esc: esc, el: el, ls: ls, phase: PHASE, dark: DARK, calm: calm, md: mdLink,
           own: function () { de.classList.add('hutch-own'); }, /* hide the Traditional page */
           openSheet: openSheet, closeSheet: closeSheet,
           swipe: addSwipe, /* the same older / newer swipe as posts (Nov 3) */

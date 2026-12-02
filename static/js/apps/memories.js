@@ -27,6 +27,7 @@
 
     var IC = {
       link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+      markdown: '<rect x="2" y="5.5" width="20" height="13" rx="2"/><path d="M5.5 15V9l2.5 3 2.5-3v6"/><path d="M16.5 9v6"/><path d="M14 12.5l2.5 2.5 2.5-2.5"/>',
       l: '<path d="M15 5l-7 7 7 7"/>', r: '<path d="M9 5l7 7-7 7"/>',
       x: '<path d="M6 6l12 12M18 6L6 18"/>',
       big: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
@@ -258,6 +259,8 @@
           (w.ig ? '<a class="hxm-ig" href="' + esc(w.ig) + '" target="_blank" rel="noopener" aria-label="View on Instagram" title="View on Instagram">' + ic('ig') + '<span>Instagram</span></a>' : '') + '</div>' : '') +
         '<h1 class="hxm-tt" tabindex="-1">' + esc(p.t) + '</h1>' + words + '</div>' +
         '<div class="hxm-tb"><a class="hxm-perma" href="' + esc(p.u) + '" aria-label="' + esc('Permalink, posted ' + p.dl) + '">' + ic('link') + '<time datetime="' + esc(p.d) + '">' + esc(p.dl) + '</time></a>' +
+        /* Dec 2 (Toby): the post's Markdown copy, for posts from Dec 1, 2026 on */
+        (ctx.md && ctx.md(p.u) ? '<a class="hxm-perma hxm-md" href="' + esc(ctx.md(p.u)) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">' + ic('markdown') + '<span>Markdown</span></a>' : '') +
         '<nav class="hxm-nav" aria-label="More memories">' + nav + '</nav></div>';
     }
     /* the ruled lines: one line height for the page, from its height */

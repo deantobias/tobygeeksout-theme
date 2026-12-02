@@ -251,3 +251,10 @@ a.hxp-loc:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 a.hxv-loc:hover{text-decoration-color:#fff}
 a.hxv-loc:focus-visible{outline:3px solid #F2B58F;outline-offset:2px;border-radius:3px}
 @media (max-width:519px){.hxv-sep{display:none}.hxv-loc{flex-basis:100%}}
+/* Dec 2 (Toby): the post's Markdown copy, beside View the post (posts from
+   Dec 1, 2026 on): an outlined pill, so View the post stays the main one */
+.hxp-read.hxp-md{margin-left:8px;background:transparent;color:var(--acct) !important;box-shadow:inset 0 0 0 1.5px var(--acc)}
+.hxp-read.hxp-md:hover{background:var(--surf)}
+.hxp-read svg{width:18px;height:18px;flex:none}
+/* Dec 2: in the full-size viewer, Markdown sits just before View the post */
+.hxv-acts{display:inline-flex;align-items:center;gap:22px;flex:none;flex-wrap:wrap}

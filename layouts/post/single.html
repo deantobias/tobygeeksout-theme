@@ -333,6 +333,17 @@
       {{ $rbeIcon := partial "icon.html" (dict "name" "mail") }}
       {{ $rbe := partial "reply-by-email.html" . }}
       {{ replaceRE `\x{270D}\x{FE0F}?\s*` (printf "%s " $rbeIcon) (string $rbe) | safeHTML }}
+      {{/* Markdown (Dec 2, 2026): opens this post's .md copy (from the
+           Markdown plugin, same address ending in .md) in BonBon, the
+           Markdown browser. Only on posts from Dec 1, 2026 on (Blogvent
+           and everything new): older posts mix HTML into the Markdown,
+           which a Markdown browser can't show. */}}
+      {{ if and (hasSuffix .Permalink ".html") (ge .Date.Unix (time "2026-12-01T00:00:00-05:00").Unix) }}
+      <a class="cs-pill cs-md-pill" href="https://demo.bonbonweb.org/?url={{ replace .Permalink ".html" ".md" | urlquery }}" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">
+        {{ partial "icon.html" (dict "name" "markdown") }}
+        <span>Markdown</span>
+      </a>
+      {{ end }}
     </span>
   </div>
 

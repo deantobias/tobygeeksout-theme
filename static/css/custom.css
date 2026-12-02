@@ -17269,9 +17269,9 @@ html.hutch .otp { right: 16px; bottom: calc(82px + env(safe-area-inset-bottom));
    and up). Hutch: the home screen is its own layer at 9500 and the
    apps open at 9690 to 9800, so snow sits at 9850, over the apps but
    under Hutch's start-up screen (9900 and up). It never blocks taps
-   (the plugin sets pointer-events: none). The flake color is set by
-   the script in custom_footer.html. Readers who ask for less motion
-   get no snow.
+   (the plugin sets pointer-events: none). The snow itself and its
+   flake color come from static/js/tgo-flakes.js. Readers who ask for
+   less motion get no snow.
    ============================================================ */
 snow-fall { z-index: 990; }
 html.hutch snow-fall { z-index: 9850; }

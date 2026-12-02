@@ -67,16 +67,21 @@
     var L = {{ . | jsonify | safeJS }}, H = document.documentElement.classList.contains('hutch');
     var vid = document.querySelector('video, source[src*=".m3u8"], [data-src*=".m3u8"]');
     L.forEach(function (u) {
-      /* Dec 1, 2026: the Snow fall plugin waits for the page-loaded signal,
-         which has already passed when Hutch adds a script late, so snow
-         loads the Classic way in Hutch too */
-      if (!H || /snow/i.test(u)) { document.write('<script src="' + u + '"><\/script>'); return; }
+      /* Dec 1, 2026: the theme has its own copy of the snow (tgo-flakes.js below) */
+      if (/snowfall\.js/i.test(u)) return;
+      if (!H) { document.write('<script src="' + u + '"><\/script>'); return; }
       if (/hls|studio/i.test(u) && !vid) return;
       var sc = document.createElement('script'); sc.src = u; sc.async = false; document.body.appendChild(sc);
     });
   })();
   </script>
   {{ end }}
+  {{/* Dec 1, 2026: while the Snow fall plugin is on, load the theme's own
+       copy of the snow (static/js/tgo-flakes.js). Blockers stop the
+       plugin's snowfall.js for many readers; this name gets through. */}}
+  {{ with .Site.Params.plugins_js }}{{ range . }}{{ if in . "snowfall" }}
+  <script src="{{ "js/tgo-flakes.js" | relURL }}?{{ now.Unix }}" defer></script>
+  {{ end }}{{ end }}{{ end }}
   <!-- Scroll progress bar -->
   <script>
     (function () {

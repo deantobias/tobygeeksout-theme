@@ -13,6 +13,16 @@
      strong, img, the #hashtag line) is fine. Shortcodes (double curly
      brace plus < or %) skip it too, since the .md copy shows them as
      raw code.
+     Dec 2 later still (Toby checked BonBon: "it looks weird"): Markdown
+     written INSIDE an HTML wrapper isn't converted by a Markdown reader,
+     so a photo like <div ...>![photo](...)</div> or a figure holding
+     ![photo](...) shows up in BonBon as raw text, not a picture. So a
+     post also skips the link when a block-level HTML tag (div, figure,
+     p, section, center, blockquote, lists, headings...) starts a line
+     and Markdown image or link syntax follows it before the next blank
+     line (an HTML block runs until a blank line). HTML on its own (a
+     centering div around an <img> tag, a <br>, the hashtag line) is
+     still fine.
      Used by post/single.html (the Markdown pill) and md-list.html
      (Hutch's list). Returns a string. */ -}}
 {{- $url := "" -}}
@@ -20,7 +30,12 @@
   {{- $raw := .RawContent -}}
   {{- $bad := findRE `(?i)<(table|iframe|script|style|video|audio|embed|object|form|input|select|textarea|button|svg|canvas)\b` $raw 1 -}}
   {{- $sc := findRE `\{\{\s*[<%]` $raw 1 -}}
-  {{- if not (or $bad $sc) -}}
+  {{- $mixed := false -}}
+  {{- $blocks := split (replaceRE `\r?\n[ \t]*\r?\n` "\n\n" (replace $raw "\r\n" "\n")) "\n\n" -}}
+  {{- range $blocks -}}
+    {{- if findRE `(?ms)^[ ]{0,3}</?(?i:div|figure|figcaption|p|section|center|aside|article|header|footer|nav|main|blockquote|details|summary|ul|ol|li|dl|dt|dd|h[1-6]|address|fieldset)\b.*?\[[^\]\n]*\]\(` . 1 -}}{{- $mixed = true -}}{{- end -}}
+  {{- end -}}
+  {{- if not (or $bad $sc $mixed) -}}
     {{- $url = printf "https://demo.bonbonweb.org/?url=%s" (replace .Permalink ".html" ".md" | urlquery) -}}
   {{- end -}}
 {{- end -}}

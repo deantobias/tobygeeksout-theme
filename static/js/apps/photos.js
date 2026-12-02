@@ -29,7 +29,7 @@
       l: '<path d="M15 6l-6 6 6 6"/>', r: '<path d="M9 6l6 6-6 6"/>',
       x: '<path d="M6 6l12 12M18 6L6 18"/>',
       link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
-      markdown: '<rect x="2" y="5.5" width="20" height="13" rx="2"/><path d="M5.5 15V9l2.5 3 2.5-3v6"/><path d="M16.5 9v6"/><path d="M14 12.5l2.5 2.5 2.5-2.5"/>',
+      markdown: '<g transform="translate(0 4.62) scale(.11538)"><path d="M15 0h178a15 15 0 0 1 15 15v98a15 15 0 0 1-15 15H15A15 15 0 0 1 0 113V15A15 15 0 0 1 15 0zM30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0l-30-33h20V30h20v35h20z" style="fill:currentColor;fill-rule:evenodd;stroke:none"/></g>',
       big: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
       pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'
     };

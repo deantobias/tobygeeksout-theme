@@ -4066,10 +4066,11 @@ table.link-card a[style*="inline-block"] {
 /* Reply by email pill (section 24) inherits the body line-height, which
    made it taller than Copy link; match the other pills */
 .post-actions .reply-by-email { line-height: normal !important; }
-/* Markdown pill (Dec 2, 2026) is a link too, so same fix; its M-arrow
-   icon is wider than the others */
+/* Markdown pill (Dec 2, 2026) is a link too, so same fix. Its icon is
+   the official Markdown mark, solid badge style (wide and short), so it
+   gets more room */
 .post-actions .cs-md-pill { line-height: normal; }
-.post-actions .cs-md-pill .tgo-icon { width: 18px; }
+.post-actions .cs-md-pill .tgo-icon { width: 20px; height: 20px; }
 @media (max-width: 1023px) {
   .post-actions { margin-left: var(--space-xl); margin-right: var(--space-xl); }
 }

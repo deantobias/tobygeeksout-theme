@@ -736,6 +736,12 @@
         '<div class="hx-seg" role="group" aria-label="Post fonts">' + [['70s', '70s'], ['modern', 'Modern']].map(function (o) {
           var on = (o[0] === 'modern') === (ls('tgo-look') === 'modern');
           return '<button type="button" data-look="' + o[0] + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + o[1] + '</button>'; }).join('') + '</div></div>' +
+        /* Snow (Dec 2, Toby): while the Snow fall plugin is on. Same setting
+           as Classic's Snow pill (tgo-snow, tgo-flakes.js) */
+        (document.querySelector('script[src*="tgo-flakes"]') && !calm ? '<div class="hx-card"><h3>Snow</h3><p>Falling snow for the season. On posts and pages it stays up top, above the words. Works in Hutch and ' + esc(ORIGINAL) + ' alike.</p>' +
+        '<div class="hx-seg" role="group" aria-label="Snow">' + [['on', 'On'], ['off', 'Off']].map(function (o) {
+          var on = (o[0] === 'off') === (ls('tgo-snow') === 'off');
+          return '<button type="button" data-snow="' + o[0] + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + o[1] + '</button>'; }).join('') + '</div></div>' : '') +
         '<div class="hx-card hx-theme"><h3>Theme</h3><p>Hutch, or the ' + esc(ORIGINAL) + ' Toby Geeks Out! theme. You can come back to Hutch any time.</p>' +
         '<div class="hx-seg" role="group" aria-label="Theme"><button type="button" class="on" aria-pressed="true" data-theme-pick="hutch">Hutch</button><button type="button" aria-pressed="false" data-theme-pick="classic">' + esc(ORIGINAL) + '</button></div>' +
         '<div class="hx-classic" hidden><button type="button" class="hx-btn hx-go" data-classic>Switch to ' + esc(ORIGINAL) + '</button></div></div>' +
@@ -764,6 +770,8 @@
         var pick = function (sel, b) { [].forEach.call(settings.querySelectorAll(sel), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
         var tp = e.target.closest('[data-theme-pick]');
         if (tp) { pick('[data-theme-pick]', tp); settings.querySelector('.hx-classic').hidden = tp.getAttribute('data-theme-pick') !== 'classic'; return; }
+        var sn = e.target.closest('[data-snow]');
+        if (sn) { var son = sn.getAttribute('data-snow') === 'on'; if (window.tgoSnow) window.tgoSnow.set(son); else ls('tgo-snow', son ? null : 'off'); pick('[data-snow]', sn); snowCaps(); return; }
         var lk = e.target.closest('[data-look]');
         if (lk) { var mod = lk.getAttribute('data-look') === 'modern'; ls('tgo-look', mod ? 'modern' : null); pick('[data-look]', lk); de.classList.toggle('fonts-70s', !mod); return; }
         if (e.target.closest('[data-classic]')) { location.href = location.pathname + '?hutch=off'; }
@@ -2140,7 +2148,8 @@
      is on (baseof.html loads tgo-flakes.js only then), so it comes and
      goes with the falling snow */
   function snowCaps() {
-    var on = function () { if (homeEl && document.querySelector('script[src*="tgo-flakes"], snow-fall')) homeEl.classList.add('snow'); };
+    /* ...and not when the reader turned the snow off (Settings, Dec 2) */
+    var on = function () { if (homeEl) homeEl.classList.toggle('snow', !!document.querySelector('script[src*="tgo-flakes"], snow-fall') && ls('tgo-snow') !== 'off'); };
     on(); document.addEventListener('DOMContentLoaded', on); window.addEventListener('load', on);
   }
   /* Dec 1 (Toby): the bunny on the mountain says "Hey!", like the rabbit

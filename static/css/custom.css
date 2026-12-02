@@ -17277,5 +17277,27 @@ snow-fall { z-index: 990; }
 html.hutch snow-fall { z-index: 9850; }
 @media (prefers-reduced-motion: reduce) {
   snow-fall { display: none !important; }
+  .tgo-snow-btn { display: none !important; }   /* nothing to switch */
 }
+/* Dec 2, 2026 (Toby): on reading pages the snow falls only in the band
+   above the words (tgo-flakes.js sizes it): over a header that stays
+   put (is-fixed), or across the top of the page, scrolling away with
+   it. It fades out at the bottom of the band. Equal z-index to Classic's
+   header (1000) but added later, so it shows over the header. */
+snow-fall.tgo-snow-top {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: block; overflow: hidden; pointer-events: none;
+  z-index: 1000;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+snow-fall.tgo-snow-top.is-fixed { position: fixed; }
+html.hutch snow-fall.tgo-snow-top { z-index: 9850; }
+/* No snow over a photo opened full size in Hutch's Photos, or when the
+   reader turned it off (the Snow pill, or Hutch's Settings) */
+html.hxp-lock snow-fall,
+html.tgo-snow-off snow-fall { display: none !important; }
+/* the Snow pill sits beside Look's (same look, from .tgo-look-btn) */
+.tgo-snow-btn--rail, .tgo-snow-btn--footer { margin-left: 8px; }
+@media print { .tgo-snow-btn { display: none !important; } }
 /* end section 142 */

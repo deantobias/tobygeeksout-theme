@@ -2685,4 +2685,6 @@ html.hutch-dkden #hutch-home,html.hutch-dkden #hutch-home *{-webkit-backdrop-fil
    Classic (page-art shortcode) stays in Classic; Hutch's apps have their
    own tops, and Classic's styles for it aren't loaded here */
 html.hutch .pg-art-hero{display:none !important}
-#hutch-home.dkden:is([data-sky="night"],[data-sky="dusk"]) .hh-bunny g{fill:#5B6C8F}
+/* Dec 1 (Toby: "the rabbit is hard to see on the phone"): under the
+   night and dusk skies he's drawn in a light moonlit blue on every screen */
+#hutch-home:is([data-sky="night"],[data-sky="dusk"]) .hh-bunny g{fill:#8E9DC0;opacity:1}

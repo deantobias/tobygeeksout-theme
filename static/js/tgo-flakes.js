@@ -11,6 +11,15 @@
    - picks the flake color from the page: pale on dark skies, soft
      blue-gray on the cream page by day, checked each minute and after
      the Sky button
+   - Dec 2 (Toby): where the snow falls. Full snow on the home screens
+     (Classic's and Hutch's) and in Den (/watching/, /watched/,
+     /the-queue/). On reading pages (posts, pages, Word Nerd, Photos,
+     the other apps) it falls only in the band above the words: behind
+     a header that stays put, or across the top of the page, fading out
+     and scrolling away with it. None in Memories (a book to read), on a
+     photo opened full size (custom.css), or when the reader turns it
+     off: the Snow pill beside Look in Classic, or Settings in Hutch
+     (localStorage tgo-snow = off; window.tgoSnow for Hutch).
    Styles (layering, reduced motion) are in custom.css section 142.
 
    The <snow-fall> element below is Zach Leatherman's snow-fall
@@ -60,7 +69,7 @@
   }
 
   function tint() {
-    var s = document.querySelector('snow-fall');
+    var s = mine || document.querySelector('snow-fall');
     if (!s) return;
     var c = getComputedStyle(document.body).backgroundColor;
     if (/^rgba\(0, 0, 0, 0\)$|transparent/.test(c)) c = getComputedStyle(document.documentElement).backgroundColor;
@@ -70,10 +79,108 @@
     s.style.setProperty('--snow-fall-color', light ? '#8FA6C0' : '#E0F7FA');
   }
 
-  function start() {
-    if (!document.querySelector('snow-fall')) document.body.appendChild(document.createElement('snow-fall'));
+  var KEY = 'tgo-snow', mine = null;
+  function isOff() { try { return localStorage.getItem(KEY) === 'off'; } catch (e) { return false; } }
+  function kind() {
+    var p = location.pathname, de = document.documentElement;
+    if (/^\/memories\//.test(p)) return 'none';
+    if (/^\/(watching|watched|the-queue)\/?$/.test(p)) return 'full';
+    if ((p === '/' || p === '/index.html') && !/[?&]app=/.test(location.search)) return 'full';
+    return 'top';
+  }
+  /* the band above the words: a header that stays put (Hutch's app bar,
+     Classic's phone header), or else the top of the page down to where
+     the first words start */
+  function band() {
+    var cands = [document.getElementById('hutch-bar'), document.querySelector('.site-header')];
+    for (var i = 0; i < cands.length; i++) {
+      var h = cands[i]; if (!h || !h.offsetHeight) continue;
+      var cs = getComputedStyle(h); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      if (/fixed|sticky/.test(cs.position) && h.getBoundingClientRect().top <= 1) return { fixed: true, h: Math.round(h.getBoundingClientRect().bottom) };
+    }
+    var m = document.getElementById('main-content') || document.querySelector('main') || document.body;
+    var w = m.querySelector('h1, h2, .post-header, .p-name, p, article'), t = w ? w.getBoundingClientRect().top + window.scrollY : 120;
+    return { fixed: false, h: Math.round(Math.max(24, Math.min(t - 6, 240))) };
+  }
+  function clear() {
+    [].forEach.call(document.querySelectorAll('snow-fall'), function (s) { s.remove(); });
+    mine = null;
+  }
+  function build() {
+    clear();
+    var k = kind();
+    document.documentElement.classList.toggle('tgo-snow-off', isOff());
+    if (isOff() || k === 'none') return;
+    var s = document.createElement('snow-fall');
+    s.setAttribute('data-tgo', k);
+    if (k === 'top') {
+      var b = band(), d = document.createElement('div');
+      d.style.cssText = 'width:100%;height:' + b.h + 'px';
+      s.appendChild(d);
+      s.setAttribute('count', String(Math.max(12, Math.min(60, Math.round(window.innerWidth / 26)))));
+      s.className = 'tgo-snow-top' + (b.fixed ? ' is-fixed' : '');
+      s.style.height = b.h + 'px';
+    }
+    mine = s;
+    document.body.appendChild(s);
     tint();
+  }
+  /* the plugin's own add-snow.js may add its full-page snow after us
+     (Hutch loads plugin scripts late): ours stays, its goes */
+  function guard() {
+    if (!window.MutationObserver) return;
+    new MutationObserver(function () {
+      [].forEach.call(document.querySelectorAll('snow-fall:not([data-tgo])'), function (s) { s.remove(); });
+    }).observe(document.body, { childList: true });
+  }
+  window.tgoSnow = {
+    on: function () { return !isOff(); },
+    set: function (on) {
+      try { if (on) localStorage.removeItem(KEY); else localStorage.setItem(KEY, 'off'); } catch (e) {}
+      build(); label();
+      try { window.dispatchEvent(new CustomEvent('tgo-snow', { detail: { on: !!on } })); } catch (e) {}
+    }
+  };
+
+  /* Classic: a Snow pill beside the Look pill (desktop rail and footer),
+     shaped like Look's. Hutch has its own switch in Settings. */
+  var pills = [];
+  function label() {
+    pills.forEach(function (b) {
+      var on = !isOff();
+      b.querySelector('.tgo-look-word').textContent = on ? 'On' : 'Off';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', on ? 'Snow is on. Turn it off' : 'Snow is off. Turn it on');
+    });
+  }
+  function pill(extra) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tgo-look-btn tgo-snow-btn ' + extra;
+    b.innerHTML = '<span class="tgo-look-k" aria-hidden="true">Snow</span><span class="tgo-look-word" aria-hidden="true"></span>';
+    b.addEventListener('click', function () { window.tgoSnow.set(isOff()); });
+    pills.push(b);
+    return b;
+  }
+  function pillsIn() {
+    if (document.documentElement.classList.contains('hutch')) return;
+    var slot = document.querySelector('.rail-sky-slot');
+    if (slot) slot.appendChild(pill('tgo-snow-btn--rail'));
+    var fl = document.querySelector('.site-footer .footer-look');
+    if (fl) fl.appendChild(pill('tgo-snow-btn--footer'));
+    label();
+  }
+
+  function start() {
+    build();
+    guard();
+    pillsIn();
     setInterval(tint, 60000);
+    var rt = 0;
+    window.addEventListener('resize', function () {
+      if (!mine || mine.getAttribute('data-tgo') !== 'top') return;
+      clearTimeout(rt); rt = setTimeout(build, 300);
+    });
   }
   if (document.readyState === 'complete') start();
   else window.addEventListener('load', start);

@@ -20,11 +20,28 @@
      bottom; Toby is deciding whether Perch should write it in Markdown
      instead.
 
+     Dec 2 (Toby): a centering div is fine, "it does not affect
+     markdown". A <div ...> or </div> on a line of its own, with blank
+     lines around it, is its own little HTML piece, so the Markdown
+     around and inside it (photos too) still shows. Those lines are let
+     through. A div with Markdown on the SAME line (like
+     <div ...>![photo](...)</div>) still skips the link, since that
+     photo shows as text. <br> is fine too: Toby checked it in BonBon
+     and it doesn't break anything. <a>, <img> and every other tag
+     still skip it.
+
      Used by post/single.html (the Markdown pill) and md-list.html
      (Hutch's list). Returns a string. */ -}}
 {{- $url := "" -}}
 {{- if and (eq .Type "post") (hasSuffix .Permalink ".html") -}}
   {{- $raw := replaceRE `(?s)<p class="post-tags">.*?</p>` "" .RawContent -}}
+  {{- $raw = replaceRE `\r?\n[ \t]*\r?\n` "\n\n" (replace $raw "\r\n" "\n") -}}
+  {{- $keep := slice -}}
+  {{- range split $raw "\n\n" -}}
+    {{- if not (findRE `^\s*</?div\b[^>\n]*>\s*$` . 1) -}}{{- $keep = $keep | append . -}}{{- end -}}
+  {{- end -}}
+  {{- $raw = delimit $keep "\n\n" -}}
+  {{- $raw = replaceRE `(?i)<br\s*/?>` "" $raw -}}
   {{- $html := findRE `</?[a-zA-Z][a-zA-Z0-9-]*(\s[^>]*)?/?>|<!--` $raw 1 -}}
   {{- $sc := findRE `\{\{\s*[<%]` $raw 1 -}}
   {{- if not (or $html $sc) -}}

@@ -98,7 +98,9 @@
     /* Word Nerd (Dec 2, Toby): over the word, down to its "verb" line
        (or how to say it, or the word itself) */
     var heroes = ['.post-header-meta', '.post-header', '.page-header', '.category-page-header',
-      '.hxw-dbody .hxw-pos', '.hxw-dbody .hxw-syl', '.hxw-dbody .hxw-word', '.hxw-today .hxw-pos', '.hxw-today .hxw-syl', '.hxw-today .hxw-word'];
+      '.hxw-dbody .hxw-pos', '.hxw-dbody .hxw-syl', '.hxw-dbody .hxw-word', '.hxw-today .hxw-pos', '.hxw-today .hxw-syl', '.hxw-today .hxw-word',
+      /* Photos (Dec 2, Toby): over the profile, down to the "Newest" line */
+      '.hxp-nhead', '.hxp-prof'];
     for (var j = 0; j < heroes.length; j++) {
       var e = document.querySelector(heroes[j]);
       if (!e || !e.offsetHeight || !e.getClientRects().length) continue;

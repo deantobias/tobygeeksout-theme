@@ -14,7 +14,9 @@
        ln / lu  the check-in place and its map link; with no check-in,
            the place in "... ago today in Albuquerque, New Mexico."
        mp  (Nov 29, Toby) the map boxes he puts in a post himself
-           (table.post-inline-map, not a check-in), in order: {n name,
+           (table.post-inline-map, or since Dec 2 Perch's Markdown map: a
+           map picture linked to OpenStreetMap, with the place's link under
+           it; not a check-in), in order: {n name,
            la/lo from its OpenStreetMap link, u that link}. Their map
            pictures are not his photos and their names are not his words,
            so the boxes are left out of ph, x and h.
@@ -33,7 +35,7 @@
   {{- range $p.Params.categories -}}{{- if eq (lower (string .)) "on this day" -}}{{- $inCat = true -}}{{- end -}}{{- end -}}
   {{- if or $inCat (hasPrefix (trim $p.Title " ") "On This Day") -}}
     {{- $mp := slice -}}
-    {{- range findRE `(?is)<table[^>]*post-inline-map.*?</table>` $cnt -}}
+    {{- range findRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` $cnt -}}
       {{- $tb := . -}}
       {{- $mu := "" -}}
       {{- with findRE `href="[^"]*mlat=[^"]*"` $tb 1 -}}{{- $mu = htmlUnescape (replaceRE `^href="(.*)"$` "$1" (index . 0)) -}}{{- end -}}
@@ -41,9 +43,12 @@
       {{- $mlo := replaceRE `(?s)^.*[?&]mlon=(-?[\d.]+).*$` "$1" $mu -}}
       {{- $mn := "" -}}
       {{- with findRE `(?is)class="post-inline-map-name".*?</p>` $tb 1 -}}{{- $mn = trim (htmlUnescape (plainify (replaceRE `(?is)^class="post-inline-map-name"[^>]*>` "" (index . 0)))) " \n\t" -}}{{- end -}}
+      {{/* Dec 2 (Toby): Perch's Markdown map is a linked map picture with the place's link under it */}}
+      {{- if not $mn -}}{{- with findRE `(?is)<br\s*/?>\s*<a\b[^>]*>.*?</a>` $tb 1 -}}{{- $mn = trim (htmlUnescape (plainify (index . 0))) " \n\t" -}}{{- end -}}{{- end -}}
+      {{- if not $mn -}}{{- with findRE `(?i)alt="map (?:showing|of) [^"]*"` $tb 1 -}}{{- $mn = trim (htmlUnescape (replaceRE `(?i)^alt="map (?:showing|of) (.*)"$` "$1" (index . 0))) " " -}}{{- end -}}{{- end -}}
       {{- if and $mu (ne $mla $mu) (ne $mlo $mu) -}}{{- $mp = $mp | append (dict "n" $mn "la" $mla "lo" $mlo "u" $mu) -}}{{- end -}}
     {{- end -}}
-    {{- $cnt = replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" $cnt -}}
+    {{- $cnt = replaceRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` "" $cnt -}}
     {{- $posters := slice -}}
     {{- range findRE `(?s)(?:book|movie)-card-poster[^>]*>\s*<img[^>]+src="[^"]+"` $cnt -}}
       {{- $posters = $posters | append (htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" .)) -}}

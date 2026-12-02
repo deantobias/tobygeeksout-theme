@@ -257,7 +257,7 @@
       {{ $posters = $posters | append (htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" .)) }}
     {{ end }}
     {{ $thumb := "" }}
-    {{ range findRE `<img[^>]+src="[^"]+"` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" .Content) }}
+    {{ range findRE `<img[^>]+src="[^"]+"` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` "" .Content) }}
       {{ $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) }}
       {{ if and (not $thumb) (in $u "cdn.uploads.micro.blog") (not (in $posters $u)) }}{{ $thumb = $u }}{{ end }}
     {{ end }}

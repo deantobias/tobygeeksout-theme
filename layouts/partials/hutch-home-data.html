@@ -29,7 +29,7 @@
     {{- $posters = $posters | append (htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" .)) -}}
   {{- end -}}
   {{- $thumb := "" -}}
-  {{- range findRE `<img[^>]+src="[^"]+"` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" .Content) -}}
+  {{- range findRE `<img[^>]+src="[^"]+"` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` "" .Content) -}}
     {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) -}}
     {{- if and (not $thumb) (in $u "cdn.uploads.micro.blog") (not (in $posters $u)) -}}{{- $thumb = $u -}}{{- end -}}
   {{- end -}}
@@ -111,7 +111,7 @@
       {{- $posters = $posters | append (htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" .)) -}}
     {{- end -}}
     {{- $srcs := slice -}}
-    {{- range findRE `<img[^>]+src="[^"]+"` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" $p.Content) -}}
+    {{- range findRE `<img[^>]+src="[^"]+"` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` "" $p.Content) -}}
       {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) -}}
       {{- if and (or (in $u "cdn.uploads.micro.blog") (in $u "/uploads/")) (not (in $posters $u)) -}}{{- $srcs = $srcs | append $u -}}{{- end -}}
     {{- end -}}
@@ -137,7 +137,7 @@
 {{- range (where $site.RegularPages "Type" "post").ByDate.Reverse -}}
   {{- if and (not $otd) (hasPrefix (trim .Title " ") "On This Day") -}}
     {{- $img := "" -}}
-    {{- range findRE `<img[^>]+src="[^"]+"` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" .Content) -}}
+    {{- range findRE `<img[^>]+src="[^"]+"` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` "" .Content) -}}
       {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) -}}
       {{- if and (not $img) (or (in $u "cdn.uploads.micro.blog") (in $u "/uploads/")) -}}{{- $img = $u -}}{{- end -}}
     {{- end -}}
@@ -238,7 +238,7 @@
          from Unsplash count too, like his own uploads.
          ai (Nov 29, Toby): the ones he marks class="ai", so the card can
          label them (Unsplash ones are known by their address) */}}
-    {{- range findRE `<img[^>]+>` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" .Content) -}}
+    {{- range findRE `<img[^>]+>` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` "" .Content) -}}
       {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) -}}
       {{- if and (in . "src=") (or (in $u "cdn.uploads.micro.blog") (in $u "/uploads/") (in $u "images.unsplash.com")) (not (in $posters $u)) (not (in $imgs $u)) -}}
         {{- if not $img -}}{{- $img = $u -}}{{- end -}}
@@ -463,7 +463,7 @@
     {{- $img := "" -}}{{- $imgs := slice -}}{{- $ni := 0 -}}
     {{/* imgs / ni (Nov 14, Toby): up to 3 of his photos and how many, so
          an archive card shows the same photo grid as the other cards */}}
-    {{- range findRE `<img[^>]+src="[^"]+"` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" $p.Content) -}}
+    {{- range findRE `<img[^>]+src="[^"]+"` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` "" $p.Content) -}}
       {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) -}}
       {{- if and (or (in $u "cdn.uploads.micro.blog") (in $u "/uploads/")) (not (in $posters $u)) (not (in $imgs $u)) -}}
         {{- if not $img -}}{{- $img = $u -}}{{- end -}}

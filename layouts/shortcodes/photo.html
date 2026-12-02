@@ -48,7 +48,7 @@
     {{- end -}}
     {{- $srcs := slice -}}
     {{- $alts := slice -}}
-    {{- range findRE `<img[^>]+>` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" $p.Content) -}}
+    {{- range findRE `<img[^>]+>` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` "" $p.Content) -}}
       {{- $tag := . -}}
       {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" $tag) -}}
       {{- if and (or (in $u "cdn.uploads.micro.blog") (in $u "/uploads/")) (not (in $posters $u)) -}}

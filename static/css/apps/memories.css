@@ -322,3 +322,7 @@ html.hx-dark .hx-mem{
 /* narrow screens: just its icon, so Newer and Older keep their room */
 @media (max-width:560px){.hx-mem .hxm-perma.hxm-md{margin-left:2px;padding:0 8px;min-width:40px;justify-content:center}.hx-mem .hxm-md span{display:none}.hx-mem .hxm-md svg{width:18px;height:18px}}
 @media (max-width:400px){.hx-mem .hxm-perma.hxm-md{min-width:28px;padding:0 4px;margin-left:0}.hx-mem .hxm-tb:has(.hxm-md){gap:4px}}
+
+/* Dec 2 (Toby): a list in a memory shows its bullets (Markdown lists) */
+.hxm-wd ul{list-style:disc}
+.hxm-wd ol{list-style:decimal}

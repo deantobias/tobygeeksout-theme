@@ -35,6 +35,12 @@
      as the hashtag line. In BonBon the map shows blank or as code, and
      Toby is fine with that; the photos are what matter.
 
+     Dec 2 (Toby): div lines can also sit back to back with no blank
+     line between them (a </div> right above the next <div ...>, as in
+     the Nov 30 On This Day post). A piece made of nothing but div
+     lines still counts as fine. A div with Markdown on the same line
+     still skips the link.
+
      Used by post/single.html (the Markdown pill) and md-list.html
      (Hutch's list). Returns a string. */ -}}
 {{- $url := "" -}}
@@ -44,7 +50,7 @@
   {{- $raw = replaceRE `\r?\n[ \t]*\r?\n` "\n\n" (replace $raw "\r\n" "\n") -}}
   {{- $keep := slice -}}
   {{- range split $raw "\n\n" -}}
-    {{- if not (findRE `^\s*</?div\b[^>\n]*>\s*$` . 1) -}}{{- $keep = $keep | append . -}}{{- end -}}
+    {{- if not (findRE `^\s*(</?div\b[^>\n]*>\s*)+$` . 1) -}}{{- $keep = $keep | append . -}}{{- end -}}
   {{- end -}}
   {{- $raw = delimit $keep "\n\n" -}}
   {{- $raw = replaceRE `(?i)<br\s*/?>` "" $raw -}}

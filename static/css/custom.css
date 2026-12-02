@@ -17288,10 +17288,13 @@ snow-fall.tgo-snow-top {
   position: absolute; top: 0; left: 0; right: 0;
   display: block; overflow: hidden; pointer-events: none;
   z-index: 1000;
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
-  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent);
+  mask-image: linear-gradient(to bottom, #000 75%, transparent);
 }
 snow-fall.tgo-snow-top.is-fixed { position: fixed; }
+/* the band never takes a tap: Back, Home and the header's links under it
+   keep working (Dec 2) */
+snow-fall.tgo-snow-top, snow-fall.tgo-snow-top > * { pointer-events: none !important; }
 html.hutch snow-fall.tgo-snow-top { z-index: 9850; }
 /* No snow over a photo opened full size in Hutch's Photos, or when the
    reader turned it off (the Snow pill, or Hutch's Settings) */

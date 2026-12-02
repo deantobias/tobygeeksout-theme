@@ -16,7 +16,7 @@
      /the-queue/). On reading pages (posts, pages, Word Nerd, Photos,
      the other apps) it falls only in the band above the words: behind
      a header that stays put, or across the top of the page, fading out
-     and scrolling away with it. None in Memories (a book to read), on a
+     and scrolling away with it; on a post, down to its date line. None in Memories (a book to read), on a
      photo opened full size (custom.css), or when the reader turns it
      off: the Snow pill beside Look in Classic, or Settings in Hutch
      (localStorage tgo-snow = off; window.tgoSnow for Hutch).
@@ -92,6 +92,16 @@
      Classic's phone header), or else the top of the page down to where
      the first words start */
   function band() {
+    /* Dec 2 (Toby): on a post, from the top of the page down to the date
+       line, title and all; on a page or category page, to the bottom of
+       its title header. It scrolls away with the page. */
+    var heroes = ['.post-header-meta', '.post-header', '.page-header', '.category-page-header'];
+    for (var j = 0; j < heroes.length; j++) {
+      var e = document.querySelector(heroes[j]);
+      if (!e || !e.offsetHeight || !e.getClientRects().length) continue;
+      var hb = e.getBoundingClientRect().bottom + window.scrollY;
+      if (hb > 40 && hb < 1100) return { fixed: false, h: Math.round(hb + 10) };
+    }
     var cands = [document.getElementById('hutch-bar'), document.querySelector('.site-header')];
     for (var i = 0; i < cands.length; i++) {
       var h = cands[i]; if (!h || !h.offsetHeight) continue;
@@ -115,9 +125,12 @@
     s.setAttribute('data-tgo', k);
     if (k === 'top') {
       var b = band(), d = document.createElement('div');
-      d.style.cssText = 'width:100%;height:' + b.h + 'px';
+      /* pointer-events: the snow-fall code lets a wrapped element take taps;
+         this one only sizes the band, so taps go through to the links and
+         buttons under it (Dec 2, Toby: Back and Home didn't work) */
+      d.style.cssText = 'width:100%;height:' + b.h + 'px;pointer-events:none !important';
       s.appendChild(d);
-      s.setAttribute('count', String(Math.max(12, Math.min(60, Math.round(window.innerWidth / 26)))));
+      s.setAttribute('count', String(Math.round(Math.max(12, Math.min(120, window.innerWidth / 26 * Math.min(3, Math.max(1, b.h / 150)))))));
       s.className = 'tgo-snow-top' + (b.fixed ? ' is-fixed' : '');
       s.style.height = b.h + 'px';
     }

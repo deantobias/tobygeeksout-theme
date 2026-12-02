@@ -1,0 +1,21 @@
+{{- /* Markdown link (Dec 2, 2026, Toby): the BonBon address for this
+     post's Markdown copy (Micro.blog's Markdown plugin serves it at the
+     same address ending in .md), or "" when the post shouldn't get one.
+     A post gets one when it's from Dec 1, 2026 on AND it's written in
+     plain Markdown. Any HTML in the post (a table, a div, a styled span,
+     a hand-written link tag...) means no link, because BonBon can't show
+     it. Two things don't count as HTML: the #hashtag line Perch adds
+     (<p class="post-tags">) and <img> tags, since Micro.blog writes its
+     own photo uploads that way.
+     Used by post/single.html (the Markdown pill) and md-list.html
+     (Hutch's list). Returns a string: {{ partial "md-link.html" . }} */ -}}
+{{- $url := "" -}}
+{{- if and (eq .Type "post") (hasSuffix .Permalink ".html") (ge .Date.Unix (time "2026-12-01T00:00:00-05:00").Unix) -}}
+  {{- $raw := .RawContent -}}
+  {{- $raw = replaceRE `(?s)<p class="post-tags">.*?</p>` "" $raw -}}
+  {{- $raw = replaceRE `<img\b[^>]*>` "" $raw -}}
+  {{- if not (findRE `</?[a-zA-Z][a-zA-Z0-9-]*(\s[^>]*)?/?>` $raw 1) -}}
+    {{- $url = printf "https://demo.bonbonweb.org/?url=%s" (replace .Permalink ".html" ".md" | urlquery) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}

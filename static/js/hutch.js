@@ -233,11 +233,13 @@
      the same address ending in .md), opened in BonBon, the Markdown
      browser, like the Markdown pill on single posts. Only posts from
      Dec 1, 2026 on (Blogvent and everything new): older posts mix HTML
-     into their Markdown, which BonBon can't show. '' when there's none. */
+     into their Markdown, which BonBon can't show. Dec 2 (Toby): new posts
+     with HTML in them are skipped too; window.tgoMd (partials/md-list.html)
+     lists the posts that pass. '' when there's none. */
   function mdLink(u) {
     try {
-      var a = new URL(u, location.href), m = a.pathname.match(/^\/(\d{4})\/(\d{2})\/(\d{2})\/[^\/]+\.html$/);
-      if (!m || m[1] + m[2] + m[3] < '20261201') return '';
+      var a = new URL(u, location.href), m = a.pathname.match(/^\/(\d{4})\/(\d{2})\/(\d{2})\/[^\/]+\.html$/), ok = window.tgoMd;
+      if (!m || m[1] + m[2] + m[3] < '20261201' || !ok || ok.indexOf(a.pathname) < 0) return '';
       return 'https://demo.bonbonweb.org/?url=' + encodeURIComponent(a.href.replace(/\.html$/, '.md'));
     } catch (e) { return ''; }
   }

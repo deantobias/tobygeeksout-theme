@@ -158,7 +158,9 @@
 {{- end -}}
 
 {{- $cats := slice -}}
-{{- range $site.Taxonomies.categories.ByCount -}}{{- if not (hasPrefix (lower .Name) "tag-") -}}{{- /* tag- = hashtag, not a category (Dec 1, 2026; listed in the Archive Tags section) */ -}}
+{{- range $site.Taxonomies.categories.ByCount -}}{{- if eq (lower .Name) "tag-blogvent" -}}{{- /* Dec 2, 2026: the one hashtag that IS a series. It joins the Blog app's Series list (next to Blaugust) as plain "Blogvent" */ -}}
+  {{- $cats = $cats | append (dict "n" "Blogvent" "c" .Count "u" .Page.RelPermalink) -}}
+{{- else if not (hasPrefix (lower .Name) "tag-") -}}{{- /* tag- = hashtag, not a category (Dec 1, 2026; listed in the Archive Tags section) */ -}}
   {{- $cats = $cats | append (dict "n" .Page.Title "c" .Count "u" .Page.RelPermalink) -}}
 {{- end -}}{{- end -}}
 

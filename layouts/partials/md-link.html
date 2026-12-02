@@ -1,23 +1,26 @@
 {{- /* Markdown link (Dec 2, 2026, Toby): the BonBon address for this
      post's Markdown copy (Micro.blog's Markdown plugin serves it at the
      same address ending in .md), or "" when the post shouldn't get one.
-     Only blog posts, never pages (pages are built in HTML). A post gets
-     one when it's written in plain Markdown, old or new (Dec 2 later:
-     Toby dropped the Dec 1, 2026 start date, since many of his early
-     posts are plain Markdown). Any HTML in the post (a table, a div, a styled span,
-     a hand-written link tag...) means no link, because BonBon can't show
-     it. Two things don't count as HTML: the #hashtag line Perch adds
-     (<p class="post-tags">) and <img> tags, since Micro.blog writes its
-     own photo uploads that way. Shortcodes (double curly brace plus
-     < or %) skip it too, since the .md copy would show them as raw code.
+     Only blog posts, never pages (pages are built in HTML). Any date:
+     Toby dropped the Dec 1, 2026 start date since many of his early
+     posts are plain Markdown.
+     Dec 2 later (Toby: "too strict"): skipping every post with ANY HTML
+     knocked out On This Day posts just for a centering <div> and a <br>.
+     Now only HTML a Markdown reader can't show skips it: tables, embeds
+     (iframe, video, audio, embed, object, and the <script> that comes
+     with Instagram/social embeds), <style>, forms and their fields, and
+     <svg>/<canvas> drawings. Simple stuff (div, span, p, br, a, em,
+     strong, img, the #hashtag line) is fine. Shortcodes (double curly
+     brace plus < or %) skip it too, since the .md copy shows them as
+     raw code.
      Used by post/single.html (the Markdown pill) and md-list.html
-     (Hutch's list). Returns a string: {{ partial "md-link.html" . }} */ -}}
+     (Hutch's list). Returns a string. */ -}}
 {{- $url := "" -}}
 {{- if and (eq .Type "post") (hasSuffix .Permalink ".html") -}}
   {{- $raw := .RawContent -}}
-  {{- $raw = replaceRE `(?s)<p class="post-tags">.*?</p>` "" $raw -}}
-  {{- $raw = replaceRE `<img\b[^>]*>` "" $raw -}}
-  {{- if not (or (findRE `</?[a-zA-Z][a-zA-Z0-9-]*(\s[^>]*)?/?>` $raw 1) (findRE `\{\{\s*[<%]` $raw 1)) -}}
+  {{- $bad := findRE `(?i)<(table|iframe|script|style|video|audio|embed|object|form|input|select|textarea|button|svg|canvas)\b` $raw 1 -}}
+  {{- $sc := findRE `\{\{\s*[<%]` $raw 1 -}}
+  {{- if not (or $bad $sc) -}}
     {{- $url = printf "https://demo.bonbonweb.org/?url=%s" (replace .Permalink ".html" ".md" | urlquery) -}}
   {{- end -}}
 {{- end -}}

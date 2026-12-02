@@ -18,20 +18,32 @@
      "post" (100 posts within a year, not 100 consecutive days).
 
      Adding a future challenge = one more branch below.
+
+     Blogvent (Dec 2, 2026): Toby tags it with the hashtag category
+     tag-blogvent, which comes back every December, so the count only
+     takes posts from the SAME YEAR as this one ("Blogvent 2026, post
+     2 of 25"). A plain "Blogvent ..." category would work too.
      ------------------------------------------------------------------ */ -}}
 {{- range .Params.categories -}}
   {{- $lc := lower . -}}
   {{- $goal := 0 -}}
   {{- $word := "" -}}
   {{- $label := . -}}
+  {{- $byYear := false -}}
   {{- if hasPrefix $lc "blaugust" -}}
     {{- $goal = 31 -}}{{- $word = "day" -}}
   {{- else if hasPrefix $lc "100days" -}}
     {{- $goal = 100 -}}{{- $word = "post" -}}{{- $label = "#100DaysToOffload" -}}
+  {{- else if or (eq $lc "tag-blogvent") (hasPrefix $lc "blogvent") -}}
+    {{- $goal = 25 -}}{{- $word = "post" -}}{{- $label = printf "Blogvent %d" $.Date.Year -}}{{- $byYear = true -}}
   {{- end -}}
   {{- if gt $goal 0 -}}
     {{- $all := where site.RegularPages "Params.categories" "intersect" (slice .) -}}
     {{- $n := len (where $all "Date" "le" $.Date) -}}
+    {{- if $byYear -}}
+      {{- $n = 0 -}}
+      {{- range $all -}}{{- if and (eq .Date.Year $.Date.Year) (le .Date.Unix $.Date.Unix) -}}{{- $n = add $n 1 -}}{{- end -}}{{- end -}}
+    {{- end -}}
     {{- if gt $n $goal }}{{ $goal = $n }}{{ end -}}
     <span class="post-challenge-count"><a href="{{ "/categories/" | absURL }}{{ . | urlize }}/">{{ $label }}</a>, {{ $word }} {{ $n }} of {{ $goal }}</span>
   {{- end -}}

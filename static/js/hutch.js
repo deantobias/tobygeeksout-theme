@@ -2577,7 +2577,7 @@
     var TL = HOME.tl || [], ME = HOME.me || {}, CATS = HOME.cats || [], ARCH = HOME.arch || [];
     de.classList.add('hutch-blog');
     var tab = 'all', cat = null, sel = null, full = false, conv = {};
-    var SERIES = CATS.filter(function (c) { return /blaugust|100\s*days/i.test(c.n); });
+    var SERIES = CATS.filter(function (c) { return /blaugust|blogvent|100\s*days/i.test(c.n); }); /* Dec 2: Blogvent joins the Series list */
     var MAINCATS = CATS.filter(function (c) { return SERIES.indexOf(c) < 0; }).slice(0, 8);
     var aboutU = APPS.about[2] || '/about/', den = APPS.den[2] || '/watching/', wordsU = APPS.words[2] || '/categories/word-of-the-day/';
     var av = ME.av || PAGE.avatar || ((document.querySelector('link[rel="icon"]') || {}).href || '');

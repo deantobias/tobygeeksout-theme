@@ -5,6 +5,7 @@
 
        category "Blaugust <year>"   → printed ticket, out of 31
        category "100DaysToOffload"  → pressed round stamp, out of 100
+       hashtag  "tag-blogvent"      → gift tag, "BLOGVENT No. N" (Dec 2, 2026)
 
      Renders nothing at all if the post carries neither, so it is safe
      to call on every post and safe to install months before the
@@ -27,9 +28,11 @@
      comes from the first post of the run. */}}
 {{- $blaugust := "" -}}
 {{- $hundred := "" -}}
+{{- $blogvent := "" -}}
 {{- range .Params.categories -}}
   {{- if hasPrefix (lower .) "blaugust" -}}{{- $blaugust = . -}}{{- end -}}
   {{- if hasPrefix (lower .) "100days" -}}{{- $hundred = . -}}{{- end -}}
+  {{- if or (eq (lower .) "tag-blogvent") (hasPrefix (lower .) "blogvent") -}}{{- $blogvent = . -}}{{- end -}}
 {{- end -}}
 
 {{/* Unique suffix for filter/clipPath ids so two marks on one page
@@ -183,4 +186,42 @@
     </svg>
   </span>
   <span class="tg-mark-sr">#100DaysToOffload — post {{ $day }} of 100</span>
+{{- end -}}
+
+
+{{/* =================== BLOGVENT GIFT TAG (Dec 2, 2026) ===================
+     Toby's mockup v3: a gift tag with a terracotta string, a small
+     BLOGVENT label and a big "No. N". The full "post N of 25" lives in
+     the meta line (challenge-count.html), so the tag only carries the
+     number. Toby tags Blogvent posts with the hashtag category
+     tag-blogvent, which comes back every December, so N counts only
+     posts from the same year as this one.
+
+     Colours come from --tag-* (custom.css section 143): a navy tag by
+     day, a cream tag with a terracotta edge on the dark skies (cross,
+     dusk, night). All text passes WCAG AA: cream on navy 13:1,
+     #E9A17A on navy 6.4:1, navy on cream 13:1, #9E4A1F on cream 5.7:1.
+     ======================================================================= */}}
+{{- with $blogvent -}}
+  {{- $all := where site.RegularPages "Params.categories" "intersect" (slice .) -}}
+  {{- $n := 0 -}}
+  {{- range $all -}}{{- if and (eq .Date.Year $.Date.Year) (le .Date.Unix $.Date.Unix) -}}{{- $n = add $n 1 -}}{{- end -}}{{- end -}}
+
+  <span class="tg-mark tg-mark--tag" aria-hidden="true">
+    <svg viewBox="0 0 104 64">
+      <g transform="rotate(-4 52 32)">
+        <path d="M15 32 C2 12, -3 52, 11 47" fill="none" stroke="#C4622D"
+              stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M32 4 H98 a4 4 0 0 1 4 4 V56 a4 4 0 0 1 -4 4 H32 L15 41 V23 Z"
+              fill="var(--tag-bg, #1E2D4A)" stroke="var(--tag-edge, #1E2D4A)" stroke-width="1.5"/>
+        <circle cx="25" cy="32" r="3.6" fill="none" stroke="var(--tag-fg, #FAF8F5)" stroke-width="1.5"/>
+        <text x="67" y="23" text-anchor="middle" font-family="Inter, system-ui, sans-serif"
+              font-size="8.5" font-weight="700" letter-spacing="1.4" fill="var(--tag-sub, #E9A17A)">BLOGVENT</text>
+        <text x="67" y="50" text-anchor="middle" font-family="Bricolage Grotesque, Georgia, serif" fill="var(--tag-fg, #FAF8F5)">
+          <tspan font-size="13" font-weight="700">No.</tspan><tspan dx="3" font-size="26" font-weight="800">{{ $n }}</tspan>
+        </text>
+      </g>
+    </svg>
+  </span>
+  <span class="tg-mark-sr">Blogvent {{ $.Date.Year }}, post {{ $n }} of 25</span>
 {{- end -}}

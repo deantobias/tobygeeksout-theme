@@ -17309,3 +17309,41 @@ html.tgo-snow-off snow-fall { display: none !important; }
 .tgo-snow-btn--rail, .tgo-snow-btn--footer { margin-left: 8px; }
 @media print { .tgo-snow-btn { display: none !important; } }
 /* end section 142 */
+
+
+/* ============================================================
+   SECTION 143 - Blogvent gift tag (Dec 2, 2026, Toby; mockup v3)
+   ============================================================
+   The third challenge mark (challenge-mark.html), beside the title
+   on posts tagged tag-blogvent, in the same corner as the Blaugust
+   ticket and the 100 Days stamp. It shares every .tg-mark rule
+   above (position, phone float, the 330px hide, the reserved title
+   column); only its size and colours live here.
+   Day: navy tag, cream number, #E9A17A label (13:1 and 6.4:1).
+   Dark skies: cream tag with a terracotta edge, navy number,
+   #9E4A1F label (13:1 and 5.7:1). Unlike the ticket, the tag flips
+   with the sky, the way the stamp does. In Hutch's mid-size post
+   pane (hutch.css) .tg-mark gets --mark-w:160px, so the tag lands
+   at 128px there with no extra rule. */
+.tg-mark--tag {
+  width: calc(var(--mark-w) * 0.8);
+  --tag-bg: #1E2D4A;
+  --tag-fg: #FAF8F5;
+  --tag-sub: #E9A17A;
+  --tag-edge: #1E2D4A;
+}
+[data-sky="cross"] .tg-mark--tag,
+[data-sky="dusk"]  .tg-mark--tag,
+[data-sky="night"] .tg-mark--tag {
+  --tag-bg: #FAF8F5;
+  --tag-fg: #1E2D4A;
+  --tag-sub: #9E4A1F;
+  --tag-edge: #C4622D;
+}
+@media (max-width: 600px) {
+  .tg-mark--tag { width: 112px; margin: 0 0 6px 14px; }
+}
+@media (max-width: 400px) {
+  .tg-mark--tag { width: 102px; margin: 0 0 6px 12px; }
+}
+/* end section 143 */

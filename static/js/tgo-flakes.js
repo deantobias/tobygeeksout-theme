@@ -95,12 +95,21 @@
     /* Dec 2 (Toby): on a post, from the top of the page down to the date
        line, title and all; on a page or category page, to the bottom of
        its title header. It scrolls away with the page. */
-    var heroes = ['.post-header-meta', '.post-header', '.page-header', '.category-page-header'];
+    /* Word Nerd (Dec 2, Toby): over the word, down to its "verb" line
+       (or how to say it, or the word itself) */
+    var heroes = ['.post-header-meta', '.post-header', '.page-header', '.category-page-header',
+      '.hxw-dbody .hxw-pos', '.hxw-dbody .hxw-syl', '.hxw-dbody .hxw-word', '.hxw-today .hxw-pos', '.hxw-today .hxw-syl', '.hxw-today .hxw-word'];
     for (var j = 0; j < heroes.length; j++) {
       var e = document.querySelector(heroes[j]);
       if (!e || !e.offsetHeight || !e.getClientRects().length) continue;
       var hb = e.getBoundingClientRect().bottom + window.scrollY;
-      if (hb > 40 && hb < 1100) return { fixed: false, h: Math.round(hb + 10) };
+      if (hb > 40 && hb < 1100) {
+        /* in Word Nerd on a wide screen, only over the word's own side,
+           not the list of words beside it */
+        var col = e.closest('.hxw-detail'), cr = col && col.getBoundingClientRect();
+        var side = cr && cr.width < window.innerWidth * 0.8 ? { l: Math.round(cr.left), w: Math.round(cr.width) } : null;
+        return { fixed: false, h: Math.round(hb + 10), side: side };
+      }
     }
     var cands = [document.getElementById('hutch-bar'), document.querySelector('.site-header')];
     for (var i = 0; i < cands.length; i++) {
@@ -133,6 +142,7 @@
       s.setAttribute('count', String(Math.round(Math.max(12, Math.min(120, window.innerWidth / 26 * Math.min(3, Math.max(1, b.h / 150)))))));
       s.className = 'tgo-snow-top' + (b.fixed ? ' is-fixed' : '');
       s.style.height = b.h + 'px';
+      if (b.side) { s.style.left = b.side.l + 'px'; s.style.right = 'auto'; s.style.width = b.side.w + 'px'; }
     }
     mine = s;
     document.body.appendChild(s);
@@ -184,9 +194,21 @@
     label();
   }
 
+  /* Word Nerd shows a different word without leaving the page: measure
+     again when it does */
+  function follow() {
+    var wb = document.querySelector('.hxw-dbody');
+    if (!wb || !window.MutationObserver) return;
+    var t = 0;
+    new MutationObserver(function () {
+      if (!mine || mine.getAttribute('data-tgo') !== 'top') return;
+      clearTimeout(t); t = setTimeout(build, 250);
+    }).observe(wb, { childList: true });
+  }
   function start() {
     build();
     guard();
+    follow();
     pillsIn();
     setInterval(tint, 60000);
     var rt = 0;

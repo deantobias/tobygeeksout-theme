@@ -335,8 +335,8 @@
       {{ replaceRE `\x{270D}\x{FE0F}?\s*` (printf "%s " $rbeIcon) (string $rbe) | safeHTML }}
       {{/* Markdown (Dec 2, 2026): opens this post's .md copy (from the
            Markdown plugin, same address ending in .md) in BonBon, the
-           Markdown browser. Only on posts from Dec 1, 2026 on that are
-           plain Markdown; any HTML in the post skips it (the rules live
+           Markdown browser. Only on posts written in plain Markdown, any
+           date; HTML or shortcodes in the post skip it (the rules live
            in partials/md-link.html). */}}
       {{ with partial "md-link.html" . }}
       <a class="cs-pill cs-md-pill" href="{{ . }}" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">

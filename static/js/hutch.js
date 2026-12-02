@@ -1288,10 +1288,13 @@
     /* the ridge stretches to any screen; the rabbit sits on the tall right peak on its own, so it never stretches */
     var ridge = '<div class="hh-ridgebox" aria-hidden="true"><svg class="hh-ridge hh-ridge-phone" viewBox="0 0 400 260" preserveAspectRatio="none">' +
       '<path fill="var(--r1)" opacity=".45" d="M0 190 L50 164 L100 186 L160 150 L220 180 L262 140 L300 96 L338 132 L370 150 L400 140 L400 260 L0 260Z"/>' +
+      '<path class="hh-snow" d="M287.9 110 L300 96 L314.8 110 L310 107.5 L305.5 111.5 L300.5 107 L295 112 L291 108.5Z M148.3 157 L160 150 L174 157 L168 156 L163 158.5 L157 156 L152.5 158.5Z M40.4 169 L50 164 L61.4 169 L56 168 L52 170 L47.5 168 L43.5 170Z"/>' +
       '<path fill="var(--r2)" opacity=".8" d="M0 220 L70 192 L130 214 L195 184 L255 212 L320 190 L400 210 L400 260 L0 260Z"/></svg>' +
       /* wide screens: the tall peak sits at the far right, clear of the taskbar */
       '<svg class="hh-ridge hh-ridge-wide" viewBox="0 0 400 260" preserveAspectRatio="none">' +
       '<path fill="var(--r1)" opacity=".45" d="M0 200 L50 176 L100 194 L160 166 L220 188 L280 160 L322 132 L360 96 L384 122 L400 130 L400 260 L0 260Z"/>' +
+      /* Dec 1 (Toby): snow on the peaks while the Snow fall plugin is on */
+      '<path class="hh-snow" d="M345.2 110 L360 96 L372.9 110 L368 107.5 L363.5 111.5 L358.5 107 L353 112 L349 108.5Z M147 172 L160 166 L176 172 L170 171 L165 173.5 L159 171 L153 173.5Z M39.6 181 L50 176 L63.9 181 L58 180 L54 182 L49 180 L44 182Z"/>' +
       '<path fill="var(--r2)" opacity=".8" d="M0 226 L70 202 L130 220 L195 196 L255 216 L320 198 L360 206 L400 196 L400 260 L0 260Z"/></svg>' +
       '<svg class="hh-bunny" viewBox="0 0 20 24"><g fill="var(--r2)" opacity=".8" transform="translate(1 1)"><ellipse cx="9" cy="17" rx="8" ry="6.5"/><circle cx="15" cy="10" r="4.6"/><ellipse cx="13" cy="2" rx="1.6" ry="6"/><ellipse cx="17" cy="2" rx="1.6" ry="6"/><circle cx="2" cy="16" r="2.2"/></g></svg></div>';
     /* Nov 25 (Toby, mockups v215-v219): a status bar across the top, like a
@@ -1510,11 +1513,28 @@
        and face vanished when the photo strip came in) */
     if (hit()) b.classList.add('xs');
     if (hit()) b.classList.add('off');
+    bunnyPlace();
     /* the button lines up with the middle of the face */
     if (nb) {
       var fc = b.querySelector('.face'), fr = (fc && !b.classList.contains('off') ? fc : b).getBoundingClientRect(), hr = homeEl.getBoundingClientRect();
       wChip.style.top = Math.round((fr.top + fr.bottom) / 2 - hr.top - wChip.getBoundingClientRect().height / 2) + 'px';
     }
+  }
+  /* Dec 1 (Toby): on the laptop the bunny stands just right of the dock,
+     on the front hill, so his "Hey!" has open room on his right (his
+     face's side) under the photo card. Height from the front ridge's
+     line (the wide ridge's second path) at that spot. */
+  var R2 = [[0, 226], [70, 202], [130, 220], [195, 196], [255, 216], [320, 198], [360, 206], [400, 196]];
+  function bunnyPlace() {
+    var bun = homeEl && homeEl.querySelector('.hh-bunny'); if (!bun) return;
+    bun.style.left = bun.style.bottom = '';
+    var dk = homeEl.classList.contains('dkden') && homeEl.querySelector('.hh-bottom'), box = homeEl.querySelector('.hh-ridgebox');
+    if (!dk || !box) return;
+    var bx = box.getBoundingClientRect(), d = dk.getBoundingClientRect(); if (!bx.width || !d.width) return;
+    var x = d.right + 18, vx = (x + 10 - bx.left) / bx.width * 400, y = 226;
+    for (var i = 1; i < R2.length; i++) if (vx <= R2[i][0]) { var a = R2[i - 1], c = R2[i]; y = a[1] + (c[1] - a[1]) * (vx - a[0]) / (c[0] - a[0]); break; }
+    bun.style.left = Math.round(x - bx.left) + 'px';
+    bun.style.bottom = ((1 - y / 260) * 100 - 1.2).toFixed(1) + '%';
   }
   /* "New here?" lives by the greeting, or on the laptop at the bottom
      left before the face and logo (Dec 1, Toby) */
@@ -2113,6 +2133,48 @@
     wCard.addEventListener('click', function (e) { if (e.target.closest('a[href]')) welcomeClose(true); });
     document.addEventListener('keydown', welcomeKey);
     setTimeout(function () { var h = wCard && wCard.querySelector('#hh-wl-h'); if (h) h.focus({ preventScroll: true }); }, 60);
+  }
+  /* Dec 1 (Toby): snow on the mountains' peaks while his Snow fall plugin
+     is on (baseof.html loads tgo-flakes.js only then), so it comes and
+     goes with the falling snow */
+  function snowCaps() {
+    var on = function () { if (homeEl && document.querySelector('script[src*="tgo-flakes"], snow-fall')) homeEl.classList.add('snow'); };
+    on(); document.addEventListener('DOMContentLoaded', on); window.addEventListener('load', on);
+  }
+  /* Dec 1 (Toby): the bunny on the mountain says "Hey!", like the rabbit
+     on the Traditional home page: once a day, a little hop and a bubble
+     in Caveat to his left for a few seconds. It waits while the welcome
+     card is open, so a first-time visitor sees it after closing it. */
+  function hey() {
+    if (!homeEl || isEmbed) return;
+    var KEY = 'hutch-rabbit-greet', last = Number(ls('hutch-rabbit-greet') || 0);
+    if (Date.now() - last < 864e5) return;
+    var f = document.createElement('link'); f.rel = 'stylesheet';
+    f.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap'; document.head.appendChild(f);
+    var go = function () {
+      if (wCard) { setTimeout(go, 900); return; }
+      var bun = homeEl.querySelector('.hh-bunny'), r = bun && bun.getBoundingClientRect();
+      if (!r || !r.width || getComputedStyle(homeEl.querySelector('.hh-ridgebox')).display === 'none') return;
+      ls(KEY, String(Date.now()));
+      var hr = homeEl.getBoundingClientRect(), b = el('<span class="hh-hey" aria-hidden="true">Hey!</span>');
+      homeEl.appendChild(b);
+      /* on his right, the side his face is on (Dec 1, Toby); on his left
+         only where the screen's edge is in the way, never on a card */
+      var bx = r.right + 9, by = r.top + r.height * 0.3 - b.offsetHeight / 2;
+      if (bx + b.offsetWidth > window.innerWidth - 6) { bx = r.left - b.offsetWidth - 9; b.classList.add('lf'); }
+      [].forEach.call(homeEl.querySelectorAll('.hh-area > *, .hh-bottom, .hh-handle'), function (c) {
+        var q = c.getBoundingClientRect(); if (!q.width || !q.height) return;
+        if (bx < q.right + 4 && bx + b.offsetWidth > q.left - 4 && by < q.bottom + 4 && by + b.offsetHeight > q.top - 4) by = Math.max(by, q.bottom + 6);
+      });
+      if (by > r.top + r.height * 0.5) b.classList.add('lo');
+      b.style.left = Math.round(bx - hr.left) + 'px';
+      b.style.top = Math.round(by - hr.top) + 'px';
+      bun.classList.add('hop');
+      requestAnimationFrame(function () { b.classList.add('on'); });
+      setTimeout(function () { b.classList.remove('on'); bun.classList.remove('hop'); }, 4600);
+      setTimeout(function () { b.remove(); }, 5200);
+    };
+    setTimeout(go, 1400);
   }
   function welcome() {
     if (!homeEl || isEmbed) return;
@@ -3739,7 +3801,7 @@
   if (isWin) document.addEventListener('submit', function (e) { if (e.target && e.target.tagName === 'FORM' && !e.target.target) e.target.target = '_top'; }, true);
   var isBlogApp = !isEmbed && path === '/' && /[?&]app=blog\b/.test(location.search) && HOME && HOME.tl && HOME.tl.length > 0;
   if (isEmbed) buildEmbed();
-  else if (isHome && HOME) { buildHome(); boot(false); welcome(); hello(); setTimeout(preload, 1500); }
+  else if (isHome && HOME) { buildHome(); boot(false); welcome(); hello(); snowCaps(); hey(); setTimeout(preload, 1500); }
   else { if (isHome) { de.classList.remove('hutch-hs'); de.classList.add('hutch-app'); } buildFrame(); if (isBlogApp) buildBlog(); else if (PAGE.type === 'post' && PAGE.kind === 'page' && PAGE.title) postExtras(); if (PAGE.type === 'post' && PAGE.kind === 'page') toReplies(); topButton(); if (!(PAGE.type === 'post' && PAGE.kind === 'page')) setTimeout(warmLinks, 600); }
 
   de.classList.add('hutch-ready'); /* lets hutch.css show the page if no app took it over */

@@ -2646,6 +2646,9 @@ html.hutch #hutch-home .hh-new.bot .hh-new-go .hx-ic{width:19px;height:19px}
 /* the bunny moves a little further right on the laptop, past the photo
    card's edge, still on the ridge (the ridge there is at 51.2%) */
 #hutch-home.dkden .hh-bunny{left:calc(98.5% - 11px);bottom:51.2%}
+/* Dec 1: on the laptop he stands on the front hill right of the dock
+   (hutch.js bunnyPlace), drawn in the back hill's color so he shows */
+#hutch-home.dkden .hh-bunny g{fill:var(--r1);opacity:1}
 /* the welcome card on its way into "New here?" (hutch.js welcomeClose) */
 .hh-wl.fly{will-change:transform,opacity;overflow:hidden;box-shadow:0 10px 28px -10px rgba(15,23,38,.45)}
 .hh-wl.fly > *{opacity:0;transition:opacity .14s}
@@ -2655,3 +2658,31 @@ html.hutch #hutch-home .hh-new.bot .hh-new-go .hx-ic{width:19px;height:19px}
    (no graphics driver) the home screen went from about 7 frames a second
    to about 40 without it, and older or weaker computers gain the same way */
 html.hutch-dkden #hutch-home,html.hutch-dkden #hutch-home *{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+/* Dec 1 (Toby): snow on the mountains' peaks while the Snow fall plugin
+   is on (hutch.js snowCaps), softer under the night and dusk skies */
+.hh-snow{display:none;fill:#F6F9FC;opacity:.92}
+#hutch-home.snow .hh-snow{display:inline}
+#hutch-home:is([data-sky="night"],[data-sky="dusk"]) .hh-snow{fill:#C8D2E4;opacity:.55}
+/* Dec 1 (Toby): the bunny's once-a-day "Hey!" (hutch.js hey), the same
+   navy bubble in Caveat as the rabbit on the Traditional home page,
+   cream under the night and dusk skies; he hops twice as he says it */
+.hh-hey{position:absolute;z-index:6;pointer-events:none;background:#1E2D4A;color:#fff;font:600 21px/1 'Caveat','Bradley Hand',cursive;
+  padding:5px 12px 7px;border-radius:12px;white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
+.hh-hey::after{content:'';position:absolute;left:-7px;top:50%;transform:translateY(-50%);border:7px solid transparent;border-right-color:#1E2D4A;border-left:0}
+.hh-hey.lf::after{left:auto;right:-7px;border:7px solid transparent;border-left-color:#1E2D4A;border-right:0}
+.hh-hey.on{opacity:1;transform:none}
+#hutch-home:is([data-sky="night"],[data-sky="dusk"]) .hh-hey{background:#F4F1EA;color:#1E2D4A}
+#hutch-home:is([data-sky="night"],[data-sky="dusk"]) .hh-hey::after{border-right-color:#F4F1EA}
+#hutch-home:is([data-sky="night"],[data-sky="dusk"]) .hh-hey.lf::after{border-right-color:transparent;border-left-color:#F4F1EA}
+@keyframes hh-hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-7px)}60%{transform:translateY(0)}}
+.hh-bunny.hop{animation:hh-hop .55s ease-out .2s 2}
+@media (prefers-reduced-motion:reduce){.hh-bunny.hop{animation:none}.hh-hey{transition:opacity .35s;transform:none}}
+/* dropped under a card, the bubble's tail points up to him */
+.hh-hey.lo::after{left:8px;right:auto;top:-7px;transform:none;border:7px solid transparent;border-bottom-color:#1E2D4A;border-top:0}
+.hh-hey.lo.lf::after{left:auto;right:8px}
+#hutch-home:is([data-sky="night"],[data-sky="dusk"]) .hh-hey.lo::after{border-left-color:transparent;border-right-color:transparent;border-bottom-color:#F4F1EA}
+/* Dec 1 (Toby: "what is that /about on the top?"): the page art from
+   Classic (page-art shortcode) stays in Classic; Hutch's apps have their
+   own tops, and Classic's styles for it aren't loaded here */
+html.hutch .pg-art-hero{display:none !important}
+#hutch-home.dkden:is([data-sky="night"],[data-sky="dusk"]) .hh-bunny g{fill:#5B6C8F}

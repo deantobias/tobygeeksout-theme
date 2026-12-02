@@ -161,9 +161,23 @@
     /* Get to know me (Nov 9, Toby): The Long Road Here lives here now, and
        so does Knowember outside November (in November it's on the home
        screen), with the badge from the Classic rail */
-    var gtk = '<a class="hx-sm-gtk-row" href="/the-long-road-here/"><span class="tx"><b>The Long Road Here</b><small>Every blog I\'ve kept since 2004</small></span><i aria-hidden="true">›</i></a>';
+    /* Dec 1 (Toby): My AuguStory, how he started blogging, first in the
+       list, with an open journal and pen */
+    var gtk = '<a class="hx-sm-gtk-row" href="/2026/08/12/augustory-how-i-started-a.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44">' +
+      '<rect x="4.5" y="13" width="39" height="25.5" rx="4" fill="#7A5236"/>' +
+      '<path d="M8 13.5c4.5-1.6 10.5-1.6 15.5 1.2V35c-5-2.8-11-2.8-15.5-1.2z" fill="#FFF6EA"/><path d="M40 13.5c-4.5-1.6-10.5-1.6-15.5 1.2V35c5-2.8 11-2.8 15.5-1.2z" fill="#FBEBD6"/>' +
+      '<path d="M24 14.6V35.2" stroke="#7A5236" stroke-width="1.4"/>' +
+      '<path d="M11.5 19.5c3-.6 6-.4 8.5.6M11.5 23.8c3-.6 6-.4 8.5.6M11.5 28.1c2.2-.4 4.2-.3 6 .3" stroke="#C4622D" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".75"/>' +
+      '<path d="M28 20.1c2.5-1 5.5-1.2 8.5-.6M28 24.4c1.6-.6 3.4-.8 5.2-.6" stroke="#B9A48B" stroke-width="1.6" stroke-linecap="round" fill="none"/>' +
+      '<path d="M34 37.5v6l1.9-1.6 1.9 1.6v-6" fill="#C4622D"/>' +
+      '<g transform="rotate(-42 34.5 28.5)"><rect x="26" y="26" width="17" height="5" rx="1.6" fill="#F2B544"/><rect x="39.5" y="26" width="3.5" height="5" rx="1" fill="#1E2D4A"/><path d="M26 26 21.8 28.5 26 31z" fill="#F6D9A8"/><path d="M23.3 27.6 21.8 28.5 23.3 29.4z" fill="#1E2D4A"/></g>' +
+      '</svg></span><span class="tx"><b>My AuguStory</b><small>How I started a blog</small></span><i aria-hidden="true">›</i></a>';
+    /* Dec 1 (Toby): with its home screen app icon */
+    gtk += '<a class="hx-sm-gtk-row" href="/the-long-road-here/">' + (ctx.art ? '<span class="ic" aria-hidden="true">' + ctx.art('longroad') + '</span>' : '') + '<span class="tx"><b>The Long Road Here</b><small>Every blog I\'ve kept since 2004</small></span><i aria-hidden="true">›</i></a>';
     /* Nov 27 (Toby): Knowember lives here all year now, November too */
-    gtk += '<a class="hx-sm-gtk-row" href="/knowember/"><img src="https://tobygeeksout.micro.blog/uploads/2026/knowember-paper-red.png" alt="" width="99" height="35" loading="lazy" decoding="async"><span class="tx"><b>Knowember</b><small>One photo, three questions</small></span><i aria-hidden="true">›</i></a>';
+    /* Dec 1 (Toby): its home screen app icon (the HELLO name tag) in place
+       of the badge, so all the rows match */
+    gtk += '<a class="hx-sm-gtk-row" href="/knowember/">' + (ctx.art ? '<span class="ic" aria-hidden="true">' + ctx.art('knowember') + '</span>' : '<img src="https://tobygeeksout.micro.blog/uploads/2026/knowember-paper-red.png" alt="" width="99" height="35" loading="lazy" decoding="async">') + '<span class="tx"><b>Knowember</b><small>One photo, three questions</small></span><i aria-hidden="true">›</i></a>';
     root.side.innerHTML = '<div class="hx-sm-hero">' + logo + face + (name ? '<h2>' + ctx.esc(name) + '</h2>' : '') + '</div>' +
       (facts.length ? '<div class="hx-sm-facts">' + facts.join('') + '</div>' : '') +
       '<div class="hx-sm-gtk"><h3>Get to know me</h3>' + gtk + '</div>';

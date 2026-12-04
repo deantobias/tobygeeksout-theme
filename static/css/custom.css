@@ -17312,39 +17312,39 @@ html.tgo-snow-off snow-fall { display: none !important; }
 
 
 /* ============================================================
-   SECTION 143 - Blogvent gift tag (Dec 2, 2026, Toby; mockup v3)
+   SECTION 143 - Blogvent snow globe (Dec 3, 2026, Toby; mockup v4)
    ============================================================
+   Was the Dec 2 gift tag; swapped for a snow globe so single posts
+   match the Blogvent page and nothing reads as Christmas.
    The third challenge mark (challenge-mark.html), beside the title
    on posts tagged tag-blogvent, in the same corner as the Blaugust
    ticket and the 100 Days stamp. It shares every .tg-mark rule
    above (position, phone float, the 330px hide, the reserved title
-   column); only its size and colours live here.
-   Day: navy tag, cream number, #E9A17A label (13:1 and 6.4:1).
-   Dark skies: cream tag with a terracotta edge, navy number,
-   #9E4A1F label (13:1 and 5.7:1). Unlike the ticket, the tag flips
-   with the sky, the way the stamp does. In Hutch's mid-size post
-   pane (hutch.css) .tg-mark gets --mark-w:160px, so the tag lands
-   at 128px there with no extra rule. */
-.tg-mark--tag {
-  width: calc(var(--mark-w) * 0.8);
-  --tag-bg: #1E2D4A;
-  --tag-fg: #FAF8F5;
-  --tag-sub: #E9A17A;
-  --tag-edge: #1E2D4A;
+   column); only its size and edge colours live here.
+   The globe is taller than it is wide (100 x 112), so 55% of
+   --mark-w lands it at about the ticket's height. The number is navy
+   on cream (13:1) on every sky. Dark skies: the glass and base get a
+   cream edge so the deep teal and navy bases don't sink into the
+   background. In Hutch's mid-size post pane (hutch.css) .tg-mark gets
+   --mark-w:160px, so the globe lands at 88px there with no extra rule. */
+.tg-mark--globe {
+  width: calc(var(--mark-w) * 0.55);
+  --globe-rim: rgba(30, 45, 74, .35);
+  --globe-edge: rgba(30, 45, 74, .2);
+  --globe-shadow: .10;
 }
-[data-sky="cross"] .tg-mark--tag,
-[data-sky="dusk"]  .tg-mark--tag,
-[data-sky="night"] .tg-mark--tag {
-  --tag-bg: #FAF8F5;
-  --tag-fg: #1E2D4A;
-  --tag-sub: #9E4A1F;
-  --tag-edge: #C4622D;
+[data-sky="cross"] .tg-mark--globe,
+[data-sky="dusk"]  .tg-mark--globe,
+[data-sky="night"] .tg-mark--globe {
+  --globe-rim: rgba(250, 248, 245, .75);
+  --globe-edge: rgba(250, 248, 245, .6);
+  --globe-shadow: .25;
 }
 @media (max-width: 600px) {
-  .tg-mark--tag { width: 112px; margin: 0 0 6px 14px; }
+  .tg-mark--globe { width: 84px; margin: 0 0 6px 14px; }
 }
 @media (max-width: 400px) {
-  .tg-mark--tag { width: 102px; margin: 0 0 6px 12px; }
+  .tg-mark--globe { width: 78px; margin: 0 0 6px 12px; }
 }
 /* end section 143 */
 

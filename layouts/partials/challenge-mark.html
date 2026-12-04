@@ -5,7 +5,7 @@
 
        category "Blaugust <year>"   → printed ticket, out of 31
        category "100DaysToOffload"  → pressed round stamp, out of 100
-       hashtag  "tag-blogvent"      → gift tag, "BLOGVENT No. N" (Dec 2, 2026)
+       hashtag  "tag-blogvent"      → snow globe, post N on the base (Dec 3, 2026)
 
      Renders nothing at all if the post carries neither, so it is safe
      to call on every post and safe to install months before the
@@ -189,37 +189,79 @@
 {{- end -}}
 
 
-{{/* =================== BLOGVENT GIFT TAG (Dec 2, 2026) ===================
-     Toby's mockup v3: a gift tag with a terracotta string, a small
-     BLOGVENT label and a big "No. N". The full "post N of 25" lives in
-     the meta line (challenge-count.html), so the tag only carries the
-     number. Toby tags Blogvent posts with the hashtag category
-     tag-blogvent, which comes back every December, so N counts only
-     posts from the same year as this one.
+{{/* =================== BLOGVENT SNOW GLOBE (Dec 3, 2026) ===================
+     Replaced the Dec 2 gift tag (gifts read as Christmas). Toby's
+     mockup v4: a small snow globe, the same kind as on the Blogvent
+     page (shortcode blogvent.html): same base colours, same five
+     winter scenes, the post number on a cream disc on the base. The
+     full "post N of 25" lives in the meta line (challenge-count.html).
+     Toby tags Blogvent posts with the hashtag category tag-blogvent,
+     which comes back every December, so N counts only posts from the
+     same year as this one. Colour = palette[N mod 8], scene = N mod 5,
+     matching the page's globe for that number.
 
-     Colours come from --tag-* (custom.css section 143): a navy tag by
-     day, a cream tag with a terracotta edge on the dark skies (cross,
-     dusk, night). All text passes WCAG AA: cream on navy 13:1,
-     #E9A17A on navy 6.4:1, navy on cream 13:1, #9E4A1F on cream 5.7:1.
+     The number is navy on cream (13:1) on every sky. Edges come from
+     --globe-* (custom.css section 143): navy on day skies, cream on
+     the dark skies (cross, dusk, night) so the darker bases don't sink
+     into the navy. Decoration only; .tg-mark-sr carries the count.
      ======================================================================= */}}
 {{- with $blogvent -}}
   {{- $all := where site.RegularPages "Params.categories" "intersect" (slice .) -}}
   {{- $n := 0 -}}
   {{- range $all -}}{{- if and (eq .Date.Year $.Date.Year) (le .Date.Unix $.Date.Unix) -}}{{- $n = add $n 1 -}}{{- end -}}{{- end -}}
+  {{- $base := index (slice "#2A9D8F" "#E76F51" "#7B4B94" "#8ECAE6" "#E9C46A" "#C0396B" "#264653" "#A8DADC") (mod $n 8) -}}
+  {{- $k := mod $n 5 -}}
 
-  <span class="tg-mark tg-mark--tag" aria-hidden="true">
-    <svg viewBox="0 0 104 64">
-      <g transform="rotate(-4 52 32)">
-        <path d="M15 32 C2 12, -3 52, 11 47" fill="none" stroke="#C4622D"
-              stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M32 4 H98 a4 4 0 0 1 4 4 V56 a4 4 0 0 1 -4 4 H32 L15 41 V23 Z"
-              fill="var(--tag-bg, #1E2D4A)" stroke="var(--tag-edge, #1E2D4A)" stroke-width="1.5"/>
-        <circle cx="25" cy="32" r="3.6" fill="none" stroke="var(--tag-fg, #FAF8F5)" stroke-width="1.5"/>
-        <text x="67" y="23" text-anchor="middle" font-family="Inter, system-ui, sans-serif"
-              font-size="8.5" font-weight="700" letter-spacing="1.4" fill="var(--tag-sub, #E9A17A)">BLOGVENT</text>
-        <text x="67" y="50" text-anchor="middle" font-family="Bricolage Grotesque, Georgia, serif" fill="var(--tag-fg, #FAF8F5)">
-          <tspan font-size="13" font-weight="700">No.</tspan><tspan dx="3" font-size="26" font-weight="800">{{ $n }}</tspan>
-        </text>
+  <span class="tg-mark tg-mark--globe" aria-hidden="true">
+    <svg viewBox="0 0 100 112">
+      <defs>
+        <clipPath id="bvg-clip-{{ $uid }}"><circle cx="50" cy="48" r="38"/></clipPath>
+        <radialGradient id="bvg-glass-{{ $uid }}" cx=".35" cy=".3" r=".8">
+          <stop offset="0" stop-color="#F2F9FD"/><stop offset="1" stop-color="#BFDCEB"/>
+        </radialGradient>
+      </defs>
+      <g transform="rotate(-5 50 60)">
+        <ellipse cx="52" cy="107" rx="38" ry="4" fill="#000000" style="opacity: var(--globe-shadow, .10)"/>
+        <circle cx="50" cy="48" r="38" fill="url(#bvg-glass-{{ $uid }})"/>
+        <g clip-path="url(#bvg-clip-{{ $uid }})">
+          <ellipse cx="50" cy="80" rx="44" ry="12" fill="#FFFFFF"/>
+          {{- if eq $k 0 }}
+          <path d="M18 70 L36 46 L48 58 L60 40 L82 70 Z" fill="#3E5580"/>
+          <path d="M31 52.6 L36 46 L41 51.8 L38 53 L36 51 L33 53.5 Z M55 46.6 L60 40 L65.5 47.4 L62 48.5 L60 46 L57.5 48 Z" fill="#FFFFFF"/>
+          {{- else if eq $k 1 }}
+          <rect x="38" y="54" width="24" height="16" fill="#9E4A1F"/>
+          <path d="M34 55 L50 42 L66 55 Z" fill="#1E2D4A"/>
+          <path d="M34 55 L50 42 L66 55" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="46" y="60" width="8" height="10" fill="#1E2D4A"/>
+          <rect x="56" y="58" width="5" height="5" fill="#F6D2B4"/>
+          {{- else if eq $k 2 }}
+          <path d="M50 72 L50 40 M50 52 L40 42 M50 48 L60 38 M50 60 L58 54 M50 58 L42 52 M44 44 L42 38 M57 41 L60 35" stroke="#5C3A26" stroke-width="3" stroke-linecap="round" fill="none"/>
+          {{- else if eq $k 3 }}
+          <circle cx="50" cy="62" r="9" fill="#FFFFFF" stroke="#C9D1DF"/>
+          <circle cx="50" cy="48" r="7" fill="#FFFFFF" stroke="#C9D1DF"/>
+          <circle cx="47.5" cy="47" r="1" fill="#1E2D4A"/><circle cx="52.5" cy="47" r="1" fill="#1E2D4A"/>
+          <path d="M50 49.5 l5 1.2 l-5 1 Z" fill="#E76F51"/>
+          <path d="M43 54 h14" stroke="#7B4B94" stroke-width="3" stroke-linecap="round"/>
+          {{- else }}
+          <ellipse cx="47" cy="63" rx="9" ry="7" fill="#C9B79C"/>
+          <circle cx="55" cy="56" r="5.5" fill="#C9B79C"/>
+          <ellipse cx="53" cy="47" rx="1.8" ry="6" fill="#C9B79C"/>
+          <ellipse cx="57.5" cy="47.5" rx="1.8" ry="6" fill="#C9B79C"/>
+          <circle cx="56.5" cy="55.5" r=".9" fill="#1E2D4A"/>
+          <circle cx="39" cy="64" r="2.4" fill="#FFFFFF"/>
+          {{- end }}
+          <ellipse cx="50" cy="74" rx="40" ry="5" fill="#FFFFFF"/>
+          {{- range $i := seq 0 6 }}
+          <circle cx="{{ add 24 (mod (add (mul $i 37) (mul $n 11)) 52) }}" cy="{{ add 22 (mod (add (mul $i 23) (mul $n 7)) 40) }}" r="{{ add 1.4 (mul (mod $i 3) 0.5) }}" fill="#FFFFFF"/>
+          {{- end }}
+        </g>
+        <circle cx="50" cy="48" r="38" fill="none" stroke="var(--globe-rim, rgba(30,45,74,.35))" stroke-width="1.6"/>
+        <path d="M28 30 A28 28 0 0 1 44 18" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+        <path d="M22 80 H78 L86 106 H14 Z" fill="{{ $base }}" stroke="var(--globe-edge, rgba(30,45,74,.2))" stroke-width="1.2"/>
+        <rect x="18" y="78" width="64" height="6" rx="3" fill="{{ $base }}" stroke="var(--globe-edge, rgba(30,45,74,.2))" stroke-width="1.2"/>
+        <circle cx="50" cy="94" r="12.5" fill="#FAF8F5"/>
+        <text x="50" y="99.5" text-anchor="middle" font-family="Inter, system-ui, sans-serif"
+              font-weight="800" font-size="15" fill="#1E2D4A">{{ $n }}</text>
       </g>
     </svg>
   </span>

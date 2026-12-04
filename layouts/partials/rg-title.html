@@ -16,7 +16,16 @@
 {{- $t := .Title -}}
 {{- $s := "" -}}
 {{- $c := .Content -}}
-{{- if in $c "watch-log-head" -}}
+{{/* Dec 4 (Toby): Perch's Markdown Watch Log, read by partials/watch-log-md.html */}}
+{{- $wm := partialCached "watch-log-md.html" . .RelPermalink -}}
+{{- if $wm.md -}}
+  {{- if not $t -}}
+    {{- $t = trim (replaceRE `^[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}\x{200D}\s]+` "" $wm.head) " \n\t·" -}}
+    {{- if not $t -}}{{- $t = "Watch Log" -}}{{- end -}}
+  {{- end -}}
+  {{- with $wm.note -}}{{- $s = . | truncate 160 -}}{{- end -}}
+  {{- if and (not $s) $wm.names -}}{{- $s = delimit $wm.names ", " | truncate 160 -}}{{- end -}}
+{{- else if in $c "watch-log-head" -}}
   {{- if not $t -}}
     {{- with findRE `(?s)<p[^>]*\bwatch-log-head\b[^>]*>.*?</p>` $c 1 -}}
       {{- $t = trim (index . 0 | plainify | htmlUnescape | htmlUnescape) " \n\t·" -}}

@@ -95,7 +95,7 @@
   {{ end }}
   {{ if not .Title }}{{ $skip = true }}{{ end }}
   {{ if findRE `(?i)^\W*(now watching|watchlist|currently reading)\b` .Title 1 }}{{ $skip = true }}{{ end }}
-  {{ if in .Content "watch-log-head" }}{{ $skip = false }}{{ end }}
+  {{ if or (in .Content "watch-log-head") (in .Content "watch-log-md-head") }}{{ $skip = false }}{{ end }}
   {{ if or (in (lower (delimit (.Params.categories | default (slice)) "|")) "on this day") (hasPrefix (trim .Title " ") "On This Day") }}{{ $skip = true }}{{ end }}
   {{ if not $skip }}{{ $recentPool = $recentPool | append . }}{{ end }}
 {{ end }}
@@ -505,7 +505,7 @@
     {{/* Nov 15, 2026 (Toby): a Watch Log tagged Micro stays out of this
          box - it shows in Recent Geekouts now (see rg-title.html), so it
          would be on the home page twice. It is still on /categories/micro/. */}}
-    {{ if in .Content "watch-log-head" }}{{ $isMicro = false }}{{ end }}
+    {{ if or (in .Content "watch-log-head") (in .Content "watch-log-md-head") }}{{ $isMicro = false }}{{ end }}
     {{ if $isMicro }}{{ $microPool = $microPool | append . }}{{ end }}
   {{ end }}
   {{/* Aug 29, 2026 (Toby): ONE micro, not three. Three full-width

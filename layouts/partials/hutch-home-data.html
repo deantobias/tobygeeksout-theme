@@ -318,6 +318,11 @@
         {{- $def = trim ($b | plainify | htmlUnescape) ": \n\t " -}}
       {{- end -}}
       {{- if $def -}}{{- $x = cond (ne $pos "") (printf "%s · %s" $pos $def) $def | truncate 170 | htmlUnescape -}}{{- end -}}
+    {{- else if (partialCached "watch-log-md.html" . .RelPermalink).md -}}
+      {{/* Dec 4 (Toby): Perch's Markdown Watch Log (partials/watch-log-md.html), same card */}}
+      {{- $wm := partialCached "watch-log-md.html" . .RelPermalink -}}
+      {{- with $wm.names -}}{{- $x = printf "🍿 Watch Log · %s" (delimit . " · ") | truncate 220 | htmlUnescape -}}{{- end -}}
+      {{- if $wm.items -}}{{- $wl = dict "h" $wm.wh "it" $wm.items -}}{{- end -}}
     {{- else if in $c "watch-log" -}}
       {{/* Nov 3 (Toby: the Watch Log read as one long dotted line): kept
            as a short list for the Blog app, wl = {h: the week, it: [{t: show,

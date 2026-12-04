@@ -1,0 +1,60 @@
+{{- /* ============================================================
+     WATCH LOG READER: Perch's Markdown Watch Log (Dec 4, 2026, Toby).
+     Perch can write the weekly Watch Log as Markdown (Perch's
+     src/lib/watchLog.js, buildPostMarkdown). The theme's older code
+     reads the HTML Watch Log's table (watch-log-head, watch-log-item,
+     watch-log-poster), so the places that show a Watch Log ask THIS
+     partial first and keep their HTML reading for the old posts.
+     One reader: when Perch's Markdown Watch Log changes, change it here.
+
+     The Markdown Watch Log, as Hugo renders it:
+       <div class="watch-log-md" id="watch-log-week-2026-11-29" data-watch-log="...">
+         <div class="watch-log-md-head"><p><strong>🍿 Watch Log</strong> · Week of ...</p></div>
+         [<div class="watch-log-md-note"><p>line<br>line</p></div>]
+         <div class="watch-log-md-item">
+           [<p><img src="poster" alt="Title poster"></p>]
+           <p>📺 <a href=".../tv/95480/watch..."><strong>Title</strong></a><br>
+           Season 5 · Episodes 3–4 · Watched Nov 30</p>
+         </div> ...
+       </div>
+
+     Use: {{ $wm := partialCached "watch-log-md.html" . .RelPermalink }}
+     Returns: md (true / false), week ("2026-11-29"), head (the first
+     line, plain: "🍿 Watch Log · Week of ..."), wh (the same without
+     the bold part: "Week of ..."), note (plain, lines joined by a
+     space), items [{t: title, e: the rest of its lines, p: poster}],
+     names [titles].
+     ============================================================ */ -}}
+{{- $out := dict "md" false -}}
+{{- $c := .Content -}}
+{{- if in $c "watch-log-md" -}}
+  {{- $week := "" -}}
+  {{- with findRE `id="watch-log-week-\d{4}-\d{2}-\d{2}"` $c 1 -}}{{- $week = replaceRE `^.*(\d{4}-\d{2}-\d{2})"$` "$1" (index . 0) -}}{{- end -}}
+  {{- $head := "" -}}{{- $wh := "" -}}
+  {{- with findRE `(?s)<div class="watch-log-md-head">.*?</div>` $c 1 -}}
+    {{- $h := index . 0 -}}
+    {{- $head = trim (replaceRE `\s+` " " ($h | plainify | htmlUnescape | htmlUnescape)) " \n\t·" -}}
+    {{- $wh = trim (replaceRE `\s+` " " (replaceRE `(?s)<strong>.*?</strong>` "" $h | plainify | htmlUnescape | htmlUnescape)) " \n\t·" -}}
+  {{- end -}}
+  {{- $note := "" -}}
+  {{- with findRE `(?s)<div class="watch-log-md-note">.*?</div>` $c 1 -}}
+    {{- $note = trim (replaceRE `\s+` " " (replaceRE `(?i)<br\s*/?>` " " (index . 0) | plainify | htmlUnescape | htmlUnescape)) " \n\t" -}}
+  {{- end -}}
+  {{- $items := slice -}}{{- $names := slice -}}
+  {{- range findRE `(?s)<div class="watch-log-md-item">.*?</div>` $c -}}
+    {{- $cell := replaceRE `(?s)<p>\s*<img[^>]*>\s*</p>` "" . -}}
+    {{- $p := "" -}}
+    {{- with findRE `<img[^>]+src="[^"]+"` . 1 -}}{{- $p = htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" (index . 0)) -}}{{- end -}}
+    {{- $t := "" -}}
+    {{- with findRE `(?s)<strong>.*?</strong>` $cell 1 -}}{{- $t = trim (index . 0 | plainify | htmlUnescape | htmlUnescape) " \n\t" -}}{{- end -}}
+    {{- if $t -}}
+      {{- $e := trim (replaceRE `(?s)<strong>.*?</strong>` "" $cell | plainify | htmlUnescape | htmlUnescape) " \n\t·" -}}
+      {{- $items = $items | append (dict "t" $t "e" $e "p" $p) -}}
+      {{- $names = $names | append $t -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if or $head $items -}}
+    {{- $out = dict "md" true "week" $week "head" $head "wh" $wh "note" $note "items" $items "names" $names -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

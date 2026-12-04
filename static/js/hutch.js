@@ -203,6 +203,8 @@
     pulse: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
     reading: '<path d="M12 6.5C10.5 5.3 8.3 4.5 4 4.5v13c4.3 0 6.5.8 8 2 1.5-1.2 3.7-2 8-2v-13c-4.3 0-6.5.8-8 2Z"/><path d="M12 6.5v13"/>',
     blaugust: '<path d="M12 3.2 14.7 9l6.3.6-4.8 4.2 1.5 6.2-5.7-3.5-5.7 3.5 1.5-6.2-4.8-4.2 6.3-.6Z"/>',
+    /* Dec 3 (Toby): Blogvent, a snow globe on its base */
+    blogvent: '<circle cx="12" cy="10" r="7"/><path d="M7.5 17h9l1.5 4h-12z"/><path d="M8 13l2.5-3 1.8 1.8 1.7-2 2 3.2"/>',
     mb: '<path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-8.5L6 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V6.5A1.5 1.5 0 0 1 5 5Z"/><path d="M8 9.5h8 M8 12.5h5"/>',
     /* Nov 8 (Toby): The Long Road Here (a winding road) and Knowember (a
        name tag) become apps, like the Classic footer's "Get to know me" */
@@ -278,6 +280,18 @@
       '<path d="M37 6.5l4.5 3.5-1 5 3 3.5" stroke="#E0A640" stroke-width=".9" fill="none"/><circle cx="37" cy="6.5" r="1.2" fill="#F2B544"/><circle cx="41.5" cy="10" r="1" fill="#F2B544"/><circle cx="40.5" cy="15" r="1.1" fill="#F2B544"/><circle cx="43.5" cy="18.5" r=".9" fill="#F2B544"/>' +
       '<text x="22" y="41" text-anchor="middle" font-family="Arial Black,Roboto,system-ui,sans-serif" font-weight="900" font-style="italic" font-size="41" fill="url(#%ID%g)" stroke="#14121F" stroke-width="3" stroke-linejoin="round" paint-order="stroke">B</text>' +
       '<g clip-path="url(#%ID%c)" fill="#fff"><circle cx="27" cy="20" r="7" fill="#7B6CF0" opacity=".35"/><circle cx="14" cy="33" r="6" fill="#B04E9A" opacity=".3"/><circle cx="15" cy="17" r="1"/><circle cx="33" cy="18" r=".8"/><circle cx="31" cy="35" r=".9"/><circle cx="10" cy="20" r=".7"/><circle cx="21" cy="22" r=".7"/><circle cx="27" cy="15" r=".8"/><circle cx="18" cy="30" r="1.1"/><circle cx="25" cy="33" r=".7"/><circle cx="30" cy="24" r="1"/><circle cx="13" cy="25" r=".6"/><circle cx="22" cy="12.5" r=".6"/><circle cx="29" cy="30" r=".6"/><circle cx="16" cy="36" r=".7"/><circle cx="24" cy="27" r=".5"/></g>',
+    /* Dec 3 (Toby): Blogvent, a snow globe like the ones on his Blogvent
+       page: snowy navy mountains under the glass, a few flakes, a light
+       shine, on a terracotta base */
+    blogvent: '<defs><radialGradient id="%ID%g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F2F9FD"/><stop offset="1" stop-color="#BFDCEB"/></radialGradient><clipPath id="%ID%c"><circle cx="24" cy="19.5" r="15"/></clipPath></defs>' +
+      '<circle cx="24" cy="19.5" r="15" fill="url(#%ID%g)"/><g clip-path="url(#%ID%c)">' +
+      '<path d="M11 31 L18.5 21 L23 26 L28 18.5 L37.5 31 Z" fill="#3E5580"/><path d="M16.3 24.6 L18.5 21 L20.8 23.6 L19.4 24.2 L18.5 23.3 L17.4 24.4 Z M25.9 21.4 L28 18.5 L30.3 21.6 L28.9 22.1 L28 21 L26.9 22 Z" fill="#fff"/>' +
+      '<ellipse cx="24" cy="32.5" rx="17" ry="4" fill="#fff"/>' +
+      '<circle cx="15" cy="13" r="1.1" fill="#fff"/><circle cx="31.5" cy="11" r="1" fill="#fff"/><circle cx="22" cy="9" r=".9" fill="#fff"/><circle cx="34" cy="20" r=".9" fill="#fff"/><circle cx="13" cy="21" r=".8" fill="#fff"/></g>' +
+      '<circle cx="24" cy="19.5" r="15" fill="none" stroke="#1E2D4A" stroke-opacity=".35" stroke-width="1"/>' +
+      '<path d="M15.5 12.5 A11 11 0 0 1 21.5 7.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="M14 33.5h20l3.5 9.5h-27z" fill="#C4622D"/><rect x="12.5" y="32" width="23" height="3.2" rx="1.6" fill="#C4622D" stroke="#1E2D4A" stroke-opacity=".2" stroke-width=".6"/>' +
+      '<path d="M17.5 39h13" stroke="#F6D2B4" stroke-width="1.6" stroke-linecap="round"/>',
     /* the real Micro.blog logo, the one on the post Share buttons, in its
        yellow-gold with a pale yellow star (Nov 5, Toby) */
     mb: '<defs><linearGradient id="%ID%m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C649"/><stop offset="1" stop-color="#F09434"/></linearGradient></defs>' +
@@ -361,6 +375,8 @@
     pulse: ['The Pulse', '#C44D58', '/the-pulse/'],
     reading: ['Reading', '#6E8B4A', '/reading/'],
     blaugust: ['Blaugust', '#D98E3C', '/blaugust/'],
+    /* Dec 3 (Toby): his Blogvent 2026 page (its address comes from his menu) */
+    blogvent: ['Blogvent', '#3E5580', '/blogvent-2026/', 'Blogvent 2026'],
     /* Nov 5 (Toby: "should microblog go straight to timeline not
        profile?"): the profile only repeats the blog. micro.blog/ is the
        Timeline when signed in, and Micro.blog's own welcome page for
@@ -391,7 +407,7 @@
       ['about', /^about/i, /\/about/i], ['now', /^now$/i, /\/now\b/i], ['contact', /^contact/i, /\/contact/i],
       ['archive', /^archive/i, /\/archive/i], ['uses', /^(geek gear|uses?|gear)$/i, /\/uses?\//i],
       ['follow', /^(follow|subscribe)/i, /\/(subscribe|follow)/i], ['surprise', /surprise/i, /\/surprise/i],
-      ['blaugust', /^blaugust/i, /\/blaugust/i], ['pulse', /pulse/i, /\/(the-)?pulse\//i], ['reading', /^reading$/i, /\/reading\//i],
+      ['blaugust', /^blaugust/i, /\/blaugust/i], ['blogvent', /^blogvent/i, /\/blogvent/i], ['pulse', /pulse/i, /\/(the-)?pulse\//i], ['reading', /^reading$/i, /\/reading\//i],
       ['tinkering', /tinkering|changelog/i, /\/(changelog|tinkering)\//i], ['memories', /^memories$/i, /\/memories\//i],
       ['directory', /^directory$/i, /\/directory\//i]
     ];
@@ -522,7 +538,7 @@
     var map = [['/archive/', 'archive'], ['/about-me/', 'about'], ['/about/', 'about'], ['/now/', 'now'], ['/contact/', 'contact'], ['/watching/', 'den'],
       ['/surprise-me/', 'surprise'], ['/uses/', 'uses'], ['/directory/', 'directory'], ['/use/', 'uses'], ['/subscribe/', 'follow'], ['/photo/', 'photos'],
       ['/categories/word-of-the-day/', 'words'], ['/memories/', 'memories'], ['/calendar/', 'calendar'], ['/the-pulse/', 'pulse'], ['/pulse/', 'pulse'],
-      ['/reading/', 'reading'], ['/blaugust', 'blaugust'], ['/changelog/', 'tinkering'], ['/tinkering/', 'tinkering']];
+      ['/reading/', 'reading'], ['/blaugust', 'blaugust'], ['/blogvent', 'blogvent'], ['/changelog/', 'tinkering'], ['/tinkering/', 'tinkering']];
     for (var i = 0; i < map.length; i++) if (path.indexOf(map[i][0]) === 0) return map[i][1];
     if (path.indexOf('/categories/') === 0) return 'archive';
     return 'blog';
@@ -2641,7 +2657,7 @@
       '<aside class="hbl-side r" aria-label="Categories and series">' +
         '<div class="hbl-box"><h4>Categories</h4><div class="hbl-cats">' + MAINCATS.map(function (c) { return '<button type="button" data-cat="' + esc(c.n) + '"><span>' + esc(c.n) + '</span><small>' + c.c + ' post' + (c.c === 1 ? '' : 's') + '</small></button>'; }).join('') + '</div>' +
           '<a class="hbl-lnk" href="' + esc(APPS.archive[2] || '/archive/') + '">See all categories' + sv('chev', 2.4) + '</a></div>' +
-        (SERIES.length ? '<div class="hbl-box"><h4>Series</h4><div class="hbl-cats">' + SERIES.map(function (c) { return '<a class="hbl-ser" href="' + esc(/blaugust/i.test(c.n) && APPS.blaugust ? APPS.blaugust[2] : c.u) + '">' + (/blaugust/i.test(c.n) && APPS.blaugust ? tile('blaugust') : '<span class="hbl-noic" aria-hidden="true"></span>') + '<span class="t"><span>' + esc(c.n) + '</span><small>' + c.c + ' post' + (c.c === 1 ? '' : 's') + '</small></span>' + sv('chev', 2.4) + '</a>'; }).join('') + '</div></div>' : '') +
+        (SERIES.length ? '<div class="hbl-box"><h4>Series</h4><div class="hbl-cats">' + SERIES.map(function (c) { return '<a class="hbl-ser" href="' + esc(seriesU(c)) + '">' + serIcon(c) + '<span class="t"><span>' + esc(c.n) + '</span><small>' + c.c + ' post' + (c.c === 1 ? '' : 's') + '</small></span>' + sv('chev', 2.4) + '</a>'; }).join('') + '</div></div>' : '') +
       '</aside></div>');
     document.body.appendChild(wrap);
     var list = wrap.querySelector('.hbl-tl'), right = wrap.querySelector('.hbl-right'), left = wrap.querySelector('.hbl-left');
@@ -2654,9 +2670,11 @@
     function catRows(L) { return L.map(function (c) { return '<button type="button" class="hbl-opt" data-cat="' + esc(c.n) + '"><span>' + esc(c.n) + '</span><small>' + c.c + '</small></button>'; }).join(''); }
     /* a series opens its own page (Blaugust's lives in the Blaugust app):
        its posts are mostly older than the feed's 30 days */
-    function seriesU(c) { return /blaugust/i.test(c.n) && APPS.blaugust ? APPS.blaugust[2] : c.u; }
+    /* Dec 3 (Toby): Blogvent opens his Blogvent 2026 page and gets its snow globe, like Blaugust */
+    function serApp(c) { var k = /blaugust/i.test(c.n) ? 'blaugust' : /blogvent/i.test(c.n) ? 'blogvent' : ''; return k && APPS[k] && APPS[k][2] ? k : ''; }
+    function seriesU(c) { var k = serApp(c); return k ? APPS[k][2] : c.u; }
     /* Nov 14 (Toby, v141): a series opens somewhere else, so it gets an arrow; Blaugust also gets its app icon */
-    function serIcon(c) { return /blaugust/i.test(c.n) && APPS.blaugust ? tile('blaugust') : '<span class="hbl-noic" aria-hidden="true"></span>'; }
+    function serIcon(c) { var k = serApp(c); return k ? tile(k) : '<span class="hbl-noic" aria-hidden="true"></span>'; }
     function seriesRows(L) { return L.map(function (c) { return '<a class="hbl-opt ser" href="' + esc(seriesU(c)) + '">' + serIcon(c) + '<span>' + esc(c.n) + '</span><small>' + c.c + '</small>' + sv('chev', 2.4) + '</a>'; }).join(''); }
     var moreSheet = sheet('hbl-more', '<div class="hx-scroll hbl-sh">' +
       (SERIES.length ? '<h4>Series</h4>' + seriesRows(SERIES) : '') + '<h4>Categories</h4>' + catRows(MAINCATS) +

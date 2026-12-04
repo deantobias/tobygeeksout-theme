@@ -1236,7 +1236,7 @@ document.addEventListener('click', function (e) {
   function pageKind() {
     var c = b.classList;
     if (c.contains('is-oul') || c.contains('type-newsletter')) return null;
-    if (c.contains('type-post')) return (c.contains('type-page') || /^\/archive/.test(location.pathname)) ? 'page' : 'post';
+    if (c.contains('type-post')) return (c.contains('type-page') || c.contains('term') || c.contains('taxonomy') || /^\/archive/.test(location.pathname)) ? 'page' : 'post';
     return c.contains('home') ? 'home' : 'list';
   }
   var deco = [], wtop, wbot, spider;

@@ -7,12 +7,15 @@
      project pages) carry type-post so they get the compact top header
      instead of the desktop rail, exactly like single posts. Section 52
      rule: the rail is for the home page and list pages only. /ouldhh/ is
-     excluded — it runs bare and supplies its own header. Aug 19, 2026. */}}
+     excluded — it runs bare and supplies its own header. Aug 19, 2026.
+     Dec 3, 2026 (Toby): category pages (Kind term/taxonomy) get the top
+     header too, to match Archive — no rail on any post list but Home,
+     Search and the newsletter list. */}}
 {{/* OULDHH (Aug 6, 2026; restored Aug 21 after the theme re-sync): /ouldhh/
      runs BARE — no theme header, no rail — and carries is-oul on <body> so
      oul.css can hide the page title and theme chrome. */}}
 {{- $bare := eq .RelPermalink "/ouldhh/" -}}
-<body class="{{ .Kind }}{{ if .Section }} section-{{ .Section }}{{ end }}{{ if .Type }} type-{{ .Type }}{{ end }}{{ if and (eq .Kind "page") (eq .Type "page") (not $bare) }} type-post{{ end }}{{ if $bare }} is-oul{{ end }}">
+<body class="{{ .Kind }}{{ if .Section }} section-{{ .Section }}{{ end }}{{ if .Type }} type-{{ .Type }}{{ end }}{{ if or (and (eq .Kind "page") (eq .Type "page") (not $bare)) (in (slice "term" "taxonomy") .Kind) }} type-post{{ end }}{{ if $bare }} is-oul{{ end }}">
   {{/* Archive top-nav sync (Aug 19, 2026): /archive/ is an alternate OUTPUT
        FORMAT of the home page, so Hugo sees .IsHome = true and .RelPermalink
        = "/" — the body class above cannot tell it apart from Home. Same wall

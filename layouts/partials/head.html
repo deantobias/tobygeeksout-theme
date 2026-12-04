@@ -315,7 +315,9 @@
   body.page.section-post #main-content { padding-top: 0 !important; }
   /* Posts' Section is the year (e.g. section-2026), not "post" —
      match on the type- class instead */
-  body.type-post:not(.type-page) #main-content { padding-top: 0 !important; }
+  /* Category pages carry type-post (Dec 3, 2026) but have no
+     .post-header, so they keep the universal clearance like pages do */
+  body.type-post:not(.type-page):not(.term):not(.taxonomy) #main-content { padding-top: 0 !important; }
   /* Newsletter list banner sits flush against header */
   body.section.section-newsletters #main-content { padding-top: 0 !important; }
   /* Newsletter single (the email-client reader) owns its own spacing —

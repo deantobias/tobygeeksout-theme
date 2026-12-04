@@ -555,15 +555,29 @@
       [].forEach.call(ec.querySelectorAll('script,style,.quoteback-footer'), function (n) { n.parentNode.removeChild(n); });
       var q = function (s) { return ec.querySelector(s); };
       var bd = q('img.review-backdrop'); if (bd) out.bd = okImg(bd.getAttribute('src'));
+      /* Dec 4 (Toby): Perch's Markdown card (div.review-md, see the theme's
+         partials/card-md.html for its shape). Same pieces as the HTML card:
+         the first picture is the backdrop unless it's a poster card, facts
+         are "Label: value" list items, his words are the note minus its
+         label. */
+      var md = q('.review-md'), mdNote = md ? md.querySelector('.review-md-note') : null;
+      if (md) {
+        var mi = md.querySelector(':scope > p img');
+        if (mi && !/review-md--poster/.test(md.className) && !out.bd) out.bd = okImg(mi.getAttribute('src'));
+        [].forEach.call(md.querySelectorAll('.review-md-facts li'), function (li) {
+          var s = li.querySelector('strong'), l = ptxt(s).replace(/:\s*$/, ''), v = s ? ptxt(li).slice(ptxt(s).length).trim() : '';
+          if (l && v) out.facts.push([l, v]);
+        });
+      }
       [].forEach.call(ec.querySelectorAll('.review-fact-label'), function (l) {
         var v = l.nextElementSibling; if (v && ptxt(l) && ptxt(v)) out.facts.push([ptxt(l), ptxt(v)]);
       });
-      out.tag = ptxt(q('.review-tagline'));
-      var syn = q('.review-synopsis') || q('.review-about');
+      out.tag = ptxt(q('.review-tagline') || q('.review-md-tagline'));
+      var syn = q('.review-synopsis') || q('.review-about') || q('.review-md-synopsis');
       out.syn = ptxt(syn);
       if (out.tag && out.syn.indexOf(out.tag) === 0) out.syn = out.syn.slice(out.tag.length).trim();
       /* his own words: a marked cell, else whatever follows a "My thoughts" label */
-      var th = q('.review-thoughts, .movie-card-thoughts');
+      var th = q('.review-thoughts, .movie-card-thoughts') || mdNote;
       if (!th) {
         [].some.call(ec.querySelectorAll('p,div,td,span,h4,h5,strong'), function (l) {
           if (l.children.length || !LBL.test(ptxt(l))) return false;
@@ -574,6 +588,8 @@
       }
       /* the label itself ("My thoughts so far") is never one of his paragraphs */
       if (th) out.thoughts = paras(th).filter(function (s) { return !LBL.test(s); });
+      /* the Markdown note's own label ("Why I'm watching", "On my radar") */
+      if (th && th === mdNote) { var nl = mdNote.querySelector(':scope > p:first-child > strong:only-child'); if (nl && out.thoughts[0] === nostars(ptxt(nl))) out.thoughts.shift(); }
       /* a quote in the card is the synopsis (the old "Watched" cards) */
       if (!out.syn) {
         [].some.call(ec.querySelectorAll('blockquote'), function (b) {

@@ -13,6 +13,7 @@
     {{- $skip := false -}}
     {{- if and (in .Content "movie-card") (findRE `(?i)want to watch` .Content 1) -}}{{- $skip = true -}}{{- end -}}
     {{- if and (in .Content "review-card--plain") (findRE `(?i)^\W*watchlist:` .Title 1) -}}{{- $skip = true -}}{{- end -}}
+    {{- if (partialCached "card-md.html" . .RelPermalink).wl -}}{{- $skip = true -}}{{- end -}}{{/* Dec 4: Perch's Markdown Watchlist card */}}
     {{- if or (not $skip) (eq .RelPermalink $me) -}}{{- $list = $list | append . -}}{{- end -}}
   {{- end -}}
 {{- end -}}

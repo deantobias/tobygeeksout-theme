@@ -83,6 +83,8 @@
   {{- $c = replaceRE `(?s)<p[^>]*class="[^"]*link-desc[^"]*"[^>]*>.*?</p>` "" $c -}}
   {{- $c = replaceRE `(?s)<table[^>]*class="[^"]*(movie-card|book-card|link-card)[^"]*"[^>]*>.*?</table>` "" $c -}}
   {{- $c = replaceRE `(?s)<table[^>]*class="[^"]*review-card[^"]*"[^>]*>.*?</table>(?:\r?\n|\s*$)` "" $c -}}
+  {{- /* Dec 4, 2026: and Perch's Markdown review card (div.review-md, partials/card-md.html) */ -}}
+  {{- $c = replaceRE `(?s)<div class="review-md(?:\s[^"]*)?">.*?</div>\s*</div>` "" $c -}}
   {{- $plain := trim (replaceRE `\s+` " " ($c | htmlUnescape | plainify)) " " -}}
   {{- $w := 0 -}}
   {{- if gt (len $plain) 0 -}}{{- $w = len (split $plain " ") -}}{{- end -}}

@@ -1,0 +1,174 @@
+{{- /* ============================================================
+     CARD READER: Perch's Markdown review card (Dec 4, 2026, Toby).
+     Perch can write its movie, TV, Watchlist, Now Watching and book
+     cards as Markdown (so each post's .md copy reads cleanly). The
+     theme's older readers look for the HTML card's table cells, so
+     every place that reads a card asks THIS partial first, and only
+     falls back to its own HTML reading when this returns {md: false}.
+     One reader: when Perch's Markdown card changes, change it here.
+
+     Perch's card (Composer.jsx buildReviewCardMarkdown), as Hugo
+     renders it:
+       <div class="review-md [review-md--poster] [book-md]">
+         [<div class="review-md-tag">  label (“Episode name”, Out now,
+                                       Did not finish ...)]
+         <p><img src="poster or backdrop" alt="Title [backdrop]"></p>
+         [<div class="review-md-byline"> S1E4 / Season 5 / DNF]
+         [<div class="review-md-stars">  ★★★★☆ My Rating Scale ↗]
+         [<div class="review-md-facts">  <ul><li><strong>Label:</strong>
+                                          value</li>...]
+         [<div class="review-md-progress"> Page 120 of 476 · 25%]
+         [<div class="review-md-tagline">] [<div class="review-md-synopsis">]
+         [<div class="review-md-note">   <p><strong>My review</strong></p>
+                                          his paragraphs]
+         [<div class="review-md-trailer">] [<div class="review-md-links">]
+       </div>
+     The title is not in the card: Perch puts it in the post title
+     ("🎬 Title (2026)", "📺 Show (2022)", "🍿 Now Watching: Show, S5E2",
+     "🎥 Watchlist: Title (2026)", "📚 Title by Author",
+     "📚 Currently Reading: Title").
+
+     Use: {{ $md := partialCached "card-md.html" . .RelPermalink }}
+     Returns a dict. md is false when the post has no Markdown card.
+       md       true / false
+       card     the card's HTML (to cut it out of an excerpt)
+       kind     "Movie" / "TV" / "Book"
+       status   "watchlist" / "wanttoread" / "watching" / "reading" /
+                "rated" / "dnf" / ""
+       wl       true for a Watchlist post (movie or TV), the same posts
+                the HTML card's "review-card--plain" + "Watchlist:" test
+                finds, so they're kept out in the same places
+       t        title from the post title (no emoji, prefix, year,
+                season, or " by Author")
+       y        year (title "(2026)", else a Published fact)
+       who      Director / Created by / Author
+       wl_by    which label who came from ("Director" ...)
+       season   0 or the season; ep 0 or the episode; epn episode name
+       se       the byline as written ("S1E4", "Season 5")
+       tag      the small label on top ("Out June 15, 2026", "Out now",
+                "Premieres ...", “Episode name”, "Did not finish ...")
+       poster   the poster (poster cards); backdrop (backdrop cards)
+       img      whichever of the two is there
+       r        stars as a number (4, 3.5) or 0; run the star run
+       facts    [{l: label, v: value}] in order
+       tagline  syn (synopsis)  note (his words)  label (his note's label)
+       wdate    "December 3, 2026" from a Watched / Finished fact; wd "Dec 3"
+       wiso     "2026-12-03" for the same day, or ""
+       trailer  YouTube link  where  Where to watch link  isbn
+       page total pct   reading progress (0 / 0 / -1 when none)
+     ============================================================ */ -}}
+{{- $out := dict "md" false -}}
+{{- $p := . -}}
+{{- $c := .Content -}}
+{{- with findRE `(?s)<div class="review-md(?:\s[^"]*)?">.*?</div>\s*</div>` $c 1 -}}
+  {{- $card := index . 0 -}}
+  {{- $cls := replaceRE `(?s)^<div class="([^"]*)".*$` "$1" $card -}}
+  {{- $isPoster := in $cls "review-md--poster" -}}
+  {{- $isBook := in $cls "book-md" -}}
+  {{- $blk := dict -}}
+  {{- range findRE `(?s)<div class="review-md-[a-z]+">.*?</div>` $card -}}
+    {{- $k := replaceRE `(?s)^<div class="review-md-([a-z]+)">.*$` "$1" . -}}
+    {{- $blk = merge $blk (dict $k (replaceRE `(?s)^<div class="review-md-[a-z]+">(.*)</div>$` "$1" .)) -}}
+  {{- end -}}
+  {{- $txt := dict -}}
+  {{- range $k, $v := $blk -}}
+    {{- $txt = merge $txt (dict $k (trim (replaceRE `\s+` " " (htmlUnescape (replaceRE `(?s)<[^>]*>` " " $v))) " ")) -}}
+  {{- end -}}
+
+  {{/* picture: the card's own one (not the trailer thumbnail) */}}
+  {{- $img := "" -}}
+  {{- with findRE `<img[^>]+src="[^"]+"` (replaceRE `(?s)<div class="review-md-trailer">.*?</div>` "" $card) 1 -}}{{- $img = htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" (index . 0)) -}}{{- end -}}
+  {{- $img = replaceRE `&(amp;)?edge=curl` "" $img -}}
+
+  {{/* facts */}}
+  {{- $facts := slice -}}{{- $fx := dict -}}
+  {{- range findRE `(?s)<li>.*?</li>` (index $blk "facts" | default "") -}}
+    {{- $l := "" -}}{{- $v := "" -}}
+    {{- with findRE `(?s)<strong>.*?</strong>` . 1 -}}{{- $l = trim (replaceRE `:\s*$` "" (trim (htmlUnescape (replaceRE `(?s)<[^>]*>` "" (index . 0))) " ")) " " -}}{{- end -}}
+    {{- $v = trim (replaceRE `\s+` " " (htmlUnescape (replaceRE `(?s)<[^>]*>` " " (replaceRE `(?s)<strong>.*?</strong>` "" .)))) " " -}}
+    {{- if and $l $v -}}{{- $facts = $facts | append (dict "l" $l "v" $v) -}}{{- $fx = merge $fx (dict (lower $l) $v) -}}{{- end -}}
+  {{- end -}}
+  {{- $who := "" -}}{{- $whoBy := "" -}}
+  {{- range slice "Director" "Created by" "Author" -}}{{- if and (not $who) (index $fx (lower .)) -}}{{- $who = index $fx (lower .) -}}{{- $whoBy = . -}}{{- end -}}{{- end -}}
+
+  {{/* stars */}}
+  {{- $run := "" -}}{{- $r := 0.0 -}}
+  {{- with findRE `[★☆½]{2,}` (index $txt "stars" | default "") 1 -}}{{- $run = index . 0 -}}{{- end -}}
+  {{- if findRE `★` $run 1 -}}
+    {{- $full := len (findRE `★` $run) -}}{{- if gt $full 5 -}}{{- $full = 5 -}}{{- end -}}
+    {{- $r = float $full -}}{{- if and (findRE `½` $run 1) (lt $full 5) -}}{{- $r = add $r 0.5 -}}{{- end -}}
+  {{- end -}}
+
+  {{/* season / episode from the byline (S1E4, Season 5), else the title */}}
+  {{- $se := index $txt "byline" | default "" -}}
+  {{- $season := 0 -}}{{- $ep := 0 -}}
+  {{- with findRE `\bS(\d+)E(\d+)\b` (printf "%s %s" $se $p.Title) 1 -}}{{- $season = int (replaceRE `^S0*(\d+)E\d+$` "$1" (index . 0)) -}}{{- $ep = int (replaceRE `^S\d+E0*(\d+)$` "$1" (index . 0)) -}}{{- end -}}
+  {{- if not $season -}}{{- with findRE `(?i)\bSeason\s+\d+` (printf "%s %s" $se $p.Title) 1 -}}{{- $season = int (replaceRE `\D` "" (index . 0)) -}}{{- end -}}{{- end -}}
+  {{- $epn := "" -}}
+  {{- with findRE `[“"][^”"]{1,90}[”"]` (index $txt "tag" | default "") 1 -}}{{- $epn = replaceRE `^[“"](.*)[”"]$` "$1" (index . 0) -}}{{- end -}}
+
+  {{/* status, from Perch's post title */}}
+  {{- $title := $p.Title -}}
+  {{- $status := "" -}}
+  {{- if findRE `(?i)^\W*(?:watchlist|want to watch):` $title 1 -}}{{- $status = "watchlist" -}}
+  {{- else if findRE `(?i)^\W*want to read:` $title 1 -}}{{- $status = "wanttoread" -}}
+  {{- else if findRE `(?i)^\W*now watching:` $title 1 -}}{{- $status = "watching" -}}
+  {{- else if findRE `(?i)^\W*currently reading:` $title 1 -}}{{- $status = "reading" -}}
+  {{- else if findRE `(?i)did not finish|abandoned|\bdnf\b` (printf "%s %s" $se (index $txt "tag" | default "")) 1 -}}{{- $status = "dnf" -}}
+  {{- else if $run -}}{{- $status = "rated" -}}{{- end -}}
+
+  {{/* kind */}}
+  {{- $kind := "Movie" -}}
+  {{- if $isBook -}}{{- $kind = "Book" -}}
+  {{- else if or (eq $whoBy "Created by") (index $fx "finished") $season (in $title "📺") (in $p.Params.categories "TV Reviews") (in $card "themoviedb.org/tv/") -}}{{- $kind = "TV" -}}{{- end -}}
+
+  {{/* title from the post title */}}
+  {{- $t := replaceRE `^[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}\x{200D}\s]+` "" $title -}}
+  {{- $t = replaceRE `(?i)^\s*(?:now watching|watchlist|want to read|want to watch|currently reading|watched|finished|finished reading|book review):\s*` "" $t -}}
+  {{- $y := "" -}}
+  {{- with findRE `\((?:19|20)\d{2}\)` $t 1 -}}{{- $y = replaceRE `[()]` "" (index . 0) -}}{{- end -}}
+  {{- $t = replaceRE `\s*\((?:19|20)\d{2}\)` "" $t -}}
+  {{- $t = replaceRE `(?i)[,:\s–—-]*(?:Season\s*\d+|S\d+(?:E\d+)?)\s*$` "" $t -}}
+  {{- if and (eq $kind "Book") $who -}}{{- $t = strings.TrimSuffix (printf " by %s" $who) $t -}}{{- end -}}
+  {{- $t = trim (htmlUnescape $t) " " -}}
+  {{- if not $y -}}{{- with index $fx "published" -}}{{- with findRE `(?:19|20)\d{2}` . 1 -}}{{- $y = index . 0 -}}{{- end -}}{{- end -}}{{- end -}}
+
+  {{/* his note: drop its label paragraph */}}
+  {{- $note := "" -}}{{- $label := "" -}}
+  {{- with index $blk "note" -}}
+    {{- with findRE `(?s)^\s*<p><strong>.*?</strong></p>` . 1 -}}{{- $label = trim (htmlUnescape (replaceRE `(?s)<[^>]*>` "" (index . 0))) " \n" -}}{{- end -}}
+    {{- $note = trim (replaceRE `\s+` " " (htmlUnescape (replaceRE `(?s)<[^>]*>` " " (replaceRE `(?s)^\s*<p><strong>.*?</strong></p>` "" .)))) " " -}}
+  {{- end -}}
+
+  {{/* watched / finished day */}}
+  {{- $wdate := "" -}}{{- $wd := "" -}}{{- $wiso := "" -}}
+  {{- $wv := index $fx "watched" | default (index $fx "finished") | default "" -}}
+  {{- with findRE `(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}` $wv 1 -}}
+    {{- $wdate = index . 0 -}}{{- $wd = replaceRE `,?\s*\d{4}$` "" $wdate -}}
+    {{- $mo := dict "January" "01" "February" "02" "March" "03" "April" "04" "May" "05" "June" "06" "July" "07" "August" "08" "September" "09" "October" "10" "November" "11" "December" "12" -}}
+    {{- $bits := split (replace $wdate "," "") " " -}}
+    {{- $wiso = printf "%s-%s-%02d" (index $bits 2) (index $mo (index $bits 0)) (int (index $bits 1)) -}}
+    {{- $wd = printf "%s %s" (substr (index $bits 0) 0 3) (index $bits 1) -}}
+  {{- end -}}
+
+  {{/* links */}}
+  {{- $trailer := "" -}}{{- $where := "" -}}{{- $isbn := "" -}}
+  {{- with findRE `href="https?://(?:www\.)?(?:youtu\.be|youtube\.com)/[^"]+"` $card 1 -}}{{- $trailer = htmlUnescape (replaceRE `^href="|"$` "" (index . 0)) -}}{{- end -}}
+  {{- with findRE `href="https?://(?:www\.)?themoviedb\.org/[^"]+/watch[^"]*"` $card 1 -}}{{- $where = htmlUnescape (replaceRE `^href="|"$` "" (index . 0)) -}}{{- end -}}
+  {{- with findRE `/books/97[89]\d{10}\b` $card 1 -}}{{- $isbn = replaceRE `\D` "" (index . 0) -}}{{- end -}}
+
+  {{/* reading progress */}}
+  {{- $page := 0 -}}{{- $total := 0 -}}{{- $pct := -1 -}}
+  {{- $pg := printf "%s %s" (index $txt "progress" | default "") (index $txt "tag" | default "") -}}
+  {{- with findRE `Page \d+(?: of \d+)?` $pg 1 -}}{{- $bits := findRE `\d+` (index . 0) -}}{{- $page = int (index $bits 0) -}}{{- if gt (len $bits) 1 -}}{{- $total = int (index $bits 1) -}}{{- end -}}{{- end -}}
+  {{- with findRE `\d{1,3}%` (index $txt "progress" | default "") 1 -}}{{- $pct = int (replaceRE `%` "" (index . 0)) -}}{{- end -}}
+  {{- if and (eq $pct -1) (gt $total 0) -}}{{- $pct = int (math.Round (mul (div (float $page) (float $total)) 100)) -}}{{- end -}}
+
+  {{- $out = dict "md" true "card" $card "kind" $kind "status" $status "wl" (eq $status "watchlist")
+      "t" $t "y" $y "who" $who "who_by" $whoBy "season" $season "ep" $ep "epn" $epn "se" $se
+      "poster" (cond $isPoster $img "") "backdrop" (cond $isPoster "" $img) "img" $img
+      "tag" (index $txt "tag" | default "") "r" $r "run" $run "facts" $facts "tagline" (index $txt "tagline" | default "") "syn" (index $txt "synopsis" | default "")
+      "note" $note "label" $label "wdate" $wdate "wd" $wd "wiso" $wiso
+      "trailer" $trailer "where" $where "isbn" $isbn "page" $page "total" $total "pct" $pct -}}
+{{- end -}}
+{{- return $out -}}

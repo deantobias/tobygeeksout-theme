@@ -605,7 +605,8 @@
       {{- if not (in $bookKeys $k) -}}{{- $bookKeys = $bookKeys | append $k -}}{{- end -}}
       {{- if not $wrBook -}}{{- $wrBook = . -}}{{- end -}}
     {{- end -}}
-    {{- if and (not $wrQueue) (or (and (in .Content "movie-card") (findRE `(?i)want to watch` .Content 1)) (and (in .Content "review-card--plain") (findRE `(?i)^\W*watchlist:` .Title 1))) -}}{{- $wrQueue = . -}}{{- end -}}
+    {{- $md := partialCached "card-md.html" . .RelPermalink -}}{{/* Dec 4: Perch's Markdown Watchlist card counts too */}}
+    {{- if and (not $wrQueue) (or (and (in .Content "movie-card") (findRE `(?i)want to watch` .Content 1)) (and (in .Content "review-card--plain") (findRE `(?i)^\W*watchlist:` .Title 1)) (and $md.wl (ne $md.kind "Book"))) -}}{{- $wrQueue = . -}}{{- end -}}
   {{- end -}}
   {{/* Cover art: same two-step rule as every home list since July 25 -
        the image in the card's own poster cell first, a known poster

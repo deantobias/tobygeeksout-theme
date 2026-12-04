@@ -262,6 +262,17 @@
     {{ end }}
   {{ end }}
 
+  {{/* Dec 4, 2026 (Toby): Perch's Markdown card. The card reader
+       (partials/card-md.html) knows every piece, so it wins over the
+       guesses above, which were written for the HTML cards. */}}
+  {{ $md := partialCached "card-md.html" . .RelPermalink }}
+  {{ if $md.md }}
+    {{ with $md.t }}{{ $t = . }}{{ end }}
+    {{ with $md.who }}{{ $dir = . }}{{ end }}
+    {{ with $md.y }}{{ $ry = . }}{{ end }}
+    {{ if eq $md.kind "TV" }}{{ $kind = "TV" }}{{ end }}
+    {{ with $md.se }}{{ with findRE `Season \d+|S\d+E\d+` . 1 }}{{ $season = index . 0 }}{{ end }}{{ end }}
+  {{ end }}
   {{ $items = $items | append (dict
       "url" .Permalink "title" $t "cover" $cover "stars" $stars
       "dir" $dir "ry" $ry "kind" $kind "season" $season

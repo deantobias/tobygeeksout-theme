@@ -106,6 +106,21 @@
   .post-content .review-card a { text-decoration-style: solid; }
   .post-content .review-scale, .post-content .review-foot a { color: #A65326; text-decoration-color: #D8B6A2; }
   .post-content .review-top-poster img { background-color: #F2EDE8; }
+  /* Dec 4, 2026: Perch's Markdown review card (div.review-md), the same
+     Day colors as the HTML card above. One column, no floats: email
+     clients drop most layout, so the poster just sits on top. */
+  .post-content .review-md { max-width: 600px; margin: 32px auto; color: #1A1A18; }
+  .post-content .review-md img { display: block; width: 100%; max-width: 600px; height: auto; border-radius: 10px; }
+  .post-content .review-md--poster > p:first-child img { width: 150px; }
+  .post-content .review-md-tag p, .post-content .review-md-note > p:first-child, .post-content .review-md-trailer > p:first-child { color: #A65326; font-size: 13px; font-weight: 700; }
+  .post-content .review-md-byline p, .post-content .review-md-progress p { color: #69635C; font-size: 14px; }
+  .post-content .review-md-stars p { color: #C4622D; font-size: 28px; line-height: 1.1; }
+  .post-content .review-md-stars a, .post-content .review-md-links a, .post-content .review-md-trailer a { color: #A65326; font-size: 14px; text-decoration-color: #D8B6A2; }
+  .post-content .review-md-facts ul { list-style: none; margin: 12px 0 0; padding: 0; }
+  .post-content .review-md-facts li { color: #1E2D4A; font-size: 14px; margin: 0 0 4px; }
+  .post-content .review-md-facts strong { color: #69635C; }
+  .post-content .review-md-tagline p { color: #1E2D4A; }
+  .post-content .review-md-note, .post-content .review-md-trailer, .post-content .review-md-links { border-top: 1px solid #E5DDD5; margin-top: 14px; padding-top: 14px; }
   @media only screen and (max-width: 599px) {
     .post-content .review-stars { font-size: 26px !important; }
     .post-content .review-head, .post-content .review-facts, .post-content .review-about,

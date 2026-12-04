@@ -160,6 +160,20 @@
     {{/* Nov 12 (Toby: odd characters in summaries): truncate turns ' and " into &#39; and &#34;, so unescape after it */}}
     {{- $sum = truncate 320 $sum | htmlUnescape -}}
 
+    {{/* Dec 4 (Toby): Perch's Markdown card. The card reader (partials/
+         card-md.html) gives every piece, so its values win over the
+         guesses above, which were written for the HTML card. */}}
+    {{- $md := partialCached "card-md.html" . .RelPermalink -}}
+    {{- if $md.md -}}
+      {{- with $md.t -}}{{- $t = . -}}{{- end -}}
+      {{- $who = $md.who -}}
+      {{- with $md.y -}}{{- $ry = . -}}{{- end -}}
+      {{- if and (eq $md.kind "TV") (ne $kind "Book") -}}{{- $kind = "TV" -}}{{- end -}}
+      {{- if eq $kind "TV" -}}{{- $season = $md.season -}}{{- end -}}
+      {{- with $md.img -}}{{- $cover = . -}}{{- end -}}
+      {{- $sum = truncate 320 ($md.syn | default $md.note) | htmlUnescape -}}
+    {{- end -}}
+
     {{- $norm := replaceRE `[^\pL\pN]+` "" (lower $t) -}}
     {{- if eq $kind "Book" -}}{{- if not (index $bookDone $norm) -}}{{- $bookDone = merge $bookDone (dict $norm .Date.Unix) -}}{{- end -}}{{- end -}}
     {{/* Nov 13 (Toby: "Perch can add a line for when I watched"): a Watched or
@@ -177,6 +191,7 @@
         {{- $wd = replaceRE `,?\s*\d{4}$` "" $wdate -}}
       {{- end -}}
     {{- end -}}
+    {{- if and $md.md $md.wdate -}}{{- $wdate = $md.wdate -}}{{- $wd = $md.wd -}}{{- end -}}
     {{- if eq $wdate (.Date.Format "January 2, 2006") -}}{{- $wd = "" -}}{{- $wdate = "" -}}{{- end -}}
     {{- $history = $history | append (dict "id" (printf "h%d" (len $history)) "kind" $kind "t" $t "who" $who "y" $ry "season" $season "cover" $cover "r" $r "url" .RelPermalink "d" (.Date.Format "Jan 2") "date" (.Date.Format "January 2, 2006") "iso" (.Date.Format "2006-01-02") "sum" $sum "wd" $wd "wdate" $wdate) -}}
   {{- end -}}
@@ -204,6 +219,8 @@
     {{- with findRE `(?s)<h3[^>]*>.*?</h3>` .Content 1 -}}{{- $t = trim (htmlUnescape (replaceRE `(?s)<[^>]*>` "" (index . 0))) " \n\t" -}}{{- end -}}
     {{- if not $t -}}{{- $t = trim (replaceRE $emoji "" (replaceRE `(?i)^.*?currently reading:\s*` "" .Title)) " " -}}{{- end -}}
     {{- $t = htmlUnescape $t -}}
+    {{- $md := partialCached "card-md.html" . .RelPermalink -}}{{/* Dec 4: Perch's Markdown card */}}
+    {{- if and $md.md $md.t -}}{{- $t = $md.t -}}{{- end -}}
     {{- $who := "" -}}
     {{- with findRE `(?s)<p[^>]*book-card-byline[^>]*>.*?</p>` .Content 1 -}}{{- $who = trim (htmlUnescape (replaceRE `(?s)<[^>]*>` "" (index . 0))) " \n\t" -}}{{- end -}}
     {{- if findRE `\d` $who 1 -}}{{- $who = "" -}}{{- end -}}
@@ -212,6 +229,7 @@
         {{- $who = trim (htmlUnescape (replaceRE `(?s)<[^>]*>` "" (replaceRE `(?s)^.*?review-fact-value[^>]*>` "" (index . 0)))) " \n\t" -}}
       {{- end -}}
     {{- end -}}
+    {{- if and $md.md $md.who -}}{{- $who = $md.who -}}{{- end -}}
     {{- with $who -}}{{- $t = trim (strings.TrimSuffix (printf " by %s" .) $t) " " -}}{{- end -}}
     {{- $norm := replaceRE `[^\pL\pN]+` "" (lower $t) -}}
     {{- $done := index $bookDone $norm -}}
@@ -235,7 +253,9 @@
         {{- $sum := "" -}}
         {{- $syn := "" -}}
         {{- with findRE `(?s)<[^>]*review-(?:synopsis|about)[^>]*>.*?</(?:p|div|td)>` .Content 1 -}}{{- $syn = trim (replaceRE `\s+` " " (htmlUnescape (replaceRE `(?s)<[^>]*>` " " (index . 0)))) " " -}}{{- end -}}
+        {{- if $md.md -}}{{- $syn = $md.syn -}}{{- if and (not $cover) $md.img -}}{{- $cover = $md.img -}}{{- end -}}{{- if and (gt $md.page 0) (eq $page 0) -}}{{- $page = $md.page -}}{{- $total = $md.total -}}{{- $pct = $md.pct -}}{{- end -}}{{- end -}}
         {{- $sum = $syn -}}
+        {{- if and (not $sum) $md.md -}}{{- $sum = $md.note -}}{{- end -}}
         {{- if not $sum -}}{{- $sum = trim (replaceRE `\s+` " " (replaceRE `(?s)Page \d+ of \d+|\d{1,3}%` "" (replaceRE `(?s)<h3[^>]*>.*?</h3>|<p[^>]*book-card-(?:byline|emoji)[^>]*>.*?</p>|<p[^>]*review-tag[^>]*>.*?</p>` "" .Content | plainify))) " " -}}{{- end -}}
         {{- $rcal = $rcal | append (dict "n" $norm "iso" (.Date.Format "2006-01-02") "t" $t "c" $cover "pg" $page "pct" $pct "u" .RelPermalink) -}}
         {{- $step := dict "d" (.Date.Format "Jan 2") "page" $page "total" $total "pct" $pct "url" .RelPermalink -}}
@@ -294,6 +314,13 @@
     {{- $sum := "" -}}
     {{- with findRE `(?s)<[^>]*review-synopsis[^>]*>.*?</(?:p|div|td)>` .Content 1 -}}{{- $sum = trim (replaceRE `\s+` " " (htmlUnescape (replaceRE `(?s)<[^>]*>` " " (index . 0)))) " " -}}{{- end -}}
     {{- if not $sum -}}{{- with findRE `(?s)<blockquote[^>]*card-quote[^>]*>.*?</blockquote>` .Content 1 -}}{{- $sum = trim (replaceRE `\s+` " " (htmlUnescape (replaceRE `(?s)<[^>]*>` " " (index . 0)))) " " -}}{{- end -}}{{- end -}}
+    {{/* Dec 4: Perch's Markdown card gives the episode name and synopsis */}}
+    {{- $md := partialCached "card-md.html" . .RelPermalink -}}
+    {{- if $md.md -}}
+      {{- if and (not $epn) $md.epn -}}{{- $epn = $md.epn -}}{{- end -}}
+      {{- if and (not $ep) $md.ep -}}{{- $ep = $md.ep -}}{{- end -}}
+      {{- if not $sum -}}{{- $sum = $md.syn | default $md.note -}}{{- end -}}
+    {{- end -}}
     {{- $extra = merge $extra (dict .Permalink (dict "ep" $ep "eps" $eps "epn" $epn "y" $y "sum" (truncate 320 $sum | htmlUnescape) "u" .RelPermalink)) -}}
   {{- end -}}
 {{- end -}}

@@ -83,6 +83,9 @@
     {{ $t = replaceRE `^[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}\x{200D}]+\s*` "" $t }}
     {{ with $author }}{{ $t = strings.TrimSuffix (printf " by %s" .) $t }}{{ end }}
   {{ end }}
+  {{/* Dec 4, 2026: Perch's Markdown book card (partials/card-md.html) */}}
+  {{ $md := partialCached "card-md.html" . .RelPermalink }}
+  {{ if $md.md }}{{ with $md.who }}{{ $author = . }}{{ end }}{{ with $md.t }}{{ $t = . }}{{ end }}{{ end }}
 
   {{/* ---- Progress. Plainify FIRST (the home page's hard-won lesson:
        raw HTML matches width:100% from the card's own styles). */}}

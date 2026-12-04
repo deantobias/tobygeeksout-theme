@@ -230,6 +230,8 @@
   {{- $skip := false -}}
   {{- if and (in .Content "movie-card") (findRE `(?i)want to watch` .Content 1) -}}{{- $skip = true -}}{{- end -}}
   {{- if and (in .Content "review-card--plain") (findRE `(?i)^\W*watchlist:` .Title 1) -}}{{- $skip = true -}}{{- end -}}
+  {{- $md := partialCached "card-md.html" . .RelPermalink -}}{{/* Dec 4: Perch's Markdown card; a Watchlist one stays private too */}}
+  {{- if $md.wl -}}{{- $skip = true -}}{{- end -}}
   {{- if not $skip -}}
     {{- $posters := slice -}}
     {{- range findRE `(?s)(?:(?:book|movie)-card-poster|review-top-poster|watch-log-poster)[^>]*>\s*<img[^>]+src="[^"]+"` .Content -}}
@@ -268,7 +270,12 @@
     {{- $c := .Content -}}
     {{- $wl := dict -}}
     {{- $rs := "" -}}{{- $ry := "" -}}{{- $rb := "" -}}{{- $rl := "" -}}{{- $rep := "" -}}
-    {{- if or (in $c "review-card") (in $c "movie-card") (in $c "book-card") -}}
+    {{- if $md.md -}}
+      {{/* Dec 4: Perch's Markdown card, same short line: stars · season · year · maker */}}
+      {{- $bits := slice -}}
+      {{- range slice $md.run $md.se $md.y $md.who -}}{{- with . -}}{{- $bits = $bits | append . -}}{{- end -}}{{- end -}}
+      {{- with $bits -}}{{- $x = delimit . " · " -}}{{- end -}}
+    {{- else if or (in $c "review-card") (in $c "movie-card") (in $c "book-card") -}}
       {{- with findRE `(?s)class="[^"]*\b(?:review|movie-card|book-card)-stars\b[^"]*"[^>]*>.*?</p>` $c 1 -}}
         {{- with findRE `[★☆½]+` (index . 0) 1 -}}{{- $rs = index . 0 -}}{{- end -}}
       {{- end -}}
@@ -447,7 +454,7 @@
     {{- $skip := false -}}
     {{- range .Params.categories -}}{{- if in $archCats (lower .) -}}{{- $skip = true -}}{{- end -}}{{- end -}}
     {{- $c := .Content -}}
-    {{- if or (in $c "review-card") (in $c "movie-card") (in $c "book-card") (in $c "watch-log") (in $c "define-card") -}}{{- $skip = true -}}{{- end -}}
+    {{- if or (in $c "review-card") (in $c "review-md") (in $c "movie-card") (in $c "book-card") (in $c "watch-log") (in $c "define-card") -}}{{- $skip = true -}}{{- end -}}
     {{- $lead := .Title -}}{{- if not .Title -}}{{- $lead = .Plain | htmlUnescape -}}{{- end -}}
     {{- if findRE `(?i)^\W*(now watching|currently watching|currently reading|watchlist|want to read|want to watch|on my radar|word nerd alert)\b` $lead 1 -}}{{- $skip = true -}}{{- end -}}
     {{- if and (not .Title) (not (trim (.Plain | htmlUnescape) " \n\t ")) -}}{{- $skip = true -}}{{- end -}}

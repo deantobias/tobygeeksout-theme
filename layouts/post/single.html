@@ -1202,9 +1202,14 @@
      so nothing here holds the first paint (head.html rel=expect).
      Trakt answers are kept 30 days and scores 1 day in localStorage. */}}
 {{ $mvC := .Content }}
-{{ $mvCard := or (in $mvC "review-card") (in $mvC "movie-card") }}
-{{ $mvTV := or (in .Params.categories "TV Reviews") (in $mvC "movie-card-eptag") (in .Title "📺") (findRE `review-fact-label[^>]*>\s*Created by` $mvC 1) }}
-{{ $mvBook := or (in $mvC "book-card") (in $mvC "review-card--book") }}
+{{/* Dec 4, 2026 (Toby): Perch's Markdown card counts too, read by the
+     card reader (partials/card-md.html). In the browser it's
+     div.review-md, and its facts are "Label: value" list items, so the
+     script below has a second facts helper for it (factsOfMd). */}}
+{{ $mvMd := partialCached "card-md.html" . .RelPermalink }}
+{{ $mvCard := or (in $mvC "review-card") (in $mvC "movie-card") $mvMd.md }}
+{{ $mvTV := or (in .Params.categories "TV Reviews") (in $mvC "movie-card-eptag") (in .Title "📺") (findRE `review-fact-label[^>]*>\s*Created by` $mvC 1) (eq $mvMd.kind "TV") }}
+{{ $mvBook := or (in $mvC "book-card") (in $mvC "review-card--book") (eq $mvMd.kind "Book") }}
 {{ $mvYes := or (in $mvC "themoviedb.org/movie/") (in $mvC "trakt.tv/movies/") (in .Params.categories "Movie Reviews") (in .Title "🎬") (in .Title "🎥") (in $mvC "🎬") }}
 {{ if and $mvCard $mvYes (not $mvTV) (not $mvBook) }}
 <script>
@@ -1362,7 +1367,7 @@
     }
     function label(tr) { return txt(tr.querySelector('.review-fact-label')); }
     return {
-      old: old,
+      old: old, md: false,
       at: function (re) { var r = rows(); for (var k = 0; k < r.length; k++) if (re.test(label(r[k]))) return r[k]; return null; },
       /* after the last row matching re; with none, at the top */
       addAfter: function (re, lab, val) {
@@ -1385,6 +1390,50 @@
       tidy: function () { if (made && !made.querySelector('[data-tgo-mv], .tgo-crowd') && made.parentNode) { made.parentNode.removeChild(made); made = null; } }
     };
   }
+  /* Dec 4 (Toby): Perch's Markdown card (div.review-md). Its facts are a
+     list, <li><strong>Label:</strong> value</li>, inside
+     div.review-md-facts. Same five things as factsOf, list items instead
+     of table rows; a facts list is made under the stars when the card
+     has none. */
+  function factsOfMd(card) {
+    var made = null;
+    function list() { var d = card.querySelector('.review-md-facts'); return d ? d.querySelector('ul') : null; }
+    function rows() { var u = list(); return u ? [].filter.call(u.children, function (li) { return li.tagName === 'LI' && li.querySelector('strong'); }) : []; }
+    function label(li) { return txt(li.querySelector('strong')).replace(/:\s*$/, ''); }
+    function ensure() {
+      var u = list(); if (u) return u;
+      var d = card.querySelector('.review-md-facts');
+      if (!d) {
+        d = el('div', 'review-md-facts'); made = d;
+        var kids = [].slice.call(card.children), after = null;
+        kids.forEach(function (k) { if (/review-md-(?:stars|byline|tag)\b/.test(k.className) || k.tagName === 'P') after = k; });
+        card.insertBefore(d, after ? after.nextSibling : card.firstChild);
+      }
+      u = el('ul'); d.appendChild(u); return u;
+    }
+    function make(lab, val) { var li = el('li'); li.appendChild(el('strong', '', lab + ':')); li.appendChild(document.createTextNode(' ' + val)); li.setAttribute('data-tgo-mv', '1'); return li; }
+    return {
+      old: false, md: true,
+      at: function (re) { var r = rows(); for (var k = 0; k < r.length; k++) if (re.test(label(r[k]))) return r[k]; return null; },
+      addAfter: function (re, lab, val) {
+        var u = ensure(), r = rows(), last = null;
+        r.forEach(function (li) { if (re.test(label(li))) last = li; });
+        u.insertBefore(make(lab, val), last ? last.nextSibling : (r[0] || null));
+      },
+      add: function (lab, val) { ensure().appendChild(make(lab, val)); },
+      val: function (li) { return txt(li).slice(txt(li.querySelector('strong')).length).trim(); },
+      set: function (li, lab, val) { li.textContent = ''; li.appendChild(el('strong', '', lab + ':')); li.appendChild(document.createTextNode(' ' + val)); },
+      /* The crowd: right under the facts */
+      place: function (box) {
+        var d = card.querySelector('.review-md-facts');
+        if (d) return d.parentNode.insertBefore(box, d.nextSibling);
+        var s = card.querySelector('.review-md-stars');
+        if (s) return s.parentNode.insertBefore(box, s.nextSibling);
+        return card.appendChild(box);
+      },
+      tidy: function () { if (made && !made.querySelector('[data-tgo-mv]') && made.parentNode) { made.parentNode.removeChild(made); made = null; } }
+    };
+  }
   /* adds only the rows the card is missing, in this order:
      Watched, Director, Starring, Released, Runtime */
   function addRows(card, f, mv) {
@@ -1403,7 +1452,9 @@
     if (date) {
       var lab = dateOf(mv.rel) > new Date() ? 'Coming' : 'Released', row = f.at(REL);
       if (f.old && all.indexOf(date) >= 0) hasRel = true;
-      if (row) {
+      if (row && f.md) {
+        if (/^\d{4}$/.test(f.val(row))) f.set(row, lab, date);
+      } else if (row) {
         var v = row.querySelector('.review-fact-value');
         if (/^\d{4}$/.test(txt(v))) { v.textContent = date; row.querySelector('.review-fact-label').textContent = lab; }
       } else if (!hasRel) f.add(lab, date);
@@ -1431,7 +1482,7 @@
 
   function start() {
     var body = document.querySelector('.post-body'); if (!body) return;
-    var cards = body.querySelectorAll('.review-card, .movie-card');
+    var cards = body.querySelectorAll('.review-card, .movie-card, .review-md');
     if (cards.length !== 1) return;                       /* one movie, one card */
     var card = cards[0];
     if (card.getAttribute('data-tgo-mv')) return;
@@ -1439,6 +1490,8 @@
     if (card.classList.contains('review-card--book') || card.querySelector('.movie-card-eptag, a[href*="themoviedb.org/tv/"], a[href*="trakt.tv/shows/"]')) return;
     if (/\uD83D\uDCFA/.test(txt(card.querySelector('.movie-card-emoji')))) return;
     if ([].some.call(card.querySelectorAll('.review-fact-label'), function (n) { return /^created by/i.test(txt(n)); })) return;
+    /* Dec 4: the Markdown card's book and TV marks */
+    if (card.classList.contains('book-md') || [].some.call(card.querySelectorAll('.review-md-facts strong'), function (n) { return /^created by/i.test(txt(n)); })) return;
     card.setAttribute('data-tgo-mv', '1');
 
     var q = { slug: dec(links(card, RT)[0] || ''), tm: +(links(card, RM)[0] || 0), title: '', year: '' };
@@ -1454,10 +1507,10 @@
     if (!q.title) q.title = txt(card.querySelector('.movie-card-title, h3'));
     q.year = ym ? ym[1] : '';
     /* no year in the title: the card's own year line, else its Released row (never the Watched date) */
-    if (!q.year) [].forEach.call(card.querySelectorAll('.movie-card-byline, .review-byline'), function (n) { var m = txt(n).match(/\b((?:19|20)\d{2})\b/); if (m && !q.year) q.year = m[1]; });
+    if (!q.year) [].forEach.call(card.querySelectorAll('.movie-card-byline, .review-byline, .review-md-byline'), function (n) { var m = txt(n).match(/\b((?:19|20)\d{2})\b/); if (m && !q.year) q.year = m[1]; });
     if (!q.year) [].forEach.call(card.querySelectorAll('.review-fact-label'), function (n) { var m = /^(?:release|coming)/i.test(txt(n)) && txt(n.parentNode.querySelector('.review-fact-value')).match(/\b((?:19|20)\d{2})\b/); if (m && !q.year) q.year = m[1]; });
 
-    var f = factsOf(card);
+    var f = card.classList.contains('review-md') ? factsOfMd(card) : factsOf(card);
     loadMovie(q).then(function (mv) {
       addRows(card, f, mv);
       return loadCrowd(mv).then(function (c) { drawCrowd(f, c); });

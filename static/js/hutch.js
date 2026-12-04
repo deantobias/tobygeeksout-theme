@@ -490,7 +490,8 @@
   /* Nov 27 (Toby): Directory takes Uses' spot everywhere. Uses is one of
      his slash pages, so it lives in the Directory now; it stays an app for
      its own page (title and icon in the bar) and can still be searched. */
-  var NOHOME = { tinkering: 1, reading: 1, longroad: 1, blaugust: 1, uses: 1, colophon: 1, chipotle: 1 };
+  /* Dec 3 (Toby): Blogvent joins Blaugust: its Series row in the Blog app, not All apps */
+  var NOHOME = { tinkering: 1, reading: 1, longroad: 1, blaugust: 1, blogvent: 1, uses: 1, colophon: 1, chipotle: 1 };
   /* Dec 1 (Toby, v332): these stay off the home screen but fill out All
      apps, so readers find his pages without opening the Directory (more
      slash pages will join later) */

@@ -10,15 +10,17 @@
               t "" = untitled micro, s = short summary (clean-summary cut)
      ============================================================ */}}
 {{- $posts := where .Site.Pages "Type" "post" -}}
-{{- /* Dec 1, 2026: tag-... categories are hashtags, not folders */ -}}
+{{- /* Dec 1, 2026: tag-... categories are hashtags, not folders.
+     Dec 3 (Toby): except #Blogvent, which is a series (like the Blog
+     app's Series list); its folder is called "Blogvent" */ -}}
 {{- $terms := slice -}}
-{{- range ($.Site.GetPage "taxonomyTerm" "categories").Pages -}}{{- if not (in .RelPermalink "/categories/tag-") -}}{{- $terms = $terms | append . -}}{{- end -}}{{- end -}}
+{{- range ($.Site.GetPage "taxonomyTerm" "categories").Pages -}}{{- if or (not (in .RelPermalink "/categories/tag-")) (in .RelPermalink "/categories/tag-blogvent/") -}}{{- $terms = $terms | append . -}}{{- end -}}{{- end -}}
 {{- $idx := dict -}}
 {{- $cats := slice -}}
 {{- range $i, $t := $terms -}}
   {{- $idx = merge $idx (dict (path.Base (strings.TrimSuffix "/" $t.RelPermalink)) $i) -}}
   {{- $ps := $t.Pages.ByDate.Reverse -}}
-  {{- $c := dict "n" $t.Title "u" $t.RelPermalink "c" (len $ps) -}}
+  {{- $c := dict "n" (cond (in $t.RelPermalink "/categories/tag-blogvent/") "Blogvent" $t.Title) "u" $t.RelPermalink "c" (len $ps) -}}
   {{- with $ps -}}
     {{- $p := index . 0 -}}
     {{- $posters := slice -}}

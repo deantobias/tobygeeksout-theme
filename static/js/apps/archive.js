@@ -43,7 +43,7 @@
     /* ---------- folders ---------- */
     var APPF = { 'word of the day': ['Word Nerd', 'words', '/categories/word-of-the-day/'], 'photos': ['Photos', 'photos', '/photo/'],
       'movie reviews': ['Den', 'den', '/watching/'], 'tv reviews': ['Den', 'den', '/watching/'], 'book reviews': ['Den', 'den', '/watching/'] };
-    var PRI = ['spotlight', 'blaugust', 'blogging', 'technology', 'personal', 'ai'];
+    var PRI = ['spotlight', 'blaugust', 'blogvent', 'blogging', 'technology', 'personal', 'ai']; /* Dec 3 (Toby): Blogvent right after Blaugust */
     function pri(n) { n = n.toLowerCase(); for (var i = 0; i < PRI.length; i++) if (n === PRI[i] || (PRI[i] === 'blaugust' && n.indexOf('blaugust') === 0)) return i; return 99; }
     var FOLDERS = D.cats.map(function (c, i) {
       var a = APPF[String(c.n).toLowerCase()];

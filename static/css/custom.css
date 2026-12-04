@@ -17637,3 +17637,808 @@ body.tgo-night .bv-toast { background: #FAF8F5; color: #1E2D4A; }
   }
 }
 /* end section 146 */
+
+
+/* ============================================================
+   147 · MARKDOWN CARDS (-md) FROM PERCH   (Dec 4, 2026, Toby + Perch)
+   ============================================================
+   Starting Dec 4, 2026, Perch can write every insert as Markdown
+   instead of an HTML table: review (movie, TV, Watchlist, book),
+   define, recipe, link, blog, social post, Echo, embed, replying-to
+   and the Watch Log. Each card is ONE wrapper div with an -md class,
+   and the parts that need their own look sit in small inner divs
+   (review-md-stars, define-md-label, ...). Inside the divs it is
+   plain Markdown. Perch's starter CSS, adapted to match the HTML
+   cards on the blog.
+
+   Where each look comes from (match the HTML card on the blog):
+     review-md   sections 105, 109, 110, 111, 112, 117, 129
+     define-md   section 107 + the Sep 30 define sizes (section 86)
+     link-md / post-md   sections 41 + 44 (link-card)
+     blog-md     section 78 (blog card, 3D offset)
+     echo-md     the Echo v3 card (reblog-v3), fixed Perch blue
+     embed-md    section 54 (social-embed)
+     recipe-md   Perch's recipe card (its email sizes are the blog
+                 sizes too; the theme never resized recipes)
+
+   Rules that hold for the whole section:
+   - Everything is prefixed body:not(.type-newsletter). Email never
+     sees this CSS (the cards show as plain Markdown there, Toby's
+     call), and the newsletter pages on the blog stay email-true.
+     The prefix also lifts each rule over .post-body p (0,1,1).
+   - Colors are sky tokens only (no day hex), so every card follows
+     day, dawn, sunset, dusk, night and the Day / Night / Sky pill.
+     The footer's contrast guard holds terra-text, text-muted,
+     text-light, navy and navy-mid at 4.5:1 or better in every sky;
+     plain terra is only used for big stars and thin rules.
+     The one exception is the Echo card, which is the same fixed
+     light-blue card in every sky (like the HTML Echo).
+   - Card text is Inter (--font-body), like the HTML cards, so the
+     theme's reading font (Lora / Fraunces) and the quote font don't
+     leak in. Review bold uses the display face, like section 105.
+   - Bold labels carry font-weight !important, standing in for the
+     HTML cards' inline weight: the 70s night rule (section 104-F,
+     html.fonts-70s body.tgo-night ... p = 450) would thin them out.
+   - Star sizes are the HTML card's: 30px, 26px on phones; on the
+     poster card 22px phones, 26px foldables, 30px from 760px up.
+   - Sizes follow the HTML cards' blog sizes (111/129): bigger on
+     phones and foldables, one step down from 1024px and in Hutch's
+     wide pane.
+   - Nothing here touches the HTML cards (.review-card, .define-card,
+     .link-card ...). Old and new HTML posts look the same as before.
+   ============================================================ */
+
+/* ---------- 1. Shared shell ---------- */
+body:not(.type-newsletter) :is(.review-md, .define-md, .recipe-md, .link-md, .blog-md, .post-md, .echo-md, .embed-md) {
+  clear: both;
+  max-width: 600px;
+  margin: 32px auto;
+}
+body:not(.type-newsletter) :is(.review-md, .define-md, .recipe-md, .link-md, .blog-md, .post-md, .echo-md, .embed-md, .watch-log-md) p {
+  margin: 0 0 10px;
+}
+body:not(.type-newsletter) :is(.review-md, .define-md, .recipe-md, .link-md, .blog-md, .post-md, .echo-md, .embed-md, .watch-log-md) img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 0;
+}
+/* Inter for card text. (0,3,4): outranks the reading font on post
+   text, blockquote p's quote font (!important) and the 70s quote
+   rule (0,2,3), same trick as sections 105 and 107. */
+html body:not(.type-newsletter) :is(.review-md, .define-md, .recipe-md, .link-md, .blog-md, .post-md, .echo-md, .embed-md):is(.review-md, .define-md, .recipe-md, .link-md, .blog-md, .post-md, .echo-md, .embed-md) :is(p, li, blockquote, blockquote p) {
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif) !important;
+}
+
+
+/* ---------- 2. Review card (movie, TV, Watchlist, book) ----------
+   Markup: <div class="review-md [review-md--poster] [book-md]">, then
+   the picture as a plain Markdown image, then review-md-tag, -byline,
+   -stars, -facts, -progress, -tagline, -synopsis, -note, -trailer,
+   -links (each only when it has something). */
+
+/* Backdrop picture (cards without the poster layout) */
+body:not(.type-newsletter) .review-md:not(.review-md--poster) > p > img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--color-bg-warm, #F2EDE8);
+}
+@media (min-width: 760px) {
+  body:not(.type-newsletter) .review-md { max-width: none; }
+  body:not(.type-newsletter) .review-md:not(.review-md--poster) > p > img { aspect-ratio: 21 / 9; }
+}
+
+/* Poster layout (Watchlist, books, no backdrop): poster on the left,
+   label + stars + facts beside it, the rest below, like the HTML card.
+   Sizes from sections 105 + 117. */
+body:not(.type-newsletter) .review-md--poster { display: flow-root; }
+body:not(.type-newsletter) .review-md--poster > p:first-child {
+  float: left;
+  margin: 0 12px 8px 0;
+}
+body:not(.type-newsletter) .review-md--poster > p:first-child img {
+  width: 100px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--color-bg-warm, #F2EDE8);
+}
+/* Whatever sits first beside the poster starts at its top edge */
+body:not(.type-newsletter) .review-md--poster > p:first-child + div > :first-child { margin-top: 0; }
+body:not(.type-newsletter) .review-md--poster :is(.review-md-tagline, .review-md-synopsis, .review-md-note, .review-md-trailer, .review-md-links) { clear: both; }
+@media (min-width: 600px) {
+  body:not(.type-newsletter) .review-md--poster > p:first-child { margin: 0 20px 8px 0; }
+  body:not(.type-newsletter) .review-md--poster > p:first-child img { width: 150px; height: 225px; }
+}
+@media (min-width: 760px) {
+  body:not(.type-newsletter) .review-md--poster > p:first-child { margin: 0 24px 12px 0; }
+  body:not(.type-newsletter) .review-md--poster > p:first-child img { width: 200px; height: 300px; }
+  /* Tagline + synopsis stay in the column beside the poster (the HTML
+     card's grid row 2); flow-root keeps them a clean column. */
+  body:not(.type-newsletter) .review-md--poster :is(.review-md-tagline, .review-md-synopsis) { clear: none; display: flow-root; }
+}
+@media (min-width: 1100px) {
+  body:not(.type-newsletter) .review-md--poster > p:first-child img { width: 220px; height: 330px; }
+}
+
+/* Small terracotta label on top ("Out June 15, 2027", "312 pages") */
+body:not(.type-newsletter) .review-md-tag p {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-weight: 700 !important;
+  color: var(--color-terra-text, #A65326);
+  margin: 0 0 12px;
+}
+
+/* DNF / season line */
+body:not(.type-newsletter) .review-md-byline p {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text-muted, #69635C);
+  margin: 16px 0 10px;
+}
+
+/* Stars + My Rating Scale */
+body:not(.type-newsletter) .review-md-stars p {
+  font-size: 30px;
+  letter-spacing: 2px;
+  line-height: 1;
+  color: var(--color-terra, #C4622D);
+  margin: 16px 0 0;
+}
+body:not(.type-newsletter) .review-md-byline + .review-md-stars p { margin-top: 0; }
+body:not(.type-newsletter) .review-md-stars a {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  margin-left: 10px;
+  vertical-align: middle;
+  white-space: nowrap; /* "My Rating Scale" moves down as one piece */
+}
+@media (max-width: 599px) {
+  body:not(.type-newsletter) .review-md-stars p { font-size: 26px; }
+  body:not(.type-newsletter) .review-md--poster .review-md-stars p { font-size: 22px; letter-spacing: 1px; }
+}
+@media (min-width: 600px) and (max-width: 759px) {
+  body:not(.type-newsletter) .review-md--poster .review-md-stars p { font-size: 26px; }
+}
+@media (max-width: 759px) {
+  body:not(.type-newsletter) .review-md--poster .review-md-stars a { display: block; margin: 8px 0 0; }
+}
+
+/* Facts: label column sized to the longest label, like the HTML
+   card's table on the blog (section 111). The li is display:contents
+   so its bold label and its text line up as two grid columns. */
+body:not(.type-newsletter) .review-md-facts ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: baseline;
+  column-gap: 0.9em;
+  row-gap: 4px;
+  margin: 14px 0 0;
+  padding: 0;
+}
+/* The value text becomes a grid item whose box parent is the ul (the
+   li has no box), so size, line height and color go on both. */
+body:not(.type-newsletter) .review-md-facts :is(ul, li) {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-navy, #1E2D4A);
+}
+body:not(.type-newsletter) .review-md-facts li { display: contents; }
+body:not(.type-newsletter) .review-md-facts li::before,
+body:not(.type-newsletter) .review-md-facts li::marker { content: none; }
+html body:not(.type-newsletter) .review-md .review-md-facts strong {
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif) !important;
+  font-weight: 700 !important;
+  color: var(--color-text-muted, #69635C);
+}
+body:not(.type-newsletter) .review-md--poster > p:first-child + .review-md-facts ul { margin-top: 0; }
+
+/* Currently Reading: "Page 141 of 496 · 28%" */
+body:not(.type-newsletter) .review-md-progress p {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text-muted, #69635C);
+  margin: 14px 0 0;
+}
+
+/* Tagline, synopsis, your note */
+body:not(.type-newsletter) .review-md-tagline p {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-navy, #1E2D4A);
+  margin: 12px 0 8px;
+}
+body:not(.type-newsletter) .review-md-synopsis { margin-top: 12px; }
+body:not(.type-newsletter) .review-md-tagline + .review-md-synopsis { margin-top: 0; }
+body:not(.type-newsletter) :is(.review-md-synopsis, .review-md-note) p {
+  font-size: 1.2rem;
+  line-height: 1.7;
+  color: var(--color-text, #1A1A18);
+}
+body:not(.type-newsletter) :is(.review-md-synopsis, .review-md-note) p:last-child { margin-bottom: 0; }
+
+/* Note, trailer and links: a thin line above whichever comes first */
+body:not(.type-newsletter) :is(.review-md-note, .review-md-trailer, .review-md-links) {
+  margin-top: 16px;
+  padding-top: 14px;
+}
+body:not(.type-newsletter) :is(.review-md-note, .review-md-trailer, .review-md-links):not(:is(.review-md-note, .review-md-trailer) + *) {
+  border-top: 1px solid var(--color-border, #E5DDD5);
+}
+/* Section labels ("My review", "Trailer"): Inter, not the display face */
+body:not(.type-newsletter) :is(.review-md-note, .review-md-trailer) > p:first-child {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  font-weight: 700 !important;
+  color: var(--color-terra-text, #A65326);
+  margin: 0 0 8px;
+}
+html body:not(.type-newsletter) .review-md :is(.review-md-note, .review-md-trailer) > p:first-child strong {
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif) !important;
+  font-weight: inherit !important;
+}
+/* Bold you type in the synopsis or note: the display face (105) */
+html body:not(.type-newsletter) .review-md.review-md :is(.review-md-synopsis, .review-md-note > p:not(:first-child)) :is(strong, b) {
+  font-family: var(--font-display, 'Caprasimo', Georgia, serif) !important;
+}
+html.fonts-70s body:not(.type-newsletter) .review-md.review-md :is(.review-md-synopsis, .review-md-note > p:not(:first-child)) :is(strong, b) {
+  font-weight: 400 !important;
+}
+
+/* Trailer picture full width, then the links row */
+body:not(.type-newsletter) .review-md-trailer img { width: 100%; border-radius: 10px; }
+body:not(.type-newsletter) :is(.review-md-trailer, .review-md-links) p {
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: 8px 0 0;
+}
+body:not(.type-newsletter) .review-md-links p { margin: 0; }
+
+/* Card links: terracotta text, solid soft underline (not the body
+   link's wavy one), like the HTML card's inline underline. */
+body:not(.type-newsletter) .review-md :is(.review-md-stars, .review-md-trailer, .review-md-links) a:not(:has(img)) {
+  color: var(--color-terra-text, #A65326);
+  font-weight: 500;
+  text-decoration: underline solid;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
+body:not(.type-newsletter) .review-md :is(.review-md-stars, .review-md-trailer, .review-md-links) a:not(:has(img)):hover {
+  color: var(--color-terra-dark, #8B3E18);
+  text-decoration-color: currentColor;
+}
+body:not(.type-newsletter) .review-md a:has(img) { text-decoration: none; }
+
+/* Desktop + Hutch's wide pane: one step down, like section 129 */
+@media (min-width: 1024px) {
+  body:not(.type-newsletter) :is(.review-md-synopsis, .review-md-note) p:not(.review-md-note > p:first-child) { font-size: 1rem; }
+  body:not(.type-newsletter) :is(.review-md-byline, .review-md-tagline, .review-md-progress, .review-md-trailer, .review-md-links) p:not(.review-md-trailer > p:first-child),
+  body:not(.type-newsletter) .review-md-facts :is(ul, li),
+  body:not(.type-newsletter) .review-md-stars a { font-size: 0.85rem; }
+}
+html.hutch-embed-wide body:not(.type-newsletter) :is(.review-md-synopsis, .review-md-note) p:not(.review-md-note > p:first-child) { font-size: 1rem; }
+html.hutch-embed-wide body:not(.type-newsletter) :is(.review-md-byline, .review-md-tagline, .review-md-progress, .review-md-trailer, .review-md-links) p:not(.review-md-trailer > p:first-child),
+html.hutch-embed-wide body:not(.type-newsletter) .review-md-facts :is(ul, li),
+html.hutch-embed-wide body:not(.type-newsletter) .review-md-stars a { font-size: 0.85rem; }
+
+/* Poster card from 760px: scale link sits beside the stars again */
+@media (min-width: 760px) {
+  body:not(.type-newsletter) .review-md--poster .review-md-stars a { display: inline; margin-left: 10px; }
+}
+
+
+/* ---------- 3. Define card (Word Nerd Alert) ----------
+   Same look and blog sizes as the HTML define card (107 + the Sep 30
+   sizes): label .75rem, definition 1.2rem, number .85rem, example
+   1rem, extras' text 1rem, sentence and ASL link 1.2rem. */
+body:not(.type-newsletter) .define-md-label p {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-weight: 700 !important;
+  color: var(--color-terra-text, #A65326);
+  margin: 0;
+}
+body:not(.type-newsletter) .define-md-label em {
+  font-style: normal;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+body:not(.type-newsletter) .define-md-label::after {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 2px;
+  background: var(--color-terra, #C4622D);
+  margin: 12px 0 14px;
+}
+body:not(.type-newsletter) .define-md-defs p {
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--color-navy, #1E2D4A);
+  margin: 0 0 8px;
+}
+/* Numbered definitions: the number hangs in its own 24px column and
+   the examples line up under the text, like the HTML card's table. */
+body:not(.type-newsletter) .define-md-defs p:has(> strong:first-child) {
+  padding-left: 24px;
+  text-indent: -24px;
+}
+body:not(.type-newsletter) .define-md-defs p > strong:first-child {
+  display: inline-block;
+  width: 24px;
+  text-indent: 0;
+  margin-right: -0.3em; /* eats the space Markdown leaves after "1." */
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-terra-text, #A65326);
+}
+body:not(.type-newsletter) .define-md-defs > p:has(> em:only-child) {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--color-navy-mid, #2E4470);
+  margin: 0 0 10px;
+}
+body:not(.type-newsletter) .define-md-defs:has(> p > strong:first-child) > p:has(> em:only-child) { padding-left: 24px; }
+
+/* Extras: In a sentence, Roots, Close cousins, Opposites, First known
+   use, ASL sign */
+body:not(.type-newsletter) .define-md-extra { margin-top: 14px; }
+body:not(.type-newsletter) .define-md-extra > p:first-child {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-weight: 700 !important;
+  color: var(--color-terra-text, #A65326);
+  margin: 0 0 4px;
+}
+body:not(.type-newsletter) .define-md-extra > p:not(:first-child) {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-navy-mid, #2E4470);
+  margin: 0;
+}
+body:not(.type-newsletter) .define-md-sentence > p:not(:first-child) {
+  font-size: 1.2rem;
+  line-height: 1.7;
+  color: var(--color-navy, #1E2D4A);
+}
+
+/* ASL sign: picture on the left, link + site on the right */
+body:not(.type-newsletter) .define-md-sign {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  column-gap: 12px;
+  align-content: center;
+  margin-top: 6px;
+}
+body:not(.type-newsletter) .define-md-sign:not(:has(img)) { display: block; }
+body:not(.type-newsletter) .define-md-sign > p:has(img) { grid-row: span 2; margin: 0; }
+body:not(.type-newsletter) .define-md-sign img { width: 96px; border-radius: 6px; }
+body:not(.type-newsletter) .define-md-sign > p { margin: 0; align-self: end; }
+body:not(.type-newsletter) .define-md-sign > p:last-child:not(:has(a)) {
+  align-self: start;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-navy-mid, #2E4470);
+  margin-top: 2px;
+}
+body:not(.type-newsletter) .define-md-sign strong a {
+  font-size: 1.2rem;
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--color-navy, #1E2D4A);
+  text-decoration: underline solid;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+/* Your note, with the soft bar on its left */
+body:not(.type-newsletter) .define-md-note {
+  margin-top: 14px;
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--color-terra-light, #F0DDD3);
+}
+body:not(.type-newsletter) .define-md-note p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-navy-mid, #2E4470);
+}
+body:not(.type-newsletter) .define-md-note p:last-child { margin-bottom: 0; }
+
+/* Spotted in */
+body:not(.type-newsletter) .define-md-spotted { margin-top: 14px; }
+body:not(.type-newsletter) .define-md-spotted p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-navy-mid, #2E4470);
+  margin: 0;
+}
+body:not(.type-newsletter) .define-md-spotted strong { color: var(--color-terra-text, #A65326); }
+body:not(.type-newsletter) .define-md-spotted a {
+  color: inherit;
+  text-decoration: underline solid;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+/* Picture at the bottom */
+body:not(.type-newsletter) .define-md-image img { width: 100%; border-radius: 10px; margin-top: 18px; }
+
+
+/* ---------- 4. Recipe card ---------- */
+body:not(.type-newsletter) .recipe-md > p:first-child img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+body:not(.type-newsletter) .recipe-md-eyebrow p {
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-weight: 700 !important;
+  color: var(--color-terra-text, #A65326);
+  margin: 0 0 6px;
+}
+html body:not(.type-newsletter) .recipe-md .recipe-md-title p {
+  font-family: var(--font-display, 'Bricolage Grotesque', Georgia, serif) !important;
+  font-size: 32px;
+  line-height: 1.15;
+  color: var(--color-navy, #1E2D4A);
+  margin: 0;
+}
+html body:not(.type-newsletter) .recipe-md .recipe-md-title strong { font-family: inherit !important; font-weight: 700; }
+html.fonts-70s body:not(.type-newsletter) .recipe-md .recipe-md-title strong { font-weight: 400; }
+body:not(.type-newsletter) .recipe-md-title::after {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 2px;
+  background: var(--color-terra, #C4622D);
+  margin: 14px 0 12px;
+}
+body:not(.type-newsletter) .recipe-md-meta p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-navy-mid, #2E4470);
+  margin: 0 0 18px;
+}
+body:not(.type-newsletter) .recipe-md-ingredients > p:first-child {
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-weight: 700 !important;
+  color: var(--color-navy-mid, #2E4470);
+  margin: 0 0 8px;
+}
+body:not(.type-newsletter) .recipe-md-ingredients ul { margin: 0; padding-left: 18px; }
+body:not(.type-newsletter) .recipe-md-ingredients li {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--color-navy, #1E2D4A);
+  margin: 0 0 6px;
+}
+body:not(.type-newsletter) .recipe-md-ingredients li::marker { color: var(--color-terra-text, #A65326); }
+body:not(.type-newsletter) .recipe-md-note {
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-terra-light, #F0DDD3);
+}
+body:not(.type-newsletter) .recipe-md-note p {
+  font-size: 15px;
+  line-height: 1.6;
+  font-style: italic;
+  color: var(--color-navy-mid, #2E4470);
+}
+body:not(.type-newsletter) .recipe-md-note p:last-child { margin-bottom: 0; }
+body:not(.type-newsletter) .recipe-md-source {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border, #E5DDD5);
+}
+body:not(.type-newsletter) .recipe-md-source p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-navy-mid, #2E4470);
+  margin: 0;
+}
+body:not(.type-newsletter) .recipe-md-source a {
+  color: var(--color-terra-text, #A65326);
+  font-weight: 700;
+  text-decoration: none;
+}
+body:not(.type-newsletter) .recipe-md-source a:hover { text-decoration: underline solid; text-underline-offset: 3px; }
+@media (max-width: 599px) {
+  html body:not(.type-newsletter) .recipe-md .recipe-md-title p { font-size: 28px; }
+}
+
+
+/* ---------- 5. Link card and social post card ----------
+   Same palette as the HTML link card (sections 41 + 44): page-cream
+   card, navy title, muted description, warm domain pill, no wavy
+   underline. The title stays at post-text size, like the HTML one. */
+body:not(.type-newsletter) :is(.link-md, .post-md) {
+  border: 1px solid var(--color-border, #E5DDD5);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-bg, #FAF8F5);
+  margin: 24px auto;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+body:not(.type-newsletter) :is(.link-md, .post-md):hover {
+  box-shadow: 0 4px 14px rgba(30, 45, 74, 0.08);
+  transform: translateY(-2px);
+}
+body:not(.type-newsletter) :is(.link-md, .post-md) a { text-decoration: none; }
+body:not(.type-newsletter) .link-md > p:first-child { margin: 0; }
+body:not(.type-newsletter) .link-md > p:first-child img { width: 100%; max-height: 300px; object-fit: cover; }
+body:not(.type-newsletter) :is(.link-md-title, .link-md-desc, .link-md-domain) { padding: 0 14px; }
+body:not(.type-newsletter) .link-md-title { padding-top: 12px; }
+body:not(.type-newsletter) .link-md-title p { line-height: 1.35; margin: 0 0 4px; }
+body:not(.type-newsletter) :is(.link-md-title, .post-md-author) a { color: var(--color-navy, #1E2D4A); }
+body:not(.type-newsletter) :is(.link-md-title, .post-md-author) a:hover { color: var(--color-terra-text, #A65326); }
+body:not(.type-newsletter) .link-md-desc p {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-text-muted, #69635C);
+  margin: 4px 0 8px;
+}
+body:not(.type-newsletter) .link-md-domain { padding-bottom: 12px; }
+body:not(.type-newsletter) :is(.link-md-domain, .post-md-source) p { margin: 0; }
+body:not(.type-newsletter) :is(.link-md-domain, .post-md-source) a {
+  display: inline-block;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  background: var(--color-bg-warm, #F2EDE8);
+  color: var(--color-text-light, #6F6961);
+}
+body:not(.type-newsletter) .post-md-author { padding: 12px 14px 0; }
+body:not(.type-newsletter) .post-md-author p {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--color-text-muted, #69635C);
+  margin: 0;
+}
+body:not(.type-newsletter) .post-md-author strong { font-size: 1rem; font-weight: 700; }
+body:not(.type-newsletter) .post-md-author img {
+  display: inline-block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+  margin-right: 9px;
+}
+body:not(.type-newsletter) .post-md-text { padding: 8px 14px 0; }
+body:not(.type-newsletter) .post-md-text p {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--color-text-muted, #69635C);
+  margin: 0 0 6px;
+}
+body:not(.type-newsletter) .post-md > p:not(:first-child) { padding: 10px 14px 0; margin: 0; }
+body:not(.type-newsletter) .post-md > p:not(:first-child) img { width: 100%; max-height: 340px; object-fit: cover; border-radius: 8px; }
+body:not(.type-newsletter) .post-md-source { padding: 10px 14px 12px; }
+@media (max-width: 599px) {
+  body:not(.type-newsletter) .link-md > p:first-child img { max-height: 180px; }
+}
+
+
+/* ---------- 6. Blog card (3D offset, section 78) ----------
+   White card (bg-card) with a navy edge and offset shadow; at night
+   the outside ink flips terracotta so the shadow shows on the dark
+   sky, same as the HTML blog card. */
+body:not(.type-newsletter) .blog-md {
+  background: var(--color-bg-card, #FFFFFF);
+  border: 2px solid var(--color-navy, #1E2D4A);
+  border-radius: 10px;
+  box-shadow: 6px 6px 0 var(--color-navy, #1E2D4A);
+  padding: 16px 18px;
+  margin: 24px auto;
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+body:not(.type-newsletter) .blog-md:hover {
+  transform: translate(3px, 3px);
+  box-shadow: 3px 3px 0 var(--color-terra, #C4622D);
+}
+body.tgo-night:not(.type-newsletter) .blog-md {
+  border-color: var(--color-terra, #C4622D);
+  box-shadow: 6px 6px 0 var(--color-terra, #C4622D);
+}
+body.tgo-night:not(.type-newsletter) .blog-md:hover { box-shadow: 3px 3px 0 var(--color-terra-light, #F0DDD3); }
+body:not(.type-newsletter) .blog-md a { text-decoration: none; }
+body:not(.type-newsletter) .blog-md-title p { margin: 0 0 6px; line-height: 1.3; }
+html body:not(.type-newsletter) .blog-md .blog-md-title strong { font-family: inherit !important; }
+body:not(.type-newsletter) .blog-md-title a {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--color-navy, #1E2D4A);
+  transition: color 0.15s ease;
+}
+html.fonts-70s body:not(.type-newsletter) .blog-md-title a { font-weight: 400; }
+body:not(.type-newsletter) .blog-md-title a:is(:hover, :focus) { color: var(--color-terra-text, #A65326); }
+body:not(.type-newsletter) .blog-md-byline p {
+  font-size: 0.8rem;
+  font-weight: 600 !important;
+  color: var(--color-text-muted, #69635C);
+  margin: 0 0 8px;
+}
+body:not(.type-newsletter) .blog-md-summary p {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text, #1A1A18);
+  margin: 0 0 12px;
+}
+body:not(.type-newsletter) .blog-md-read p { margin: 0; }
+body:not(.type-newsletter) .blog-md-read a {
+  display: inline-block;
+  border: 1px solid var(--color-navy, #1E2D4A);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: .5px;
+  color: var(--color-navy, #1E2D4A);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+body:not(.type-newsletter) .blog-md-read a:is(:hover, :focus) {
+  color: var(--color-terra-text, #A65326);
+  border-color: var(--color-terra, #C4622D);
+}
+
+
+/* ---------- 7. Echo (quoteback) ----------
+   The same fixed Perch-blue card in every sky, like the HTML Echo
+   (reblog-v3). The theme's quote styling (terracotta border, big
+   curly quote, italic quote font, padding) is undone inside it. */
+body:not(.type-newsletter) .echo-md {
+  position: relative;
+  background: #dde5ef;
+  border: 1px solid #b9c6d6;
+  border-radius: 12px;
+  overflow: hidden;
+  color: #1a2d42;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+body:not(.type-newsletter) .echo-md:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .15);
+}
+body:not(.type-newsletter) .echo-md > blockquote:not(.reblog):not(.reblog-new):not(.reblog-v3):not(.card-wrap) {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  border: 0 !important;
+  background: none !important;
+}
+body:not(.type-newsletter) .echo-md > blockquote::before { content: none !important; display: none !important; }
+html body:not(.type-newsletter) .echo-md.echo-md blockquote p {
+  font-style: normal !important;
+  color: #1a2d42 !important;
+  margin: 0 0 10px;
+}
+body:not(.type-newsletter) .echo-md blockquote p:last-child { margin: 0; }
+body:not(.type-newsletter) .echo-md blockquote a {
+  color: #1a2d42;
+  text-decoration: underline solid;
+  text-decoration-color: rgba(26, 45, 66, .4);
+  text-underline-offset: 3px;
+}
+body:not(.type-newsletter) .echo-md-head { border-top: 1px solid #b9c6d6; padding: 8px 14px 8px 12px; }
+body:not(.type-newsletter) .echo-md-head p { margin: 0; font-size: 14px; line-height: 28px; color: #1a2d42; }
+body:not(.type-newsletter) .echo-md-head img {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  max-width: none;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+body:not(.type-newsletter) .echo-md-head a { text-decoration: none; }
+body:not(.type-newsletter) .echo-md-head strong a { font-weight: 600; color: #1a2d42; }
+/* "Go to text →": #2f4f7f is 6.4:1 on the card blue (Perch's #3a5a8c
+   was 5.3:1; this nudges it up to match the theme's 5:1+ floor). The
+   link is stretched over the whole card, quoteback style. */
+body:not(.type-newsletter) .echo-md-head p > a:last-child { float: right; color: #2f4f7f; }
+body:not(.type-newsletter) .echo-md-head p > a:last-child::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+
+
+/* ---------- 8. Embed (YouTube and social screenshots) ----------
+   Centering stays inline on the div (so email centers it too); here
+   the picture, the caption color (section 54) and the caption-only
+   card. */
+body:not(.type-newsletter) .embed-md { text-align: center; margin: 24px auto; }
+body:not(.type-newsletter) .embed-md > p:first-child { margin: 0; }
+body:not(.type-newsletter) .embed-md > p img { width: 100%; border-radius: 6px; margin: 0 auto; }
+body:not(.type-newsletter) .embed-md-caption p {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+body:not(.type-newsletter) .embed-md-caption a {
+  color: var(--color-terra-text, #A65326);
+  text-decoration: none;
+}
+body:not(.type-newsletter) .embed-md-caption a:is(:hover, :focus) {
+  color: var(--color-terra-dark, #8B3E18);
+  text-decoration: underline solid;
+  text-underline-offset: 3px;
+}
+body:not(.type-newsletter) .embed-md--card {
+  border: 1px solid var(--color-border, #E5DDD5);
+  border-radius: 6px;
+  padding: 12px 16px;
+  background: var(--color-bg, #FAF8F5);
+}
+body:not(.type-newsletter) .embed-md--card .embed-md-caption p { margin: 0; }
+
+
+/* ---------- 9. Replying-to ----------
+   The div keeps .replying-to, so section 43's thread line, icon and
+   quote marks apply. Its Markdown paragraph would otherwise take the
+   post text size and font from .post-body p; it takes the line's own. */
+.replying-to.replying-to-md p {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+
+/* ---------- 10. Watch Log ----------
+   Not a card: it IS the post. Small poster beside each line. */
+body:not(.type-newsletter) .watch-log-md { margin: 0 0 16px; }
+body:not(.type-newsletter) :is(.watch-log-md-head, .watch-log-md-note) p { margin: 0 0 12px; }
+body:not(.type-newsletter) .watch-log-md-item { display: flow-root; margin: 0 0 14px; }
+body:not(.type-newsletter) .watch-log-md-item p { margin: 0; }
+body:not(.type-newsletter) .watch-log-md-item img {
+  float: left;
+  width: 64px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin: 0 16px 0 0;
+  background: var(--color-bg-warm, #F2EDE8);
+}
+
+
+/* ---------- 11. Print: day colors on paper ----------
+   The sky tokens live on <html>, so a card printed at night would
+   come out pale on white. Same reset as sections 105 and 107. */
+@media print {
+  :is(.review-md, .define-md, .recipe-md, .link-md, .blog-md, .post-md, .embed-md, .watch-log-md) {
+    --color-text: #1A1A18;
+    --color-text-muted: #69635C;
+    --color-text-light: #6F6961;
+    --color-navy: #1E2D4A;
+    --color-navy-mid: #2E4470;
+    --color-terra: #C4622D;
+    --color-terra-text: #A65326;
+    --color-terra-light: #F0DDD3;
+    --color-border: #999999;
+    --color-bg: transparent;
+    --color-bg-warm: transparent;
+    --color-bg-card: transparent;
+  }
+  :is(.review-md, .define-md, .recipe-md) > div { break-inside: avoid; page-break-inside: avoid; }
+}
+/* end section 147 */

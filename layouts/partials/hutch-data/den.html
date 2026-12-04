@@ -170,7 +170,7 @@
       {{- with $md.y -}}{{- $ry = . -}}{{- end -}}
       {{- if and (eq $md.kind "TV") (ne $kind "Book") -}}{{- $kind = "TV" -}}{{- end -}}
       {{- if eq $kind "TV" -}}{{- $season = $md.season -}}{{- end -}}
-      {{- with $md.img -}}{{- $cover = . -}}{{- end -}}
+      {{- with $md.poster | default $md.img -}}{{- $cover = . -}}{{- end -}}
       {{- $sum = truncate 320 ($md.syn | default $md.note) | htmlUnescape -}}
     {{- end -}}
 

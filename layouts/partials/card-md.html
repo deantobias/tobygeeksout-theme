@@ -29,6 +29,8 @@
      "📚 Currently Reading: Title").
 
      Use: {{ $md := partialCached "card-md.html" . .RelPermalink }}
+     Dec 4: Perch's spec v1 adds data-* attributes to the wrapper
+     (data-perch-card="review-1"); when they're there they win.
      Returns a dict. md is false when the post has no Markdown card.
        md       true / false
        card     the card's HTML (to cut it out of an excerpt)
@@ -47,8 +49,11 @@
        se       the byline as written ("S1E4", "Season 5")
        tag      the small label on top ("Out June 15, 2026", "Out now",
                 "Premieres ...", “Episode name”, "Did not finish ...")
-       poster   the poster (poster cards); backdrop (backdrop cards)
-       img      whichever of the two is there
+       poster   the poster (poster cards, or data-poster on any card);
+       backdrop the landscape picture (backdrop cards, or data-backdrop)
+       img      the picture the card itself shows
+       data     every data-* attribute, plain text (data-perch-card ...)
+       tmdb     TMDB id from data-tmdb, or ""
        r        stars as a number (4, 3.5) or 0; run the star run
        facts    [{l: label, v: value}] in order
        tagline  syn (synopsis)  note (his words)  label (his note's label)
@@ -60,7 +65,7 @@
 {{- $out := dict "md" false -}}
 {{- $p := . -}}
 {{- $c := .Content -}}
-{{- with findRE `(?s)<div class="review-md(?:\s[^"]*)?">.*?</div>\s*</div>` $c 1 -}}
+{{- with findRE `(?s)<div class="review-md(?:\s[^"]*)?"[^>]*>.*?</div>\s*</div>` $c 1 -}}
   {{- $card := index . 0 -}}
   {{- $cls := replaceRE `(?s)^<div class="([^"]*)".*$` "$1" $card -}}
   {{- $isPoster := in $cls "review-md--poster" -}}
@@ -164,9 +169,56 @@
   {{- with findRE `\d{1,3}%` (index $txt "progress" | default "") 1 -}}{{- $pct = int (replaceRE `%` "" (index . 0)) -}}{{- end -}}
   {{- if and (eq $pct -1) (gt $total 0) -}}{{- $pct = int (math.Round (mul (div (float $page) (float $total)) 100)) -}}{{- end -}}
 
+  {{/* Dec 4 (Perch spec v1, "data on Markdown review cards"): a card
+       with data-perch-card="review-1" carries its facts as data-*
+       attributes on the wrapper div. Those are trusted over everything
+       read above; older Markdown cards (no data-perch-card) keep the
+       reading above. Values come &amp;-escaped; htmlUnescape gives the
+       plain text back. Tagline, synopsis and his note still come from
+       the inner divs (the spec leaves them out of the attributes). */}}
+  {{- $open := index (findRE `^<div[^>]*>` $card 1) 0 -}}
+  {{- $d := dict -}}
+  {{- range findRE `\sdata-[a-z-]+="[^"]*"` $open -}}
+    {{- $d = merge $d (dict (replaceRE `^\s*data-([a-z-]+)=.*$` "$1" .) (htmlUnescape (replaceRE `^[^"]*"([^"]*)"$` "$1" .))) -}}
+  {{- end -}}
+  {{- $poster := cond $isPoster $img "" -}}{{- $backdrop := cond $isPoster "" $img -}}
+  {{- if index $d "perch-card" -}}
+    {{- $dk := index $d "kind" | default "" -}}
+    {{- with $dk -}}{{- $kind = index (dict "movie" "Movie" "tv" "TV" "book" "Book") . | default $kind -}}{{- end -}}
+    {{- $ds := index $d "status" | default "" -}}
+    {{- with $ds -}}
+      {{- $status = . -}}
+      {{- if and (in (slice "watched" "finished") .) (index $d "rating") -}}{{- $status = "rated" -}}{{- end -}}
+    {{- end -}}
+    {{- with index $d "title" -}}{{- $t = . -}}{{- end -}}
+    {{- with index $d "year" -}}{{- $y = . -}}{{- end -}}
+    {{- with index $d "credit" -}}{{- $who = . -}}{{- $whoBy = index $d "credit-label" | default $whoBy -}}{{- end -}}
+    {{- with index $d "season" -}}{{- $season = int . -}}{{- end -}}
+    {{- with index $d "episode" -}}{{- $ep = int . -}}{{- end -}}
+    {{- with index $d "episode-name" -}}{{- $epn = . -}}{{- end -}}
+    {{- with index $d "rating" -}}{{- $r = float . -}}{{- end -}}
+    {{- with index $d "isbn" -}}{{- $isbn = . -}}{{- end -}}
+    {{- with index $d "page" -}}{{- $page = int . -}}{{- end -}}
+    {{- with index $d "pages" -}}{{- $total = int . -}}{{- end -}}
+    {{- if and (gt $page 0) (gt $total 0) -}}{{- $pct = int (math.Round (mul (div (float $page) (float $total)) 100)) -}}{{- end -}}
+    {{- with index $d "poster" -}}{{- $poster = replaceRE `&edge=curl` "" . -}}{{- end -}}
+    {{- with index $d "backdrop" -}}{{- $backdrop = . -}}{{- end -}}
+    {{- with index $d "watched" -}}
+      {{- with findRE `^\d{4}-\d{2}-\d{2}$` . 1 -}}
+        {{- $wiso = index . 0 -}}
+        {{- $mn := slice "January" "February" "March" "April" "May" "June" "July" "August" "September" "October" "November" "December" -}}
+        {{- $bits := split $wiso "-" -}}
+        {{- $mname := index $mn (sub (int (strings.TrimLeft "0" (index $bits 1))) 1) -}}
+        {{- $dd := int (strings.TrimLeft "0" (index $bits 2)) -}}
+        {{- $wdate = printf "%s %d, %s" $mname $dd (index $bits 0) -}}
+        {{- $wd = printf "%s %d" (substr $mname 0 3) $dd -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
   {{- $out = dict "md" true "card" $card "kind" $kind "status" $status "wl" (eq $status "watchlist")
       "t" $t "y" $y "who" $who "who_by" $whoBy "season" $season "ep" $ep "epn" $epn "se" $se
-      "poster" (cond $isPoster $img "") "backdrop" (cond $isPoster "" $img) "img" $img
+      "poster" $poster "backdrop" $backdrop "img" $img "data" $d "tmdb" (index $d "tmdb" | default "")
       "tag" (index $txt "tag" | default "") "r" $r "run" $run "facts" $facts "tagline" (index $txt "tagline" | default "") "syn" (index $txt "synopsis" | default "")
       "note" $note "label" $label "wdate" $wdate "wd" $wd "wiso" $wiso
       "trailer" $trailer "where" $where "isbn" $isbn "page" $page "total" $total "pct" $pct -}}

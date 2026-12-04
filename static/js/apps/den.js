@@ -564,6 +564,8 @@
       if (md) {
         var mi = md.querySelector(':scope > p img');
         if (mi && !/review-md--poster/.test(md.className) && !out.bd) out.bd = okImg(mi.getAttribute('src'));
+        /* Perch spec v1: a poster card (Watchlist) still names its backdrop */
+        if (!out.bd && md.getAttribute('data-backdrop')) out.bd = okImg(md.getAttribute('data-backdrop'));
         [].forEach.call(md.querySelectorAll('.review-md-facts li'), function (li) {
           var s = li.querySelector('strong'), l = ptxt(s).replace(/:\s*$/, ''), v = s ? ptxt(li).slice(ptxt(s).length).trim() : '';
           if (l && v) out.facts.push([l, v]);

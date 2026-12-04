@@ -17591,6 +17591,15 @@ body.tgo-night .bv-toast { background: #FAF8F5; color: #1E2D4A; }
   .bv-hero, .bv-ai, .bv-lights, .bv-tip, .bv-grid, .bv-toast { display: none !important; }
   .bv-all > *:not(summary) { display: block !important; }
 }
+/* By the numbers (Dec 3, 2026, Toby; mockup v14): the Blaugust
+   stats block (.bstats, section 93) sits between the globes and the
+   folded list. Only the streak note is new: terracotta text, 5.4:1
+   on the day card, and the light terracotta on the dark skies. */
+.bv .bv-numbers { margin: 2rem 0 0; }
+.bv .bv-streak { color: var(--color-terra-text); font-weight: 700; white-space: nowrap; }
+[data-sky="cross"] .bv .bv-streak,
+[data-sky="dusk"]  .bv .bv-streak,
+[data-sky="night"] .bv .bv-streak { color: #E9A17A; }
 /* end section 145 */
 
 

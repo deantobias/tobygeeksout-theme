@@ -48,6 +48,68 @@
     {{- $posts = $posts | append (dict "d" .Date.Day "t" (.Title | default (.Summary | plainify | truncate 60)) "u" .RelPermalink) -}}
   {{- end -}}
 {{- end -}}
+{{/* ---- By the numbers (Dec 3, 2026, Toby; mockup v14) ----
+     The Blaugust stats block (blaugust-stats.html, custom.css section 93)
+     for this run, same tiles and same .bstats classes, so the two
+     challenge pages match. Words are counted the same way (cards
+     stripped, plain text split on whitespace); reading time is total
+     words at 212 a minute. Blogvent extras: out of 25 days, December
+     dates, and a streak note on the Posts tile. While the run is on,
+     the streak is the run of days in a row ending at the latest post;
+     once it's over, the note shows the longest streak instead. */}}
+{{- $run := slice -}}
+{{- range $all -}}
+  {{- if and (eq .Date.Year $year) (eq (int (.Date.Format "1")) 12) (le .Date.Day 25) -}}{{- $run = $run | append . -}}{{- end -}}
+{{- end -}}
+{{- $goal := 25 -}}
+{{- $total := len $run -}}
+{{- $isCurrent := and (eq $year (int (now.Format "2006"))) (eq (now.Format "1") "12") (le now.Day 25) -}}
+{{- $words := 0 -}}
+{{- $cats := dict -}}
+{{- $longestWords := 0 -}}{{- $longestTitle := "" -}}{{- $longestURL := "" -}}{{- $longestDate := "" -}}
+{{- $shortestWords := 0 -}}{{- $shortestTitle := "" -}}{{- $shortestURL := "" -}}{{- $shortestDate := "" -}}
+{{- $days := dict -}}
+{{- range $run -}}
+  {{- $days = merge $days (dict (printf "%d" .Date.Day) true) -}}
+  {{- range .Params.categories -}}
+    {{- $k := printf "%v" . -}}
+    {{- $lk := lower $k -}}
+    {{- if and (ne $lk "micro") (ne $lk "bookshelf") (not (hasPrefix $lk "tag-")) (not (hasPrefix $lk "blogvent")) -}}
+      {{- $cats = merge $cats (dict $k (add (int (index $cats $k | default 0)) 1)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $c := .Content -}}
+  {{- $c = replaceRE `(?s)<blockquote[^>]*class="[^"]*card-quote[^"]*"[^>]*>.*?</blockquote>` "" $c -}}
+  {{- $c = replaceRE `(?s)<p[^>]*class="[^"]*link-desc[^"]*"[^>]*>.*?</p>` "" $c -}}
+  {{- $c = replaceRE `(?s)<table[^>]*class="[^"]*(movie-card|book-card|link-card)[^"]*"[^>]*>.*?</table>` "" $c -}}
+  {{- $c = replaceRE `(?s)<table[^>]*class="[^"]*review-card[^"]*"[^>]*>.*?</table>(?:\r?\n|\s*$)` "" $c -}}
+  {{- $plain := trim (replaceRE `\s+` " " ($c | htmlUnescape | plainify)) " " -}}
+  {{- $w := 0 -}}
+  {{- if gt (len $plain) 0 -}}{{- $w = len (split $plain " ") -}}{{- end -}}
+  {{- $words = add $words $w -}}
+  {{- if gt $w $longestWords -}}
+    {{- $longestWords = $w -}}
+    {{- $longestTitle = .Title | default ($plain | truncate 40) -}}
+    {{- $longestURL = .RelPermalink -}}
+    {{- $longestDate = .Date.Format "January 2" -}}
+  {{- end -}}
+  {{- if and (gt $w 0) (or (eq $shortestWords 0) (lt $w $shortestWords)) -}}
+    {{- $shortestWords = $w -}}
+    {{- $shortestTitle = .Title | default ($plain | truncate 40) -}}
+    {{- $shortestURL = .RelPermalink -}}
+    {{- $shortestDate = .Date.Format "January 2" -}}
+  {{- end -}}
+{{- end -}}
+{{- $cur := 0 -}}{{- $best := 0 -}}{{- $streak := 0 -}}
+{{- range $d := seq 1 25 -}}
+  {{- if index $days (printf "%d" $d) -}}
+    {{- $cur = add $cur 1 -}}{{- $streak = $cur -}}
+    {{- if gt $cur $best -}}{{- $best = $cur -}}{{- end -}}
+  {{- else -}}{{- $cur = 0 -}}{{- end -}}
+{{- end -}}
+{{- $topics := slice -}}
+{{- range $k, $v := $cats -}}{{- $topics = $topics | append (dict "name" $k "count" $v) -}}{{- end -}}
+{{- $topics = sort $topics "count" "desc" -}}
 <div class="bv" data-year="{{ $year }}">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="bv-reindeer" viewBox="0 0 344 688">
 <g stroke-linecap="round" stroke-linejoin="round">
@@ -106,6 +168,58 @@
   <div class="bv-lights" aria-hidden="true"></div>
   <p class="bv-tip" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 9a2 2 0 0 1 4 0v3"/><path d="M17 11a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.6 14a2 2 0 0 1 3.2-2.3L9 13"/></svg>Tap a snow globe! Posted ones flip over to the post, and the rest shake for fun.</p>
   <div class="bv-grid"></div>
+  {{- if gt $total 0 }}
+  {{- $avg := div $words $total -}}
+  {{- $minutes := int (math.Ceil (div (float $words) 212.0)) -}}
+  {{- $avgMin := int (math.Ceil (div (float $avg) 212.0)) -}}
+  {{- $hours := div $minutes 60 -}}
+  {{- $rem := mod $minutes 60 }}
+  <section class="bstats bv-numbers" aria-label="Blogvent {{ $year }} by the numbers">
+    <p class="bstats-eyebrow">Blogvent {{ $year }} &middot; by the numbers{{ if $isCurrent }} &middot; through {{ now.Format "January 2" }}{{ end }}</p>
+    <div class="bstats-grid">
+      <div class="bstat">
+        <span class="bstat-label">Posts</span>
+        <span class="bstat-value">{{ $total }}</span>
+        <span class="bstat-note">{{ if lt $total $goal }}of {{ $goal }} days{{ else }}in {{ $goal }} days{{ end }}{{ if $isCurrent }}{{ if gt $streak 1 }} &middot; <span class="bv-streak">{{ $streak }}-day streak</span>{{ end }}{{ else if gt $best 1 }} &middot; <span class="bv-streak">longest streak {{ $best }} days</span>{{ end }}</span>
+      </div>
+      <div class="bstat">
+        <span class="bstat-label">Words</span>
+        <span class="bstat-value">{{ lang.FormatNumberCustom 0 $words }}</span>
+        <span class="bstat-note">across {{ $total }} post{{ if ne $total 1 }}s{{ end }}</span>
+      </div>
+      <div class="bstat">
+        <span class="bstat-label">Reading time</span>
+        <span class="bstat-value">{{ if gt $hours 0 }}{{ $hours }}<small>h</small> {{ $rem }}<small>m</small>{{ else }}{{ $minutes }}<small>min</small>{{ end }}</span>
+        <span class="bstat-note">to read the whole run</span>
+      </div>
+      <div class="bstat">
+        <span class="bstat-label">Average</span>
+        <span class="bstat-value">{{ lang.FormatNumberCustom 0 $avg }}</span>
+        <span class="bstat-note">words per post &middot; {{ $avgMin }} min read</span>
+      </div>
+      <div class="bstat">
+        <span class="bstat-label">Shortest post</span>
+        <span class="bstat-value bstat-value--title"><a href="{{ $shortestURL }}">{{ $shortestTitle }}</a></span>
+        <span class="bstat-note">{{ $shortestWords }} words &middot; {{ $shortestDate }}</span>
+      </div>
+      <div class="bstat">
+        <span class="bstat-label">Longest post</span>
+        <span class="bstat-value bstat-value--title"><a href="{{ $longestURL }}">{{ $longestTitle }}</a></span>
+        <span class="bstat-note">{{ lang.FormatNumberCustom 0 $longestWords }} words &middot; {{ $longestDate }}</span>
+      </div>
+    </div>
+    {{- with $topics }}
+    <div class="bstats-topics">
+      <p class="bstat-label">Also filed under</p>
+      <ul class="bstats-topic-list">
+        {{- range . }}
+        <li><a href="{{ "/categories/" | relURL }}{{ .name | replaceRE "#" "" | urlize }}/">{{ .name }}<span class="bstats-topic-count">{{ .count }}</span></a></li>
+        {{- end }}
+      </ul>
+    </div>
+    {{- end }}
+  </section>
+  {{- end }}
   <details class="bv-all" id="blogvent-all" open>
     <summary><span>All Blogvent posts ({{ len $posts }})</span><svg class="bv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
     {{- if gt (len $posts) 0 }}

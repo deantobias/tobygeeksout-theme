@@ -17961,19 +17961,24 @@ body:not(.type-newsletter) .define-md-label::after {
   background: var(--color-terra, #C4622D);
   margin: 12px 0 14px;
 }
-body:not(.type-newsletter) .define-md-defs p {
+/* Definitions: plain paragraphs in .define-md-defs. Examples sit in
+   their own .define-md-ex div, and numbered cards carry
+   .define-md-defs--numbered (Perch, Dec 4), so nothing is guessed from
+   italics or bold: an italic or bold word inside a definition stays
+   part of the definition. */
+body:not(.type-newsletter) .define-md-defs > p {
   font-size: 1.2rem;
   line-height: 1.5;
   color: var(--color-navy, #1E2D4A);
   margin: 0 0 8px;
 }
-/* Numbered definitions: the number hangs in its own 24px column and
-   the examples line up under the text, like the HTML card's table. */
-body:not(.type-newsletter) .define-md-defs p:has(> strong:first-child) {
+/* Numbered: the number hangs in its own 24px column and the text and
+   examples line up after it, like the HTML card's table. */
+body:not(.type-newsletter) .define-md-defs--numbered > p {
   padding-left: 24px;
   text-indent: -24px;
 }
-body:not(.type-newsletter) .define-md-defs p > strong:first-child {
+body:not(.type-newsletter) .define-md-defs--numbered > p > strong:first-child {
   display: inline-block;
   width: 24px;
   text-indent: 0;
@@ -17982,13 +17987,14 @@ body:not(.type-newsletter) .define-md-defs p > strong:first-child {
   font-weight: 700;
   color: var(--color-terra-text, #A65326);
 }
-body:not(.type-newsletter) .define-md-defs > p:has(> em:only-child) {
+body:not(.type-newsletter) .define-md-defs--numbered > .define-md-ex { padding-left: 24px; }
+/* Example */
+body:not(.type-newsletter) .define-md-ex p {
   font-size: 1rem;
   line-height: 1.7;
   color: var(--color-navy-mid, #2E4470);
   margin: 0 0 10px;
 }
-body:not(.type-newsletter) .define-md-defs:has(> p > strong:first-child) > p:has(> em:only-child) { padding-left: 24px; }
 
 /* Extras: In a sentence, Roots, Close cousins, Opposites, First known
    use, ASL sign */
@@ -18463,6 +18469,6 @@ body:not(.type-newsletter) .watch-log-md-item img {
 .home-pair .wna-body .define-md-label p { font-size: 0.7rem !important; }
 .home-pair .wna-body .define-md-label::after { margin: 0.45rem 0 0.6rem !important; }
 .home-pair .wna-body .define-md-defs p { font-size: 1rem !important; line-height: 1.45 !important; margin: 0 0 0.4rem !important; }
-.home-pair .wna-body .define-md-defs p > strong:first-child { font-size: 0.8rem !important; }
-.home-pair .wna-body .define-md-defs > p:has(> em:only-child) { font-size: 0.9rem !important; }
+.home-pair .wna-body .define-md-defs--numbered > p > strong:first-child { font-size: 0.8rem !important; }
+.home-pair .wna-body .define-md-defs .define-md-ex p { font-size: 0.9rem !important; } /* Dec 4: examples carry .define-md-ex now (was a guess from italics) */
 /* end section 148 */

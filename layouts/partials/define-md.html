@@ -10,10 +10,11 @@
      The card, as Hugo renders it:
        <div class="define-md">
          <div class="define-md-label"><p>noun · <em>pronunciation</em></p></div>
-         <div class="define-md-defs">
+         <div class="define-md-defs[ define-md-defs--numbered]">
            <p>[<strong>1.</strong> ]a meaning</p>
-           [<p><em>“an example”</em></p>] ...
-         </div>
+           [<div class="define-md-ex"><p><em>“an example”</em></p></div>] ...
+         </div>   (before Perch's define v1, Dec 4: examples were bare
+                   <p><em>“...”</em></p>, still read)
          [<div class="define-md-extra define-md-sentence"><p><strong>In a sentence</strong></p><p>...</p></div>]
          [... define-md-roots / -cousins / -opposites / -first-use, same shape]
          [<div class="define-md-extra define-md-asl"><p><strong>ASL sign[: A + B]</strong></p>
@@ -49,17 +50,28 @@
     {{- $pos = trim (replaceRE `(?s)<em>[^<]*</em>\s*</p>` "</p>" $lb | plainify | htmlUnescape) " \n\t ·•|/" -}}
   {{- end -}}
 
-  {{/* meanings and examples */}}
+  {{/* meanings and examples. Dec 4 (Perch define v1): each example sits
+       in its own <div class="define-md-ex">, and a card with 2+ meanings
+       has define-md-defs--numbered. The example divs are unwrapped first
+       (marked so they're known for sure), so the defs block ends at its
+       own </div>. Older cards: an example is a <p> that is only an
+       italic quote. */}}
   {{- $m := slice -}}{{- $exs := slice -}}
-  {{- with findRE `(?s)<div class="define-md-defs">.*?</div>` $c 1 -}}
-    {{- range findRE `(?s)<p>.*?</p>` (index . 0) -}}
-      {{- $inner := replaceRE `(?s)^<p>(.*)</p>$` "$1" . -}}
-      {{- if findRE `(?s)^\s*<em>\s*[“"].*</em>\s*$` $inner 1 -}}
+  {{- $cx := replaceRE `(?s)<div class="define-md-ex">\s*<p>(.*?)</p>\s*</div>` "<p data-ex>$1</p>" $c -}}
+  {{- $numbered := in $c "define-md-defs--numbered" -}}
+  {{- with findRE `(?s)<div class="define-md-defs(?:\s[^"]*)?">.*?</div>` $cx 1 -}}
+    {{- range findRE `(?s)<p(?: data-ex)?>.*?</p>` (index . 0) -}}
+      {{- $isEx := hasPrefix . "<p data-ex>" -}}
+      {{- $inner := replaceRE `(?s)^<p(?: data-ex)?>(.*)</p>$` "$1" . -}}
+      {{- if or $isEx (findRE `(?s)^\s*<em>\s*[“"].*</em>\s*$` $inner 1) -}}
         {{- $exs = $exs | append (trim ($inner | plainify | htmlUnescape) " \n\t") -}}
       {{- else -}}
         {{- $n := "" -}}
-        {{- with findRE `^\s*<strong>\s*\d+[a-z]?\.?\s*</strong>` $inner 1 -}}{{- $n = trim (index . 0 | plainify) " \n\t." -}}{{- end -}}
-        {{- $h := trim (replaceRE `^\s*<strong>\s*\d+[a-z]?\.?\s*</strong>\s*` "" $inner) " \n\t" -}}
+        {{- $h := $inner -}}
+        {{- if or $numbered (not (in $c `class="define-md-ex"`)) -}}
+          {{- with findRE `^\s*<strong>\s*\d+[a-z]?\.?\s*</strong>` $inner 1 -}}{{- $n = trim (index . 0 | plainify) " \n\t." -}}{{- end -}}
+          {{- $h = trim (replaceRE `^\s*<strong>\s*\d+[a-z]?\.?\s*</strong>\s*` "" $inner) " \n\t" -}}
+        {{- end -}}
         {{- $t := trim ($h | plainify | htmlUnescape) ": \n\t " -}}
         {{- if $t -}}{{- $m = $m | append (dict "n" $n "t" $t "h" $h) -}}{{- end -}}
       {{- end -}}

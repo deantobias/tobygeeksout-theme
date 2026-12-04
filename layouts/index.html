@@ -755,7 +755,7 @@
            them on the post only; the home box shows the word and the
            definition, plus this link to the rest. Defines without
            extras get no link. Styles: custom.css section 124. */}}
-      {{ if in $now.Content "define-extra" }}
+      {{ if or (in $now.Content "define-extra") (in $now.Content "define-md-extra") }}
       <a class="wna-extras" href="{{ $now.RelPermalink }}">See more<span class="sr-only"> about {{ replaceRE `(?i)^\s*word nerd alert:\s*` "" $now.Title }}</span> →</a>
       {{ end }}
       {{/* Sept 30, 2026 (Toby): the date moved from the label row to the

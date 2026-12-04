@@ -57,8 +57,26 @@
        adds; drop it so blurbs start with the post's own words. */ -}}
 {{- $content := partial "loc-strip.html" (dict "page" $p "html" $p.Content) -}}
 
+{{- $dm := partialCached "define-md.html" $p $p.RelPermalink -}}
 {{- if and (not $cut) $p.Description -}}
   {{- $out = $p.Description -}}
+
+{{- /* Dec 4, 2026 (Toby): Perch's Markdown define card, read by
+       partials/define-md.html: the same blurb as the HTML card below,
+       part of speech then every sense with its number. */ -}}
+{{- else if $dm.md -}}
+  {{- $pO := printf "%spos%s" $O $C -}}{{- $pC := printf "%s/pos%s" $O $C -}}
+  {{- $sO := printf "%ssense%s" $O $C -}}{{- $sC := printf "%s/sense%s" $O $C -}}
+  {{- $nO := printf "%snum%s" $O $C -}}{{- $nC := printf "%s/num%s" $O $C -}}
+  {{- with $dm.pos -}}{{- $out = printf "%s%s%s%s" $out $pO (partial "marked.html" .) $pC -}}{{- end -}}
+  {{- range $dm.m -}}
+    {{- $body := trim (partial "marked.html" .h) ": \n\t" -}}
+    {{- if $body -}}
+      {{- if .n -}}{{- $body = printf "%s%s%s %s" $nO .n $nC $body -}}{{- end -}}
+      {{- $out = printf "%s %s%s%s" $out $sO $body $sC -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $out = trim $out " " -}}
 
 {{- /* Oct 7, 2026: match class="define-card" AND class="define-card define-card--plain"
        (new plain cards carry two classes). */ -}}
@@ -98,6 +116,9 @@
   {{- $tdNums := findRE `(?s)<td class="define-num(?:\s[^"]*)?"[^>]*>.*?</td>` $content -}}
   {{- $tdi := 0 -}}
   {{- range findRE `(?s)<(?:p|td) class="define-def(?:\s[^"]*)?"[^>]*>.*?</(?:p|td)>` $content -}}
+    {{- /* Dec 4, 2026 (Toby): the In a sentence line and the ASL sign link
+           also carry define-def; they are not meanings */ -}}
+    {{- if not (findRE `^<[^>]*\bdefine-(?:asl|sentence)` .) -}}
     {{- $num := "" -}}
     {{- if findRE `class="define-num"` . -}}
       {{- $num = trim (replaceRE `(?s)^.*?class="define-num"[^>]*>(.*?)</span>.*$` "$1" . | plainify) " \n\t\u00A0" -}}
@@ -111,6 +132,7 @@
     {{- if $body -}}
       {{- if $num -}}{{- $body = printf "%s%s%s %s" $nO $num $nC $body -}}{{- end -}}
       {{- $out = printf "%s %s%s%s" $out $sO $body $sC -}}
+    {{- end -}}
     {{- end -}}
   {{- end -}}
   {{- $out = trim $out " " -}}

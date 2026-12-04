@@ -1,0 +1,117 @@
+{{- /* ============================================================
+     WORD NERD READER: Perch's Markdown define card (Dec 4, 2026, Toby).
+     Perch can write the Word Nerd Alert card as Markdown (Composer.jsx
+     buildDefineCardMarkdown). The theme's older code reads the HTML
+     card's classes (define-eyebrow, define-def, define-example,
+     define-extra ...), so every place that shows a word asks THIS
+     partial first and keeps its HTML reading for older posts.
+     One reader: when Perch's Markdown define card changes, change it here.
+
+     The card, as Hugo renders it:
+       <div class="define-md">
+         <div class="define-md-label"><p>noun · <em>pronunciation</em></p></div>
+         <div class="define-md-defs">
+           <p>[<strong>1.</strong> ]a meaning</p>
+           [<p><em>“an example”</em></p>] ...
+         </div>
+         [<div class="define-md-extra define-md-sentence"><p><strong>In a sentence</strong></p><p>...</p></div>]
+         [... define-md-roots / -cousins / -opposites / -first-use, same shape]
+         [<div class="define-md-extra define-md-asl"><p><strong>ASL sign[: A + B]</strong></p>
+            <div class="define-md-sign"><p><a href="sign"><img src="picture"></a></p>
+            <p><strong><a href="sign">See the sign for WORD</a></strong></p><p>host ↗</p></div> ...</div>]
+         [<div class="define-md-note"> his note </div>]
+         [<div class="define-md-spotted"><p><strong>Spotted in:</strong> [<a href="u">]where[</a>]</p></div>]
+         [<div class="define-md-image"><p><img src="..."></p></div>]
+       </div>
+     The word itself is in the post title ("Word Nerd Alert: Hiraeth").
+
+     Use: {{ $dm := partialCached "define-md.html" . .RelPermalink }}
+     Returns a dict, md false when the post has no Markdown define card:
+       w word   pos part of speech   pr pronunciation
+       m  meanings [{n "1" or "", t plain text, h its HTML (no number)}]
+       ex the first example ("“...”"), exs every example
+       x  extra rows [{l "In a sentence" / "Roots" / ..., t text}]
+       asl {l label, s [{u link, t link text, h host, i picture}]} or {}
+       sp  {t where, u link} or {}
+       note his note (plain), img the picture under the card
+     ============================================================ */ -}}
+{{- $out := dict "md" false -}}
+{{- $p := . -}}
+{{- $c := .Content -}}
+{{- if in $c `class="define-md"` -}}
+  {{- $w := trim (replaceRE `(?i)^\s*word nerd alert\s*:\s*` "" $p.Title) " \n\t " -}}
+
+  {{/* label: part of speech · pronunciation (in italics) */}}
+  {{- $pos := "" -}}{{- $pr := "" -}}
+  {{- with findRE `(?s)<div class="define-md-label">.*?</div>` $c 1 -}}
+    {{- $lb := index . 0 -}}
+    {{- with findRE `(?s)<em>[^<]*</em>\s*</p>` $lb 1 -}}{{- $pr = trim (index . 0 | plainify | htmlUnescape) " \n\t ·•|/" -}}{{- end -}}
+    {{- $pos = trim (replaceRE `(?s)<em>[^<]*</em>\s*</p>` "</p>" $lb | plainify | htmlUnescape) " \n\t ·•|/" -}}
+  {{- end -}}
+
+  {{/* meanings and examples */}}
+  {{- $m := slice -}}{{- $exs := slice -}}
+  {{- with findRE `(?s)<div class="define-md-defs">.*?</div>` $c 1 -}}
+    {{- range findRE `(?s)<p>.*?</p>` (index . 0) -}}
+      {{- $inner := replaceRE `(?s)^<p>(.*)</p>$` "$1" . -}}
+      {{- if findRE `(?s)^\s*<em>\s*[“"].*</em>\s*$` $inner 1 -}}
+        {{- $exs = $exs | append (trim ($inner | plainify | htmlUnescape) " \n\t") -}}
+      {{- else -}}
+        {{- $n := "" -}}
+        {{- with findRE `^\s*<strong>\s*\d+[a-z]?\.?\s*</strong>` $inner 1 -}}{{- $n = trim (index . 0 | plainify) " \n\t." -}}{{- end -}}
+        {{- $h := trim (replaceRE `^\s*<strong>\s*\d+[a-z]?\.?\s*</strong>\s*` "" $inner) " \n\t" -}}
+        {{- $t := trim ($h | plainify | htmlUnescape) ": \n\t " -}}
+        {{- if $t -}}{{- $m = $m | append (dict "n" $n "t" $t "h" $h) -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $ex := "" -}}{{- with $exs -}}{{- $ex = index . 0 -}}{{- end -}}
+
+  {{/* ASL first (it has signs nested inside), then the other extra rows */}}
+  {{- $asl := dict -}}
+  {{- $rest := $c -}}
+  {{- with findRE `(?s)<div class="define-md-extra define-md-asl">.*?</div>\s*</div>` $c 1 -}}
+    {{- $part := index . 0 -}}
+    {{- $rest = replace $c $part "" -}}
+    {{- $al := "ASL sign" -}}
+    {{- with findRE `(?s)^<div[^>]*>\s*<p><strong>.*?</strong></p>` $part 1 -}}{{- with trim (index . 0 | plainify | htmlUnescape) " \n\t:" -}}{{- $al = . -}}{{- end -}}{{- end -}}
+    {{- $signs := slice -}}
+    {{- range findRE `(?s)<div class="define-md-sign">.*?</div>` $part -}}
+      {{- $sg := . -}}
+      {{- $au := "" -}}{{- $at := "" -}}{{- $ah := "" -}}{{- $ai := "" -}}
+      {{- with findRE `(?s)<strong><a href="[^"]+">.*?</a></strong>` $sg 1 -}}
+        {{- $au = htmlUnescape (replaceRE `(?s)^<strong><a href="([^"]+)">.*$` "$1" (index . 0)) -}}
+        {{- $at = trim (index . 0 | plainify | htmlUnescape) " \n\t" -}}
+      {{- end -}}
+      {{- with findRE `<img[^>]+src="[^"]+"` $sg 1 -}}{{- $ai = htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" (index . 0)) -}}{{- end -}}
+      {{- range findRE `(?s)<p>[^<]*↗\s*</p>` $sg -}}{{- $ah = trim (replaceRE `[\s↗]+$` "" (. | plainify | htmlUnescape)) " \n\t" -}}{{- end -}}
+      {{- if and $au $at -}}{{- $signs = $signs | append (dict "u" $au "t" $at "h" $ah "i" $ai) -}}{{- end -}}
+    {{- end -}}
+    {{- if $signs -}}{{- $asl = dict "l" $al "s" $signs -}}{{- end -}}
+  {{- end -}}
+  {{- $x := slice -}}
+  {{- range findRE `(?s)<div class="define-md-extra define-md-[a-z-]+">.*?</div>` $rest -}}
+    {{- $l := "" -}}
+    {{- with findRE `(?s)<p><strong>.*?</strong></p>` . 1 -}}{{- $l = trim (index . 0 | plainify | htmlUnescape) " \n\t:" -}}{{- end -}}
+    {{- $body := replaceRE `(?s)^<div[^>]*>\s*<p><strong>.*?</strong></p>` "" . -}}
+    {{- $t := trim (replaceRE `[ \t]+` " " (replaceRE `(?i)<br\s*/?>\s*` "\n" $body | plainify | htmlUnescape)) " \n\t" -}}
+    {{- if $t -}}{{- $x = $x | append (dict "l" $l "t" $t) -}}{{- end -}}
+  {{- end -}}
+
+  {{/* Spotted in, his note, the picture */}}
+  {{- $sp := dict -}}
+  {{- with findRE `(?s)<div class="define-md-spotted">.*?</div>` $c 1 -}}
+    {{- $sx := replaceRE `(?s)<strong>.*?</strong>` "" (index . 0) -}}
+    {{- $st := trim ($sx | plainify | htmlUnescape) " \n\t:" -}}
+    {{- $su := "" -}}
+    {{- with findRE `href="[^"]+"` $sx 1 -}}{{- $su = htmlUnescape (replaceRE `^href="([^"]+)"$` "$1" (index . 0)) -}}{{- end -}}
+    {{- if $st -}}{{- $sp = dict "t" $st "u" $su -}}{{- end -}}
+  {{- end -}}
+  {{- $note := "" -}}
+  {{- with findRE `(?s)<div class="define-md-note">.*?</div>` $c 1 -}}{{- $note = trim (replaceRE `\s+` " " (index . 0 | plainify | htmlUnescape)) " " -}}{{- end -}}
+  {{- $img := "" -}}
+  {{- with findRE `(?s)<div class="define-md-image">.*?</div>` $c 1 -}}{{- with findRE `<img[^>]+src="[^"]+"` (index . 0) 1 -}}{{- $img = htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" (index . 0)) -}}{{- end -}}{{- end -}}
+
+  {{- $out = dict "md" true "w" $w "pos" $pos "pr" $pr "m" $m "ex" $ex "exs" $exs "x" $x "asl" $asl "sp" $sp "note" $note "img" $img -}}
+{{- end -}}
+{{- return $out -}}

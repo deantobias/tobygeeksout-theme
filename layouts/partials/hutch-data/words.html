@@ -65,7 +65,8 @@
   {{- $tdi := 0 -}}
   {{- $m := slice -}}
   {{- range findRE (printf `(?s)<(?:p|td|div|li)\b[^>]*%sdefine-def\b[^"']*["'][^>]*>.*?</(?:p|td|div|li)>` $cls) $c -}}
-    {{- if not (findRE `^<[^>]*\bdefine-asl` .) -}}
+    {{/* Dec 4 (Toby): the In a sentence line also carries define-def; it's an extra row, not a meaning */}}
+    {{- if not (findRE `^<[^>]*\bdefine-(?:asl|sentence)` .) -}}
     {{- $num := "" -}}
     {{- with findRE `(?s)<span\b[^>]*\bdefine-num\b[^>]*>.*?</span>` . 1 -}}
       {{- $num = index . 0 | plainify | htmlUnescape -}}
@@ -101,6 +102,12 @@
     {{- if not (findRE `^<[^>]*\bdefine-(?:asl|spotted)\b` .) -}}
     {{- $lab := "" -}}
     {{- $inner := replaceRE `(?s)^<[^>]+>(.*)</\w+>$` "$1" . -}}
+    {{/* Dec 4 (Toby): Perch's newer rows put their label in its own
+         <p class="define-eyebrow ...-label"> ("In a sentence" lost it) */}}
+    {{- with findRE `(?s)^\s*<p\b[^>]*\bdefine-eyebrow\b[^>]*>.*?</p>` $inner 1 -}}
+      {{- $lab = trim (index . 0 | plainify | htmlUnescape) " \n\t :" -}}
+      {{- $inner = replaceRE `(?s)^\s*<p\b[^>]*\bdefine-eyebrow\b[^>]*>.*?</p>` "" $inner -}}
+    {{- end -}}
     {{- with findRE `(?s)^\s*<(?:b|strong|span)\b[^>]*>.*?</(?:b|strong|span)>` $inner 1 -}}
       {{- $lab = trim (index . 0 | plainify | htmlUnescape) " \n\t :" -}}
       {{- $inner = replaceRE `(?s)^\s*<(?:b|strong|span)\b[^>]*>.*?</(?:b|strong|span)>` "" $inner -}}
@@ -150,9 +157,19 @@
     {{- if $st -}}{{- $sp = dict "t" $st "u" $su -}}{{- end -}}
   {{- end -}}
 
+  {{/* Dec 4 (Toby): Perch's Markdown define card. The Word Nerd reader
+       (partials/define-md.html) gives every piece; it wins over the HTML
+       reading above, which finds nothing on these cards. */}}
+  {{- $dm := partialCached "define-md.html" . .RelPermalink -}}
+  {{- if $dm.md -}}
+    {{- with $dm.w -}}{{- $w = . -}}{{- end -}}
+    {{- $pos = $dm.pos -}}{{- $pr = $dm.pr -}}{{- $ex = $dm.ex -}}{{- $x = $dm.x -}}{{- $asl = $dm.asl -}}{{- $sp = $dm.sp -}}
+    {{- $m = slice -}}{{- range $dm.m -}}{{- $m = $m | append (dict "n" .n "t" .t) -}}{{- end -}}
+  {{- end -}}
+
   {{/* the spring 2026 hand-made cards (see the word above) */}}
   {{- $lexUsed := false -}}
-  {{- if and (not $m) $legacy -}}
+  {{- if and (not $m) $legacy (not $dm.md) -}}
     {{- if not $pos -}}
       {{- range findRE `(?s)<span\b[^>]*background[^>]*>.*?</span>` $c -}}
         {{- $t := lower (trim (. | plainify | htmlUnescape) " \n\t") -}}
@@ -206,10 +223,11 @@
   {{- with $sp -}}{{- $cardW = add $cardW (add 2 (countwords .t)) -}}{{- end -}}
   {{- $notes := 0 -}}
   {{- range findRE (printf `%sdefine-note\b[^"']*["']` $cls) $c -}}{{- if not (findRE `\bdefine-(?:asl|spotted)` .) -}}{{- $notes = add $notes 1 -}}{{- end -}}{{- end -}}
+  {{- if $dm.note -}}{{- $notes = add $notes 1 -}}{{- end -}}
   {{- $more := false -}}
   {{- if or (gt $notes 0) (findRE `<(?:iframe|video)\b` $c 1) -}}{{- $more = true -}}
   {{- else if gt (countwords .Plain) (add $cardW 6) -}}{{- $more = true -}}{{- end -}}
-  {{- if and (not (findRE (printf `%sdefine-def\b` $cls) $c 1)) (not $lexUsed) -}}{{- $more = true -}}{{- end -}}
+  {{- if and (not (findRE (printf `%sdefine-def\b` $cls) $c 1)) (not $lexUsed) (not $dm.m) -}}{{- $more = true -}}{{- end -}}
   {{- $out = $out | append (dict "more" $more "w" $w "pr" $pr "pos" $pos "m" $m "ex" $ex "x" $x "asl" $asl "sp" $sp "u" .RelPermalink "d" (.Date.Format "Jan 2") "y" (.Date.Format "2006") "iso" (.Date.Format "2006-01-02")) -}}
 {{- end -}}
 {{- $d := dict "words" $out "cat" .RelPermalink -}}

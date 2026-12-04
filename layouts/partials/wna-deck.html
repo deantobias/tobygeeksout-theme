@@ -69,6 +69,9 @@
   {{ range $tdNums }}{{ $cardWords = add $cardWords (countwords (plainify .)) }}{{ end }}
   {{ $tdi := 0 }}
   {{ range findRE `(?s)<(?:p|td) class="define-def(?:\s[^"]*)?"[^>]*>.*?</(?:p|td)>` $c }}
+  {{/* Dec 4, 2026 (Toby): the In a sentence line and the ASL sign link also
+       carry define-def; they are not meanings */}}
+  {{ if not (findRE `^<[^>]*\bdefine-(?:asl|sentence)` .) }}
     {{ $cardWords = add $cardWords (countwords (plainify .)) }}
     {{ $num := "" }}
     {{ if findRE `class="define-num"` . }}
@@ -82,10 +85,22 @@
     {{ $body = trim $body ": \n\t " }}
     {{ if $body }}{{ $senses = $senses | append (dict "num" $num "text" $body) }}{{ end }}
   {{ end }}
+  {{ end }}
+
+  {{/* Dec 4, 2026 (Toby): Perch's Markdown define card, read by
+       partials/define-md.html (the HTML reading above finds nothing on it) */}}
+  {{ $dm := partialCached "define-md.html" $p $p.RelPermalink }}
+  {{ if $dm.md }}
+    {{ $pos = $dm.pos }}
+    {{ with $dm.w }}{{ $word = . }}{{ end }}
+    {{ $senses = slice }}
+    {{ $cardWords = add (countwords $dm.pos) (countwords $dm.pr) }}
+    {{ range $dm.m }}{{ $senses = $senses | append (dict "num" .n "text" .t) }}{{ $cardWords = add $cardWords (add (countwords .t) (countwords .n)) }}{{ end }}
+  {{ end }}
 
   {{/* is there more on the post than on the card? */}}
   {{ $more := false }}
-  {{ if or (findRE `class="define-(?:example|extra|note)` $c) (findRE `<(?:iframe|video)\b` $c) }}
+  {{ if or (findRE `class="define-(?:example|extra|note)` $c) (findRE `<(?:iframe|video)\b` $c) (and $dm.md (or $dm.exs $dm.x $dm.asl $dm.sp $dm.note $dm.img)) }}
     {{ $more = true }}
   {{ else if gt (countwords $p.Plain) (add $cardWords 3) }}
     {{ $more = true }}

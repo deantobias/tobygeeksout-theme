@@ -63,8 +63,9 @@
   {{- if not $w -}}{{- $w = trim (replaceRE `(?i)^\s*word nerd alert\s*:\s*` "" .Title) " \n\t " -}}{{- end -}}
   {{- $senses := slice -}}
   {{- range findRE `(?s)<(?:p|td|div|li|span)\b[^>]*\bclass=["'][^"']*\bdefine-def\b[^"']*["'][^>]*>.*?</(?:p|td|div|li)>` $c -}}
-    {{/* Nov 21: the ASL sign's link also carries define-def; it isn't a meaning */}}
-    {{- if not (findRE `^<[^>]*\bdefine-asl` .) -}}
+    {{/* Nov 21: the ASL sign's link also carries define-def; it isn't a meaning.
+         Dec 4: nor is the In a sentence line */}}
+    {{- if not (findRE `^<[^>]*\bdefine-(?:asl|sentence)` .) -}}
     {{- $b := replaceRE `(?s)<span\b[^>]*\bdefine-num\b[^>]*>.*?</span>` "" . -}}
     {{- $b = trim ($b | plainify | htmlUnescape) ": \n\t\u00a0" -}}
     {{- if $b -}}{{- $senses = $senses | append $b -}}{{- end -}}
@@ -94,6 +95,14 @@
   {{- $pr := "" -}}
   {{- with findRE `(?s)<span\b[^>]*\bclass=["'][^"']*\bdefine-pron\b[^"']*["'][^>]*>.*?</span>` $c 1 -}}
     {{- $pr = trim (index . 0 | plainify | htmlUnescape) " \n\t ·•|/" -}}
+  {{- end -}}
+  {{/* Dec 4 (Toby): Perch's Markdown define card (partials/define-md.html) */}}
+  {{- $dm := partialCached "define-md.html" . .RelPermalink -}}
+  {{- if $dm.md -}}
+    {{- with $dm.w -}}{{- $w = . -}}{{- end -}}
+    {{- $pos = $dm.pos -}}{{- $pr = $dm.pr -}}{{- $ex = $dm.ex -}}
+    {{- $senses = slice -}}{{- range $dm.m -}}{{- $senses = $senses | append .t -}}{{- end -}}
+    {{- with $senses -}}{{- $def = index . 0 -}}{{- end -}}
   {{- end -}}
   {{- $word = dict "pr" $pr "w" $w "pos" $pos "def" $def "n" (len $senses) "ms" (first 4 $senses) "ex" $ex "u" .RelPermalink "d" (.Date.Format "Jan 2") -}}
 {{- end -}}{{- end -}}
@@ -307,6 +316,10 @@
         {{- with $rb -}}{{- $bits = $bits | append . -}}{{- end -}}
         {{- $x = delimit $bits " · " -}}
       {{- end -}}
+    {{- else if (partialCached "define-md.html" . .RelPermalink).md -}}
+      {{/* Dec 4: Perch's Markdown define card, same short line: part of speech · first meaning */}}
+      {{- $dm := partialCached "define-md.html" . .RelPermalink -}}
+      {{- with $dm.m -}}{{- $def := (index . 0).t -}}{{- $x = cond (ne $dm.pos "") (printf "%s · %s" $dm.pos $def) $def | truncate 170 | htmlUnescape -}}{{- end -}}
     {{- else if in $c "define-card" -}}
       {{- $pos := "" -}}{{- $def := "" -}}
       {{- with findRE `(?s)<p\b[^>]*\bclass=["'][^"']*\bdefine-eyebrow\b[^"']*["'][^>]*>.*?</p>` $c 1 -}}
@@ -459,7 +472,7 @@
     {{- $skip := false -}}
     {{- range .Params.categories -}}{{- if in $archCats (lower .) -}}{{- $skip = true -}}{{- end -}}{{- end -}}
     {{- $c := .Content -}}
-    {{- if or (in $c "review-card") (in $c "review-md") (in $c "movie-card") (in $c "book-card") (in $c "watch-log") (in $c "define-card") -}}{{- $skip = true -}}{{- end -}}
+    {{- if or (in $c "review-card") (in $c "review-md") (in $c "movie-card") (in $c "book-card") (in $c "watch-log") (in $c "define-card") (in $c `class="define-md"`) -}}{{- $skip = true -}}{{- end -}}
     {{- $lead := .Title -}}{{- if not .Title -}}{{- $lead = .Plain | htmlUnescape -}}{{- end -}}
     {{- if findRE `(?i)^\W*(now watching|currently watching|currently reading|watchlist|want to read|want to watch|on my radar|word nerd alert)\b` $lead 1 -}}{{- $skip = true -}}{{- end -}}
     {{- if and (not .Title) (not (trim (.Plain | htmlUnescape) " \n\t ")) -}}{{- $skip = true -}}{{- end -}}

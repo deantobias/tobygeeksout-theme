@@ -18442,3 +18442,27 @@ body:not(.type-newsletter) .watch-log-md-item img {
   :is(.review-md, .define-md, .recipe-md) > div { break-inside: avoid; page-break-inside: avoid; }
 }
 /* end section 147 */
+
+
+
+/* ============================================================
+   148 · HOME WORD NERD BOX: MARKDOWN DEFINE CARD   (Dec 4, 2026, Toby)
+   ============================================================
+   The Classic home Word Nerd box shows only the define card: anything
+   else in .wna-body is hidden (the home-pair rule, 0,4,0), and so are
+   the card's extras and note (section 124). Perch's Markdown card is
+   div.define-md, not .define-card, so on its own it would be hidden
+   too and the box would show just the word. Same treatment here: the
+   card shows (label, meanings, examples); In a sentence, Roots, the ASL
+   sign, his note, Spotted in and the picture stay on the post, and
+   "See more ->" (index.html) links to them. Sizes match the HTML
+   card's home-pair sizes. Read by partials/define-md.html elsewhere.
+   ------------------------------------------------------------ */
+.home-pair .wna-body > div.define-md:not(.define-card) { display: block; max-width: none; margin: 0.35rem 0 0 !important; }
+.home-pair .wna-body .define-md :is(.define-md-extra, .define-md-note, .define-md-spotted, .define-md-image) { display: none; }
+.home-pair .wna-body .define-md-label p { font-size: 0.7rem !important; }
+.home-pair .wna-body .define-md-label::after { margin: 0.45rem 0 0.6rem !important; }
+.home-pair .wna-body .define-md-defs p { font-size: 1rem !important; line-height: 1.45 !important; margin: 0 0 0.4rem !important; }
+.home-pair .wna-body .define-md-defs p > strong:first-child { font-size: 0.8rem !important; }
+.home-pair .wna-body .define-md-defs > p:has(> em:only-child) { font-size: 0.9rem !important; }
+/* end section 148 */

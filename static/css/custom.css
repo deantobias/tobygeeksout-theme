@@ -17592,3 +17592,39 @@ body.tgo-night .bv-toast { background: #FAF8F5; color: #1E2D4A; }
   .bv-all > *:not(summary) { display: block !important; }
 }
 /* end section 145 */
+
+
+/* ============================================================
+   SECTION 146 - Poster title width beside a challenge mark
+   (Dec 3, 2026, Toby)
+   ============================================================
+   On poster posts, the reserved badge column (the
+   padding-right in section 79) was taken out of the title's own 14.5ch cap
+   (border-box), so the title got squeezed twice. The reserve was
+   also sized for the 300px ticket, even when the mark was the
+   165px snow globe. Desktop titles stacked 4 lines deep; a fold
+   opened straight to the post stacked 7.
+   Now the poster title drops the padding and caps its width at
+   the real mark width plus a 1.5rem gap. --mark-fit matches each
+   mark's own size (ticket 1, stamp .78, globe .55).
+   Measured on the Ibex post at 412-1669px, full view and Hutch
+   pane: no overlap anywhere. Phones (float, section 79) and the
+   Hutch fold pane (float, hutch.css) keep their own layout. */
+.post-header-inner:has(.tg-mark--stamp) { --mark-fit: .78; }
+.post-header-inner:has(.tg-mark--globe) { --mark-fit: .55; }
+
+@media (min-width: 601px) {
+  .post-header--poster .post-header-inner:has(.tg-mark) .post-header-title {
+    padding-right: 0;
+    max-width: min(14.5ch, 100% - var(--mark-w) * var(--mark-fit, 1) - 1.5rem);
+  }
+}
+
+/* The Hutch post pane floats the mark at fold widths, so the title
+   already wraps around it. Keep the plain poster cap there. */
+@media (min-width: 601px) and (max-width: 1023px) {
+  html.hutch-embed .post-header--poster .post-header-inner:has(.tg-mark) .post-header-title {
+    max-width: 14.5ch;
+  }
+}
+/* end section 146 */

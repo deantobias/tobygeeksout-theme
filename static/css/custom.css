@@ -17297,6 +17297,13 @@ snow-fall.tgo-snow-top {
   mask-image: linear-gradient(to bottom, #000 75%, transparent);
 }
 snow-fall.tgo-snow-top.is-fixed { position: fixed; }
+/* Blogvent page (Dec 3, 2026, Toby): the band covers the whole header
+   art, so the snow keeps falling to its snowy ground and only fades in
+   the last few pixels instead of the last quarter. */
+snow-fall.tgo-snow-top.is-art {
+  -webkit-mask-image: linear-gradient(to bottom, #000 94%, transparent);
+  mask-image: linear-gradient(to bottom, #000 94%, transparent);
+}
 /* the band never takes a tap: Back, Home and the header's links under it
    keep working (Dec 2) */
 snow-fall.tgo-snow-top, snow-fall.tgo-snow-top > * { pointer-events: none !important; }

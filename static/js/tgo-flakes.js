@@ -97,7 +97,9 @@
        its title header. It scrolls away with the page. */
     /* Word Nerd (Dec 2, Toby): over the word, down to its "verb" line
        (or how to say it, or the word itself) */
-    var heroes = ['.post-header-meta', '.post-header', '.page-header', '.category-page-header',
+    /* Blogvent page (Dec 3, Toby): over the whole header art, down to
+       its snowy ground. Its page title is hidden, so this comes first. */
+    var heroes = ['.bv-hero', '.post-header-meta', '.post-header', '.page-header', '.category-page-header',
       '.hxw-dbody .hxw-pos', '.hxw-dbody .hxw-syl', '.hxw-dbody .hxw-word', '.hxw-today .hxw-pos', '.hxw-today .hxw-syl', '.hxw-today .hxw-word',
       /* Photos (Dec 2, Toby): over the profile, down to the "Newest" line */
       '.hxp-nhead', '.hxp-prof'];
@@ -110,6 +112,7 @@
            not the list of words beside it */
         var col = e.closest('.hxw-detail'), cr = col && col.getBoundingClientRect();
         var side = cr && cr.width < window.innerWidth * 0.8 ? { l: Math.round(cr.left), w: Math.round(cr.width) } : null;
+        if (heroes[j] === '.bv-hero') return { fixed: false, h: Math.round(hb + 4), side: null, art: true };
         return { fixed: false, h: Math.round(hb + 10), side: side };
       }
     }
@@ -142,7 +145,7 @@
       d.style.cssText = 'width:100%;height:' + b.h + 'px;pointer-events:none !important';
       s.appendChild(d);
       s.setAttribute('count', String(Math.round(Math.max(12, Math.min(120, window.innerWidth / 26 * Math.min(3, Math.max(1, b.h / 150)))))));
-      s.className = 'tgo-snow-top' + (b.fixed ? ' is-fixed' : '');
+      s.className = 'tgo-snow-top' + (b.fixed ? ' is-fixed' : '') + (b.art ? ' is-art' : '');
       s.style.height = b.h + 'px';
       if (b.side) { s.style.left = b.side.l + 'px'; s.style.right = 'auto'; s.style.width = b.side.w + 'px'; }
     }

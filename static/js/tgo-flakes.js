@@ -102,7 +102,11 @@
     var heroes = ['.bv-hero', '.post-header-meta', '.post-header', '.page-header', '.category-page-header',
       '.hxw-dbody .hxw-pos', '.hxw-dbody .hxw-syl', '.hxw-dbody .hxw-word', '.hxw-today .hxw-pos', '.hxw-today .hxw-syl', '.hxw-today .hxw-word',
       /* Photos (Dec 2, Toby): over the profile, down to the "Newest" line */
-      '.hxp-nhead', '.hxp-prof'];
+      '.hxp-nhead', '.hxp-prof',
+      /* Archive and category pages (Dec 3, Toby): down to the line with the
+         post count, under the title. Hutch's Archive app and its folders
+         (.ar-catpane), and Classic's archive and category pages (.cat-mast) */
+      '.ar-catpane .ar-dateline', '.ar-catpane .ar-mast', '.cat-mast'];
     for (var j = 0; j < heroes.length; j++) {
       var e = document.querySelector(heroes[j]);
       if (!e || !e.offsetHeight || !e.getClientRects().length) continue;

@@ -23,19 +23,32 @@
      tag-blogvent, which comes back every December, so the count only
      takes posts from the SAME YEAR as this one ("Blogvent 2026, post
      2 of 25"). A plain "Blogvent ..." category would work too.
+
+     Link target (Dec 3, 2026, Toby): the challenge name links to the
+     challenge's own page when one exists, not the category list.
+     Tries the year's page first (/blogvent-2026/), then the plain one
+     (/blogvent/, /blaugust/), then falls back to the category. The
+     page list comes from challenge-pages.html, cached once per build.
+     #100DaysToOffload has no page yet, so it keeps its category until
+     a /100daystooffload/ or /100days/ page shows up.
      ------------------------------------------------------------------ */ -}}
+{{- $cpages := partialCached "challenge-pages.html" . "challenge-pages" -}}
 {{- range .Params.categories -}}
   {{- $lc := lower . -}}
   {{- $goal := 0 -}}
   {{- $word := "" -}}
   {{- $label := . -}}
   {{- $byYear := false -}}
+  {{- $try := slice -}}
   {{- if hasPrefix $lc "blaugust" -}}
     {{- $goal = 31 -}}{{- $word = "day" -}}
+    {{- $try = slice (printf "/blaugust-%d" $.Date.Year) "/blaugust" -}}
   {{- else if hasPrefix $lc "100days" -}}
     {{- $goal = 100 -}}{{- $word = "post" -}}{{- $label = "#100DaysToOffload" -}}
+    {{- $try = slice "/100daystooffload" "/100days" -}}
   {{- else if or (eq $lc "tag-blogvent") (hasPrefix $lc "blogvent") -}}
     {{- $goal = 25 -}}{{- $word = "post" -}}{{- $label = printf "Blogvent %d" $.Date.Year -}}{{- $byYear = true -}}
+    {{- $try = slice (printf "/blogvent-%d" $.Date.Year) "/blogvent" -}}
   {{- end -}}
   {{- if gt $goal 0 -}}
     {{- $all := where site.RegularPages "Params.categories" "intersect" (slice .) -}}
@@ -45,6 +58,9 @@
       {{- range $all -}}{{- if and (eq .Date.Year $.Date.Year) (le .Date.Unix $.Date.Unix) -}}{{- $n = add $n 1 -}}{{- end -}}{{- end -}}
     {{- end -}}
     {{- if gt $n $goal }}{{ $goal = $n }}{{ end -}}
-    <span class="post-challenge-count"><a href="{{ "/categories/" | absURL }}{{ . | urlize }}/">{{ $label }}</a>, {{ $word }} {{ $n }} of {{ $goal }}</span>
+    {{- $href := printf "%s%s/" ("/categories/" | absURL) (. | urlize) -}}
+    {{- $found := false -}}
+    {{- range $try -}}{{- if and (not $found) (index $cpages .) -}}{{- $found = true -}}{{- $href = printf "%s/" . | absURL -}}{{- end -}}{{- end }}
+    <span class="post-challenge-count"><a href="{{ $href }}">{{ $label }}</a>, {{ $word }} {{ $n }} of {{ $goal }}</span>
   {{- end -}}
 {{- end -}}

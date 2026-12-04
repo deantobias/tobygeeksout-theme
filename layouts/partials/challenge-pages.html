@@ -1,0 +1,21 @@
+{{- /* ------------------------------------------------------------------
+     layouts/partials/challenge-pages.html  (Dec 3, 2026, Toby)
+
+     Which challenge pages exist on the site, so challenge-count.html
+     can link a post's "Blogvent 2026, post 3 of 25" line to the
+     challenge's own page instead of its category. Returns a dict of
+     root page paths (no trailing slash) -> true, for pages whose
+     address starts with /blaugust, /blogvent or /100days.
+
+     Call it with partialCached so the site.Pages scan runs once per
+     build, not once per post:
+         partialCached "challenge-pages.html" . "challenge-pages"
+     ------------------------------------------------------------------ */ -}}
+{{- $pg := dict -}}
+{{- range site.Pages -}}
+  {{- $k := replaceRE `(\.html|/)+$` "" .RelPermalink -}}
+  {{- if or (hasPrefix $k "/blaugust") (hasPrefix $k "/blogvent") (hasPrefix $k "/100days") -}}
+    {{- $pg = merge $pg (dict $k true) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $pg -}}

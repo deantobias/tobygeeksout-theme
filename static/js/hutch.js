@@ -375,8 +375,8 @@
     pulse: ['The Pulse', '#C44D58', '/the-pulse/'],
     reading: ['Reading', '#6E8B4A', '/reading/'],
     blaugust: ['Blaugust', '#D98E3C', '/blaugust/'],
-    /* Dec 3 (Toby): his Blogvent 2026 page (its address comes from his menu) */
-    blogvent: ['Blogvent', '#3E5580', '/blogvent-2026/', 'Blogvent 2026'],
+    /* Dec 3 (Toby): his Blogvent page, renamed from /blogvent-2026/ to /blogvent/ the same night so one address works every December */
+    blogvent: ['Blogvent', '#3E5580', '/blogvent/', 'Blogvent 2026'],
     /* Nov 5 (Toby: "should microblog go straight to timeline not
        profile?"): the profile only repeats the blog. micro.blog/ is the
        Timeline when signed in, and Micro.blog's own welcome page for

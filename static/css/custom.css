@@ -17475,15 +17475,18 @@ html.tgo-snow-off snow-fall { display: none !important; }
 .bv-hero svg { display: block; width: 100%; height: auto; }
 .bv-sign { font-family: var(--font-display-soft, var(--font-display)); font-weight: 700; font-size: 13px; }
 .bv-ai { margin: 6px 0 0 !important; text-align: right; font-size: 0.75rem !important; font-style: italic; color: var(--color-text-light); }
-.bv-lede { margin: 1rem 0 0.75rem !important; color: var(--color-text-muted); max-width: 62ch; }
+/* Dec 5 (Toby): the intro and the "What's Blogvent?" box sit centered on
+   the page (text still left-aligned), one width so their edges line up */
+.bv-lede { margin: 1rem auto 0.75rem !important; color: var(--color-text-muted); max-width: 40em; box-sizing: border-box; }
 
 .bv-about {
   border-left: 4px solid var(--color-terra);
   background: var(--color-bg-warm);
   border-radius: 0 10px 10px 0;
   padding: 10px 14px;
-  margin: 0 0 1rem;
-  max-width: 62ch;
+  margin: 0 auto 1rem;
+  max-width: 40em;
+  box-sizing: border-box;
 }
 .bv-about h2 { margin: 0 0 4px !important; font-size: 1rem !important; font-family: var(--font-body) !important; font-weight: 700; color: var(--color-text); }
 .bv-about p { margin: 0 !important; font-size: 0.9rem; color: var(--color-text); }

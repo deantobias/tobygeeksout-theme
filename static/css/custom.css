@@ -17559,6 +17559,13 @@ body.tgo-night .is-today .bv-tag { background: #FAF8F5; color: #1E2D4A; }
   background: var(--color-navy); color: #FFFFFF; padding: 10px 16px; border-radius: 999px;
   font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; max-width: calc(100vw - 32px); text-align: center;
   opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  /* Dec 5 (Toby, Pixel): with left: 50% the note could only use half
+     the screen, so it wrapped into a tall three-line blob. max-content
+     lets it size to its text, up to the screen width less 32px. */
+  width: max-content; box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  .bv-toast { font-size: 0.72rem; padding: 7px 14px; bottom: 78px; }
 }
 body.tgo-night .bv-toast { background: #FAF8F5; color: #1E2D4A; }
 .bv-toast.is-on { opacity: 1; transform: translateX(-50%) translateY(0); }

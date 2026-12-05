@@ -17526,6 +17526,12 @@ html.tgo-snow-off snow-fall { display: none !important; }
 .bv-back a { margin-top: auto; font-family: var(--font-body); font-size: 0.8rem; font-weight: 700; color: var(--color-terra-text); text-decoration: none; }
 .bv-back a + .bv-bt { margin-top: 6px; }
 .bv-back a:hover { text-decoration: underline; }
+/* Dec 5 (Toby, Pixel): a flipped globe showed its "Tap me" tag
+   backwards ("EM PAT") over the date. The tag has its own transform,
+   so Chrome on Android gives it its own layer and it doesn't hide with
+   the face it sits on. Hide it outright once the globe is flipped. */
+.bv-flip.is-flipped .bv-tag { visibility: hidden; }
+.bv-tag { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 
 .bv-tag {
   position: absolute; left: 50%; top: 2px; transform: translateX(-50%); z-index: 3;
@@ -17572,18 +17578,23 @@ body.tgo-night .bv-toast { background: #FAF8F5; color: #1E2D4A; }
 .bv-list a:hover { text-decoration: underline; }
 .bv-none { color: var(--color-text-muted); }
 
-/* phones: five small globes across; titles also live in the list */
+/* phones: three globes across (Dec 5, Toby: five across was too small,
+   flipped titles got cut off). Bigger globes, a longer scroll. 25 is
+   8 rows of 3 plus one, so the last globe sits in the middle column.
+   Flipped cards: the title keeps its full height (no shrinking), stops
+   at 3 lines with "...", and long words break or hyphenate. */
 @media (max-width: 600px) {
-  .bv-cell { height: 96px; }
-  .bv-globe { max-width: 72px; }
-  .bv-tag { font-size: 0.5rem; padding: 1px 5px; top: 0; }
+  .bv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+  .bv-cell:last-child:nth-child(3n + 1) { grid-column: 2; }
+  .bv-cell { height: 132px; }
+  .bv-globe { max-width: 104px; }
+  .bv-tag { font-size: 0.55rem; padding: 1px 6px; top: 0; }
   .bv-tag--shake { top: -6px; }
-  .is-today .bv-front::after { width: 58px; height: 58px; }
-  .bv-back { padding: 5px 5px 5px 8px; }
-  .bv-bd { font-size: 0.55rem; }
-  .bv-bt { font-size: 0.62rem; -webkit-line-clamp: 4; }
-  .bv-back a { font-size: 0.6rem; }
-  .bv-grid { gap: 12px 6px; }
+  .is-today .bv-front::after { width: 84px; height: 84px; }
+  .bv-back { padding: 8px 8px 8px 12px; }
+  .bv-bd { font-size: 0.58rem; line-height: 1.3; }
+  .bv-bt { flex: 0 0 auto; margin-top: 3px; font-size: 0.74rem; line-height: 1.22; -webkit-line-clamp: 3; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; max-width: 100%; }
+  .bv-back a { font-size: 0.68rem; line-height: 1.3; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bv-cell .bv-flip { transition: none; }

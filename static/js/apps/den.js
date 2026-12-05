@@ -1196,6 +1196,7 @@
         seenFrom((list || []).map(function (m) { return { n: norm(m.t), at: m.at }; }), 'Movie');
         if (!FIN_MV.length) return;
         histChanged();
+        openWanted(); /* Dec 5: #open=u-<Trakt address> waits for this list */
         if (window.tgoPoster) FIN_MV.forEach(function (x) { window.tgoPoster(x.tmdb, 'movie').then(function (u) { if (u && !x.cover) { x.cover = u; histChanged(); } }); });
       }).catch(function () {});
     }
@@ -1255,7 +1256,8 @@
       if (!want) return;
       var n = ''; try { n = decodeURIComponent(want[2]); } catch (e) { n = want[2]; }
       var list = want[1] === 'w' ? WATCH : READ, x = null;
-      if (want[1] === 'u') [HIST, READ, WATCH].forEach(function (L) { (L || []).forEach(function (q) { if (!x && (q.url === n || (q.log || []).some(function (s) { return s.url === n; }))) x = q; }); });
+      /* Dec 5: a movie from his Trakt history with no review yet (the home screen's Recently watched links it by its Trakt address) */
+      if (want[1] === 'u') [HIST, READ, WATCH, FIN_MV].forEach(function (L) { (L || []).forEach(function (q) { if (!x && (q.url === n || (q.log || []).some(function (s) { return s.url === n; }))) x = q; }); });
       else list.forEach(function (q) { if (!x && (q.n || norm(q.t)) === n) x = q; });
       if (!x) return;
       want = null;

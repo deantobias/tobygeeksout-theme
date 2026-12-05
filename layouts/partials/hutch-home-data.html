@@ -546,8 +546,12 @@
     {{- $nw := partial "now-watching.html" (dict "days" 90) -}}
     {{/* h (Dec 1, Toby, mockup v330): his three latest ratings for the
          laptop's Den widget, newest first, from the Den's own History */}}
+    {{/* Dec 5 (Toby): the shelf is "Recently watched" now, movies and TV
+         only, sorted in hutch.js by the day he WATCHED it (Trakt, else the
+         card's Watched line, else the post date). A few more than three,
+         so a movie watched earlier but rated today sorts in its place. */}}
     {{- $h := slice -}}
-    {{- range first 3 .history -}}{{- $h = $h | append (dict "t" .t "n" (lower (replaceRE `[^\pL\pN]+` "" .t)) "kind" .kind "cover" .cover "r" .r "u" .url "season" .season) -}}{{- end -}}
+    {{- range first 8 (where .history "kind" "!=" "Book") -}}{{- $h = $h | append (dict "t" .t "n" (lower (replaceRE `[^\pL\pN]+` "" .t)) "kind" .kind "cover" .cover "r" .r "u" .url "season" .season "iso" .iso "wdate" .wdate) -}}{{- end -}}
     {{- $now = dict "w" $w "ws" $ws "r" $r "rev" $nw.reviewed "h" $h -}}
   {{- end -}}
 {{- end -}}

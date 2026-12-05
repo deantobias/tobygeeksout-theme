@@ -2149,12 +2149,14 @@ html .hh-brand .face{background:#C4622D}
 .hh-status{position:relative;z-index:3;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
   height:28px;padding:0 16px;font:500 13px/1 var(--h-ui);color:#1F2433;letter-spacing:.01em;
   background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(31,36,51,.08)}
-.hh-status .hh-sd{font-weight:600;white-space:nowrap;color:#1F2433}
+.hh-status .hh-sd{font-weight:600;white-space:nowrap;color:#1F2433;line-height:1.4} /* Dec 5: same line height as the greeting, so the two still line up */
 .hh-status em{font-style:normal;font-weight:700;color:#7A3312}
 .hh-status .dl{display:none}
 /* a holiday's little picture before its hello (Nov 26, Toby) */
 .hh-status .hh-sg{display:inline-flex;align-items:center;gap:6px;min-width:0}
-.hh-status .hh-sg > span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hh-status .hh-sg > span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  /* Dec 5 (Toby: the "g" in "Good morning" got cut off): the bar sets line-height 1, and overflow:hidden (for the "..." on narrow phones) clipped the tails of g, y and p. A taller line inside the same 28px bar. */
+  line-height:1.4}
 .hh-status .hh-hol{flex:none;display:block;width:17px;height:17px}
 .hh-status .hh-hol svg{display:block;width:100%;height:100%}
 @media (min-width:700px){ .hh-status .hh-hol{width:19px;height:19px} }

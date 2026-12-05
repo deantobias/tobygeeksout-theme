@@ -1207,9 +1207,58 @@
     var row = function (fill) { var o = ''; for (var i = 0; i < 5; i++) o += '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>'; return '<span class="' + fill + '">' + o + '</span>'; };
     return '<span class="hh-dst" role="img" aria-label="' + r + ' out of 5 stars">' + row('o') + '<span class="f" style="width:' + Math.max(0, Math.min(100, r / 5 * 100)) + '%">' + row('i') + '</span></span>';
   }
+  /* ---------- Recently watched (Dec 5, Toby) ----------
+     The Den widget's third shelf was "Latest ratings"; now it's what he
+     watched last, rated or not: his rated movies and TV (HOME.now.h, the
+     Den's History) plus the movies on his public Trakt history from the
+     last 30 days that have no review yet (the Den's "Not rated yet").
+     Sorted by the day he WATCHED it, not the day he rated it (Toby: "I
+     watched on December 3 but I rated it today"): Trakt's watch time,
+     else the card's Watched line, else the post date. Unrated: "Watched
+     Dec 3" where the stars go; Trakt's own rating, if any, shows as stars
+     like the Den does. Trakt's list is saved here 30 minutes. */
+  var MV_KEY = 'hutch-trakt-movies', MV_DAYS = 30;
+  function recentMovies() {
+    var c = null; try { c = JSON.parse(ls(MV_KEY) || 'null'); } catch (e) {}
+    if (!c || !c.list || Date.now() - c.t > 30 * 60 * 1000) moviesFresh();
+    return (c && c.list) || [];
+  }
+  function moviesFresh() {
+    if (moviesFresh.on) return; moviesFresh.on = 1;
+    var get = function (path) { return fetch('https://api.trakt.tv/users/technogeek75/' + path, { headers: { 'trakt-api-version': '2', 'trakt-api-key': TRAKT_ID } }).then(function (q) { if (!q.ok) throw 0; return q.json(); }); };
+    var since = new Date(Date.now() - MV_DAYS * 86400000).toISOString();
+    Promise.all([get('history/movies?limit=50&start_at=' + encodeURIComponent(since)), get('ratings/movies?limit=100').catch(function () { return []; })]).then(function (res) {
+      var stars = {}, seen = {}, list = [];
+      (res[1] || []).forEach(function (q) { if (q.movie && q.movie.ids) stars[q.movie.ids.trakt] = (q.rating || 0) / 2; });
+      (res[0] || []).forEach(function (q) {
+        var m = q.movie; if (!m || !m.ids || !m.title || seen[m.ids.trakt]) return;
+        seen[m.ids.trakt] = 1;
+        list.push({ k: m.ids.trakt, t: m.title, n: tnorm(m.title), slug: m.ids.slug || '', tmdb: m.ids.tmdb || 0, at: Date.parse(q.watched_at) || 0, r: stars[m.ids.trakt] || 0 });
+      });
+      ls(MV_KEY, JSON.stringify({ t: Date.now(), list: list }));
+      denSwap();
+    }).catch(function () {});
+  }
+  function recentWatched(N, k) {
+    var rev = N.rev || [], mv = recentMovies(), since = Date.now() - MV_DAYS * 86400000, saw = {}, have = {}, out = [];
+    mv.forEach(function (m) { if (!saw[m.n] || saw[m.n] < m.at) saw[m.n] = m.at; });
+    (N.h || []).forEach(function (x) {
+      if (!x || !x.t || x.kind === 'Book') return;
+      var n = x.n || tnorm(x.t); have[n] = 1;
+      out.push({ x: x, at: (x.kind === 'Movie' && saw[n]) || Date.parse(x.wdate || '') || Date.parse((x.iso || '') + 'T12:00:00') || 0 });
+    });
+    mv.forEach(function (m) {
+      if (m.at < since || !m.slug || have[m.n] || rev.indexOf(m.n) > -1) return;
+      have[m.n] = 1;
+      var pc = ls('tgo_poster_v1_' + m.tmdb), d = new Date(m.at);
+      out.push({ at: m.at, x: { t: m.t, n: m.n, kind: 'Movie', fin: 1, r: m.r, tmdb: m.tmdb, d: MN3[d.getMonth()] + ' ' + d.getDate(),
+        cover: (pc && (JSON.parse(pc) || {}).u) || '', u: 'https://trakt.tv/movies/' + encodeURIComponent(m.slug) } });
+    });
+    return out.sort(function (a, b) { return b.at - a.at; }).slice(0, k).map(function (o) { return o.x; });
+  }
   function denCard() {
     var N = (HOME && HOME.now) || {}, den = APPS.den[2] || '/watching/';
-    var ws = nowWatchList(traktRated(), N, 3), r = N.r && N.r.t ? N.r : null, hs = (N.h || []).filter(function (x) { return x && x.t; }).slice(0, 3);
+    var ws = nowWatchList(traktRated(), N, 3), r = N.r && N.r.t ? N.r : null, hs = recentWatched(N, 3);
     if (!ws.length && !r && !hs.length) return '';
     var cv = function (u) { return u ? '<img src="' + esc(tmdbSz(u)) + '" alt="" loading="lazy" decoding="async">' : '<span class="cv"></span>'; };
     /* every cover has the same four rows (cover, name, a line, a bar or
@@ -1224,8 +1273,10 @@
     }).join(''));
     if (r) out += sec('r', 'Reading', '<a class="hh-dp" href="' + esc(den + '#open=r-' + encodeURIComponent(r.n || tnorm(r.t))) + '" aria-label="' + esc(r.t) + '">' + cv(r.cover) +
       '<b>' + esc(r.t.replace(/\s*\([^)]*\)\s*$/, '')) + '</b><span>' + (r.page ? 'Page ' + r.page + (r.total ? ' of ' + r.total : '') : esc(r.who ? 'by ' + r.who : '')) + '</span>' + bar(r.pct > 0 ? r.pct / 100 : 0) + '</a>');
-    if (hs.length) out += sec('h', 'Latest ratings', hs.map(function (x) {
-      return '<a class="hh-dp" href="' + esc(den + '#open=u-' + encodeURIComponent(x.u)) + '" aria-label="' + esc(x.t + ', ' + x.r + ' out of 5 stars') + '">' + cv(x.cover) + '<b>' + esc(x.t) + '</b>' + denStars(+x.r || 0) + bar(0) + '</a>';
+    if (hs.length) out += sec('h', 'Recently watched', hs.map(function (x) {
+      if (x.fin) denPoster(x);
+      var rt = +x.r || 0, wd = x.fin && !rt ? 'Watched ' + x.d : '';
+      return '<a class="hh-dp" href="' + esc(den + '#open=u-' + encodeURIComponent(x.u)) + '" aria-label="' + esc(x.t + ', ' + (wd ? wd.toLowerCase() + ', not rated yet' : rt + ' out of 5 stars')) + '">' + cv(x.cover) + '<b>' + esc(x.t) + '</b>' + (wd ? '<span>' + esc(wd) + '</span>' : denStars(rt)) + bar(0) + '</a>';
     }).join(''));
     return '<section class="hh-wg hh-den" aria-label="Movies, TV and Books"><div class="hh-wtag">Movies, TV &amp; Books<a href="' + esc(den) + '">Den ›</a></div><div class="hh-dgrid">' + out + '</div></section>';
   }

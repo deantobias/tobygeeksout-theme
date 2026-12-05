@@ -1194,11 +1194,18 @@
     return 0;
   }
   seasonEps.asked = {};
+  /* Dec 5 (Toby: the Recently watched covers were blank): Perch's lookup
+     treats a bare TMDB number as a TV show, and movies need &type=movie
+     (TMDB numbers movies and shows separately). Movies get their own
+     cache key, the same one as window.tgoPoster (partials/month-review.html),
+     so the Den and this screen share it. */
+  function posterKey(x) { return 'tgo_poster_v1_' + (x.kind === 'Movie' ? 'm' : '') + x.tmdb; }
   function denPoster(x) {
-    if (x.cover || !x.tmdb || denPoster.asked[x.tmdb]) return;
-    denPoster.asked[x.tmdb] = 1;
-    fetch('https://perch-app.pages.dev/poster?tmdb=' + x.tmdb).then(function (q) { return q.json(); }).then(function (d) {
-      if (d && d.poster) { ls('tgo_poster_v1_' + x.tmdb, JSON.stringify({ t: Date.now(), u: d.poster })); denSwap(); }
+    var k = posterKey(x);
+    if (x.cover || !x.tmdb || denPoster.asked[k]) return;
+    denPoster.asked[k] = 1;
+    fetch('https://perch-app.pages.dev/poster?tmdb=' + x.tmdb + (x.kind === 'Movie' ? '&type=movie' : '')).then(function (q) { return q.json(); }).then(function (d) {
+      if (d && d.poster) { ls(k, JSON.stringify({ t: Date.now(), u: d.poster })); denSwap(); }
     }).catch(function () {});
   }
   denPoster.asked = {};
@@ -1250,7 +1257,7 @@
     mv.forEach(function (m) {
       if (m.at < since || !m.slug || have[m.n] || rev.indexOf(m.n) > -1) return;
       have[m.n] = 1;
-      var pc = ls('tgo_poster_v1_' + m.tmdb), d = new Date(m.at);
+      var pc = ls('tgo_poster_v1_m' + m.tmdb), d = new Date(m.at);
       out.push({ at: m.at, x: { t: m.t, n: m.n, kind: 'Movie', fin: 1, r: m.r, tmdb: m.tmdb, d: MN3[d.getMonth()] + ' ' + d.getDate(),
         cover: (pc && (JSON.parse(pc) || {}).u) || '', u: 'https://trakt.tv/movies/' + encodeURIComponent(m.slug) } });
     });

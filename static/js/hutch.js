@@ -1030,15 +1030,22 @@
   function otdCard() {
     var o = HOME.otd; if (!o || !o.u) return '';
     var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-    var ago = o.y ? o.y + (o.y === 1 ? ' year ago ' : ' years ago ') + (o.iso === today ? 'today' : 'on ' + o.d) : (o.iso === today ? 'Today' : o.d);
+    /* Dec 5 (Toby, mockup A): a day with no On This Day post says so, like
+       the Memories app, and the card shows his latest memory labeled as
+       such: "No memory for today yet", then "Latest memory: Dec 5, 6 years
+       ago" (", 6 years ago" steps aside where the card is narrow). Its
+       first lines ("Took it 6 years ago today ...") stay out, since
+       they'd no longer be true. */
+    var isToday = o.iso === today, yrs = o.y ? o.y + (o.y === 1 ? ' year ago' : ' years ago') : '';
+    var ago = isToday ? (yrs ? yrs + ' today' : 'Today') : 'No memory for today yet', late = isToday ? '' : 'Latest memory: ' + o.d;
     var pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
     /* Nov 25 (Toby): the label at the top beside the photo, with "Memories ›" at the right like the other widgets */
     /* opens this memory in the Memories app (Nov 25, Toby); Back comes home */
-    return '<a class="hh-otd" href="' + esc((APPS.memories[2] || '/memories/') + '#post=' + encodeURIComponent(o.u)) + '" aria-label="On This Day: ' + esc(o.t) + ', open in Memories">' +
+    return '<a class="hh-otd" href="' + esc((APPS.memories[2] || '/memories/') + '#post=' + encodeURIComponent(o.u)) + '" aria-label="On This Day: ' + (isToday ? '' : 'no memory for today yet. Latest memory, ' + esc(o.d) + ': ') + esc(o.t) + ', open in Memories">' +
       (o.img ? '<span class="pr"><img src="' + esc(hsz(o.img, 400)) + '" alt="" decoding="async"></span>' : '') +
-      '<span class="tx"><span class="hh-wtag">On This Day<span class="wsee"><span class="wl">Memories </span>›</span></span><span class="ago">' + esc(ago) + '</span><b>' + esc(o.t) + '</b>' +
+      '<span class="tx"><span class="hh-wtag">On This Day<span class="wsee"><span class="wl">Memories </span>›</span></span><span class="ago' + (isToday ? '' : ' none') + '">' + esc(ago) + '</span>' + (late ? '<span class="nl">' + esc(late) + (yrs ? '<span class="ny">, ' + esc(yrs) + '</span>' : '') + '</span>' : '') + '<b>' + esc(o.t) + '</b>' +
       (o.ln ? '<span class="pl">' + pin + '<span>' + esc(o.ln) + '</span></span>' : '') +
-      (o.x ? '<span class="ex">' + esc(o.x) + '</span>' : '') + '</span></a>';
+      (o.x && isToday ? '<span class="ex">' + esc(o.x) + '</span>' : '') + '</span></a>';
   }
   function archPick(n) {
     if (!archOrder) { archOrder = ARCH.map(function (x, i) { return i; }); for (var i = archOrder.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = archOrder[i]; archOrder[i] = archOrder[j]; archOrder[j] = t; } }

@@ -234,8 +234,14 @@
 {{- $tlCats := slice "reel and remote" "movie reviews" "tv reviews" "currently watching" "currently reading" "reading" "word of the day" -}}
 {{- $tlOut := slice -}}
 {{- $cut := now.AddDate 0 0 -30 -}}
-{{- range first 400 (where $site.RegularPages.ByDate.Reverse "Type" "post") -}}
-  {{- if and (lt (len $tl) 150) (or (.Date.After $cut) (lt (len $tl) 20)) -}}
+{{/* Dec 6 (Toby: "why does Micros not show all micros"): the Blog app keeps
+     the last 30 days, and every micro however old, so its Micros tab has
+     them all. A micro from before the 30 days is marked om (old micro): it
+     shows only under Micros (hutch.js match()). */}}
+{{- range (where $site.RegularPages.ByDate.Reverse "Type" "post") -}}
+  {{- $isMicro := false -}}{{- range .Params.categories -}}{{- if eq (lower .) "micro" -}}{{- $isMicro = true -}}{{- end -}}{{- end -}}
+  {{- $inWin := and (lt (len $tl) 150) (or (.Date.After $cut) (lt (len $tl) 20)) -}}
+  {{- if or $inWin (and $isMicro (lt (len $tl) 220)) -}}
   {{- $skip := false -}}
   {{- if and (in .Content "movie-card") (findRE `(?i)want to watch` .Content 1) -}}{{- $skip = true -}}{{- end -}}
   {{- if and (in .Content "review-card--plain") (findRE `(?i)^\W*watchlist:` .Title 1) -}}{{- $skip = true -}}{{- end -}}
@@ -448,7 +454,7 @@
         {{- $lu = printf "https://www.openstreetmap.org/?mlat=%v&mlon=%v#map=15/%v/%v" .latitude .longitude .latitude .longitude -}}
       {{- end -}}
     {{- end -}}{{- end -}}
-    {{- $tl = $tl | append (dict "ln" $ln "lu" $lu "t" .Title "u" .RelPermalink "d" (.Date.Format "Jan 2") "y" (.Date.Format "2006") "tm" (.Date.Format "3:04 PM") "iso" (.Date.Format "2006-01-02") "img" $img "imgs" $imgs "ni" $ni "ai" $ai "x" (trim $x " \n\t") "xf" (trim $xf " \n\t") "xh" $xh "bd" $bd "m" $micro "k" $k "min" .ReadingTime "c" $cat "cs" $cs "rs" $rs "wl" $wl "dn" $dn "wn" $wn "nw" $nw "mo" $mo "rb" (in $xh "reblog")) -}}
+    {{- $tl = $tl | append (dict "ln" $ln "lu" $lu "t" .Title "u" .RelPermalink "d" (.Date.Format "Jan 2") "y" (.Date.Format "2006") "tm" (.Date.Format "3:04 PM") "iso" (.Date.Format "2006-01-02") "om" (not $inWin) "img" $img "imgs" $imgs "ni" $ni "ai" $ai "x" (trim $x " \n\t") "xf" (trim $xf " \n\t") "xh" $xh "bd" $bd "m" $micro "k" $k "min" .ReadingTime "c" $cat "cs" $cs "rs" $rs "wl" $wl "dn" $dn "wn" $wn "nw" $nw "mo" $mo "rb" (in $xh "reblog")) -}}
   {{- end -}}
   {{- end -}}
 {{- end -}}

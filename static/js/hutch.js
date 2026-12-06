@@ -3076,7 +3076,11 @@
          movie poster uploaded into a Reel and Remote post had slipped into
          Photos) */
       var inCat = function (re) { return (x.cs || [x.c]).some(function (c) { return re.test(c || ''); }); };
-      return tab === 'all' || (tab === 'posts' ? !!x.t : tab === 'micro' ? inCat(/^micro$/i) : tab === 'reel' ? inCat(/^reel and remote$/i) : inCat(/^photos$/i));
+      /* Dec 6 (Toby): every micro is in the data now, however old (om: older
+         than the Blog's 30 days); those show only under Micros. A Watch Log
+         filed under Micro stays under Reel and Remote */
+      if (x.om && tab !== 'micro' && !(cat && /^micro$/i.test(cat))) return false;
+      return tab === 'all' || (tab === 'posts' ? !!x.t : tab === 'micro' ? inCat(/^micro$/i) && x.k !== 'wl' : tab === 'reel' ? inCat(/^reel and remote$/i) : inCat(/^photos$/i));
     }
     function shown() { return TL.filter(match); }
     /* Nov 15 (Toby, the Knowember micro): the fade showed on a micro that
@@ -3633,7 +3637,10 @@
      the top of whatever you were scrolling (the page, or a pane that
      scrolls on its own, like the Blog list or a Word Nerd card). */
   function topButton() {
-    var b = el('<button type="button" class="hx-top" aria-label="Back to top" title="Back to top">' + ic('up', 2.6) + '</button>');
+    /* Dec 6 (Toby: no up arrow in the Blog app): it was there but hidden.
+       Ad blockers' "annoyances" lists (Brave, uBlock) hide anything
+       labeled exactly "Back to top", so it says "To the top" */
+    var b = el('<button type="button" class="hx-top" aria-label="To the top" title="To the top">' + ic('up', 2.6) + '</button>');
     document.body.appendChild(b);
     var cur = null;
     function y(t) { return t === document || t === de || t === document.body ? (window.scrollY || de.scrollTop) : t.scrollTop; }

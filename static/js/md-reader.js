@@ -10,8 +10,12 @@
 
   var HOST = location.host;
   var POST_RE = /^\/\d{4}\/\d{2}\/\d{2}\/[^\/?#]+\.md$/;
-  var MD_OK = {};
-  (window.tgoMd || []).forEach(function (p) { MD_OK[p] = true; });
+  /* Two lists from the theme: window.tgoReader = posts the reader shows
+     cleanly (reader-list.html); window.tgoMd = posts that also pass the
+     stricter BonBon rule (md-list.html), which get the BonBon link. */
+  var MD_OK = {}, BB_OK = {};
+  (window.tgoReader || window.tgoMd || []).forEach(function (p) { MD_OK[p] = true; });
+  (window.tgoMd || []).forEach(function (p) { BB_OK[p] = true; });
 
   var view = document.getElementById('view');
   var urlBox = document.getElementById('url');
@@ -19,6 +23,7 @@
 
   function htmlPath(mdPath) { return mdPath.replace(/\.md$/, '.html'); }
   function isMarkdownPost(mdPath) { return !!MD_OK[htmlPath(mdPath)]; }
+  function isBonbonPost(mdPath) { return !!BB_OK[htmlPath(mdPath)]; }
   function dateOf(path) {
     var m = path.match(/^\/(\d{4})\/(\d{2})\/(\d{2})\//);
     return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
@@ -32,6 +37,7 @@
     (kids || []).forEach(function (c) { n.append(c); });
     return n;
   }
+  var BONBON_ICON = 'https://cdn.uploads.micro.blog/95313/2026/96d2b976df.jpg';
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>';
 
   /* ---------- Markdown -> clean HTML ---------- */
@@ -159,6 +165,13 @@
     var d = dateOf(path), foot = el('p', { className: 'foot' });
     if (d) foot.append(el('time', { dateTime: path.slice(1, 11).replace(/\//g, '-'), textContent: longDate(d) }), el('span', { className: 'dot', textContent: ' · ', ariaHidden: 'true' }));
     foot.append(el('a', { href: htmlPath(path), textContent: 'Original post' }));
+    /* Open in BonBon (Dec 6): same .md file in a true Markdown browser.
+       Icon: Toby's copy of BonBon's dog favicon in his uploads. */
+    if (isBonbonPost(path)) {
+      var bb = el('a', { className: 'bonbon', href: 'https://demo.bonbonweb.org/?url=' + encodeURIComponent(location.origin + path), target: '_blank', rel: 'noopener' });
+      bb.append(el('img', { src: BONBON_ICON, alt: '', width: 16, height: 16 }), document.createTextNode('BonBon'), el('span', { className: 'sr', textContent: ' (opens in a new tab)' }));
+      foot.append(el('span', { className: 'dot', textContent: ' · ', ariaHidden: 'true' }), bb);
+    }
     return foot;
   }
 
@@ -308,22 +321,67 @@
   });
   urlBox.addEventListener('focus', function () { urlBox.select(); });
 
-  /* ---------- Fonts ---------- */
+  /* ---------- Fonts ----------
+     Aa is a quick toggle (Toby, Dec 6): each tap moves to the next set,
+     70s -> Modern -> Typewriter -> 70s, and a small note says which. */
+  var FONTS = ['70s', 'modern', 'plain'];
+  var FONT_NAMES = { '70s': '70s', 'modern': 'Modern', 'plain': 'Typewriter' };
   var fontBtn = document.getElementById('fontbtn');
-  var fontMenu = document.getElementById('fontmenu');
-  var segBtns = document.querySelectorAll('.seg button');
-  function markFont(name) {
-    segBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.font === name)); });
-  }
-  markFont(document.documentElement.getAttribute('data-font'));
-  segBtns.forEach(function (b) {
-    b.addEventListener('click', function () { markFont(window.tgoReaderFont(b.dataset.font, true)); });
-  });
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+  function labelFont(name) { fontBtn.setAttribute('aria-label', 'Font: ' + FONT_NAMES[name] + '. Tap to change.'); }
+  labelFont(document.documentElement.getAttribute('data-font'));
   fontBtn.addEventListener('click', function () {
-    var open = fontMenu.hidden;
-    fontMenu.hidden = !open;
-    fontBtn.setAttribute('aria-expanded', String(open));
+    var cur = document.documentElement.getAttribute('data-font');
+    var next = FONTS[(FONTS.indexOf(cur) + 1) % FONTS.length];
+    window.tgoReaderFont(next, true);
+    labelFont(next);
+    toast.textContent = FONT_NAMES[next];
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1400);
   });
+
+  /* ---------- Welcome / About (Dec 6) ----------
+     Opens by itself on a reader's first visit, until they tick "Don't
+     show this again". The (i) button opens it any time. Text lives in
+     static/about-reader.md. */
+  var WELCOME_KEY = 'tgo-reader-welcome';
+  var dlg = document.getElementById('welcome');
+  var dlgBody = document.getElementById('welcome-body');
+  var dlgHide = document.getElementById('welcome-hide');
+  var aboutLoaded = false;
+  function openWelcome() {
+    if (!dlg || !dlg.showModal) return;
+    var ready = aboutLoaded ? Promise.resolve() : fetchText('/about-reader.md').then(function (md) {
+      var art = render(md);
+      var h = art.querySelector('h1');
+      if (h) h.id = 'welcome-title';
+      dlgBody.replaceChildren(art);
+      aboutLoaded = true;
+    });
+    ready.then(function () {
+      try { dlgHide.checked = localStorage.getItem(WELCOME_KEY) === 'hide'; } catch (e) {}
+      if (!dlg.open) dlg.showModal();
+      dlgBody.scrollTop = 0;
+    }).catch(function () {});
+  }
+  function closeWelcome() { if (dlg.open) dlg.close(); }
+  if (dlg) {
+    dlg.addEventListener('close', function () {
+      try {
+        if (dlgHide.checked) localStorage.setItem(WELCOME_KEY, 'hide');
+        else localStorage.removeItem(WELCOME_KEY);
+      } catch (e) {}
+    });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) closeWelcome(); });
+    document.getElementById('welcome-close').addEventListener('click', closeWelcome);
+    document.getElementById('welcome-ok').addEventListener('click', closeWelcome);
+    document.getElementById('infobtn').addEventListener('click', openWelcome);
+    var hidden = false;
+    try { hidden = localStorage.getItem(WELCOME_KEY) === 'hide'; } catch (e) {}
+    if (!hidden) openWelcome();
+  }
 
   route();
 })();

@@ -1,0 +1,20 @@
+{{- /* Markdown Reader list (Dec 6, 2026, Toby): every post the reader can
+     show cleanly. Looser than md-list.html (the BonBon rule): the reader
+     cleans HTML itself, keeping basic tags and dropping classes and
+     styles, so light HTML like Word Nerd's define-md divs reads fine.
+     A post stays on the blog only when it needs things the reader drops
+     on purpose: tables (review cards and the like), embeds and players
+     (iframe, video, audio, object, embed), scripts, styles, forms,
+     drawings (svg, canvas), or shortcodes. Map boxes (post-inline-map
+     tables) don't count, same as the BonBon rule.
+     Gives window.tgoReader; md-reader.js gray-tags anything not on it.
+     Built once per site build (partialCached in md-reader.html). */ -}}
+{{- $paths := slice -}}
+{{- range where site.RegularPages "Type" "post" -}}
+  {{- if hasSuffix .Permalink ".html" -}}
+    {{- $raw := replaceRE `(?is)<table\b[^>]*\bpost-inline-map\b.*?</table>` "" .RawContent -}}
+    {{- $heavy := findRE `(?i)<(table|iframe|video|audio|object|embed|script|style|form|svg|canvas)\b|\{\{\s*[<%]` $raw 1 -}}
+    {{- if not $heavy -}}{{- $paths = $paths | append .RelPermalink -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+<script>window.tgoReader={{ $paths | default slice | jsonify | safeJS }};</script>

@@ -16,7 +16,7 @@
      - A Markdown post loads from its .md address, runs through marked,
        then DOMPurify keeps only basic tags. Centering survives:
        class="center" and text-align:center both become class="center".
-     - Fonts: 70s / Modern / Typewriter (Aa button), remembered per reader.
+     - Fonts: 70s / Modern / Typewriter (each tap on Aa moves to the next), remembered per reader.
        First visit follows the site's Look toggle (tgo-look).
      - Light / dark follows the site's Sky setting (tgo-sky).
      Single posts are untouched by this page. */ -}}
@@ -39,6 +39,7 @@
   <link rel="stylesheet" href="{{ "css/md-reader.css" | relURL }}?v={{ $v }}">
   <script src="{{ "js/md-reader-boot.js" | relURL }}?v={{ $v }}"></script>
   {{ partialCached "md-list.html" . "md" }}
+  {{ partialCached "reader-list.html" . "rd" }}
 </head>
 <body>
 <div class="window">
@@ -60,17 +61,13 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
         <input id="url" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Address">
       </form>
-      <button type="button" class="icon" id="fontbtn" aria-label="Fonts" aria-expanded="false" aria-controls="fontmenu">Aa</button>
-    </div>
-    <div class="fontmenu" id="fontmenu" hidden>
-      <span>Font</span>
-      <div class="seg" role="group" aria-label="Font">
-        <button type="button" data-font="70s">70s</button>
-        <button type="button" data-font="modern">Modern</button>
-        <button type="button" data-font="plain">Typewriter</button>
-      </div>
+      <button type="button" class="icon" id="infobtn" aria-label="About this reader" aria-haspopup="dialog" aria-controls="welcome">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.01"/></svg>
+      </button>
+      <button type="button" class="icon" id="fontbtn" aria-label="Change font">Aa</button>
     </div>
     <div class="progress" id="progress"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </header>
   <div class="wrap">
     <main id="view" aria-live="polite">
@@ -78,6 +75,16 @@
     </main>
   </div>
 </div>
+<dialog id="welcome" aria-labelledby="welcome-title">
+  <button type="button" class="icon close" id="welcome-close" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div id="welcome-body"></div>
+  <div class="welcome-foot">
+    <label><input type="checkbox" id="welcome-hide"> Don't show this again</label>
+    <button type="button" class="ok" id="welcome-ok">Start reading</button>
+  </div>
+</dialog>
 <script src="{{ "js/marked.min.js" | relURL }}?v={{ $v }}"></script>
 <script src="{{ "js/purify.min.js" | relURL }}?v={{ $v }}"></script>
 <script src="{{ "js/md-reader.js" | relURL }}?v={{ $v }}"></script>

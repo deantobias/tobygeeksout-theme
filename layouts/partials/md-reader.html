@@ -48,7 +48,8 @@
          of a browser window. The reader is its own thing, not Classic or Hutch. */}}
     <div class="titlebar">
       <svg class="rmark" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg>
-      <strong>Readdown</strong><span class="by">· {{ site.Title }}</span>
+      <strong>Readdown</strong><span class="by" aria-hidden="true">·</span>
+      <a class="tohome" href="{{ "/" | relURL }}" title="Back to the blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>{{ site.Title }}</span><span class="sr-only"> home page</span></a>
     </div>
     <div class="row">
       <button type="button" class="icon" id="back" aria-label="Back" disabled>

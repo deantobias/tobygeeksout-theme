@@ -200,6 +200,13 @@ iframe.blogframe { display: block; width: 100%; min-height: 80vh; border: 0; bac
   font: 500 13px var(--ui); color: var(--muted); }
 .titlebar strong { font-weight: 700; color: var(--ink); letter-spacing: .01em; }
 .titlebar svg { width: 22px; height: 15px; color: var(--link); }
+/* the blog's name goes back to the home page (Dec 6); a full 44px tap area
+   without making the strip taller */
+.titlebar a.tohome { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin: -12px -8px;
+  padding: 0 8px; color: var(--link); font-weight: 600; text-decoration: none; border-radius: 8px; }
+.titlebar a.tohome:hover span:first-of-type { text-decoration: underline; text-underline-offset: 3px; }
+.titlebar a.tohome svg { width: 15px; height: 15px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .framebar { max-width: 38rem; margin: 0 auto; padding: 0 20px; }
 
 /* ---------- HTML posts, read clean (Dec 6) ---------- */

@@ -174,6 +174,14 @@
           {{ partial "icon.html" (dict "name" "printer") }}
           <span class="post-print-label">Print</span>
         </button>
+        {{/* Readdown (Dec 6, 2026, Toby): opens this post in Readdown,
+             his own clean reader at /reader/. Every post gets it, since
+             Readdown turns HTML posts into the same clean style. Same pill
+             look as Print; phones show just the R↓ mark. */}}
+        <a class="post-print post-rd" href="{{ "/reader/" | relURL }}#{{ replace .RelPermalink ".html" ".md" }}" aria-label="Read this post in Readdown, the clean reader">
+          <svg class="tgo-icon rd-mark" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg>
+          <span class="post-print-label">Readdown</span>
+        </a>
       </div>
     </div>
   </header>
@@ -339,8 +347,13 @@
            skip it, since BonBon shows HTML as plain text (the rules live in
            partials/md-link.html). */}}
       {{ with partial "md-link.html" . }}
-      <a class="cs-pill cs-md-pill" href="{{ . }}" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">
+      {{/* Dec 6 (Toby): the M↓ Markdown pill stays as it is (his blog post
+           describes it), with BonBon's small dog icon right after the M↓ so
+           readers can tell it opens in BonBon. Readdown has its own pill
+           up top next to Print. */}}
+      <a class="cs-pill cs-md-pill" href="{{ . }}" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)" title="Opens in BonBon, the Markdown browser">
         {{ partial "icon.html" (dict "name" "markdown") }}
+        <img class="bb-ic" src="https://cdn.uploads.micro.blog/95313/2026/96d2b976df.jpg" alt="" width="16" height="16" loading="lazy">
         <span>Markdown</span>
       </a>
       {{ end }}

@@ -18528,3 +18528,15 @@ body.tgo-night .rd-pill b { color: var(--color-text); }
 .rd-pill:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-terra-text); }
 @media print { .rd-pill-row { display: none !important; } }
 /* end section 149 */
+
+
+/* =========================================================================
+   SECTION 150: Readdown pill beside Print, BonBon pill (Dec 6, 2026)
+   The Readdown link uses the Print pill's look (.post-print); it's an <a>,
+   so the underline is reset. The bottom M↓ Markdown pill keeps its look
+   and gets BonBon's small dog icon right after the M↓.
+   ========================================================================= */
+a.post-print.post-rd, a.post-print.post-rd:hover { text-decoration: none; }
+.post-print.post-rd .rd-mark { width: 19px; height: 13px; }
+.post-actions .cs-md-pill .bb-ic { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; flex-shrink: 0; margin-left: -2px; }
+@media print { .post-rd { display: none !important; } }

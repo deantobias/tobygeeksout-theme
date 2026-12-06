@@ -95,6 +95,8 @@ function skip(req) {
   if (/[?&](hutch|sky|season|fonts)=/.test(u.search)) return true;
   if (/\.(xml|json|txt|rss)$/i.test(u.pathname)) return true;
   if (/^\/surprise/i.test(u.pathname)) return true;
+  /* Readdown (Dec 6): its own page, always fresh, never a saved copy */
+  if (/^\/reader\//i.test(u.pathname)) return true;
   return false;
 }
 function trim(cache) {

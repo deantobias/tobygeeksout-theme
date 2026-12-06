@@ -68,22 +68,54 @@
       tmp.innerHTML = DOMPurify.sanitize(marked.parseInline(n.nodeValue), { ALLOWED_TAGS: ['a', 'img', 'em', 'strong', 'b', 'i', 'code', 'br'], ALLOWED_ATTR: ['href', 'src', 'alt', 'title'] });
       n.replaceWith.apply(n, Array.prototype.slice.call(tmp.childNodes));
     });
-    Array.prototype.slice.call(box.querySelectorAll('table')).reverse().forEach(function (t) {
-      var rows = Array.prototype.slice.call(t.rows);
-      if (!rows.length || !rows.every(function (r) { return r.cells.length <= 1; })) return;
+    /* Cleanup (Toby, Dec 6): blog-only bits that show up empty once the
+       styling comes off, like the book card's progress bar.
+       1. Tables, rows and cells with no words, photo or video go.
+       2. Layout tables (one cell per row, or cells holding photos, lists,
+          headings or other tables) become plain blocks, outermost first,
+          so a data table inside (Author / Published) stays a table.
+       3. Real data tables (short text in cells) stay, with thin lines. */
+    var slice = function (list) { return Array.prototype.slice.call(list); };
+    function stuff(n) {
+      return (n.textContent || '').replace(/\u00a0/g, ' ').trim().length > 0 || !!n.querySelector('img, iframe, video');
+    }
+    slice(box.querySelectorAll('table')).forEach(function (t) { if (!stuff(t)) t.remove(); });
+    slice(box.querySelectorAll('tr')).forEach(function (r) { if (!stuff(r)) r.remove(); });
+    slice(box.querySelectorAll('td, th')).forEach(function (c) { if (!stuff(c)) c.remove(); });
+    function cellsOf(t) {
+      return slice(t.rows).reduce(function (all, r) { return all.concat(slice(r.cells)); }, []);
+    }
+    function isLayout(t) {
+      var rows = slice(t.rows);
+      if (!rows.length) return true;
+      if (rows.every(function (r) { return r.cells.length <= 1; })) return true;
+      return cellsOf(t).some(function (c) { return !!c.querySelector('img, figure, iframe, table, ul, ol, blockquote, h1, h2, h3, h4'); });
+    }
+    var guard = 0, lay;
+    while (guard++ < 60 && (lay = slice(box.querySelectorAll('table')).filter(isLayout)[0])) {
       var frag = document.createDocumentFragment();
-      rows.forEach(function (r) {
-        if (!r.cells.length) return;
+      cellsOf(lay).forEach(function (c) {
+        if (!stuff(c)) return;
         var d = el('div', { className: 'cell' });
-        while (r.cells[0].firstChild) d.append(r.cells[0].firstChild);
+        while (c.firstChild) d.append(c.firstChild);
         frag.append(d);
       });
-      t.replaceWith(frag);
-    });
+      lay.replaceWith(frag);
+    }
     box.querySelectorAll('iframe').forEach(function (f) {
       var src = f.getAttribute('src') || '';
       if (VIDEO_RE.test(src)) { f.removeAttribute('width'); f.removeAttribute('height'); f.setAttribute('loading', 'lazy'); return; }
       f.replaceWith(el('p', { className: 'embed-note', textContent: 'An embed lives here in the original post.' }));
+    });
+    /* Whatnots: empty paragraphs, boxes, links and headings left behind
+       (spacers, icon-only bits), and runs of line breaks, go too. */
+    slice(box.querySelectorAll('p, div, span, a, h1, h2, h3, h4, h5, blockquote, figure, figcaption, li, ul, ol')).reverse().forEach(function (n) {
+      if (!stuff(n)) n.remove();
+    });
+    slice(box.querySelectorAll('br')).forEach(function (br) {
+      var prev = br.previousSibling;
+      while (prev && prev.nodeType === 3 && !prev.nodeValue.trim()) prev = prev.previousSibling;
+      if (prev && prev.nodeName === 'BR') br.remove();
     });
   }
 
@@ -216,11 +248,33 @@
     return Math.max(1, Math.round(words / 220));
   }
 
+  /* Classic or Hutch (Toby, Dec 6): Readdown reads the reader's own
+     Classic/Hutch setting, the same one the theme uses (tgo-hutch = on).
+     Hutch readers' "Original post" for reviews and books, words and On
+     This Day posts opens that post inside the Den, Word Nerd or Memories
+     (those apps show more, like a book's progress). Everyone else, and
+     every other post, gets the single post. */
+  function hutchOn() { try { return localStorage.getItem('tgo-hutch') === 'on'; } catch (e) { return false; } }
+  var APP_OF = {};
+  (window.tgoReaderPosts || []).forEach(function (x) { if (x.a) APP_OF[x.p] = x.a; });
+  function originalHref(path) {
+    var app = hutchOn() && APP_OF[path], u = htmlPath(path);
+    if (app === 'den') return '/watching/#open=u-' + encodeURIComponent(u);
+    if (app === 'words') return '/categories/word-of-the-day/#w=' + encodeURIComponent(u);
+    if (app === 'memories') return '/memories/#post=' + encodeURIComponent(u);
+    return '#' + u;
+  }
+
   function postFoot(path, mins) {
     var d = dateOf(path), foot = el('p', { className: 'foot' });
     if (d) foot.append(el('time', { dateTime: path.slice(1, 11).replace(/\//g, '-'), textContent: longDate(d) }), el('span', { className: 'dot', textContent: ' · ', ariaHidden: 'true' }));
     if (mins >= 2) foot.append(document.createTextNode(mins + ' min read'), el('span', { className: 'dot', textContent: ' · ', ariaHidden: 'true' }));
-    foot.append(el('a', { href: '#' + htmlPath(path), textContent: isMarkdownPost(path) ? 'Original post' : 'Original post (full design)' }));
+    /* Hutch readers see the app's name instead ("Open in Den"): the app
+       has its own link to the original post (Toby, Dec 6). */
+    var app = hutchOn() && APP_OF[path];
+    var label = app === 'den' ? 'Open in Den' : app === 'words' ? 'Open in Word Nerd' : app === 'memories' ? 'Open in Memories'
+      : isMarkdownPost(path) ? 'Original post' : 'Original post (full design)';
+    foot.append(el('a', { href: originalHref(path), textContent: label }));
     /* Open in BonBon (Dec 6): same .md file in a true Markdown browser.
        Icon: Toby's copy of BonBon's dog favicon in his uploads. */
     if (isBonbonPost(path)) {

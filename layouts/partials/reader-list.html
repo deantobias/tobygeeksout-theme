@@ -27,7 +27,18 @@
 {{- $recent := slice -}}
 {{- range (where site.RegularPages "Type" "post").ByDate.Reverse -}}
   {{- if and (hasSuffix .RelPermalink ".html") (.Date.After $cut) -}}
-    {{- $recent = $recent | append (dict "p" (replaceRE `\.html$` ".md" .RelPermalink) "t" .Title "d" (.Date.Format "2006-01-02")) -}}
+    {{- /* "a": the Hutch app this post lives in, for readers who have Hutch
+         on (Dec 6, Toby): their "Original post" opens it there instead of
+         the single post. Same idea as the Hutch Blog app: reviews and
+         Currently Reading books in the Den, words in Word Nerd, On This
+         Day in Memories. Classic readers always get the single post. */ -}}
+    {{- $cats := slice -}}{{- range .Params.categories -}}{{- $cats = $cats | append (lower .) -}}{{- end -}}
+    {{- $app := "" -}}
+    {{- if or (in $cats "word of the day") (hasPrefix .Title "Word Nerd Alert") -}}{{- $app = "words" -}}
+    {{- else if or (in $cats "on this day") (hasPrefix .Title "On This Day") -}}{{- $app = "memories" -}}
+    {{- else if or (in $cats "movie reviews") (in $cats "tv reviews") (in $cats "book reviews") (findRE `\b(review-card|movie-card|book-card|review-md)\b` .RawContent 1) (in .Title "Currently Reading") -}}{{- $app = "den" -}}
+    {{- end -}}
+    {{- $recent = $recent | append (dict "p" (replaceRE `\.html$` ".md" .RelPermalink) "t" .Title "d" (.Date.Format "2006-01-02") "a" $app) -}}
   {{- end -}}
 {{- end -}}
 <script>window.tgoReaderPosts={{ $recent | default slice | jsonify | safeJS }};</script>

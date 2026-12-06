@@ -18457,6 +18457,33 @@ body:not(.type-newsletter) .watch-log-md-item img {
   margin: 0 16px 0 0;
   background: var(--color-bg-warm, #F2EDE8);
 }
+/* Dec 6 (Toby): bigger posters in the post (96 x 144, up from 64 x 96),
+   the title and its line centered beside each one */
+body:not(.type-newsletter) .watch-log-md-item { display: flex; align-items: center; gap: 18px; margin: 0 0 18px; }
+body:not(.type-newsletter) .watch-log-md-item > p:first-child { flex: none; }
+body:not(.type-newsletter) .watch-log-md-item img {
+  float: none;
+  display: block;
+  width: 96px;
+  height: 144px;
+  margin: 0;
+  border-radius: 8px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .28);
+}
+/* the older Watch Logs, written as an HTML table with each poster's size
+   in the post (64 x 96), match: the post's own sizes are inline, so these
+   need !important */
+body:not(.type-newsletter) table.watch-log :is(.watch-log-poster, .watch-log-item) { vertical-align: middle; padding-bottom: 18px !important; }
+body:not(.type-newsletter) table.watch-log tr:last-child :is(.watch-log-poster, .watch-log-item) { padding-bottom: 0 !important; }
+body:not(.type-newsletter) table.watch-log .watch-log-poster { width: 96px !important; padding-right: 18px !important; }
+body:not(.type-newsletter) table.watch-log .watch-log-poster img {
+  width: 96px !important;
+  min-width: 96px;
+  max-width: none !important;
+  height: 144px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .28);
+}
 
 
 /* ---------- 11. Print: day colors on paper ----------

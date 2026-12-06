@@ -2113,6 +2113,14 @@ html .hh-brand .face{background:#C4622D}
 /* Nov 16 (Toby): Watch Log card, the rest of the list opens in place */
 .hbl-wl li[hidden]{display:none}
 .hbl-wl .hbl-wlm{padding-top:6px}
+/* Dec 6 (Toby): bigger posters on the Watch Log card (56px wide instead of
+   34), the titles and episode lines a size up to match */
+.hbl-wl li{padding:10px 0;gap:14px}
+.hbl-wl li:first-child{padding-top:4px}
+.hbl-wl .wp{width:56px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.hbl-wl .wt{gap:3px}
+.hbl-wl .t{font-size:17px}
+.hbl-wl .e{font-size:14.5px}
 
 /* Nov 16: the strip scrolls its highlighted photo into view */
 .hbl-view .vstrip{position:relative;scrollbar-width:none}

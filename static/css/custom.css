@@ -17315,6 +17315,17 @@ html.tgo-snow-off snow-fall { display: none !important; }
 /* the Snow pill sits beside Look's (same look, from .tgo-look-btn) */
 .tgo-snow-btn--rail, .tgo-snow-btn--footer { margin-left: 8px; }
 @media print { .tgo-snow-btn { display: none !important; } }
+/* Dec 6, 2026 (Toby): Hutch's Blog app on a screen with columns
+   (sideways Fold, TCL and iPads, laptops) gets snow behind the posts.
+   tgo-flakes.js puts it inside #hutch-blog, which is its own layer
+   (position: fixed), and z-index -1 lays it over the feed's background
+   but under everything in the feed: the cards, the side boxes, the filter
+   bar and an open post all cover it, so it only shows in the gaps.
+   Phones and tablets held upright keep just the band in the app bar. */
+html.hutch #hutch-blog > snow-fall.tgo-snow-behind {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: -1; pointer-events: none !important;
+}
 /* end section 142 */
 
 

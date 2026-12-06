@@ -20,6 +20,11 @@
      photo opened full size (custom.css), or when the reader turns it
      off: the Snow pill beside Look in Classic, or Settings in Hutch
      (localStorage tgo-snow = off; window.tgoSnow for Hutch).
+   - Dec 6 (Toby): Hutch's Blog app on a screen with columns (sideways
+     Fold, TCL and iPads, laptops: html.hbl-three) also gets snow behind
+     the posts. It sits under the cards, so it shows only in the gaps
+     around them and never over his words or photos. Phones and tablets
+     held upright have no room on both sides, so they keep just the band.
    Styles (layering, reduced motion) are in custom.css section 142.
 
    The <snow-fall> element below is Zach Leatherman's snow-fall
@@ -69,14 +74,15 @@
   }
 
   function tint() {
-    var s = mine || document.querySelector('snow-fall');
-    if (!s) return;
+    var all = document.querySelectorAll('snow-fall[data-tgo]');
+    if (!all.length) all = document.querySelectorAll('snow-fall');
+    if (!all.length) return;
     var c = getComputedStyle(document.body).backgroundColor;
     if (/^rgba\(0, 0, 0, 0\)$|transparent/.test(c)) c = getComputedStyle(document.documentElement).backgroundColor;
     var m = c.match(/[\d.]+/g);
     if (!m || m.length < 3) return;
     var light = (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255 > 0.5;
-    s.style.setProperty('--snow-fall-color', light ? '#8FA6C0' : '#E0F7FA');
+    [].forEach.call(all, function (s) { s.style.setProperty('--snow-fall-color', light ? '#8FA6C0' : '#E0F7FA'); });
   }
 
   var KEY = 'tgo-snow', mine = null;
@@ -130,6 +136,11 @@
     var w = m.querySelector('h1, h2, .post-header, .p-name, p, article'), t = w ? w.getBoundingClientRect().top + window.scrollY : 120;
     return { fixed: false, h: Math.round(Math.max(24, Math.min(t - 6, 240))) };
   }
+  /* Dec 6 (Toby): the Blog app with its columns showing */
+  function behindOn() {
+    var de = document.documentElement;
+    return de.classList.contains('hutch-blog') && de.classList.contains('hbl-three') && !!document.getElementById('hutch-blog');
+  }
   function clear() {
     [].forEach.call(document.querySelectorAll('snow-fall'), function (s) { s.remove(); });
     mine = null;
@@ -155,6 +166,17 @@
     }
     mine = s;
     document.body.appendChild(s);
+    /* Dec 6 (Toby): snow behind the posts in the Blog app's columns. It
+       goes inside the feed's own layer, under everything in it (custom.css
+       section 142), so the cards, boxes and an open post cover it. */
+    if (k === 'top' && behindOn()) {
+      var bs = document.createElement('snow-fall');
+      bs.setAttribute('data-tgo', 'behind');
+      bs.className = 'tgo-snow-behind';
+      bs.setAttribute('count', String(Math.round(Math.max(40, Math.min(110, window.innerWidth / 14)))));
+      var feed = document.getElementById('hutch-blog');
+      feed.insertBefore(bs, feed.firstChild);
+    }
     tint();
   }
   /* the plugin's own add-snow.js may add its full-page snow after us
@@ -214,12 +236,26 @@
       clearTimeout(t); t = setTimeout(build, 250);
     }).observe(wb, { childList: true });
   }
+  /* Dec 6 (Toby): Hutch builds the Blog app and switches its columns on
+     and off (turning a tablet, unfolding the Fold) after this file has
+     started, so build again whenever the columns come or go */
+  function watchBlog() {
+    if (!window.MutationObserver) return;
+    var was = behindOn(), t = 0;
+    new MutationObserver(function () {
+      var now = behindOn();
+      if (now === was) return;
+      was = now;
+      clearTimeout(t); t = setTimeout(build, 200);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
   function start() {
     build();
     guard();
     follow();
     pillsIn();
     setInterval(tint, 60000);
+    watchBlog();
     var rt = 0;
     window.addEventListener('resize', function () {
       if (!mine || mine.getAttribute('data-tgo') !== 'top') return;

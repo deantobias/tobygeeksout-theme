@@ -1307,7 +1307,7 @@
       out.push({ x: x, at: (x.kind === 'Movie' && saw[n]) || (x.kind === 'TV' && sawTV[n]) || Date.parse(x.wdate || '') || Date.parse((x.iso || '') + 'T12:00:00') || 0 });
     });
     /* Dec 6 (Toby): a season he finished (or rated on Trakt) with no review
-       post yet: "Finished Dec 3", or Trakt's stars, dated by the last
+       post yet: "Watched Dec 3", or Trakt's stars, dated by the last
        episode he watched; it opens in the Den's History */
     tl.forEach(function (t) {
       var n = tnorm(t.title); if (t.rv || have[n] || t.last < since || !t.slug) return;
@@ -1347,7 +1347,8 @@
       '<b>' + esc(r.t.replace(/\s*\([^)]*\)\s*$/, '')) + '</b><span>' + (r.page ? 'Page ' + r.page + (r.total ? ' of ' + r.total : '') : esc(r.who ? 'by ' + r.who : '')) + '</span>' + bar(r.pct > 0 ? r.pct / 100 : 0) + '</a>');
     if (hs.length) out += sec('h', 'Recently watched', hs.map(function (x) {
       if (x.fin) denPoster(x);
-      var rt = +x.r || 0, wv = x.tv ? 'Finished ' : 'Watched ', wd = x.fin && !rt ? wv + x.d : '';
+      /* Dec 6 (Toby): "Watched" for a finished season too, like the movies */
+      var rt = +x.r || 0, wv = 'Watched ', wd = x.fin && !rt ? wv + x.d : '';
       return '<a class="hh-dp" href="' + esc(den + '#open=u-' + encodeURIComponent(x.u)) + '" aria-label="' + esc(x.t + ', ' + (wd ? wd.toLowerCase() + ', not rated yet' : rt + ' out of 5 stars')) + '">' + cv(x.cover) + '<b>' + esc(x.t) + '</b>' + (wd ? '<span class="wd"><i>' + wv + '</i>' + esc(x.d) + '</span>' : denStars(rt)) + bar(0) + '</a>';
     }).join(''));
     return '<section class="hh-wg hh-den" aria-label="Movies, TV and Books"><div class="hh-wtag">Movies, TV &amp; Books<a href="' + esc(den) + '">Den ›</a></div><div class="hh-dgrid">' + out + '</div></section>';

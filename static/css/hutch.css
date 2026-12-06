@@ -2763,15 +2763,16 @@ html.hutch .pg-art-hero{display:none !important}
    can show just the date */
 .hh-dp .wd i{font-style:normal}
 
-/* ---------- The Pixel Fold sideways at 100% (Dec 6, 2026, Toby) ----------
-   Touch screens 960-1099px wide held sideways get the laptop home screen
-   (hutch.js LAPMQ), but it's tighter there: Word Nerd had shrunk to its
-   header and On This Day's photo to a sliver (Toby: "move five apps back
-   to All apps and swap Word and Memories"). Here:
+/* ---------- Tablets sideways (Dec 6, 2026, Toby) ----------
+   Touch screens 960px and wider held sideways get the laptop home screen
+   (hutch.js LAPMQ), rearranged. On the Pixel Fold Word Nerd had shrunk to
+   its header and On This Day's photo to a sliver (Toby: "move five apps
+   back to All apps and swap Word and Memories"), then "it should be for
+   every sideways" (the iPad mini, TCL, iPad Pro and OnePlus too). Here:
      On This Day (compact) | Recent Geekouts | Word Nerd
      five apps + All apps  |                 |
      Den                                     | Photo */
-@media (min-width:960px) and (max-width:1099px) and (orientation:landscape) and (pointer:coarse){
+@media (min-width:960px) and (orientation:landscape) and (pointer:coarse){
   #hutch-home.dkden .hh-area{grid-template-areas:"otdw posts word" "apps posts word" "den den photo" !important}
   /* one row: the first five apps and All apps; the rest are in All apps */
   #hutch-home.dkden .hh-dkden > .hh-ic:nth-child(n+6):not(.hh-allic){display:none !important}
@@ -2787,6 +2788,8 @@ html.hutch .pg-art-hero{display:none !important}
   #hutch-home.dkden .hh-otdw .hh-otd .pl,#hutch-home.dkden .hh-otdw .hh-otd .ex{display:none !important}
   /* Word Nerd's narrow header: just the arrow on the right */
   #hutch-home.dkden .hh-word .wsee .wl{display:none}
-  /* Recently watched: just the date under each cover */
+}
+/* the Fold: "Watched Dec 3" doesn't fit under its covers, so just the date */
+@media (min-width:960px) and (max-width:1099px) and (orientation:landscape) and (pointer:coarse){
   #hutch-home.dkden .hh-dp .wd i{display:none}
 }

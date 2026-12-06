@@ -189,6 +189,11 @@
     <h2 class="feed-label">Recent Geekouts</h2>
     <a class="feed-more" href="{{ "/archive/" | absURL }}">Everything, by year →</a>
   </div>
+  {{/* Dec 6, 2026 (Toby): a small pill under Recent Geekouts that points
+       to Readdown (/reader/), the clean reader for the last two weeks.
+       Below the heading, not in it, so the rabbit's spot on the rule
+       doesn't move. Styles: custom.css section 149. */}}
+  <p class="rd-pill-row"><a class="rd-pill" href="{{ "/reader/" | relURL }}"><svg viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg><span>Read the last two weeks in <b>Readdown</b></span></a></p>
   <script>
   (function () {
     /* Stand the desktop rabbit's feet on the Recent Geekouts rule. */

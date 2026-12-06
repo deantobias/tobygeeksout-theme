@@ -2710,6 +2710,9 @@
            already has every way to follow; the icons hint at what's there */
         (APPS.follow ? '<div class="hbl-box"><a class="hbl-follow" href="' + esc(APPS.follow[2]) + '"><span>Follow along</span><span class="fic" aria-hidden="true">' +
           (ME.fm || []).map(function (f) { return f.ic || ''; }).join('') + (ME.fx || []).join('') + '</span>' + sv('chev', 2.4) + '</a></div>' : '') +
+        /* Dec 6 (Toby): Readdown, the clean reader for the last two weeks
+           (/reader/), as a row like Follow along, with its R↓ mark */
+        '<div class="hbl-box"><a class="hbl-follow hbl-rd" href="/reader/"><span>Readdown</span><span class="fic" aria-hidden="true"><svg viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:16px"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg><small style="font:500 13px var(--h-ui);color:var(--sub)">The last two weeks, clean</small></span>' + sv('chev', 2.4) + '</a></div>' +
       '</aside>' +
       '<div class="hbl-left">' +
         '<div class="hbl-head"><div class="hbl-row"><a class="hbl-me1" href="' + esc(aboutU) + '" aria-label="About me">' + (av ? '<img class="hbl-av" src="' + esc(av) + '" alt="">' : '') + '</a>' +

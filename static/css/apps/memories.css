@@ -327,11 +327,12 @@ html.hx-dark .hx-mem{
 .hxm-wd ul{list-style:disc}
 .hxm-wd ol{list-style:decimal}
 
-/* Dec 6 (Toby): BonBon's dog beside the M↓, and Readdown after it. The
+/* Dec 6 (Toby): BonBon's dog beside the M↓, and Readdown after it
+   (hxm-rdn: .hxm-rd is already the date tile). The
    last link in the row takes the space before Newer / Older. */
 .hx-mem .hxm-md .bb-ic{width:16px;height:16px;border-radius:50%;object-fit:cover;flex:none;margin-left:-3px}
-.hx-mem .hxm-perma:has(+ .hxm-rd),.hx-mem .hxm-perma.hxm-md:has(+ .hxm-rd){margin-right:0}
-.hx-mem .hxm-perma.hxm-rd{margin-right:auto;margin-left:10px}
-.hx-mem .hxm-rd .rd-mark{width:22px;height:15px}
-@media (max-width:560px){.hx-mem .hxm-perma.hxm-rd{margin-left:2px;padding:0 8px;min-width:40px;justify-content:center}.hx-mem .hxm-rd span{display:none}}
-@media (max-width:400px){.hx-mem .hxm-perma.hxm-rd{min-width:28px;padding:0 4px;margin-left:0}.hx-mem .hxm-tb:has(.hxm-rd){gap:4px}}
+.hx-mem .hxm-perma:has(+ .hxm-rdn),.hx-mem .hxm-perma.hxm-md:has(+ .hxm-rdn){margin-right:0}
+.hx-mem .hxm-perma.hxm-rdn{margin-right:auto;margin-left:10px}
+.hx-mem .hxm-rdn .rd-mark{width:22px;height:15px}
+@media (max-width:560px){.hx-mem .hxm-perma.hxm-rdn{margin-left:2px;padding:0 8px;min-width:40px;justify-content:center}.hx-mem .hxm-rdn span{display:none}}
+@media (max-width:400px){.hx-mem .hxm-perma.hxm-rdn{min-width:28px;padding:0 4px;margin-left:0}.hx-mem .hxm-tb:has(.hxm-rdn){gap:4px}}

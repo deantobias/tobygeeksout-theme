@@ -2736,3 +2736,25 @@ html.hutch .pg-art-hero{display:none !important}
 .hx-tpb .hx-mdic{display:inline-flex;align-items:center;gap:4px}
 .hx-tpb .hx-mdic img{width:16px;height:16px;border-radius:50%;object-fit:cover;flex:none}
 .hx-tpb .hx-rd .rd-mark{width:24px;height:16px}
+
+/* ---------- Tall tablets upright (Dec 6, 2026, Toby, mockup v1-tablet-layouts) ----------
+   The TCL, iPad Pro and OnePlus tablets held upright (780px wide or more,
+   900px tall or more) had their bottom third empty. Now:
+     On This Day          | ten apps
+     Recent Geekouts      | Word Nerd
+     Den: watching, reading, recently watched (the whole width)
+     the photo, in whatever room is left above the dock
+   Currently steps aside (the Den widget has the same shows and book). The
+   iPad mini upright (744px) is too narrow for seven covers and keeps its
+   layout, and so does the Pixel Fold upright. */
+@media (min-width:780px) and (min-height:900px) and (orientation:portrait){
+  #hutch-home:not(.nonow) .hh-area{grid-template-areas:"hello hello" "posts word" "den den" "photo photo" !important;
+    grid-template-rows:auto auto minmax(230px,300px) minmax(0,1fr) !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+    flex:1 1 auto !important;margin-bottom:104px !important;min-height:0}
+  #hutch-home:not(.nonow) .hh-now,#hutch-home .hh-strip{display:none !important}
+  #hutch-home .hh-den{grid-area:den;display:flex;flex-direction:column;padding:14px 18px 16px;min-height:0}
+  #hutch-home:not(.nonow) .hh-photo{grid-area:photo;display:block !important;min-height:0}
+  /* Word Nerd from the top of its card, not floating in the middle */
+  #hutch-home:not(.nonow) .hh-area .hh-word{justify-content:flex-start !important}
+  #hutch-home:not(.nonow) .hh-area .hh-word .w{margin-top:10px}
+}

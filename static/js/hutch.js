@@ -525,7 +525,11 @@
      All apps on the left, Recent Geekouts, a big On This Day, then one Den
      widget (watching, reading, latest ratings) and a photo. From the
      archive, Top categories and the photo strip leave the laptop. */
-  var LAPMQ = window.matchMedia ? matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape) and (hover: hover) and (pointer: fine)') : { matches: false };
+  /* Dec 6 (Toby, mockup v1-tablet-layouts): touch screens held sideways,
+     960px and wider, get this home screen too (the Pixel Fold at 100%,
+     the iPad mini, TCL, iPad Pro and OnePlus tablets): From the archive,
+     Top categories and the photo strip leave them as well. */
+  var LAPMQ = window.matchMedia ? matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape) and (hover: hover) and (pointer: fine), (min-width: 960px) and (min-height: 540px) and (orientation: landscape) and (pointer: coarse)') : { matches: false };
   /* Dec 1 (Toby, live): two rows of six, eleven apps and All apps */
   var DKDEN = ['den', 'surprise', 'settings', 'follow', KNOW ? 'knowember' : 'memories', 'photos', 'words', 'calendar', 'directory', 'pulse', 'uses', 'longroad']
     .filter(function (k) { return APPS[k] && offDock(k) && k !== DOCK6; }).slice(0, 11);
@@ -1671,7 +1675,11 @@
      left before the face and logo (Dec 1, Toby) */
   function wPlace() {
     if (!wChip || !homeEl) return;
-    var bot = homeEl.classList.contains('dkden') && !!homeEl.querySelector('.hh-brand');
+    /* Dec 6: only where the face and logo show (narrower laptop-layout
+       screens, like the Fold and iPad mini sideways, hide them; the
+       button was left stranded at the top edge there) */
+    var br = homeEl.querySelector('.hh-brand');
+    var bot = homeEl.classList.contains('dkden') && !!br && getComputedStyle(br).display !== 'none';
     wChip.classList.remove('ic'); wChip.style.top = '';
     if (bot) {
       if (wChip.parentNode !== homeEl) homeEl.appendChild(wChip);
@@ -2092,6 +2100,23 @@
         var wtot = (HOME.word && HOME.word.n) || 0, wvis = [].filter.call(wc.querySelectorAll('.defs li'), function (li) { return li.style.display !== 'none'; }).length;
         wmo.textContent = '+' + (wtot - wvis) + ' more'; wmo.style.display = wtot - wvis > 0 ? '' : 'none';
       }
+    }
+    /* Dec 6 (Toby, iPad mini sideways: the meaning went missing): on the
+       laptop layout the meaning was hidden while the row was still short,
+       then the pills were let in and grew the row. The meaning comes
+       first: it gets another try (one line), and if it still doesn't fit
+       the pills go to one line, then step aside, before it does. */
+    if (homeEl.classList.contains('dkden') && def && !wide && def.style.display === 'none') {
+      var wcl = function () {
+        var cb = wc.getBoundingClientRect().bottom - parseFloat(getComputedStyle(wc).paddingBottom) + 1;
+        return [def, wi].some(function (k) { return k && k.offsetParent && k.getBoundingClientRect().bottom > cb; });
+      };
+      def.style.display = ''; def.style.webkitLineClamp = '1';
+      if (wcl() && wi && !homeEl.classList.contains('nowin')) {
+        wi.classList.remove('side'); wi.classList.add('line'); pills.forEach(function (p) { p.hidden = false; }); pl.hidden = true;
+        if (wcl()) { wi.classList.remove('line'); homeEl.classList.add('nowin'); }
+      }
+      if (wcl()) def.style.display = 'none';
     }
     /* Dec 1 (Toby: the 4th and 5th posts went missing on the laptop):
        Word Nerd's pills make its row taller, and so the Recent Geekouts

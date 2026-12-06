@@ -1,0 +1,400 @@
+{{/* ------------------------------------------------------------------
+     BLOGVENT PAGE (Dec 3, 2026, Toby; mockup v12, "snow globes")
+     Pairs with custom.css section 145.
+
+     Usage on a Micro.blog page (for example /blogvent/):
+         {{< blogvent >}}               the current year
+         {{< blogvent year="2026" >}}   a specific run
+
+     Toby's call (Dec 3, 2026): the /blogvent/ page keeps year="2026"
+     so it stays on this run until he is ready for the next one, then
+     he changes the year himself. Without a year it would flip to an
+     empty new year every January.
+
+     Posts: everything tagged with the hashtag category tag-blogvent,
+     dated December 1 to 25 of that year (the same posts the gift tag
+     and the "post N of 25" line count, challenge-mark.html and
+     challenge-count.html).
+
+     Top to bottom:
+     - header art: Appalachian ridges, the reindeer and a
+       "Blogvent 2026" sign (drawn by the script so it fits the
+       width; the site's own snow falls over it), with an AI note
+     - intro, the "What's Blogvent?" box, the count line and a
+       "Prefer a list?" jump link
+     - a string of 25 lights, one per day, each the colour of its globe
+     - 25 snow globes. Days with a post glow and flip over to the post
+       title and a Read link. Today pulses. Future days (and days with
+       no post) shake when tapped, with a little note.
+     - "All Blogvent posts", folded. The jump link opens it.
+
+     "Today" comes from the READER's clock, not the build, so the page
+     never goes stale between rebuilds. Without JavaScript the globes
+     and lights are not drawn and the post list simply shows open.
+
+     The page's own title (page.html) is hidden by section 145, since
+     the sign in the header already says "Blogvent 2026"; it stays in
+     the page for screen readers and the browser tab.
+
+     Colours: the globes, lights, ridges and sign carry their own
+     colours (they are objects, like the Blaugust ticket). Text and
+     cards use the theme tokens, so every sky and both looks work.
+     ------------------------------------------------------------------ */}}
+{{- $year := int (.Get "year" | default (now.Format "2006")) -}}
+{{- $all := where .Site.RegularPages "Params.categories" "intersect" (slice "tag-blogvent") -}}
+{{- $posts := slice -}}
+{{- range sort $all "Date" "asc" -}}
+  {{- if and (eq .Date.Year $year) (eq (int (.Date.Format "1")) 12) (le .Date.Day 25) -}}
+    {{- $posts = $posts | append (dict "d" .Date.Day "t" (.Title | default (.Summary | plainify | truncate 60)) "u" .RelPermalink) -}}
+  {{- end -}}
+{{- end -}}
+{{/* ---- By the numbers (Dec 3, 2026, Toby; mockup v14) ----
+     The Blaugust stats block (blaugust-stats.html, custom.css section 93)
+     for this run, same tiles and same .bstats classes, so the two
+     challenge pages match. Words are counted the same way (cards
+     stripped, plain text split on whitespace); reading time is total
+     words at 212 a minute. Blogvent extras: out of 25 days, December
+     dates, and a streak note on the Posts tile. While the run is on,
+     the streak is the run of days in a row ending at the latest post;
+     once it's over, the note shows the longest streak instead. */}}
+{{- $run := slice -}}
+{{- range $all -}}
+  {{- if and (eq .Date.Year $year) (eq (int (.Date.Format "1")) 12) (le .Date.Day 25) -}}{{- $run = $run | append . -}}{{- end -}}
+{{- end -}}
+{{- $goal := 25 -}}
+{{- $total := len $run -}}
+{{- $isCurrent := and (eq $year (int (now.Format "2006"))) (eq (now.Format "1") "12") (le now.Day 25) -}}
+{{- $words := 0 -}}
+{{- $cats := dict -}}
+{{- $longestWords := 0 -}}{{- $longestTitle := "" -}}{{- $longestURL := "" -}}{{- $longestDate := "" -}}
+{{- $shortestWords := 0 -}}{{- $shortestTitle := "" -}}{{- $shortestURL := "" -}}{{- $shortestDate := "" -}}
+{{- $days := dict -}}
+{{- range $run -}}
+  {{- $days = merge $days (dict (printf "%d" .Date.Day) true) -}}
+  {{- range .Params.categories -}}
+    {{- $k := printf "%v" . -}}
+    {{- $lk := lower $k -}}
+    {{- if and (ne $lk "micro") (ne $lk "bookshelf") (not (hasPrefix $lk "tag-")) (not (hasPrefix $lk "blogvent")) -}}
+      {{- $cats = merge $cats (dict $k (add (int (index $cats $k | default 0)) 1)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $c := .Content -}}
+  {{- $c = replaceRE `(?s)<blockquote[^>]*class="[^"]*card-quote[^"]*"[^>]*>.*?</blockquote>` "" $c -}}
+  {{- $c = replaceRE `(?s)<p[^>]*class="[^"]*link-desc[^"]*"[^>]*>.*?</p>` "" $c -}}
+  {{- $c = replaceRE `(?s)<table[^>]*class="[^"]*(movie-card|book-card|link-card)[^"]*"[^>]*>.*?</table>` "" $c -}}
+  {{- $c = replaceRE `(?s)<table[^>]*class="[^"]*review-card[^"]*"[^>]*>.*?</table>(?:\r?\n|\s*$)` "" $c -}}
+  {{- /* Dec 4, 2026: and Perch's Markdown review card (div.review-md, partials/card-md.html) */ -}}
+  {{- $c = replaceRE `(?s)<div class="review-md(?:\s[^"]*)?"[^>]*>.*?</div>\s*</div>` "" $c -}}
+  {{- $plain := trim (replaceRE `\s+` " " ($c | htmlUnescape | plainify)) " " -}}
+  {{- $w := 0 -}}
+  {{- if gt (len $plain) 0 -}}{{- $w = len (split $plain " ") -}}{{- end -}}
+  {{- $words = add $words $w -}}
+  {{- if gt $w $longestWords -}}
+    {{- $longestWords = $w -}}
+    {{- $longestTitle = .Title | default ($plain | truncate 40) -}}
+    {{- $longestURL = .RelPermalink -}}
+    {{- $longestDate = .Date.Format "January 2" -}}
+  {{- end -}}
+  {{- if and (gt $w 0) (or (eq $shortestWords 0) (lt $w $shortestWords)) -}}
+    {{- $shortestWords = $w -}}
+    {{- $shortestTitle = .Title | default ($plain | truncate 40) -}}
+    {{- $shortestURL = .RelPermalink -}}
+    {{- $shortestDate = .Date.Format "January 2" -}}
+  {{- end -}}
+{{- end -}}
+{{- $cur := 0 -}}{{- $best := 0 -}}{{- $streak := 0 -}}
+{{- range $d := seq 1 25 -}}
+  {{- if index $days (printf "%d" $d) -}}
+    {{- $cur = add $cur 1 -}}{{- $streak = $cur -}}
+    {{- if gt $cur $best -}}{{- $best = $cur -}}{{- end -}}
+  {{- else -}}{{- $cur = 0 -}}{{- end -}}
+{{- end -}}
+{{- $topics := slice -}}
+{{- range $k, $v := $cats -}}{{- $topics = $topics | append (dict "name" $k "count" $v) -}}{{- end -}}
+{{- $topics = sort $topics "count" "desc" -}}
+<div class="bv" data-year="{{ $year }}">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="bv-reindeer" viewBox="0 0 344 688">
+<g stroke-linecap="round" stroke-linejoin="round">
+<g fill="none" stroke="#C9A47A" stroke-width="14">
+      <path d="M140 214 C128 170 112 130 92 84"/>
+      <path d="M124 150 C102 140 84 130 66 108"/>
+      <path d="M110 118 C112 96 116 74 126 52"/>
+      <path d="M98 96 C82 86 70 72 60 52"/>
+      <path d="M204 214 C216 170 232 130 252 84"/>
+      <path d="M220 150 C242 140 260 130 278 108"/>
+      <path d="M234 118 C232 96 228 74 218 52"/>
+      <path d="M246 96 C262 86 274 72 284 52"/>
+    </g>
+<path d="M110 238 C80 226 62 236 56 252 C78 262 98 260 114 252 Z" fill="#7A4E33"/>
+    <path d="M234 238 C264 226 282 236 288 252 C266 262 246 260 230 252 Z" fill="#7A4E33"/>
+    <path d="M104 244 C86 240 74 244 68 251 C82 256 96 255 106 251 Z" fill="#E8C9A8"/>
+    <path d="M240 244 C258 240 270 244 276 251 C262 256 248 255 238 251 Z" fill="#E8C9A8"/>
+<rect x="112" y="560" width="30" height="104" rx="14" fill="#6E452D"/>
+    <rect x="202" y="560" width="30" height="104" rx="14" fill="#6E452D"/>
+<path d="M100 430 C96 380 128 350 172 350 C216 350 248 380 244 430 L240 560 C238 600 210 612 172 612 C134 612 106 600 104 560 Z" fill="#8A5A3B"/>
+<path d="M140 400 C150 430 156 470 172 520 C188 470 194 430 204 400 C190 410 182 404 172 398 C162 404 154 410 140 400 Z" fill="#F3E3CF"/>
+<rect x="132" y="580" width="32" height="92" rx="15" fill="#8A5A3B"/>
+    <rect x="180" y="580" width="32" height="92" rx="15" fill="#8A5A3B"/>
+<path d="M132 658 h32 v10 a8 8 0 0 1 -8 8 h-16 a8 8 0 0 1 -8 -8 Z" fill="#3B2A22"/>
+    <path d="M180 658 h32 v10 a8 8 0 0 1 -8 8 h-16 a8 8 0 0 1 -8 -8 Z" fill="#3B2A22"/>
+    <path d="M112 652 h30 v10 a8 8 0 0 1 -8 8 h-14 a8 8 0 0 1 -8 -8 Z" fill="#2E2019"/>
+    <path d="M202 652 h30 v10 a8 8 0 0 1 -8 8 h-14 a8 8 0 0 1 -8 -8 Z" fill="#2E2019"/>
+<path d="M172 196 C122 196 102 236 104 276 C106 318 128 352 172 356 C216 352 238 318 240 276 C242 236 222 196 172 196 Z" fill="#8A5A3B"/>
+<path d="M150 204 C158 190 166 196 172 186 C178 196 186 190 194 204 C186 210 178 206 172 212 C166 206 158 210 150 204 Z" fill="#6E452D"/>
+<ellipse cx="172" cy="318" rx="50" ry="38" fill="#F3E3CF"/>
+<ellipse cx="172" cy="302" rx="17" ry="12" fill="#3B2A22"/>
+    <ellipse cx="166" cy="298" rx="5" ry="3" fill="#FFFFFF" opacity=".55"/>
+    <path d="M172 314 v10 M160 328 C166 334 178 334 184 328" fill="none" stroke="#3B2A22" stroke-width="4"/>
+<ellipse cx="142" cy="262" rx="11" ry="13" fill="#1E2D4A"/>
+    <ellipse cx="202" cy="262" rx="11" ry="13" fill="#1E2D4A"/>
+    <circle cx="146" cy="257" r="4" fill="#FFFFFF"/>
+    <circle cx="206" cy="257" r="4" fill="#FFFFFF"/>
+    <path d="M128 240 C136 234 148 234 154 240 M190 240 C196 234 208 234 216 240" fill="none" stroke="#5C3A26" stroke-width="4"/>
+<ellipse cx="124" cy="296" rx="11" ry="7" fill="#C4622D" opacity=".28"/>
+    <ellipse cx="220" cy="296" rx="11" ry="7" fill="#C4622D" opacity=".28"/>
+<path d="M112 352 C140 372 204 372 232 352 L238 384 C206 404 138 404 106 384 Z" fill="#1E2D4A"/>
+    <path d="M126 366 L122 396 M150 372 L148 402 M194 372 L196 402 M218 366 L222 396" stroke="#C4622D" stroke-width="7"/>
+    <path d="M206 384 L222 470 L194 476 L184 392 Z" fill="#1E2D4A"/>
+    <path d="M210 410 L190 414 M214 432 L194 436 M218 454 L198 458" stroke="#C4622D" stroke-width="6"/>
+    <path d="M194 476 l-4 12 M202 475 l-1 13 M210 473 l2 12 M218 471 l5 11" stroke="#1E2D4A" stroke-width="4"/>
+  </g>
+  </symbol></svg>
+  <div class="bv-hero" role="img" aria-label="Header art: a reindeer in a scarf stands in the snow beside a sign that says Blogvent {{ $year }}, with Appalachian ridges and a tiny house behind."></div>
+  <p class="bv-ai">Illustration made with AI.</p>
+  <p class="bv-lede">A new post every day from December 1 to 25. Each post goes up sometime that day, whether it's morning, afternoon or just before midnight.</p>
+  <div class="bv-about">
+    <h2>What's Blogvent?</h2>
+    <p>The name mixes "blog" and "Advent." <a href="https://cassidoo.co/">Cassidy Williams</a> kicked it off on the Netlify blog in December 2020, while she was working there, with a goal of writing a post every day. She still runs it on her own blog, cassidoo.co, and other bloggers join in with #blogvent. This is my first year giving it a try.</p>
+  </div>
+  <p class="bv-stats"><span><b>{{ len $posts }}</b> of 25 posts</span><span class="bv-togo" hidden></span><a class="bv-jump" href="#blogvent-all">Prefer a list? See all posts &darr;</a></p>
+  <div class="bv-lights" aria-hidden="true"></div>
+  <p class="bv-tip" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 9a2 2 0 0 1 4 0v3"/><path d="M17 11a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.6 14a2 2 0 0 1 3.2-2.3L9 13"/></svg>Tap a snow globe! Posted ones flip over to the post, and the rest shake for fun.</p>
+  <div class="bv-grid"></div>
+  {{- if gt $total 0 }}
+  {{- $avg := div $words $total -}}
+  {{- $minutes := int (math.Ceil (div (float $words) 212.0)) -}}
+  {{- $avgMin := int (math.Ceil (div (float $avg) 212.0)) -}}
+  {{- $hours := div $minutes 60 -}}
+  {{- $rem := mod $minutes 60 }}
+  <section class="bstats bv-numbers" aria-label="Blogvent {{ $year }} by the numbers">
+    <p class="bstats-eyebrow">Blogvent {{ $year }} &middot; by the numbers{{ if $isCurrent }} &middot; through {{ now.Format "January 2" }}{{ end }}</p>
+    <div class="bstats-grid">
+      <div class="bstat">
+        <span class="bstat-label">Posts</span>
+        <span class="bstat-value">{{ $total }}</span>
+        <span class="bstat-note">{{ if lt $total $goal }}of {{ $goal }} days{{ else }}in {{ $goal }} days{{ end }}{{ if $isCurrent }}{{ if gt $streak 1 }} &middot; <span class="bv-streak">{{ $streak }}-day streak</span>{{ end }}{{ else if gt $best 1 }} &middot; <span class="bv-streak">longest streak {{ $best }} days</span>{{ end }}</span>
+      </div>
+      <div class="bstat">
+        <span class="bstat-label">Words</span>
+        <span class="bstat-value">{{ lang.FormatNumberCustom 0 $words }}</span>
+        <span class="bstat-note">across {{ $total }} post{{ if ne $total 1 }}s{{ end }}</span>
+      </div>
+      <div class="bstat">
+        <span class="bstat-label">Reading time</span>
+        <span class="bstat-value">{{ if gt $hours 0 }}{{ $hours }}<small>h</small> {{ $rem }}<small>m</small>{{ else }}{{ $minutes }}<small>min</small>{{ end }}</span>
+        <span class="bstat-note">to read the whole run</span>
+      </div>
+      <div class="bstat">
+        <span class="bstat-label">Average</span>
+        <span class="bstat-value">{{ lang.FormatNumberCustom 0 $avg }}</span>
+        <span class="bstat-note">words per post &middot; {{ $avgMin }} min read</span>
+      </div>
+      <div class="bstat">
+        <span class="bstat-label">Shortest post</span>
+        <span class="bstat-value bstat-value--title"><a href="{{ $shortestURL }}">{{ $shortestTitle }}</a></span>
+        <span class="bstat-note">{{ $shortestWords }} words &middot; {{ $shortestDate }}</span>
+      </div>
+      <div class="bstat">
+        <span class="bstat-label">Longest post</span>
+        <span class="bstat-value bstat-value--title"><a href="{{ $longestURL }}">{{ $longestTitle }}</a></span>
+        <span class="bstat-note">{{ lang.FormatNumberCustom 0 $longestWords }} words &middot; {{ $longestDate }}</span>
+      </div>
+    </div>
+    {{- with $topics }}
+    <div class="bstats-topics">
+      <p class="bstat-label">Also filed under</p>
+      <ul class="bstats-topic-list">
+        {{- range . }}
+        <li><a href="{{ "/categories/" | relURL }}{{ .name | replaceRE "#" "" | urlize }}/">{{ .name }}<span class="bstats-topic-count">{{ .count }}</span></a></li>
+        {{- end }}
+      </ul>
+    </div>
+    {{- end }}
+  </section>
+  {{- end }}
+  <details class="bv-all" id="blogvent-all" open>
+    <summary><span>All Blogvent posts ({{ len $posts }})</span><svg class="bv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+    {{- if gt (len $posts) 0 }}
+    <ul class="bv-list">
+      {{- range sort $posts "d" "desc" }}
+      <li><span class="bv-when">Dec {{ .d }}</span><a href="{{ .u }}">{{ .t }}</a></li>
+      {{- end }}
+    </ul>
+    {{- else }}
+    <p class="bv-none">The first post goes up December 1.</p>
+    {{- end }}
+  </details>
+  <div class="bv-toast" role="status" aria-live="polite"></div>
+  <script type="application/json" class="bv-data">{{ $posts | jsonify | safeJS }}</script>
+</div>
+<script>
+(function () {
+  var root = document.querySelector('.bv');
+  if (!root) return;
+  var YEAR = +root.getAttribute('data-year');
+  var POSTS = [];
+  try { POSTS = JSON.parse(root.querySelector('.bv-data').textContent) || []; } catch (e) {}
+  var byDay = {};
+  POSTS.forEach(function (p) { (byDay[p.d] = byDay[p.d] || []).push(p); });
+  var NS = 'http://www.w3.org/2000/svg';
+  var WR = ['#2A9D8F', '#E76F51', '#7B4B94', '#8ECAE6', '#E9C46A', '#C0396B', '#264653', '#A8DADC'];
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function isNight() { return document.body.classList.contains('tgo-night'); }
+  /* today, by the reader's own clock: 0 = before the run, 26 = after it */
+  var now = new Date(), today;
+  if (now.getFullYear() < YEAR || (now.getFullYear() === YEAR && now.getMonth() < 11)) today = 0;
+  else if (now.getFullYear() > YEAR || now.getDate() > 25) today = 26;
+  else today = now.getDate();
+  /* ---------- header art ---------- */
+  var hero = root.querySelector('.bv-hero');
+  function drawHero() {
+    var night = isNight(), H = 170;
+    var cw = hero.clientWidth || 360, shown = Math.min(cw * 170 / 360, 200), W = Math.max(360, Math.round(170 * cw / shown));
+    var cols = night ? ['#26385C', '#2E4169', '#364B75', '#3F5581', '#24355A'] : ['#CBD5E5', '#AEBCD5', '#8E9FC0', '#6C7FA5', '#3B4D74'];
+    function ridge(b, a, f, p) { return function (x) { return b + a * Math.sin(x * f + p) + a * 0.45 * Math.sin(x * f * 2.7 + p * 1.9); }; }
+    var fns = [ridge(50, 6, 0.016, 0.4), ridge(70, 6, 0.014, 2.1), ridge(90, 5, 0.018, 4.0), ridge(108, 5, 0.013, 1.2), ridge(128, 4, 0.02, 3.3)];
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false"><defs><clipPath id="bv-clip"><rect width="' + W + '" height="' + H + '" rx="14"/></clipPath></defs><g clip-path="url(#bv-clip)">';
+    s += '<rect width="' + W + '" height="' + H + '" fill="' + (night ? '#16223A' : '#E6ECF5') + '"/>';
+    fns.forEach(function (fn, i) {
+      var d = 'M0 ' + H + ' ', x;
+      for (x = 0; x <= W; x += 4) d += 'L' + x + ' ' + fn(x).toFixed(1) + ' ';
+      s += '<path d="' + d + 'L' + W + ' ' + H + ' Z" fill="' + cols[i] + '"/>';
+      if (i < 2) { var t = ''; for (x = 0; x <= W; x += 4) t += (t ? 'L' : 'M') + x + ' ' + (fn(x) + 1.2).toFixed(1) + ' ';
+        s += '<path d="' + t + '" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="' + (night ? .45 : .7) + '"/>'; }
+    });
+    var front = fns[4], tc = night ? '#16223A' : '#1E2D4A';
+    var tx = [W - 148, W - 134, W - 122, W - 108, W - 92, W - 30, W - 16];
+    for (var x2 = 236; x2 < W - 190; x2 += 46) tx.push(x2 + ((x2 * 7) % 13));
+    tx.forEach(function (x, k) { var y = front(x) + 2, h = 14 + (k % 3) * 4;
+      s += '<path d="M' + x + ' ' + y + ' L' + x + ' ' + (y - h) + ' M' + x + ' ' + (y - h * .45) + ' L' + (x - 5) + ' ' + (y - h * .8) + ' M' + x + ' ' + (y - h * .6) + ' L' + (x + 5) + ' ' + (y - h * .95) + ' M' + x + ' ' + (y - h * .8) + ' L' + (x - 3) + ' ' + (y - h - 2) + '" fill="none" stroke="' + tc + '" stroke-width="1.4" stroke-linecap="round"/>'; });
+    var hx = W - 68, hy = front(hx) + 4, hc = night ? '#1A2847' : '#1E2D4A';
+    s += '<rect x="' + (hx - 11) + '" y="' + (hy - 14) + '" width="22" height="14" fill="' + hc + '"/>' +
+      '<path d="M' + (hx - 14) + ' ' + (hy - 13) + ' L' + hx + ' ' + (hy - 23) + ' L' + (hx + 14) + ' ' + (hy - 13) + ' Z" fill="' + hc + '"/>' +
+      '<path d="M' + (hx - 14) + ' ' + (hy - 13) + ' L' + hx + ' ' + (hy - 23) + ' L' + (hx + 14) + ' ' + (hy - 13) + '" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<rect x="' + (hx - 6) + '" y="' + (hy - 10) + '" width="6" height="5" fill="#E9A17A"/>';
+    s += '<path d="M0 146 Q' + W / 4 + ' 136 ' + W / 2 + ' 144 T' + W + ' 140 L' + W + ' ' + H + ' L0 ' + H + ' Z" fill="#FAF8F5"/>';
+    s += '<use href="#bv-reindeer" x="18" y="30" width="64" height="128"/>';
+    s += '<rect x="146" y="110" width="5" height="38" fill="#6B3A1C"/><rect x="101" y="92" width="96" height="30" rx="4" fill="#9E4A1F"/>' +
+      '<path d="M101 96 Q149 88 197 96" fill="none" stroke="#FAF8F5" stroke-width="3" stroke-linecap="round"/>' +
+      '<text x="149" y="112.5" text-anchor="middle" class="bv-sign" fill="#FAF8F5">Blogvent ' + YEAR + '</text>';
+    s += '</g><rect x=".75" y=".75" width="' + (W - 1.5) + '" height="' + (H - 1.5) + '" rx="14" fill="none" stroke="' + (night ? '#33476F' : '#C9C1B4') + '" stroke-width="1.5"/></svg>';
+    hero.innerHTML = s;
+  }
+  /* ---------- snow globes ---------- */
+  function scene(k) {
+    switch (k % 5) {
+      case 0: return '<path d="M18 70 L36 46 L48 58 L60 40 L82 70 Z" fill="#3E5580"/><path d="M31 52.6 L36 46 L41 51.8 L38 53 L36 51 L33 53.5 Z M55 46.6 L60 40 L65.5 47.4 L62 48.5 L60 46 L57.5 48 Z" fill="#FFFFFF"/>';
+      case 1: return '<rect x="38" y="54" width="24" height="16" fill="#9E4A1F"/><path d="M34 55 L50 42 L66 55 Z" fill="#1E2D4A"/><path d="M34 55 L50 42 L66 55" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/><rect x="46" y="60" width="8" height="10" fill="#1E2D4A"/><rect x="56" y="58" width="5" height="5" fill="#F6D2B4"/>';
+      case 2: return '<path d="M50 72 L50 40 M50 52 L40 42 M50 48 L60 38 M50 60 L58 54 M50 58 L42 52 M44 44 L42 38 M57 41 L60 35" stroke="#5C3A26" stroke-width="3" stroke-linecap="round" fill="none"/>';
+      case 3: return '<circle cx="50" cy="62" r="9" fill="#FFFFFF" stroke="#C9D1DF"/><circle cx="50" cy="48" r="7" fill="#FFFFFF" stroke="#C9D1DF"/><circle cx="47.5" cy="47" r="1" fill="#1E2D4A"/><circle cx="52.5" cy="47" r="1" fill="#1E2D4A"/><path d="M50 49.5 l5 1.2 l-5 1 Z" fill="#E76F51"/><path d="M43 54 h14" stroke="#7B4B94" stroke-width="3" stroke-linecap="round"/>';
+      default: return '<ellipse cx="47" cy="63" rx="9" ry="7" fill="#C9B79C"/><circle cx="55" cy="56" r="5.5" fill="#C9B79C"/><ellipse cx="53" cy="47" rx="1.8" ry="6" fill="#C9B79C"/><ellipse cx="57.5" cy="47.5" rx="1.8" ry="6" fill="#C9B79C"/><circle cx="56.5" cy="55.5" r=".9" fill="#1E2D4A"/><circle cx="39" cy="64" r="2.4" fill="#FFFFFF"/>';
+    }
+  }
+  function globe(d) {
+    var c = WR[d % 8], id = 'bvg' + d, fl = '';
+    for (var i = 0; i < 9; i++) { var x = 24 + ((i * 37 + d * 11) % 52), y = 22 + ((i * 23 + d * 7) % 40);
+      fl += '<circle class="bv-fl" style="--dx:' + ((i % 2 ? 1 : -1) * (4 + i % 4)) + 'px" cx="' + x + '" cy="' + y + '" r="' + (1.4 + (i % 3) * .5) + '" fill="#FFFFFF"/>'; }
+    return '<svg class="bv-globe" viewBox="0 0 100 112" aria-hidden="true" focusable="false"><defs><clipPath id="' + id + '"><circle cx="50" cy="48" r="38"/></clipPath>' +
+      '<radialGradient id="' + id + 'g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F2F9FD"/><stop offset="1" stop-color="#BFDCEB"/></radialGradient></defs>' +
+      '<circle cx="50" cy="48" r="38" fill="url(#' + id + 'g)"/><g clip-path="url(#' + id + ')"><ellipse cx="50" cy="80" rx="44" ry="12" fill="#FFFFFF"/>' + scene(d) +
+      '<ellipse cx="50" cy="74" rx="40" ry="5" fill="#FFFFFF"/>' + fl + '</g>' +
+      '<circle cx="50" cy="48" r="38" fill="none" stroke="rgba(30,45,74,.35)" stroke-width="1.5"/>' +
+      '<path d="M28 30 A28 28 0 0 1 44 18" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="M22 80 H78 L86 106 H14 Z" fill="' + c + '"/><rect x="18" y="78" width="64" height="6" rx="3" fill="' + c + '" stroke="rgba(30,45,74,.2)"/>' +
+      '<circle cx="50" cy="94" r="12.5" fill="#FAF8F5"/><text x="50" y="99" text-anchor="middle" class="bv-num" fill="#1E2D4A">' + d + '</text></svg>';
+  }
+  /* ---------- lights: bulb N is lit when day N has a post, in globe N's colour ---------- */
+  var lightsEl = root.querySelector('.bv-lights');
+  function drawLights() {
+    /* round cafe-style globe bulbs on a shallow swag, lit in the globe colors */
+    var W = 900, H = 50, x0 = 12, x1 = W - 12, sw = 5, night = isNight();
+    var wire = night ? '#8C97AE' : '#1E2D4A', glass = night ? '#8C97AE' : '#7A8498';
+    function yAt(x) { var t = ((x - x0) / (x1 - x0)) * sw % 1; return 6 + 9 * Math.sin(Math.PI * t); }
+    var d = '', x, s;
+    for (x = x0; x <= x1; x += 3) d += (d ? 'L' : 'M') + x + ' ' + yAt(x).toFixed(1) + ' ';
+    s = '<svg viewBox="0 0 ' + W + ' ' + H + '" focusable="false"><path d="' + d + '" fill="none" stroke="' + wire + '" stroke-width="1.6"/>';
+    var step = (x1 - x0) / sw;
+    for (var i = 0; i < 25; i++) {
+      var day = i + 1, bx = x0 + Math.floor(i / 5) * step + ((i % 5) + .5) * step / 5, by = yAt(bx), cy = by + 17, lit = !!byDay[day], bc = WR[day % 8];
+      s += '<line x1="' + bx + '" y1="' + by + '" x2="' + bx + '" y2="' + (by + 4) + '" stroke="' + wire + '" stroke-width="1.4"/>' +
+        '<rect x="' + (bx - 3) + '" y="' + (by + 4) + '" width="6" height="5.5" rx="1.2" fill="' + wire + '"/>';
+      if (lit) s += '<circle cx="' + bx + '" cy="' + cy + '" r="12" fill="' + bc + '" opacity="' + (night ? .4 : .25) + '"/>' +
+        '<circle cx="' + bx + '" cy="' + cy + '" r="7" fill="' + bc + '" stroke="' + (night ? 'rgba(255,255,255,.55)' : 'none') + '" stroke-width="1"/>' +
+        '<circle cx="' + (bx - 2.4) + '" cy="' + (cy - 2.6) + '" r="2" fill="#fff" opacity=".7"/>';
+      else s += '<circle cx="' + bx + '" cy="' + cy + '" r="7" fill="' + (night ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.5)') + '" stroke="' + glass + '" stroke-width="1.4"/>' +
+        '<path d="M' + (bx - 2) + ' ' + (cy + 1) + ' q2 -3 4 0" fill="none" stroke="' + glass + '" stroke-width="1" opacity=".8"/>';
+    }
+    lightsEl.innerHTML = s + '</svg>';
+  }
+  /* ---------- the calendar ---------- */
+  var grid = root.querySelector('.bv-grid'), toastEl = root.querySelector('.bv-toast'), tt;
+  function toast(t) { toastEl.textContent = t; toastEl.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2000); }
+  function drawGrid() {
+    var h = '', togo = 0, nextShake = 0, d;
+    for (d = 1; d <= 25; d++) if (!byDay[d] && d > today) { nextShake = d; break; }
+    for (d = 1; d <= 25; d++) {
+      var ps = byDay[d];
+      if (ps) {
+        var back = ps.map(function (p) { return '<span class="bv-bt">' + esc(p.t) + '</span><a href="' + esc(p.u) + '" tabindex="-1">Read &rarr;</a>'; }).join('');
+        h += '<div class="bv-cell is-done" style="--wrap:' + WR[d % 8] + '"><button type="button" class="bv-flip" aria-label="December ' + d + ': ' + esc(ps[0].t) + '. Flip to read">' +
+          '<span class="bv-face bv-front">' + globe(d) + '<span class="bv-tag">Tap me</span></span>' +
+          '<span class="bv-face bv-back"><span class="bv-bd">Dec ' + d + '</span>' + back + '</span></button></div>';
+      } else if (d === today) {
+        togo++;
+        h += '<div class="bv-cell is-today"><button type="button" class="bv-flip" data-d="' + d + '" aria-label="December ' + d + ', coming today"><span class="bv-face bv-front">' + globe(d) + '<span class="bv-tag">Today</span></span></button></div>';
+      } else {
+        if (d > today) togo++;
+        h += '<div class="bv-cell is-soon"><button type="button" class="bv-shake" data-d="' + d + '" data-past="' + (d < today ? 1 : 0) + '" aria-label="December ' + d + (d < today ? ', no post that day' : ', not open yet') + '">' +
+          (d === nextShake ? '<span class="bv-tag bv-tag--shake">Shake me</span>' : '') + globe(d) + '</button></div>';
+      }
+    }
+    grid.innerHTML = h;
+    var tg = root.querySelector('.bv-togo');
+    if (today <= 25) { tg.innerHTML = '<b>' + togo + '</b> ' + (togo === 1 ? 'globe' : 'globes') + ' to go'; tg.hidden = false; }
+  }
+  grid.addEventListener('click', function (e) {
+    if (e.target.closest('a')) return;
+    var f = e.target.closest('.bv-flip');
+    if (f) {
+      if (f.closest('.is-today')) { toast('Coming today! Check back later.'); return; }
+      f.classList.toggle('is-flipped');
+      var on = f.classList.contains('is-flipped');
+      f.querySelectorAll('.bv-back a').forEach(function (a) { a.tabIndex = on ? 0 : -1; });
+      return;
+    }
+    var b = e.target.closest('.bv-shake');
+    if (!b) return;
+    var d = b.getAttribute('data-d');
+    if (!reduce) { b.classList.remove('is-shaking'); void b.offsetWidth; b.classList.add('is-shaking'); }
+    if (b.getAttribute('data-past') === '1') { toast('No post on Dec ' + d + '. Just snow in this one.'); return; }
+    var m = ['Shake all you want, it opens Dec ' + d + '.', 'Just snow in there for now. Come back Dec ' + d + '!', 'Nice shake! Still not open until Dec ' + d + '.'];
+    toast(m[d % 3]);
+  });
+  /* ---------- the folded list and its jump link ---------- */
+  var list = root.querySelector('#blogvent-all');
+  list.open = false;
+  root.querySelector('.bv-jump').addEventListener('click', function (e) {
+    e.preventDefault(); list.open = true;
+    list.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    list.querySelector('summary').focus({ preventScroll: true });
+  });
+  root.querySelector('.bv-tip').hidden = false;
+  root.classList.add('is-ready');
+  drawHero(); drawLights(); drawGrid();
+  /* redraw the art when the sky turns night/day or the width changes */
+  var lastNight = isNight(), lastW = hero.clientWidth, rt;
+  new MutationObserver(function () { if (isNight() !== lastNight) { lastNight = isNight(); drawHero(); drawLights(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (hero.clientWidth !== lastW) { lastW = hero.clientWidth; drawHero(); } }, 150); });
+})();
+</script>

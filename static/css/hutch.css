@@ -2782,7 +2782,7 @@ html.hutch .pg-art-hero{display:none !important}
   #hutch-home.dkden .hh-otdw .hh-otd{flex-direction:row !important;align-items:center !important;gap:14px !important;padding:14px 16px !important}
   #hutch-home.dkden .hh-otdw .hh-otd .pr{flex:none !important;align-self:center !important;padding:5px 5px 14px !important;transform:rotate(-3deg) !important}
   #hutch-home.dkden .hh-otdw .hh-otd .pr img{width:96px !important;height:80px !important;max-height:none !important;aspect-ratio:auto !important}
-  #hutch-home.dkden .hh-otdw .hh-otd .tx{flex:1 1 auto !important;min-width:0}
+  #hutch-home.dkden .hh-otdw .hh-otd .tx{flex:1 1 auto !important;min-width:0;align-self:center !important}
   #hutch-home.dkden .hh-otdw .hh-otd .ago{font-size:17px !important}
   #hutch-home.dkden .hh-otdw .hh-otd b{font-size:15px !important;-webkit-line-clamp:1 !important}
   #hutch-home.dkden .hh-otdw .hh-otd .pl,#hutch-home.dkden .hh-otdw .hh-otd .ex{display:none !important}
@@ -2796,11 +2796,21 @@ html.hutch .pg-art-hero{display:none !important}
    (the iPad Pro) get 248-290px, below: a row that grows to fill
    the screen only made the covers sit small in a tall card (Toby: "the
    posters and book covers are so small") */
-@media (min-width:1100px) and (orientation:landscape) and (pointer:coarse){
+@media (min-width:1100px) and (min-height:700px) and (orientation:landscape) and (pointer:coarse){
   #hutch-home.dkden .hh-dkden > .hh-ic:nth-child(n+6):not(.hh-allic){display:flex !important}
 }
-@media (min-width:1100px) and (max-height:899px) and (orientation:landscape) and (pointer:coarse){
+@media (min-width:1100px) and (min-height:700px) and (max-height:899px) and (orientation:landscape) and (pointer:coarse){
   #hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(210px,268px) !important}
+}
+/* Dec 6 (Toby, iPad mini in Safari: the covers were tiny): with Safari's
+   bars and tab bar the page is only about 607px tall, so two rows of apps
+   left the Den row too short for its covers. Under 700px tall: one row of
+   apps, the Den row at the laptop's 248-268px, and On This Day's photo a
+   little bigger with the words centered beside it, so the card doesn't
+   look empty */
+@media (min-width:1100px) and (max-height:699px) and (orientation:landscape) and (pointer:coarse){
+  #hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(248px,268px) !important}
+  #hutch-home.dkden .hh-otdw .hh-otd .pr img{width:136px !important;height:104px !important}
 }
 /* taller tablets: the covers are as wide as seven columns allow, so the
    row stops at 290px instead of the laptop's 330px (no empty band under them) */

@@ -1680,6 +1680,13 @@
        and face vanished when the photo strip came in) */
     if (hit()) b.classList.add('xs');
     if (hit()) b.classList.add('off');
+    /* Dec 6 (Toby, iPad mini in Safari: a stray "?" above the greeting):
+       no room for the face and logo means no room for the button beside
+       them either, so it goes back to the status bar by the greeting */
+    if (nb && b.classList.contains('off')) {
+      var sg2 = homeEl.querySelector('.hh-status .hh-sg');
+      if (sg2) { sg2.appendChild(wChip); wChip.classList.remove('bot', 'ic'); wChip.style.top = ''; homeEl.classList.remove('wnew'); homeEl.style.removeProperty('--wnw'); nb = false; }
+    }
     bunnyPlace();
     /* the button lines up with the middle of the face */
     if (nb) {

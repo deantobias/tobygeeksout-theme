@@ -171,8 +171,54 @@
     box.querySelectorAll('img').forEach(function (img) {
       img.loading = 'lazy';
       img.addEventListener('click', function () { window.open(img.src, '_blank', 'noopener'); });
+      photoExtras(img);
     });
     return box;
+  }
+
+  /* ---------- Captions and ALT badges (Toby, Dec 6) ----------
+     1. A photo's own caption shows under it: a <figcaption> already does
+        (CSS), and a Markdown title, ![alt](photo.jpg "caption"), becomes one.
+     2. Photos with real alt text get a small ALT badge; tap it to see the
+        description. The pop-up is hidden from screen readers, which already
+        read the alt text from the photo, so nobody gets it twice. No badge
+        for empty alt or a bare filename like IMG_2041.jpg. */
+  function realAlt(t) {
+    t = (t || '').trim();
+    if (t.length < 3) return '';
+    if (/\.(jpe?g|png|gif|webp|heic|avif)$/i.test(t)) return '';
+    if (/^(img|image|photo|pic|picture|dsc|pxl|screenshot)[\s_-]*\d*$/i.test(t)) return '';
+    if (/^(img|dsc|pxl)[_-]?\d{3,}/i.test(t)) return '';
+    return t;
+  }
+  function photoExtras(img) {
+    var cap = (img.getAttribute('title') || '').trim(), alt = realAlt(img.getAttribute('alt'));
+    img.removeAttribute('title');
+    if (cap && cap !== (img.getAttribute('alt') || '').trim() && !img.closest('figure')) {
+      var fig = el('figure', { className: 'photo' });
+      img.parentNode.insertBefore(fig, img);
+      fig.append(img, el('figcaption', { textContent: cap }));
+    }
+    if (!alt) return;
+    var wrap = el('span', { className: 'altwrap' });
+    img.parentNode.insertBefore(wrap, img);
+    var btn = el('button', { type: 'button', className: 'altbtn' });
+    btn.setAttribute('aria-label', 'Photo description');
+    btn.setAttribute('aria-expanded', 'false');
+    var pop = el('span', { className: 'altpop', hidden: true });
+    pop.setAttribute('aria-hidden', 'true');
+    wrap.append(img, btn, pop);
+    function toggle(e) {
+      e.preventDefault(); e.stopPropagation();
+      /* the words go in only when opened, so they never count toward the
+         reading time or show up in a list excerpt */
+      var on = pop.hidden; pop.textContent = on ? alt : ''; pop.hidden = !on;
+      btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      btn.classList.toggle('on', on);
+    }
+    btn.addEventListener('click', toggle);
+    pop.addEventListener('click', toggle);
+    btn.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) toggle(e); });
   }
 
   /* ---------- Loading ---------- */

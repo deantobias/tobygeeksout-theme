@@ -24,7 +24,8 @@
      Fold, TCL and iPads, laptops: html.hbl-three) also gets snow behind
      the posts. It sits under the cards, so it shows only in the gaps
      around them and never over his words or photos. Phones and tablets
-     held upright have no room on both sides, so they keep just the band.
+     held upright have no room on both sides, so there the band comes
+     down over his logo, photo and name to the All / Posts / Micros tabs.
    Styles (layering, reduced motion) are in custom.css section 142.
 
    The <snow-fall> element below is Zach Leatherman's snow-fall
@@ -105,6 +106,14 @@
        (or how to say it, or the word itself) */
     /* Blogvent page (Dec 3, Toby): over the whole header art, down to
        its snowy ground. Its page title is hidden, so this comes first. */
+    /* Hutch's Blog app on a phone or a tablet held upright (Dec 6, Toby):
+       over his logo, photo and name, down to the All / Posts / Micros
+       tabs, scrolling away with the page. The columns layout hides this
+       header, so there it skips to the app bar band. */
+    var bh = document.querySelector('#hutch-blog .hbl-head');
+    if (bh && bh.offsetHeight && !document.documentElement.classList.contains('hbl-three')) {
+      return { fixed: false, h: Math.round(bh.getBoundingClientRect().bottom + window.scrollY), side: null, art: true };
+    }
     var heroes = ['.bv-hero', '.post-header-meta', '.post-header', '.page-header', '.category-page-header',
       '.hxw-dbody .hxw-pos', '.hxw-dbody .hxw-syl', '.hxw-dbody .hxw-word', '.hxw-today .hxw-pos', '.hxw-today .hxw-syl', '.hxw-today .hxw-word',
       /* Photos (Dec 2, Toby): over the profile, down to the "Newest" line */
@@ -238,12 +247,14 @@
   }
   /* Dec 6 (Toby): Hutch builds the Blog app and switches its columns on
      and off (turning a tablet, unfolding the Fold) after this file has
-     started, so build again whenever the columns come or go */
+     started, so build again when the Blog app arrives and whenever the
+     columns come or go */
+  function blogState() { return (document.documentElement.classList.contains('hutch-blog') ? 'b' : '') + (behindOn() ? 'c' : ''); }
   function watchBlog() {
     if (!window.MutationObserver) return;
-    var was = behindOn(), t = 0;
+    var was = blogState(), t = 0;
     new MutationObserver(function () {
-      var now = behindOn();
+      var now = blogState();
       if (now === was) return;
       was = now;
       clearTimeout(t); t = setTimeout(build, 200);

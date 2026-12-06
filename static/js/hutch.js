@@ -533,6 +533,11 @@
   /* Dec 1 (Toby, live): two rows of six, eleven apps and All apps */
   var DKDEN = ['den', 'surprise', 'settings', 'follow', KNOW ? 'knowember' : 'memories', 'photos', 'words', 'calendar', 'directory', 'pulse', 'uses', 'longroad']
     .filter(function (k) { return APPS[k] && offDock(k) && k !== DOCK6; }).slice(0, 11);
+  /* Dec 6 (Toby, 27-inch mockup v2): screens 2200px wide and up show every
+     app, so All apps steps aside there. These are the rest after the
+     eleven, in All apps order; CSS hides them everywhere else */
+  var DKMORE = Object.keys(APPS).filter(function (k) { return (!NOHOME[k] || DRAWX[k]) && offDock(k) && k !== DOCK6 && DKDEN.indexOf(k) < 0; })
+    .sort(function (a, b) { return APPS[a][0].localeCompare(APPS[b][0]); });
   /* Nov 27 (Toby): on laptops and big screens (Windows and Mac) Word Nerd
      lists two meanings at most, "+N more" for the rest, so its row stays
      short and Currently and Top categories don't sit around empty space.
@@ -1399,7 +1404,7 @@
     out += '<div class="hh-dkden">' + DKDEN.map(function (k) { return appIcon(k); }).join('') +
       '<button type="button" class="hh-ic hh-allic" data-sheet="apps" aria-label="All apps"><span class="hh-tile hx-full"><svg class="hx-art" viewBox="0 0 48 48" aria-hidden="true">' +
       [15, 24, 33].map(function (y) { return [15, 24, 33].map(function (x) { return '<circle cx="' + x + '" cy="' + y + '" r="3.4" fill="' + (x === 24 && y === 24 ? '#C4622D' : '#5B7A8C') + '"/>'; }).join(''); }).join('') +
-      '</svg></span><span>All apps</span></button></div>';
+      '</svg></span><span>All apps</span></button>' + DKMORE.map(function (k) { return '<span class="hh-dkm">' + appIcon(k) + '</span>'; }).join('') + '</div>';
     var big = otdCard();
     if (big) out += '<section class="hh-wg hh-otdw" aria-label="On This Day">' + big.replace('/photos/400x/', '/photos/600x/') + '</section>';
     var cats = ((HOME && HOME.cats) || []).filter(function (c) { return !/^micro$/i.test(c.n); }).slice(0, 12);
@@ -1463,6 +1468,9 @@
         (w.ms && w.ms.length > 1 ? '<ol class="defs">' + w.ms.map(function (m, i) { return '<li><b>' + (i + 1) + '</b>' + esc(m) + '</li>'; }).join('') + '</ol>' : '') +
         /* Nov 27 (Toby): no example quote on the card any more; the
            "Also inside" pills say there's an example in the post */
+        /* Dec 6 (Toby, 27-inch mockup v2): screens 2200px wide and up have
+           room for it again (.wx27, hidden everywhere else) */
+        (w.ex ? '<div class="wx27"><span>Example</span>' + esc(w.ex) + '</div>' : '') +
         wInside(w) + '</a>'
       : '<a class="hh-wg hh-word" href="' + APPS.words[2] + '"><div class="hh-wtag">Word Nerd Alert</div><div class="hh-empty">Open Word Nerd</div></a>';
     /* the ridge stretches to any screen; the rabbit sits on the tall right peak on its own, so it never stretches */

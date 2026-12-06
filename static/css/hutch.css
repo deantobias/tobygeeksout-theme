@@ -2965,3 +2965,42 @@ html.hutch .pg-art-hero{display:none !important}
   #hutch-home .hh-dkapps .hh-tile{width:44px;height:44px}
   #hutch-home .hh-dkapps .hh-tile .hx-ic{width:21px;height:21px}
 }
+
+/* ---------- 27-inch screens (Dec 6, 2026, Toby, mockup v2-27in-home) ----------
+   At 2560 x 1300 (a 27-inch monitor, full screen) the laptop home screen
+   used only the top third, with a big band of empty sky above the dock.
+   Screens 2200px wide and 1150px tall and up: everything a little bigger
+   (12%), filling the screen top to bottom; the sky stays on the sides.
+     On This Day      | Recent Geekouts | Word Nerd (with its example)
+     every app (15),  | (as many posts  | Latest photos, four
+     no All apps      |  as fit)        |
+     Den (Movies, TV & Books)           |                          */
+.hh-dkden > .hh-dkm,.hh-word .wx27{display:none}
+@media (min-width:2200px) and (min-height:1150px){
+  #hutch-home.dkden .hh-area,#hutch-home.dkden .hh-bottom,#hutch-home.dkden .hh-status{zoom:1.12}
+  #hutch-home.dkden .hh-area{grid-template-areas:"otdw posts word" "apps posts photo" "den den photo" !important;
+    grid-template-rows:minmax(0,1fr) auto 360px !important;align-content:stretch !important}
+  /* every app, five across, All apps steps aside */
+  #hutch-home.dkden .hh-dkden{grid-template-columns:repeat(5,1fr) !important;row-gap:18px !important;align-content:start;padding-top:6px}
+  #hutch-home.dkden .hh-dkden > .hh-ic:not(.hh-allic){display:flex !important}
+  #hutch-home.dkden .hh-dkden > .hh-allic{display:none !important}
+  #hutch-home.dkden .hh-dkden > .hh-dkm{display:contents}
+  /* Latest photos, four in two rows, down to the dock */
+  #hutch-home.dkden .hh-area:has(.hh-photos) .hh-photo{display:none !important}
+  #hutch-home.dkden .hh-photos{grid-area:photo;display:flex}
+  #hutch-home.dkden .hh-photos .pt{grid-template-columns:repeat(2,minmax(0,1fr)) !important;grid-template-rows:1fr 1fr}
+  #hutch-home.dkden .hh-photos .pt a:nth-child(-n+4){display:block !important}
+  #hutch-home.dkden .hh-photos .pt a:nth-child(n+5){display:none !important}
+  /* Word Nerd from the top (like the tablets), a bigger word, and its example */
+  #hutch-home.dkden .hh-area .hh-word{justify-content:flex-start !important}
+  #hutch-home.dkden .hh-area .hh-word > .hh-wtag{margin-bottom:0}
+  #hutch-home.dkden .hh-area .hh-word::after{display:none}
+  #hutch-home.dkden .hh-word .w{font-size:40px;margin-top:14px}
+  #hutch-home.dkden .hh-word .def{font-size:19px}
+  #hutch-home.dkden .hh-word .wx27{display:block;margin-top:12px;font:italic 400 16px/1.45 var(--h-ui);color:#4A5468}
+  #hutch-home.dkden .hh-word .wx27 span{display:block;font:700 11px var(--h-ui);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#984A20;margin-bottom:3px}
+}
+/* bigger still (a 27-inch Mac set to "more space", 3008 x 1692): 30% bigger */
+@media (min-width:2800px) and (min-height:1500px){
+  #hutch-home.dkden .hh-area,#hutch-home.dkden .hh-bottom,#hutch-home.dkden .hh-status{zoom:1.3}
+}

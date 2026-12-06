@@ -1316,7 +1316,7 @@
     if (hs.length) out += sec('h', 'Recently watched', hs.map(function (x) {
       if (x.fin) denPoster(x);
       var rt = +x.r || 0, wd = x.fin && !rt ? 'Watched ' + x.d : '';
-      return '<a class="hh-dp" href="' + esc(den + '#open=u-' + encodeURIComponent(x.u)) + '" aria-label="' + esc(x.t + ', ' + (wd ? wd.toLowerCase() + ', not rated yet' : rt + ' out of 5 stars')) + '">' + cv(x.cover) + '<b>' + esc(x.t) + '</b>' + (wd ? '<span>' + esc(wd) + '</span>' : denStars(rt)) + bar(0) + '</a>';
+      return '<a class="hh-dp" href="' + esc(den + '#open=u-' + encodeURIComponent(x.u)) + '" aria-label="' + esc(x.t + ', ' + (wd ? wd.toLowerCase() + ', not rated yet' : rt + ' out of 5 stars')) + '">' + cv(x.cover) + '<b>' + esc(x.t) + '</b>' + (wd ? '<span class="wd"><i>Watched </i>' + esc(x.d) + '</span>' : denStars(rt)) + bar(0) + '</a>';
     }).join(''));
     return '<section class="hh-wg hh-den" aria-label="Movies, TV and Books"><div class="hh-wtag">Movies, TV &amp; Books<a href="' + esc(den) + '">Den ›</a></div><div class="hh-dgrid">' + out + '</div></section>';
   }

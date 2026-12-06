@@ -2758,3 +2758,35 @@ html.hutch .pg-art-hero{display:none !important}
   #hutch-home:not(.nonow) .hh-area .hh-word{justify-content:flex-start !important}
   #hutch-home:not(.nonow) .hh-area .hh-word .w{margin-top:10px}
 }
+
+/* Recently watched (Dec 6): "Watched" in its own tag, so a narrow shelf
+   can show just the date */
+.hh-dp .wd i{font-style:normal}
+
+/* ---------- The Pixel Fold sideways at 100% (Dec 6, 2026, Toby) ----------
+   Touch screens 960-1099px wide held sideways get the laptop home screen
+   (hutch.js LAPMQ), but it's tighter there: Word Nerd had shrunk to its
+   header and On This Day's photo to a sliver (Toby: "move five apps back
+   to All apps and swap Word and Memories"). Here:
+     On This Day (compact) | Recent Geekouts | Word Nerd
+     five apps + All apps  |                 |
+     Den                                     | Photo */
+@media (min-width:960px) and (max-width:1099px) and (orientation:landscape) and (pointer:coarse){
+  #hutch-home.dkden .hh-area{grid-template-areas:"otdw posts word" "apps posts word" "den den photo" !important}
+  /* one row: the first five apps and All apps; the rest are in All apps */
+  #hutch-home.dkden .hh-dkden > .hh-ic:nth-child(n+6):not(.hh-allic){display:none !important}
+  /* All apps is in the row, so the tab above the dock steps aside */
+  #hutch-home.dkden .hh-handle{display:none !important}
+  /* On This Day as the compact card: the photo beside the words */
+  #hutch-home.dkden .hh-otdw .hh-otd{flex-direction:row !important;align-items:center !important;gap:14px !important;padding:14px 16px !important}
+  #hutch-home.dkden .hh-otdw .hh-otd .pr{flex:none !important;align-self:center !important;padding:5px 5px 14px !important;transform:rotate(-3deg) !important}
+  #hutch-home.dkden .hh-otdw .hh-otd .pr img{width:96px !important;height:80px !important;max-height:none !important;aspect-ratio:auto !important}
+  #hutch-home.dkden .hh-otdw .hh-otd .tx{flex:1 1 auto !important;min-width:0}
+  #hutch-home.dkden .hh-otdw .hh-otd .ago{font-size:17px !important}
+  #hutch-home.dkden .hh-otdw .hh-otd b{font-size:15px !important;-webkit-line-clamp:1 !important}
+  #hutch-home.dkden .hh-otdw .hh-otd .pl,#hutch-home.dkden .hh-otdw .hh-otd .ex{display:none !important}
+  /* Word Nerd's narrow header: just the arrow on the right */
+  #hutch-home.dkden .hh-word .wsee .wl{display:none}
+  /* Recently watched: just the date under each cover */
+  #hutch-home.dkden .hh-dp .wd i{display:none}
+}

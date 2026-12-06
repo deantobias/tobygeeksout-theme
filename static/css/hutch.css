@@ -1953,6 +1953,66 @@ html.hutch-dk5 #hutch-drawer:not(.q) [data-dk]:not([data-k10]){display:revert !i
 @media (min-width:520px) and (max-width:1099px) and (min-height:380px) and (max-height:410px) and (orientation:landscape){
   #hutch-home:not(.nonow) .hh-word .defs li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+/* Dec 6 (Toby, the TCL 8-inch sideways at 100%, 893 x 429: the photo was a thin strip
+   and Word Nerd was cut off). Toby: "memory can reduce the height, just like most
+   tablets, the word fill in and reduce the app smaller... in home dock too":
+     On This Day (compact) | Recent Geekouts | Currently
+     five apps (smaller)   |                 |
+     Word Nerd             |                 |
+   The photo steps aside here (Photos is in the apps). Phones held sideways share
+   this size, so they get it too. */
+@media (min-width:520px) and (max-width:1099px) and (min-height:380px) and (max-height:480px) and (orientation:landscape){
+  #hutch-home:not(.nonow) .hh-area{grid-template-areas:"hello posts now" "word posts now";grid-template-rows:auto minmax(0,1fr)}
+  #hutch-home:not(.nonow) .hh-area .hh-photo{display:none}
+  /* three posts again, now the card is the full height */
+  #hutch-home:not(.nonow) .hh-posts > a.hh-row:nth-of-type(3){display:flex}
+  /* On This Day as the compact card: a small photo beside one line each */
+  #hutch-home:not(.nonow) .hh-hello{padding-top:0}
+  #hutch-home:not(.nonow) .hh-hello .hh-tx{width:100%}
+  #hutch-home:not(.nonow) .hh-otd{flex-direction:row;align-items:center;gap:12px;padding:8px 14px}
+  #hutch-home:not(.nonow) .hh-otd .pr{flex:none;padding:4px 4px 11px}
+  #hutch-home:not(.nonow) .hh-otd .pr img{width:64px;height:52px}
+  #hutch-home:not(.nonow) .hh-otd .tx{flex:1;min-width:0}
+  #hutch-home:not(.nonow) .hh-otd .ago{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #hutch-home:not(.nonow) .hh-otd b{font-size:14px;-webkit-line-clamp:1}
+  #hutch-home:not(.nonow) .hh-otd .pl,#hutch-home:not(.nonow) .hh-otd .ex{display:none}
+  /* smaller app icons */
+  #hutch-home:not(.nonow) .hh-hello .hh-quad{margin-top:6px;gap:6px 2px}
+  #hutch-home:not(.nonow) .hh-quad .hh-tile{width:38px;height:38px}
+  #hutch-home:not(.nonow) .hh-quad .hh-tile .hx-ic{width:18px;height:18px}
+  #hutch-home:not(.nonow) .hh-quad .hh-ic{font-size:12px;gap:3px}
+  /* Word Nerd in the room left under the apps, from the top: the word, what
+     kind of word, and its meaning */
+  #hutch-home:not(.nonow) .hh-area .hh-word{display:flex;justify-content:flex-start;padding:9px 14px 8px}
+  #hutch-home:not(.nonow) .hh-area .hh-word > .hh-wtag{margin-bottom:0}
+  #hutch-home:not(.nonow) .hh-area .hh-word::after{display:none}
+  #hutch-home:not(.nonow) .hh-area .hh-word .w{font-size:22px;line-height:1.05;margin-top:2px}
+  #hutch-home:not(.nonow) .hh-area .hh-word .pos{margin-top:0}
+  #hutch-home:not(.nonow) .hh-area .hh-word .def{font-size:15px;line-height:1.3;margin-top:3px}
+  /* Dec 6 (Toby: "if it has more defines would it say +N"): "+N more" (and the ASL
+     pill when there's a sign) beside the word, as on phones, so the card still says
+     there's more inside; a long word shrinks before it reaches the pill */
+  #hutch-home:not(.nonow) .hh-area .hh-word{position:relative}
+  #hutch-home:not(.nonow) .hh-area .hh-word .hh-wph{display:flex;gap:6px;position:absolute;top:32px;right:14px;margin:0}
+  #hutch-home:not(.nonow) .hh-area .hh-word:has(.hh-wph) .w{padding-right:88px}
+  #hutch-home .hh-word .hh-wph span{display:inline-flex;align-items:center;gap:4px;font:600 12.5px/1 var(--h-ui);padding:6px 10px;border-radius:999px;border:1px solid #E3CFC2;color:#1F2433;background:#fff}
+  #hutch-home .hh-word .hh-wph span.hi{background:#F6E2D6;border-color:#F6E2D6}
+  #hutch-home .hh-word .hh-wph svg{width:14px;height:14px}
+  /* a smaller dock: 40px icons, a shorter search */
+  #hutch-home .hh-bottom{height:52px}
+  #hutch-home .hh-bottom .hh-dock .hh-tile{width:40px;height:40px}
+  #hutch-home .hh-bottom .hh-dock .hh-tile .hx-ic{width:19px;height:19px}
+  #hutch-home .hh-bottom .hh-search{height:42px}
+}
+/* 420px and taller (the TCL): each post also shows its first line */
+@media (min-width:520px) and (max-width:1099px) and (min-height:420px) and (max-height:480px) and (orientation:landscape){
+  #hutch-home:not(.nonow) .hh-posts .hh-row .x{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font:400 13px/1.35 var(--h-ui);color:#4A5468;margin-top:2px}
+}
+/* under 420px tall (phones held sideways): no room for the apps row too, so Word
+   Nerd keeps its meaning; the apps are in All apps, the tab above the dock */
+@media (min-width:520px) and (max-width:1099px) and (min-height:380px) and (max-height:419px) and (orientation:landscape){
+  #hutch-home:not(.nonow) .hh-hello .hh-quad{display:none}
+}
 .hbl-go .hbl-kr{margin-top:0}
 
 /* Nov 15 (Toby, v148 A): the Watching card. Text on the card's own

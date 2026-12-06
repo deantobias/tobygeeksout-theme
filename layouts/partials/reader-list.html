@@ -18,3 +18,16 @@
   {{- end -}}
 {{- end -}}
 <script>window.tgoReader={{ $paths | default slice | jsonify | safeJS }};</script>
+{{- /* The last three weeks of posts for the reader's list (Dec 6, Toby
+     asked for two weeks; the reader trims to 14 days by today's date, so
+     the list stays right between builds). Path of each post's .md copy
+     (Micro.blog's Markdown plugin swaps .html for .md), title (empty for
+     micros) and date. */ -}}
+{{- $cut := now.AddDate 0 0 -21 -}}
+{{- $recent := slice -}}
+{{- range (where site.RegularPages "Type" "post").ByDate.Reverse -}}
+  {{- if and (hasSuffix .RelPermalink ".html") (.Date.After $cut) -}}
+    {{- $recent = $recent | append (dict "p" (replaceRE `\.html$` ".md" .RelPermalink) "t" .Title "d" (.Date.Format "2006-01-02")) -}}
+  {{- end -}}
+{{- end -}}
+<script>window.tgoReaderPosts={{ $recent | default slice | jsonify | safeJS }};</script>

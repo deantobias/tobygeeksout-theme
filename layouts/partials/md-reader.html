@@ -30,8 +30,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ site.Title }} in Markdown</title>
-  <meta name="description" content="Read {{ site.Title }} posts in Markdown, in a clean reader.">
+  <title>Readdown · {{ site.Title }}</title>
+  <meta name="description" content="Readdown: read {{ site.Title }} clean and simple.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="{{ .Site.Author.avatar }}">
   <link rel="apple-touch-icon" href="{{ .Site.Author.avatar }}">
@@ -44,6 +44,12 @@
 <body>
 <div class="window">
   <header class="chrome">
+    {{- /* Readdown (Toby named it Dec 6; a wink at Markdown, R↓ like M↓): a slim title strip, like the top
+         of a browser window. The reader is its own thing, not Classic or Hutch. */}}
+    <div class="titlebar">
+      <svg class="rmark" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg>
+      <strong>Readdown</strong><span class="by">· {{ site.Title }}</span>
+    </div>
     <div class="row">
       <button type="button" class="icon" id="back" aria-label="Back" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
@@ -61,7 +67,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
         <input id="url" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Address">
       </form>
-      <button type="button" class="icon" id="infobtn" aria-label="About this reader" aria-haspopup="dialog" aria-controls="welcome">
+      <button type="button" class="icon" id="infobtn" aria-label="About Readdown" aria-haspopup="dialog" aria-controls="welcome">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.01"/></svg>
       </button>
       <button type="button" class="icon" id="fontbtn" aria-label="Change font">Aa</button>

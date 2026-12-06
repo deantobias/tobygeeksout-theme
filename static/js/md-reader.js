@@ -25,7 +25,9 @@
   function htmlPath(mdPath) { return mdPath.replace(/\.md$/, '.html'); }
   function isMarkdownPost(mdPath) { return !!MD_OK[htmlPath(mdPath)]; }
   function isBonbonPost(mdPath) { return !!BB_OK[htmlPath(mdPath)]; }
-  function readerHref(mdPath) { return '#' + (isMarkdownPost(mdPath) ? mdPath : htmlPath(mdPath)); }
+  /* Every post opens clean in Readdown from its .md copy (Toby, Dec 6).
+     The .html address shows the true blog version in the frame. */
+  function readerHref(mdPath) { return '#' + mdPath; }
   function dateOf(path) {
     var m = path.match(/^\/(\d{4})\/(\d{2})\/(\d{2})\//);
     return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
@@ -43,9 +45,47 @@
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>';
 
   /* ---------- Markdown -> clean HTML ---------- */
-  var ALLOWED_TAGS = ['p', 'br', 'em', 'strong', 'b', 'i', 'blockquote', 'img', 'a', 'div',
-    'h1', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'hr', 'code', 'pre', 'del'];
-  var ALLOWED_ATTR = ['href', 'src', 'alt', 'title', 'class', 'style'];
+  /* Content tags only. HTML posts come through too: tables, figures and
+     video embeds stay, classes and styles go, so every post reads clean. */
+  var ALLOWED_TAGS = ['p', 'br', 'em', 'strong', 'b', 'i', 'u', 'blockquote', 'img', 'a', 'div', 'span',
+    'h1', 'h2', 'h3', 'h4', 'h5', 'ul', 'ol', 'li', 'hr', 'code', 'pre', 'del', 's', 'sup', 'sub', 'small', 'mark',
+    'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'caption', 'figure', 'figcaption', 'iframe'];
+  var ALLOWED_ATTR = ['href', 'src', 'alt', 'title', 'class', 'style', 'colspan', 'rowspan', 'allow', 'allowfullscreen'];
+  var VIDEO_RE = /^https:\/\/(www\.)?(youtube(-nocookie)?\.com|player\.vimeo\.com)\//;
+
+  /* HTML posts, tidied for reading:
+     - Markdown written inside HTML (a photo or link in a table cell) shows
+       as text there, so it gets turned into the real thing.
+     - Layout tables (one cell per row, like a review card's frame) become
+       plain blocks; real tables (two or more columns) stay as tables.
+     - Only YouTube and Vimeo players stay; other embeds become a link. */
+  function tidy(box) {
+    var w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), hits = [];
+    while (w.nextNode()) if (/!?\[[^\]]*\]\([^)\s]+\)|\*\*[^*]+\*\*/.test(w.currentNode.nodeValue)) hits.push(w.currentNode);
+    hits.forEach(function (n) {
+      if (n.parentNode && n.parentNode.closest && n.parentNode.closest('code, pre')) return;
+      var tmp = document.createElement('span');
+      tmp.innerHTML = DOMPurify.sanitize(marked.parseInline(n.nodeValue), { ALLOWED_TAGS: ['a', 'img', 'em', 'strong', 'b', 'i', 'code', 'br'], ALLOWED_ATTR: ['href', 'src', 'alt', 'title'] });
+      n.replaceWith.apply(n, Array.prototype.slice.call(tmp.childNodes));
+    });
+    Array.prototype.slice.call(box.querySelectorAll('table')).reverse().forEach(function (t) {
+      var rows = Array.prototype.slice.call(t.rows);
+      if (!rows.length || !rows.every(function (r) { return r.cells.length <= 1; })) return;
+      var frag = document.createDocumentFragment();
+      rows.forEach(function (r) {
+        if (!r.cells.length) return;
+        var d = el('div', { className: 'cell' });
+        while (r.cells[0].firstChild) d.append(r.cells[0].firstChild);
+        frag.append(d);
+      });
+      t.replaceWith(frag);
+    });
+    box.querySelectorAll('iframe').forEach(function (f) {
+      var src = f.getAttribute('src') || '';
+      if (VIDEO_RE.test(src)) { f.removeAttribute('width'); f.removeAttribute('height'); f.setAttribute('loading', 'lazy'); return; }
+      f.replaceWith(el('p', { className: 'embed-note', textContent: 'An embed lives here in the original post.' }));
+    });
+  }
 
   /* Keep only centering: class="center" or text-align:center become
      class="center". Every other class and style is dropped. */
@@ -94,6 +134,7 @@
     if (parts.meta.title && !/^\s*#\s/.test(text)) text = '# ' + parts.meta.title + '\n\n' + text;
     var box = el('article');
     box.innerHTML = DOMPurify.sanitize(marked.parse(text), { ALLOWED_TAGS: ALLOWED_TAGS, ALLOWED_ATTR: ALLOWED_ATTR });
+    tidy(box);
     box.querySelectorAll('a[href]').forEach(routeLink);
     box.querySelectorAll('img').forEach(function (img) {
       img.loading = 'lazy';
@@ -168,22 +209,10 @@
     return g;
   }
 
-  /* Every post wears a small tag (Toby, Dec 6): Markdown posts show in
-     the reader's clean style, HTML posts show the way they look on the
-     blog. The tag says it in words, never by color alone. */
-  var MD_ICON = '<svg viewBox="0 0 24 16" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 11.5V4.5l2.5 3 2.5-3v7M15 4.5v6m-2.2-2.3L15 10.7l2.2-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var HTML_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function kindTag(md) {
-    var tag = el('span', { className: 'tag ' + (md ? 'tag-md' : 'tag-html') });
-    tag.innerHTML = md ? MD_ICON : HTML_ICON;
-    tag.append(document.createTextNode(md ? 'Markdown' : 'HTML'));
-    return tag;
-  }
-
   function postFoot(path) {
     var d = dateOf(path), foot = el('p', { className: 'foot' });
     if (d) foot.append(el('time', { dateTime: path.slice(1, 11).replace(/\//g, '-'), textContent: longDate(d) }), el('span', { className: 'dot', textContent: ' · ', ariaHidden: 'true' }));
-    foot.append(el('a', { href: '#' + htmlPath(path), textContent: 'Original post' }));
+    foot.append(el('a', { href: '#' + htmlPath(path), textContent: isMarkdownPost(path) ? 'Original post' : 'Original post (full design)' }));
     /* Open in BonBon (Dec 6): same .md file in a true Markdown browser.
        Icon: Toby's copy of BonBon's dog favicon in his uploads. */
     if (isBonbonPost(path)) {
@@ -194,43 +223,90 @@
     return foot;
   }
 
+  /* ---------- Which posts: the last two weeks (Toby, Dec 6) ----------
+     The theme bakes in the last three weeks of posts (reader-list.html,
+     window.tgoReaderPosts: path, title, date), and the reader keeps the
+     last 14 days by today's date. Micro.blog's /index.md only holds the
+     newest 25, so it's used just for the post bodies it has; every other
+     post loads its own .md file as you scroll to it. If the theme's list
+     is missing, the reader falls back to /index.md alone. */
+  var DAYS = 14;
+  function recentPosts() {
+    var data = window.tgoReaderPosts;
+    if (!Array.isArray(data) || !data.length) return null;
+    var c = new Date(); c.setDate(c.getDate() - DAYS);
+    var cut = c.getFullYear() + '-' + ('0' + (c.getMonth() + 1)).slice(-2) + '-' + ('0' + c.getDate()).slice(-2);
+    return data.filter(function (x) { return x.d >= cut; }).map(function (x) {
+      return { title: x.t || '', path: x.p, micro: !x.t };
+    });
+  }
+  var indexBodies = null;
+  function bodyFor(p) {
+    if (p.body !== undefined) return Promise.resolve(p.body);
+    if (!indexBodies) indexBodies = fetchText('/index.md').then(function (md) {
+      var map = {};
+      splitIndex(md).forEach(function (q) { map[q.path] = q.body; });
+      return map;
+    }).catch(function () { return {}; });
+    return indexBodies.then(function (map) {
+      if (map[p.path] !== undefined) return map[p.path];
+      /* A post's own .md starts with "# Title"; the list shows the title
+         itself, so drop that line. */
+      return fetchText(p.path).then(function (md) { return p.micro ? md : md.replace(/^\s*#\s[^\n]*\n+/, ''); });
+    }).then(function (md) { p.body = md; return md; });
+  }
+  var bodyObs = null;
+
   function showIndex() {
     setAddress('/');
-    document.title = 'Toby Geeks Out! in Markdown';
-    var got = indexCache ? Promise.resolve(indexCache) : (loading(true), fetchText('/index.md'));
-    got.then(function (md) {
-      indexCache = md;
+    document.title = 'Readdown · Toby Geeks Out!';
+    if (bodyObs) { bodyObs.disconnect(); bodyObs = null; }
+    var baked = recentPosts();
+    var got = baked ? Promise.resolve(baked)
+      : (indexCache ? Promise.resolve(splitIndex(indexCache)) : (loading(true), fetchText('/index.md').then(function (md) { indexCache = md; return splitIndex(md); })));
+    got.then(function (posts) {
       loading(false);
-      var posts = splitIndex(md), mode = getView();
+      var mode = getView();
       var frag = document.createDocumentFragment();
       frag.append(el('div', { className: 'index-head' }, [
-        el('h1', { textContent: 'Toby Geeks Out! in Markdown' }),
+        el('h1', { textContent: 'Latest from Toby Geeks Out!' }),
         el('a', { href: '/', textContent: 'Full blog' })
       ]));
       frag.append(el('div', { className: 'index-bar' }, [
-        el('p', { className: 'intro', textContent: 'Markdown posts show clean and simple. HTML posts show just like the blog.' }),
+        el('p', { className: 'intro', textContent: baked ? 'The last two weeks, clean and simple.' : 'The newest posts, clean and simple.' }),
         viewSwitch(mode)
       ]));
 
       var box = el('div', { className: mode === 'full' ? 'feed' : 'index' });
       if (mode === 'full') {
+        if ('IntersectionObserver' in window) {
+          bodyObs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (!en.isIntersecting) return;
+              bodyObs.unobserve(en.target);
+              en.target._load();
+            });
+          }, { rootMargin: '800px 0px' });
+        }
         posts.forEach(function (p) {
-          var ok = isMarkdownPost(p.path);
-          var art = el('article', { className: ok ? 'md' : 'blog' });
+          var art = el('article');
           if (p.micro) art.classList.add('micro');
-          var link = el('a', { href: readerHref(p.path), textContent: p.title });
-          var h2 = el('h2', { className: 'post-title' }, [link]);
-          art.append(kindTag(ok));
-          if (!p.micro) art.append(h2);
-          if (ok) {
-            var body = render(p.body);
-            while (body.firstChild) art.append(body.firstChild);
-          } else {
-            art.append(el('p', { className: 'skip' }, [
-              document.createTextNode('This post is built in HTML, so it shows the way it looks on the blog. '),
-              el('a', { href: readerHref(p.path), textContent: 'Open it' })
-            ]));
-          }
+          if (!p.micro) art.append(el('h2', { className: 'post-title' }, [el('a', { href: readerHref(p.path), textContent: p.title })]));
+          var slot = el('div', { className: 'pbody' }, [el('p', { className: 'loadingtext', textContent: 'Loading…' })]);
+          slot._load = function () {
+            bodyFor(p).then(function (md) {
+              var body = render(md);
+              slot.replaceChildren();
+              while (body.firstChild) slot.append(body.firstChild);
+            }).catch(function () {
+              slot.replaceChildren(el('p', { className: 'skip' }, [
+                document.createTextNode('This post didn’t load. '),
+                el('a', { href: '#' + htmlPath(p.path), textContent: 'See the original' })
+              ]));
+            });
+          };
+          art.append(slot);
+          if (bodyObs) bodyObs.observe(slot); else slot._load();
           art.append(postFoot(p.path));
           box.append(art);
         });
@@ -244,14 +320,14 @@
             box.append(ul);
             lastDay = day;
           }
-          var ok = isMarkdownPost(p.path);
-          var a = el('a', { href: readerHref(p.path) }, [el('span', { className: p.micro ? 't micro' : 't', textContent: p.micro ? excerpt(p.body) : p.title }), kindTag(ok)]);
-          ul.append(el('li', { className: ok ? 'md' : 'blog' }, [a]));
+          var t = el('span', { className: p.micro ? 't micro' : 't', textContent: p.micro ? 'Micro post' : p.title });
+          if (p.micro) bodyFor(p).then(function (md) { t.textContent = excerpt(md); }).catch(function () {});
+          ul.append(el('li', null, [el('a', { href: readerHref(p.path) }, [t])]));
         });
       }
-      if (!posts.length) box.append(el('p', { textContent: 'No posts found.' }));
+      if (!posts.length) box.append(el('p', { textContent: 'No posts in the last two weeks.' }));
       box.append(el('p', { className: 'more' }, [
-        document.createTextNode('These are the newest posts. Older ones are in the '),
+        document.createTextNode(baked ? 'That’s the last two weeks. Older posts are in the ' : 'These are the newest posts. Older ones are in the '),
         el('a', { href: '/archive/', textContent: 'Archive' }),
         document.createTextNode(' on the full blog.')
       ]));
@@ -290,9 +366,6 @@
       var box = render(md);
       var frag = document.createDocumentFragment();
       frag.append(el('a', { href: '#/', className: 'back', textContent: '← All posts' }));
-      if (!isMarkdownPost(path)) {
-        frag.append(el('p', { className: 'note', textContent: 'This post has extra formatting that doesn’t carry over to Markdown, so parts may be missing. It reads best on the full blog.' }));
-      }
       frag.append(box);
       /* Title stays on top, bold. The date sits quietly at the end with
          the link to the original post (Toby, Dec 6). */
@@ -357,7 +430,8 @@
       });
       restoreSpot();
     });
-    view.replaceChildren(f);
+    var back = el('div', { className: 'framebar' }, [el('a', { href: '#' + path.replace(/\.html$/, '.md'), className: 'back', textContent: '← Clean version' })]);
+    view.replaceChildren(back, f);
     window.scrollTo(0, 0);
   }
 
@@ -379,7 +453,6 @@
     else if (stack[pos] !== h) { stack.splice(pos + 1); stack.push(h); pos++; }
     updateButtons();
     if (HTML_RE.test(h)) return showHtmlPost(h);
-    if (POST_RE.test(h) && (window.tgoReader || window.tgoMd) && !isMarkdownPost(h)) return showHtmlPost(htmlPath(h));
     plainView();
     if (POST_RE.test(h)) showPost(h);
     else showIndex();
@@ -392,7 +465,7 @@
   document.getElementById('back').addEventListener('click', function () { history.back(); });
   document.getElementById('fwd').addEventListener('click', function () { history.forward(); });
   document.getElementById('home').addEventListener('click', function () { go('/'); });
-  document.getElementById('reload').addEventListener('click', function () { indexCache = null; route(); });
+  document.getElementById('reload').addEventListener('click', function () { indexCache = null; indexBodies = null; route(); });
 
   /* ---------- Address box ---------- */
   document.getElementById('addr').addEventListener('submit', function (e) {

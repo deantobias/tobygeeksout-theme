@@ -192,3 +192,24 @@ iframe.blogframe { display: block; width: 100%; min-height: 80vh; border: 0; bac
 .index li .t { font-weight: 700; }
 .index li .t.micro { font-weight: 400; font-style: italic; }
 .feed article.micro > .tag { margin-bottom: 10px; }
+.feed .pbody { min-height: 120px; }
+.feed .loadingtext { font: 500 14px var(--ui); color: var(--muted); }
+
+/* ---------- Readdown title strip (Dec 6) ---------- */
+.titlebar { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px 0;
+  font: 500 13px var(--ui); color: var(--muted); }
+.titlebar strong { font-weight: 700; color: var(--ink); letter-spacing: .01em; }
+.titlebar svg { width: 22px; height: 15px; color: var(--link); }
+.framebar { max-width: 38rem; margin: 0 auto; padding: 0 20px; }
+
+/* ---------- HTML posts, read clean (Dec 6) ---------- */
+article table { border-collapse: collapse; width: 100%; margin: 1.1em 0; font-size: .95em; }
+article td, article th { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+article th { font-weight: 700; background: var(--chip); }
+article td img, article .cell img { display: block; max-width: 100%; }
+article .cell { margin: 0 0 1em; }
+article figure { margin: 1.2em 0; }
+article figcaption { font: 500 14px/1.5 var(--ui); color: var(--muted); margin-top: 6px; }
+article iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; margin: 1.2em 0; }
+article .embed-note { font: 500 14px var(--ui); color: var(--muted); font-style: italic; }
+article mark { background: var(--chip); color: var(--ink); padding: 0 2px; }

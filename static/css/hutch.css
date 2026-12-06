@@ -2789,6 +2789,13 @@ html.hutch .pg-art-hero{display:none !important}
   /* Word Nerd's narrow header: just the arrow on the right */
   #hutch-home.dkden .hh-word .wsee .wl{display:none}
 }
+/* 1100px and wider (the iPad mini, TCL, iPad Pro, OnePlus): both rows of
+   apps (Dec 6, Toby: on the iPad mini On This Day stood "funny tall with
+   gaps on the bottom"), and the Den row a little shorter to make room */
+@media (min-width:1100px) and (orientation:landscape) and (pointer:coarse){
+  #hutch-home.dkden .hh-dkden > .hh-ic:nth-child(n+6):not(.hh-allic){display:flex !important}
+  #hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(210px,1fr) !important}
+}
 /* the Fold: "Watched Dec 3" doesn't fit under its covers, so just the date */
 @media (min-width:960px) and (max-width:1099px) and (orientation:landscape) and (pointer:coarse){
   #hutch-home.dkden .hh-dp .wd i{display:none}

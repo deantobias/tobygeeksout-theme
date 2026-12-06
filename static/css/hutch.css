@@ -2714,3 +2714,8 @@ html.hutch .pg-art-hero{display:none !important}
 .hbl-pin:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .hbl-filt:not([hidden])+.hbl-pin,html.hbl-three .hbl-pin{display:none}
 @media (min-width:520px){.hbl-pin{margin:0 24px 12px}}
+
+/* Dec 6 (Toby): "This post" bar: BonBon's dog beside the M↓, and Readdown */
+.hx-tpb .hx-mdic{display:inline-flex;align-items:center;gap:4px}
+.hx-tpb .hx-mdic img{width:16px;height:16px;border-radius:50%;object-fit:cover;flex:none}
+.hx-tpb .hx-rd .rd-mark{width:24px;height:16px}

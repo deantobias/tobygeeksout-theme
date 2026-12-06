@@ -114,7 +114,10 @@
       var r = rbe && rbe.meta ? '<a class="reply-by-email" href="' + esc(rbe.href || '/reply-by-email/') + '" data-meta="' + esc(rbe.meta) + '">' + sv('mail') + '<span>Reply by email</span></a>' : '';
       return '<div class="hx-tp" data-tp="' + esc(k) + '"><span class="tl">This post</span><div class="hx-tpb">' + r +
         '<button type="button" data-copy="' + esc(k) + '">' + sv('link') + '<span aria-live="polite">Copy link</span></button>' +
-        (mdLink(k) ? '<a class="hx-md" href="' + esc(mdLink(k)) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">' + sv('markdown') + '<span>Markdown</span></a>' : '') +
+        (mdLink(k) ? '<a class="hx-md" href="' + esc(mdLink(k)) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)" title="Opens in BonBon, the Markdown browser"><span class="hx-mdic">' + sv('markdown') + '<img src="https://cdn.uploads.micro.blog/95313/2026/96d2b976df.jpg" alt="" width="16" height="16"></span><span>Markdown</span></a>' : '') +
+        /* Dec 6 (Toby): Readdown, his clean reader, for every post (Word Nerd
+           and the rest; Den keeps its own cards, so it's left out there) */
+        (rdLink(k) ? '<a class="hx-rd" href="' + esc(rdLink(k)) + '" aria-label="Read this post in Readdown, the clean reader"><svg class="rd-mark" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg><span>Readdown</span></a>' : '') +
         '<button type="button" class="cv' + (open[k] ? ' on' : '') + '" data-conv="' + esc(k) + '" aria-expanded="' + (open[k] ? 'true' : 'false') + '">' + sv('reply') + '<span>' + (open[k] ? 'Hide' : label(n)) + '</span></button></div></div>' + box(k);
     }
     /* refresh every bar and box for a post that's on screen */
@@ -246,6 +249,18 @@
       return 'https://demo.bonbonweb.org/?url=' + encodeURIComponent(a.href.replace(/\.html$/, '.md'));
     } catch (e) { return ''; }
   }
+  /* Dec 6 (Toby): the post in Readdown (/reader/#/2026/12/05/slug.md).
+     Every dated post; not in Den, where the cards hold more than the
+     clean copy would. '' when there's none. */
+  function rdLink(u) {
+    try {
+      if (document.documentElement.getAttribute('data-happ') === 'den') return '';
+      var a = new URL(u, location.href);
+      if (a.origin !== location.origin || !/^\/\d{4}\/\d{2}\/\d{2}\/[^\/]+\.html$/.test(a.pathname)) return '';
+      return '/reader/#' + a.pathname.replace(/\.html$/, '.md');
+    } catch (e) { return ''; }
+  }
+  window.tgoRdLink = rdLink;
   function svgPath(str) { var m = str.match(/d="([^"]+)"\/>$/); return m ? m[1] : ''; }
   var ART = {
     blog: '<rect x="11" y="8" width="23" height="31" rx="3.5" fill="#C4622D"/><path d="M16 16h13M16 21h13M16 26h8" stroke="#FFE7D6" stroke-width="2.6" stroke-linecap="round"/><path d="M29 38.5l1-4.5 9.5-9.5 3.5 3.5-9.5 9.5z" fill="#F2B544"/><path d="M38 26l3.5 3.5" stroke="#1E2D4A" stroke-width="2.2"/>',

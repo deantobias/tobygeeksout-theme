@@ -257,6 +257,14 @@
   function hutchOn() { try { return localStorage.getItem('tgo-hutch') === 'on'; } catch (e) { return false; } }
   var APP_OF = {};
   (window.tgoReaderPosts || []).forEach(function (x) { if (x.a) APP_OF[x.p] = x.a; });
+  /* Opened from a Hutch app's R↓ button (?from=den, Dec 6): the post it
+     opened on is that app's, however old, so its bottom link says Open in Den */
+  (function () {
+    try {
+      var f = new URLSearchParams(location.search).get('from'), h = decodeURIComponent(location.hash.slice(1));
+      if (/^(den|words|memories)$/.test(f || '') && /^\/\d{4}\/\d{2}\/\d{2}\/[^\/]+\.md$/.test(h) && !APP_OF[h]) APP_OF[h] = f;
+    } catch (e) {}
+  })();
   function originalHref(path) {
     var app = hutchOn() && APP_OF[path], u = htmlPath(path);
     if (app === 'den') return '/watching/#open=u-' + encodeURIComponent(u);

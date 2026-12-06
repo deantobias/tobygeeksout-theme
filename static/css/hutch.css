@@ -2700,3 +2700,17 @@ html.hutch .pg-art-hero{display:none !important}
 /* Dec 1 (Toby: "the rabbit is hard to see on the phone"): under the
    night and dusk skies he's drawn in a light moonlit blue on every screen */
 #hutch-home:is([data-sky="night"],[data-sky="dusk"]) .hh-bunny g{fill:#8E9DC0;opacity:1}
+
+/* SECTION: Readdown pin (Dec 6) — on phones and tablets the sidebars are hidden,
+   so a pinned note sits above the feed; hidden in three-column (the left sidebar
+   has the Readdown row) and while a filter is showing */
+.hbl-pin{display:flex;align-items:center;gap:12px;margin:0 12px 12px;padding:10px 12px 10px 14px;min-height:56px;border:1px dashed color-mix(in srgb,var(--acc) 55%,var(--ln));border-radius:16px;background:color-mix(in srgb,var(--acc) 7%,var(--surf));color:var(--ink) !important;text-decoration:none !important}
+.hbl-pin .pi{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--acc) 16%,var(--surf));color:var(--acct)}
+.hbl-pin .pi svg{width:18px;height:18px;transform:rotate(35deg)}
+.hbl-pin .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;font:500 15px/1.35 var(--h-ui)}
+.hbl-pin small{font:700 12px var(--h-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--sub)}
+.hbl-pin b{font-weight:700;color:var(--acct)}
+.hbl-pin>svg{flex:none;width:18px;height:18px;color:var(--sub)}
+.hbl-pin:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hbl-filt:not([hidden])+.hbl-pin,html.hbl-three .hbl-pin{display:none}
+@media (min-width:520px){.hbl-pin{margin:0 24px 12px}}

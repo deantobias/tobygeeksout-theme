@@ -2720,7 +2720,7 @@
           '<a class="hbl-lnk" href="' + esc(aboutU) + '">About me' + sv('chev', 2.4) + '</a></div></div>' +
         '<div class="hbl-tabs" role="tablist" aria-label="Show">' + TABS.map(function (t) { return '<button type="button" role="tab" data-f="' + t[0] + '">' + (t[3] || t[1]) + '</button>'; }).join('') + '</div>' +
         '<div class="hbl-filt" hidden><span>Showing: <b></b></span><button type="button" class="hbl-fx" aria-label="Show everything again" title="Show everything again">' + sv('x', 2.2) + '</button></div>' +
-        '<div class="hbl-tl"></div></div>' +
+        ''+'<a class="hbl-pin" href="/reader/"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8"/></svg></span><span class="t"><small>Pinned</small><span>Prefer plain reading? The last two weeks, clean, in <b>Readdown</b></span></span>'+sv('chev', 2.4)+'</a>'+'<div class="hbl-tl"></div></div>' +
       '<div class="hbl-right"><div class="hbl-pbar"><button type="button" class="hbl-pback">' + ic('back') + '<span>Back to the feed</span></button>' +
         '<span class="hbl-pnav"><button type="button" data-d="1">' + ic('back', 2.4) + '<span>Newer</span></button><button type="button" data-d="-1"><span>Older</span>' + ic('fwd', 2.4) + '</button></span></div></div>' +
       '<aside class="hbl-side r" aria-label="Categories and series">' +

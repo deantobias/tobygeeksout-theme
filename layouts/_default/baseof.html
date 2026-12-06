@@ -1,3 +1,9 @@
+{{- /* Markdown Reader (Dec 6, 2026): the Micro.blog page at /reader/
+     skips everything below and draws its own standalone page
+     (partials/md-reader.html). Every other page is unchanged. */ -}}
+{{- if eq .RelPermalink "/reader/" -}}
+{{ partial "md-reader.html" . }}
+{{- else -}}
 <!DOCTYPE html>
 <html lang="en" class="fonts-70s{{ if and (eq .Type "newsletter") (eq .Kind "page") }} is-newsletter-reader{{ end }}">
 <head>
@@ -125,3 +131,4 @@
   <div id="page-end"></div>
 </body>
 </html>
+{{- end -}}

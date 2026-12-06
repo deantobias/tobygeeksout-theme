@@ -614,8 +614,15 @@
     }
     last = pos;
   }
+  /* Dec 6 (Toby): opened from the blog (the R↓ button on a post, or the
+     home page link), the first Readdown page can still go Back: it takes
+     you back to the blog page you came from, like a real browser. */
+  var fromBlog = false;
+  try { fromBlog = history.length > 1 && !!document.referrer && new URL(document.referrer).origin === location.origin && !/\/reader\/?$/.test(new URL(document.referrer).pathname); } catch (e) {}
   function updateButtons() {
-    document.getElementById('back').disabled = pos <= 0;
+    var b = document.getElementById('back');
+    b.disabled = pos <= 0 && !fromBlog;
+    b.setAttribute('aria-label', pos <= 0 && fromBlog ? 'Back to the blog' : 'Back');
     document.getElementById('fwd').disabled = pos >= getMax();
   }
   function route() {

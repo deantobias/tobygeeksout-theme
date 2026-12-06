@@ -207,7 +207,10 @@ iframe.blogframe { display: block; width: 100%; min-height: 80vh; border: 0; bac
 .titlebar a.tohome:hover span:first-of-type { text-decoration: underline; text-underline-offset: 3px; }
 .titlebar a.tohome svg { width: 15px; height: 15px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.framebar { max-width: 38rem; margin: 0 auto; padding: 0 20px; }
+/* Dec 6 (Toby): the "← Clean version" strip on full-design posts sits at
+   the left edge, lined up with the Back arrow, not floating mid-screen */
+.framebar { max-width: none; margin: 0; padding: 4px 16px; border-bottom: 1px solid var(--line); }
+.framebar a.back { display: inline-flex; align-items: center; min-height: 44px; margin: 0; }
 
 /* ---------- HTML posts, read clean (Dec 6) ---------- */
 article table { border-collapse: collapse; width: 100%; margin: 1.1em 0; font-size: .95em; }
@@ -251,14 +254,7 @@ article figure.photo { margin: 1.2em 0; }
 .altpop[hidden] { display: none; }
 
 /* ---------- How photos sit (Dec 6) ----------
-   Tall photos smaller; a photo alone on its line centered; the Watch Log
-   with a small poster beside each show, like the blog (custom.css
-   Watch Log section: 64 x 96, rounded, floated left). */
+   Tall photos smaller; a photo alone on its line centered. */
 article img.tall { max-height: 45vh; }
 article p.solo { text-align: center; }
 article p.solo img { margin: 0 auto; }
-article .watch-log-md-item { display: flow-root; margin: 0 0 16px; }
-article .watch-log-md-item p { margin: 0; }
-article img.wl-poster { float: left; width: 64px; height: 96px; max-height: none; object-fit: cover;
-  margin: 3px 14px 0 0; border-radius: 6px; background: var(--chip); }
-article .watch-log-md-item p:has(> img.wl-poster:only-child) { display: contents; }

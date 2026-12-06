@@ -193,13 +193,12 @@
   }
   /* Dec 6 (Toby): how photos sit on the page. Readdown only changes how
      they look, never the post itself; the full-size photo is a tap away.
-     - Watch Log (Perch's watch-log-md card): a small poster beside each
-       show's lines, like the blog's single post.
+     (Dec 6, Toby: no special Watch Log layout; posters follow the same
+     tall-photo rule as every photo, plain Markdown with smaller images.)
      - A tall photo (taken upright, posters) shows smaller, so it doesn't
        fill the screen. Wide photos stay full width.
      - A photo alone on its line is centered, no center div needed. */
   function photoLook(img) {
-    if (img.closest('.watch-log-md-item')) { img.classList.add('wl-poster'); return true; }
     var p = img.parentNode;
     if (p && p.tagName === 'P' && !(p.textContent || '').trim() && p.querySelectorAll('img').length === 1) p.classList.add('solo');
     function size() { if (img.naturalWidth && img.naturalHeight > img.naturalWidth * 1.15) img.classList.add('tall'); }
@@ -207,7 +206,7 @@
     return false;
   }
   function photoExtras(img) {
-    if (photoLook(img)) return; /* Watch Log posters: no caption or ALT badge on the little thumbnails */
+    photoLook(img);
     var cap = (img.getAttribute('title') || '').trim(), alt = realAlt(img.getAttribute('alt'));
     img.removeAttribute('title');
     if (cap && cap !== (img.getAttribute('alt') || '').trim() && !img.closest('figure')) {
@@ -574,7 +573,8 @@
      The blog's own page in a frame, with the blog's header, rail, tab bar
      and footer hidden, so the post looks exactly like the blog. Same site,
      so the reader can tidy the page and size the frame to fit. */
-  var HIDE_CHROME = '.site-header,.site-rail,.mobile-tab-bar,.site-footer,#scroll-bar,.skip-link{display:none!important}' +
+  /* Dec 6: the post's own R↓ Readdown pill is hidden too (we're already in Readdown) */
+  var HIDE_CHROME = '.site-header,.site-rail,.mobile-tab-bar,.site-footer,#scroll-bar,.skip-link,.post-rd{display:none!important}' +
     'html,body{padding-top:0!important;padding-bottom:0!important;margin-top:0!important}';
   var wrapEl = document.querySelector('.wrap');
   var frameObs = null;

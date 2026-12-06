@@ -187,3 +187,8 @@ dialog#welcome::backdrop { background: rgba(14,19,28,.55); }
 .index li .tag { margin-left: 8px; }
 .wrap.wide { max-width: none; padding: 0; }
 iframe.blogframe { display: block; width: 100%; min-height: 80vh; border: 0; background: var(--bg); }
+
+/* List: titles bold; micros (no title) show a plain excerpt (Dec 6) */
+.index li .t { font-weight: 700; }
+.index li .t.micro { font-weight: 400; font-style: italic; }
+.feed article.micro > .tag { margin-bottom: 10px; }

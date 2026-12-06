@@ -140,8 +140,19 @@
     while ((m = re.exec(md))) heads.push({ title: m[1].replace(/\\([\[\]()*_`])/g, '$1'), path: m[2], start: m.index, after: re.lastIndex });
     var seen = {};
     return heads.map(function (h, i) {
-      return { title: h.title, path: h.path, body: md.slice(h.after, i + 1 < heads.length ? heads[i + 1].start : md.length) };
+      var body = md.slice(h.after, i + 1 < heads.length ? heads[i + 1].start : md.length);
+      /* Micros: Micro.blog's index.md labels untitled posts with their date
+         (2026-12-05). They get no title here, like on the home page. */
+      return { title: h.title, path: h.path, body: body, micro: /^\d{4}-\d{2}-\d{2}$/.test(h.title) };
     }).filter(function (p) { if (seen[p.path]) return false; seen[p.path] = true; return true; });
+  }
+
+  function excerpt(md) {
+    var box = render(md), t = (box.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!t) return box.querySelector('img') ? 'Photo' : 'Micro post';
+    if (t.length <= 90) return t;
+    var cut = t.slice(0, 90), sp = cut.lastIndexOf(' ');
+    return (sp > 60 ? cut.slice(0, sp) : cut) + '…';
   }
 
   function viewSwitch(current) {
@@ -206,9 +217,11 @@
         posts.forEach(function (p) {
           var ok = isMarkdownPost(p.path);
           var art = el('article', { className: ok ? 'md' : 'blog' });
+          if (p.micro) art.classList.add('micro');
           var link = el('a', { href: readerHref(p.path), textContent: p.title });
           var h2 = el('h2', { className: 'post-title' }, [link]);
-          art.append(kindTag(ok), h2);
+          art.append(kindTag(ok));
+          if (!p.micro) art.append(h2);
           if (ok) {
             var body = render(p.body);
             while (body.firstChild) art.append(body.firstChild);
@@ -232,7 +245,7 @@
             lastDay = day;
           }
           var ok = isMarkdownPost(p.path);
-          var a = el('a', { href: readerHref(p.path) }, [el('span', { className: 't', textContent: p.title }), kindTag(ok)]);
+          var a = el('a', { href: readerHref(p.path) }, [el('span', { className: p.micro ? 't micro' : 't', textContent: p.micro ? excerpt(p.body) : p.title }), kindTag(ok)]);
           ul.append(el('li', { className: ok ? 'md' : 'blog' }, [a]));
         });
       }

@@ -30,10 +30,12 @@ html[data-font="modern"] {
   --title: "Bricolage Grotesque", system-ui, sans-serif; --title-weight: 700;
   --body: "Lora", Georgia, serif;
 }
+/* Typewriter (stored as "plain"): Courier Prime for titles and text */
 html[data-font="plain"] {
-  --title: var(--ui); --title-weight: 700;
-  --body: var(--ui);
+  --title: "Courier Prime", "Courier New", monospace; --title-weight: 700;
+  --body: "Courier Prime", "Courier New", monospace;
 }
+html[data-font="plain"] body { font-size: 17px; line-height: 1.7; }
 
 * { box-sizing: border-box; }
 html { background: var(--bg); }

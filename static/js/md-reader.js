@@ -380,13 +380,9 @@
      mid-sentence. Short posts and micros show whole. Photos still loading
      can make a post grow, so it checks again once they're in. */
   var CLAMP = 560, KEEP = 2;
-  /* Dec 6 (Toby): Read more is a step in history. Unfolding a post adds
-     a step, so Back folds it up again (and brings its title back into
-     view) before it ever leaves Readdown. The unfolded posts ride along
-     in history.state.open, so coming Back from a post to the list opens
-     them again too. */
-  var FOLDS = {};
-  function openList() { var st = history.state; return st && st.open ? st.open.slice() : []; }
+  /* Dec 6 (Toby): Read more opens the full post on its own page, like the
+     title does (most blogs work that way, and a reader who changes their
+     mind just taps Back and lands where they left off in the list). */
   function clampLong(slot, key) {
     function check() {
       if (slot.classList.contains('open') || slot.querySelector('.later')) return;
@@ -401,40 +397,34 @@
       kids.slice(cut).forEach(function (k) { k.classList.add('later'); });
       slot.classList.add('clamped');
       var mins = readMins(slot);
-      var btn = el('button', { type: 'button', className: 'readmore', textContent: mins >= 2 ? 'Read more · ' + mins + ' min' : 'Read more' });
-      function unfold() {
+      var label = mins >= 2 ? 'Read more · ' + mins + ' min' : 'Read more';
+      var btn = key ? el('a', { className: 'readmore', href: readerHref(key), textContent: label })
+        : el('button', { type: 'button', className: 'readmore', textContent: label });
+      if (!key) btn.addEventListener('click', function () {
         slot.querySelectorAll('.later').forEach(function (k) { k.classList.remove('later'); });
         slot.classList.remove('clamped');
         slot.classList.add('open');
         btn.remove();
-      }
-      function fold() {
-        kids.slice(cut).forEach(function (k) { k.classList.add('later'); });
-        slot.classList.add('clamped');
-        slot.classList.remove('open');
-        slot.after(btn);
-      }
-      btn.addEventListener('click', function () {
-        unfold();
-        if (key) {
-          var open = openList();
-          if (open.indexOf(key) < 0) open.push(key);
-          try { history.pushState({ rd: pos, open: open }, '', location.href); } catch (e) {}
-          updateButtons();
-        }
       });
       slot.after(btn);
-      if (key) {
-        FOLDS[key] = { slot: slot, fold: fold, unfold: unfold };
-        if (openList().indexOf(key) >= 0) unfold();
-      }
     }
     check();
     slot.querySelectorAll('img').forEach(function (img) { if (!img.complete) img.addEventListener('load', check, { once: true }); });
   }
 
   function showIndex() {
-    FOLDS = {};
+    /* Back from a post: put the list back exactly as it was, at the same
+       spot, so the next post is right there (Toby, Dec 6) */
+    if (cameBack && saved) {
+      view.replaceChildren.apply(view, saved.nodes);
+      setAddress('/');
+      document.title = 'Readdown · Toby Geeks Out!';
+      var y = saved.y; saved = null;
+      window.scrollTo(0, y);
+      requestAnimationFrame(function () { window.scrollTo(0, y); });
+      return;
+    }
+    saved = null;
     setAddress('/');
     document.title = 'Readdown · Toby Geeks Out!';
     if (bodyObs) { bodyObs.disconnect(); bodyObs = null; }
@@ -512,6 +502,7 @@
       ]));
       frag.append(box);
       view.replaceChildren(frag);
+      window.scrollTo(0, 0);
       restoreSpot();
     }).catch(function () {
       loading(false);
@@ -648,40 +639,34 @@
   try { fromBlog = history.length > 1 && !!document.referrer && new URL(document.referrer).origin === location.origin && !/\/reader\/?$/.test(new URL(document.referrer).pathname); } catch (e) {}
   function updateButtons() {
     var b = document.getElementById('back');
-    b.disabled = pos <= 0 && !fromBlog && !openList().length;
+    b.disabled = pos <= 0 && !fromBlog;
     b.setAttribute('aria-label', pos <= 0 && fromBlog ? 'Back to the blog' : 'Back');
     document.getElementById('fwd').disabled = pos >= getMax();
   }
   function route() {
     var h = current();
-    shown = h;
+    if (onList && h !== '/') saved = { nodes: Array.prototype.slice.call(view.childNodes), y: window.scrollY };
+    onList = h === '/';
     stamp();
     updateButtons();
-    if (HTML_RE.test(h)) return showHtmlPost(h);
-    plainView();
-    if (POST_RE.test(h)) showPost(h);
-    else showIndex();
+    if (HTML_RE.test(h)) showHtmlPost(h);
+    else {
+      plainView();
+      if (POST_RE.test(h)) showPost(h);
+      else showIndex();
+    }
+    cameBack = false;
   }
   function go(path) {
     if (current() === path) route();
     else location.hash = path;
   }
-  /* Back / Forward over a Read more step: same page, so no hashchange.
-     Fold or unfold to match, and bring a folded post's title into view. */
-  var shown = null;
-  window.addEventListener('popstate', function () {
-    if (current() !== shown) return; /* a real page change: route() handles it */
-    var open = openList();
-    Object.keys(FOLDS).forEach(function (k) {
-      var f = FOLDS[k], isOpen = f.slot.classList.contains('open');
-      if (isOpen && open.indexOf(k) < 0) {
-        f.fold();
-        var art = f.slot.closest('article');
-        if (art && art.getBoundingClientRect().top < 0) art.scrollIntoView({ block: 'start' });
-      } else if (!isOpen && open.indexOf(k) >= 0) f.unfold();
-    });
-    updateButtons();
-  });
+  /* Back / Forward (not a tap on a link or Home): the list may be put
+     back as it was. Leaving the list keeps it, with where you were. */
+  var cameBack = false, saved = null, onList = false;
+  window.addEventListener('popstate', function () { cameBack = true; });
+  /* Readdown puts the list's spot back itself */
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
   window.addEventListener('hashchange', route);
   document.getElementById('back').addEventListener('click', function () { history.back(); });
   document.getElementById('fwd').addEventListener('click', function () { history.forward(); });

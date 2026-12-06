@@ -380,7 +380,14 @@
      mid-sentence. Short posts and micros show whole. Photos still loading
      can make a post grow, so it checks again once they're in. */
   var CLAMP = 560, KEEP = 2;
-  function clampLong(slot) {
+  /* Dec 6 (Toby): Read more is a step in history. Unfolding a post adds
+     a step, so Back folds it up again (and brings its title back into
+     view) before it ever leaves Readdown. The unfolded posts ride along
+     in history.state.open, so coming Back from a post to the list opens
+     them again too. */
+  var FOLDS = {};
+  function openList() { var st = history.state; return st && st.open ? st.open.slice() : []; }
+  function clampLong(slot, key) {
     function check() {
       if (slot.classList.contains('open') || slot.querySelector('.later')) return;
       if (slot.scrollHeight <= CLAMP * 1.35) return;
@@ -395,19 +402,39 @@
       slot.classList.add('clamped');
       var mins = readMins(slot);
       var btn = el('button', { type: 'button', className: 'readmore', textContent: mins >= 2 ? 'Read more · ' + mins + ' min' : 'Read more' });
-      btn.addEventListener('click', function () {
+      function unfold() {
         slot.querySelectorAll('.later').forEach(function (k) { k.classList.remove('later'); });
         slot.classList.remove('clamped');
         slot.classList.add('open');
         btn.remove();
+      }
+      function fold() {
+        kids.slice(cut).forEach(function (k) { k.classList.add('later'); });
+        slot.classList.add('clamped');
+        slot.classList.remove('open');
+        slot.after(btn);
+      }
+      btn.addEventListener('click', function () {
+        unfold();
+        if (key) {
+          var open = openList();
+          if (open.indexOf(key) < 0) open.push(key);
+          try { history.pushState({ rd: pos, open: open }, '', location.href); } catch (e) {}
+          updateButtons();
+        }
       });
       slot.after(btn);
+      if (key) {
+        FOLDS[key] = { slot: slot, fold: fold, unfold: unfold };
+        if (openList().indexOf(key) >= 0) unfold();
+      }
     }
     check();
     slot.querySelectorAll('img').forEach(function (img) { if (!img.complete) img.addEventListener('load', check, { once: true }); });
   }
 
   function showIndex() {
+    FOLDS = {};
     setAddress('/');
     document.title = 'Readdown · Toby Geeks Out!';
     if (bodyObs) { bodyObs.disconnect(); bodyObs = null; }
@@ -449,7 +476,7 @@
               var body = render(md);
               slot.replaceChildren();
               while (body.firstChild) slot.append(body.firstChild);
-              clampLong(slot);
+              clampLong(slot, p.path);
             }).catch(function () {
               slot.replaceChildren(el('p', { className: 'skip' }, [
                 document.createTextNode('This post didn’t load. '),
@@ -621,12 +648,13 @@
   try { fromBlog = history.length > 1 && !!document.referrer && new URL(document.referrer).origin === location.origin && !/\/reader\/?$/.test(new URL(document.referrer).pathname); } catch (e) {}
   function updateButtons() {
     var b = document.getElementById('back');
-    b.disabled = pos <= 0 && !fromBlog;
+    b.disabled = pos <= 0 && !fromBlog && !openList().length;
     b.setAttribute('aria-label', pos <= 0 && fromBlog ? 'Back to the blog' : 'Back');
     document.getElementById('fwd').disabled = pos >= getMax();
   }
   function route() {
     var h = current();
+    shown = h;
     stamp();
     updateButtons();
     if (HTML_RE.test(h)) return showHtmlPost(h);
@@ -638,6 +666,22 @@
     if (current() === path) route();
     else location.hash = path;
   }
+  /* Back / Forward over a Read more step: same page, so no hashchange.
+     Fold or unfold to match, and bring a folded post's title into view. */
+  var shown = null;
+  window.addEventListener('popstate', function () {
+    if (current() !== shown) return; /* a real page change: route() handles it */
+    var open = openList();
+    Object.keys(FOLDS).forEach(function (k) {
+      var f = FOLDS[k], isOpen = f.slot.classList.contains('open');
+      if (isOpen && open.indexOf(k) < 0) {
+        f.fold();
+        var art = f.slot.closest('article');
+        if (art && art.getBoundingClientRect().top < 0) art.scrollIntoView({ block: 'start' });
+      } else if (!isOpen && open.indexOf(k) >= 0) f.unfold();
+    });
+    updateButtons();
+  });
   window.addEventListener('hashchange', route);
   document.getElementById('back').addEventListener('click', function () { history.back(); });
   document.getElementById('fwd').addEventListener('click', function () { history.forward(); });

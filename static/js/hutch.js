@@ -1438,6 +1438,20 @@
         '<span class="pgo" aria-hidden="true">Photos ›</span>' +
         '<div class="cap"><small>' + esc(p.d) + '</small><b>' + esc(p.t || 'Latest photo') + '</b></div></a>'
       : '<a class="hh-wg hh-photo" href="/photo/"><span class="ph"></span><div class="cap"><small>Photos</small><b>Open Photos</b></div></a>';
+    /* Dec 6 (Toby, iPad Pro upright: "the photo looks funny, it can have
+       several photos in that widget"): the newest photos side by side, each
+       opening Photos at its post. Shown instead of the one-photo card only
+       on tablets (hutch.css "Several photos"); how many depends on the
+       card's width, so each stays about as wide as a Den cover row is tall.
+       Like the Den card: a header, and room around the photos (Toby: "i
+       dont want a fullblown but i want some room space around it") */
+    var phs = ((HOME && HOME.photos) || []).filter(function (x) { return x.src; }).slice(0, 6);
+    var photos = phs.length > 1
+      ? '<section class="hh-wg hh-photos" aria-label="Latest photos"><div class="hh-wtag">Latest photos<a href="' + esc(APPS.photos[2]) + '">Photos ›</a></div><div class="pt">' + phs.map(function (x, i) {
+          return '<a href="/photo/#post=' + encodeURIComponent(x.u || '') + '" aria-label="Photo: ' + esc(x.t || 'Photo') + ', ' + esc(x.d || '') + '"><img src="' + esc(hsz(x.src, 600)) + '" alt="" loading="' + (i < 3 ? 'eager' : 'lazy') + '" decoding="async">' +
+            '<span class="cap"><small>' + esc(x.d) + '</small><b>' + esc(x.t || 'Photo') + '</b></span></a>';
+        }).join('') + '</div></section>'
+      : '';
     var word = w.w
       /* one tap: the whole widget opens Word Nerd, where the latest word's
          card shows every meaning (no Read more button, Nov 2) */
@@ -1485,7 +1499,7 @@
            .hh-dkx = the ones that step aside into All apps */
         '<div class="hh-dkapps">' + DKAPPS.map(function (k) { return '<span class="' + (TQUAD.indexOf(k) > -1 ? 'hh-dkq' : DK10.indexOf(k) > -1 ? 'hh-dk2' : 'hh-dkx') + '">' + appIcon(k) + '</span>'; }).join('') + '</div></div>' +
         '<section class="hh-wg hh-posts" aria-label="Recent Geekouts"><div class="hh-wtag">Recent Geekouts<a href="/?app=blog">See all ›</a></div>' + rows + '</section>' +
-        photo + word + bigDesk() +
+        photo + photos + word + bigDesk() +
       '</div>' +
       '<button type="button" class="hh-handle" data-sheet="apps" aria-label="All apps">' + ic('up', 2.4) + '<span>All apps</span></button>' +
       '<div class="hh-bottom"><nav class="hh-dock" aria-label="Dock">' + DOCK.map(function (k, i) { return appIcon(k) + (i === 0 && DOCK6 ? '<span class="hh-d6">' + appIcon(DOCK6) + '</span>' : ''); }).join('') + '</nav>' +
@@ -1966,7 +1980,7 @@
       /* a row squeezed by the grid shows up as a card cut short inside */
       var ab0 = a.getBoundingClientRect();
       /* Top categories shows fewer chips and Word Nerd trims itself (below), so they don't count */
-      if ([].some.call(a.children, function (c) { return c.getBoundingClientRect().bottom > ab0.bottom + 1 || (c.classList.contains('hh-wg') && !c.classList.contains('hh-photo') && !c.classList.contains('hh-cats') && !c.classList.contains('hh-word') && c.scrollHeight > c.clientHeight + 2); })) homeEl.classList.add('nostrip');
+      if ([].some.call(a.children, function (c) { return c.getBoundingClientRect().bottom > ab0.bottom + 1 || (c.classList.contains('hh-wg') && !c.classList.contains('hh-photo') && !c.classList.contains('hh-photos') && !c.classList.contains('hh-cats') && !c.classList.contains('hh-word') && c.scrollHeight > c.clientHeight + 2); })) homeEl.classList.add('nostrip');
     }
     /* the dock's icons match the home screen's apps on laptops, even when
        the cards were shrunk to fit (Nov 6, Toby: the dock looked bigger) */

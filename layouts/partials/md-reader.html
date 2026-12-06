@@ -20,6 +20,11 @@
        First visit follows the site's Look toggle (tgo-look).
      - Light / dark follows the site's Sky setting (tgo-sky).
      Single posts are untouched by this page. */ -}}
+{{- /* Cache buster: a new number on every build, so a reader never
+     gets an old copy of the reader's own files. (theme_seconds in the
+     repo's config.json doesn't reach the live site: it still shows
+     202609021255, so it can't bust caches here.) */ -}}
+{{- $v := now.Unix -}}
 <!DOCTYPE html>
 <html lang="en" data-font="70s">
 <head>
@@ -31,8 +36,8 @@
   <link rel="icon" href="{{ .Site.Author.avatar }}">
   <link rel="apple-touch-icon" href="{{ .Site.Author.avatar }}">
   <link rel="canonical" href="{{ .Permalink }}">
-  <link rel="stylesheet" href="{{ "css/md-reader.css" | relURL }}?v={{ site.Params.theme_seconds }}">
-  <script src="{{ "js/md-reader-boot.js" | relURL }}?v={{ site.Params.theme_seconds }}"></script>
+  <link rel="stylesheet" href="{{ "css/md-reader.css" | relURL }}?v={{ $v }}">
+  <script src="{{ "js/md-reader-boot.js" | relURL }}?v={{ $v }}"></script>
   {{ partialCached "md-list.html" . "md" }}
 </head>
 <body>
@@ -73,8 +78,8 @@
     </main>
   </div>
 </div>
-<script src="{{ "js/marked.min.js" | relURL }}?v={{ site.Params.theme_seconds }}"></script>
-<script src="{{ "js/purify.min.js" | relURL }}?v={{ site.Params.theme_seconds }}"></script>
-<script src="{{ "js/md-reader.js" | relURL }}?v={{ site.Params.theme_seconds }}"></script>
+<script src="{{ "js/marked.min.js" | relURL }}?v={{ $v }}"></script>
+<script src="{{ "js/purify.min.js" | relURL }}?v={{ $v }}"></script>
+<script src="{{ "js/md-reader.js" | relURL }}?v={{ $v }}"></script>
 </body>
 </html>

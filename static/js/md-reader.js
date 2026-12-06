@@ -94,7 +94,7 @@
 
   /* ---------- Loading ---------- */
   function loading(on) { bar.className = 'progress' + (on ? ' go' : ' done'); }
-  function setAddress(path) { urlBox.value = HOST + (path === '/' ? '/index.md' : path); }
+  function setAddress(path) { urlBox.value = location.protocol + '//' + HOST + (path === '/' ? '/index.md' : path); }
 
   function fetchText(path) {
     return fetch(path, { cache: 'no-cache' }).then(function (r) {
@@ -115,15 +115,51 @@
   /* ---------- Post list (from Micro.blog's /index.md) ---------- */
   var indexCache = null;
 
-  function parseIndex(md) {
-    var posts = [], seen = {};
-    var re = /^##\s+\[(.+?)\]\(<?(\/\d{4}\/\d{2}\/\d{2}\/[^)\s>]+\.md)>?\)\s*$/gm, m;
-    while ((m = re.exec(md))) {
-      if (seen[m[2]]) continue;
-      seen[m[2]] = true;
-      posts.push({ title: m[1].replace(/\\([\[\]()*_`])/g, '$1'), path: m[2] });
-    }
-    return posts;
+  /* View: full posts (default, Toby Dec 6) or a title list. Remembered
+     per reader. */
+  var VIEW_KEY = 'tgo-reader-view';
+  function getView() {
+    try { return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'full'; } catch (e) { return 'full'; }
+  }
+  function setView(v) { try { localStorage.setItem(VIEW_KEY, v); } catch (e) {} }
+
+  /* Split /index.md into posts: each "## [Title](</...md>)" heading starts
+     one, and its body runs to the next post heading. */
+  function splitIndex(md) {
+    var re = /^##\s+\[(.+?)\]\(<?(\/\d{4}\/\d{2}\/\d{2}\/[^)\s>]+\.md)>?\)\s*$/gm, m, heads = [];
+    while ((m = re.exec(md))) heads.push({ title: m[1].replace(/\\([\[\]()*_`])/g, '$1'), path: m[2], start: m.index, after: re.lastIndex });
+    var seen = {};
+    return heads.map(function (h, i) {
+      return { title: h.title, path: h.path, body: md.slice(h.after, i + 1 < heads.length ? heads[i + 1].start : md.length) };
+    }).filter(function (p) { if (seen[p.path]) return false; seen[p.path] = true; return true; });
+  }
+
+  function viewSwitch(current) {
+    var g = el('div', { className: 'seg viewseg' });
+    g.setAttribute('role', 'group');
+    g.setAttribute('aria-label', 'Show posts as');
+    [['full', 'Full posts'], ['list', 'List']].forEach(function (o) {
+      var b = el('button', { type: 'button', textContent: o[1] });
+      b.setAttribute('aria-pressed', String(o[0] === current));
+      b.addEventListener('click', function () { setView(o[0]); showIndex(); });
+      g.append(b);
+    });
+    return g;
+  }
+
+  function blogTag() {
+    var tag = el('span', { className: 'tag' });
+    tag.innerHTML = ARROW;
+    tag.append(document.createTextNode('on the blog'));
+    tag.append(el('span', { className: 'sr', textContent: ', opens in a new tab' }));
+    return tag;
+  }
+
+  function postFoot(path) {
+    var d = dateOf(path), foot = el('p', { className: 'foot' });
+    if (d) foot.append(el('time', { dateTime: path.slice(1, 11).replace(/\//g, '-'), textContent: longDate(d) }), el('span', { className: 'dot', textContent: ' · ', ariaHidden: 'true' }));
+    foot.append(el('a', { href: htmlPath(path), textContent: 'Original post' }));
+    return foot;
   }
 
   function showIndex() {
@@ -133,43 +169,60 @@
     got.then(function (md) {
       indexCache = md;
       loading(false);
-      var posts = parseIndex(md);
+      var posts = splitIndex(md), mode = getView();
       var frag = document.createDocumentFragment();
       frag.append(el('div', { className: 'index-head' }, [
         el('h1', { textContent: 'Toby Geeks Out! in Markdown' }),
         el('a', { href: '/', textContent: 'Full blog' })
       ]));
-      frag.append(el('p', { className: 'intro', textContent: 'Posts in color open right here. Posts in gray open on the full blog.' }));
+      frag.append(el('div', { className: 'index-bar' }, [
+        el('p', { className: 'intro', textContent: 'Posts in gray read best on the full blog.' }),
+        viewSwitch(mode)
+      ]));
 
-      var list = el('div', { className: 'index' }), lastDay = '', ul = null;
-      posts.forEach(function (p) {
-        var d = dateOf(p.path), day = d ? longDate(d) : '';
-        if (day !== lastDay || !ul) {
-          list.append(el('h2', { textContent: day }));
-          ul = el('ul');
-          list.append(ul);
-          lastDay = day;
-        }
-        var ok = isMarkdownPost(p.path);
-        var a = el('a', { href: ok ? '#' + p.path : htmlPath(p.path) }, [el('span', { className: 't', textContent: p.title })]);
-        if (!ok) {
-          a.target = '_blank';
-          a.rel = 'noopener';
-          var tag = el('span', { className: 'tag' });
-          tag.innerHTML = ARROW;
-          tag.append(document.createTextNode('on the blog'));
-          tag.append(el('span', { className: 'sr', textContent: ', opens in a new tab' }));
-          a.append(tag);
-        }
-        ul.append(el('li', { className: ok ? 'md' : 'blog' }, [a]));
-      });
-      if (!posts.length) list.append(el('p', { textContent: 'No posts found.' }));
-      list.append(el('p', { className: 'more' }, [
+      var box = el('div', { className: mode === 'full' ? 'feed' : 'index' });
+      if (mode === 'full') {
+        posts.forEach(function (p) {
+          var ok = isMarkdownPost(p.path);
+          var art = el('article', { className: ok ? 'md' : 'blog' });
+          var link = el('a', { href: ok ? '#' + p.path : htmlPath(p.path), textContent: p.title });
+          var h2 = el('h2', { className: 'post-title' }, [link]);
+          art.append(h2);
+          if (ok) {
+            var body = render(p.body);
+            while (body.firstChild) art.append(body.firstChild);
+          } else {
+            link.target = '_blank';
+            link.rel = 'noopener';
+            h2.append(blogTag());
+            art.append(el('p', { className: 'skip', textContent: 'This one has extra formatting that only shows on the full blog.' }));
+          }
+          art.append(postFoot(p.path));
+          box.append(art);
+        });
+      } else {
+        var lastDay = '', ul = null;
+        posts.forEach(function (p) {
+          var d = dateOf(p.path), day = d ? longDate(d) : '';
+          if (day !== lastDay || !ul) {
+            box.append(el('h2', { textContent: day }));
+            ul = el('ul');
+            box.append(ul);
+            lastDay = day;
+          }
+          var ok = isMarkdownPost(p.path);
+          var a = el('a', { href: ok ? '#' + p.path : htmlPath(p.path) }, [el('span', { className: 't', textContent: p.title })]);
+          if (!ok) { a.target = '_blank'; a.rel = 'noopener'; a.append(blogTag()); }
+          ul.append(el('li', { className: ok ? 'md' : 'blog' }, [a]));
+        });
+      }
+      if (!posts.length) box.append(el('p', { textContent: 'No posts found.' }));
+      box.append(el('p', { className: 'more' }, [
         document.createTextNode('These are the newest posts. Older ones are in the '),
         el('a', { href: '/archive/', textContent: 'Archive' }),
         document.createTextNode(' on the full blog.')
       ]));
-      frag.append(list);
+      frag.append(box);
       view.replaceChildren(frag);
     }).catch(function () {
       loading(false);
@@ -194,9 +247,7 @@
          the link to the original post (Toby, Dec 6). */
       var h1 = box.querySelector('h1'), d = dateOf(path);
       document.title = h1 ? h1.textContent : (d ? longDate(d) : 'Toby Geeks Out!');
-      var foot = el('p', { className: 'foot' });
-      if (d) foot.append(el('time', { dateTime: path.slice(1, 11).replace(/\//g, '-'), textContent: longDate(d) }), el('span', { className: 'dot', textContent: ' · ', ariaHidden: 'true' }));
-      foot.append(el('a', { href: htmlPath(path), textContent: 'Original post' }));
+      var foot = postFoot(path);
       frag.append(foot);
       view.replaceChildren(frag);
       window.scrollTo(0, 0);

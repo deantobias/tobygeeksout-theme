@@ -588,22 +588,39 @@
     window.scrollTo(0, 0);
   }
 
-  /* ---------- Back / forward (the reader keeps its own list) ---------- */
-  var stack = [], pos = -1;
+  /* ---------- Back / forward ----------
+     Dec 6 (Toby): the arrows go by the browser's own history. Each page
+     the reader shows gets a number stamped on its history entry, so Back
+     is only lit when there's a reader page behind this one, and Forward
+     only when there's one ahead. (The old guess-the-list version got it
+     wrong after the Home button: Back went gray while Forward lit up.) */
+  var pos = 0, last = -1, MAX_KEY = 'tgo-reader-max';
   function current() {
     var h = '';
     try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     return h || '/';
   }
+  function getMax() { try { return +sessionStorage.getItem(MAX_KEY) || 0; } catch (e) { return 0; } }
+  function setMax(n) { try { sessionStorage.setItem(MAX_KEY, String(n)); } catch (e) {} }
+  function stamp() {
+    var st = history.state;
+    if (st && typeof st.rd === 'number') { pos = st.rd; }
+    else {
+      /* a new page: one past the last one shown (the first page is 0),
+         and nothing is ahead of it any more */
+      pos = last + 1;
+      setMax(pos);
+      try { history.replaceState({ rd: pos }, '', location.href); } catch (e) {}
+    }
+    last = pos;
+  }
   function updateButtons() {
     document.getElementById('back').disabled = pos <= 0;
-    document.getElementById('fwd').disabled = pos >= stack.length - 1;
+    document.getElementById('fwd').disabled = pos >= getMax();
   }
   function route() {
     var h = current();
-    if (stack[pos - 1] === h) pos--;
-    else if (stack[pos + 1] === h) pos++;
-    else if (stack[pos] !== h) { stack.splice(pos + 1); stack.push(h); pos++; }
+    stamp();
     updateButtons();
     if (HTML_RE.test(h)) return showHtmlPost(h);
     plainView();

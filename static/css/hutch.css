@@ -2791,10 +2791,21 @@ html.hutch .pg-art-hero{display:none !important}
 }
 /* 1100px and wider (the iPad mini, TCL, iPad Pro, OnePlus): both rows of
    apps (Dec 6, Toby: on the iPad mini On This Day stood "funny tall with
-   gaps on the bottom"), and the Den row a little shorter to make room */
+   gaps on the bottom"), and on screens under 900px tall the Den row a
+   little shorter to make room (210-268px; it was 248-268px). Taller ones
+   (the iPad Pro) get 248-290px, below: a row that grows to fill
+   the screen only made the covers sit small in a tall card (Toby: "the
+   posters and book covers are so small") */
 @media (min-width:1100px) and (orientation:landscape) and (pointer:coarse){
   #hutch-home.dkden .hh-dkden > .hh-ic:nth-child(n+6):not(.hh-allic){display:flex !important}
-  #hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(210px,1fr) !important}
+}
+@media (min-width:1100px) and (max-height:899px) and (orientation:landscape) and (pointer:coarse){
+  #hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(210px,268px) !important}
+}
+/* taller tablets: the covers are as wide as seven columns allow, so the
+   row stops at 290px instead of the laptop's 330px (no empty band under them) */
+@media (min-width:1100px) and (min-height:900px) and (orientation:landscape) and (pointer:coarse){
+  #hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(248px,290px) !important}
 }
 /* the Fold: "Watched Dec 3" doesn't fit under its covers, so just the date */
 @media (min-width:960px) and (max-width:1099px) and (orientation:landscape) and (pointer:coarse){

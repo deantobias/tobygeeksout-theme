@@ -191,7 +191,23 @@
     if (/^(img|dsc|pxl)[_-]?\d{3,}/i.test(t)) return '';
     return t;
   }
+  /* Dec 6 (Toby): how photos sit on the page. Readdown only changes how
+     they look, never the post itself; the full-size photo is a tap away.
+     - Watch Log (Perch's watch-log-md card): a small poster beside each
+       show's lines, like the blog's single post.
+     - A tall photo (taken upright, posters) shows smaller, so it doesn't
+       fill the screen. Wide photos stay full width.
+     - A photo alone on its line is centered, no center div needed. */
+  function photoLook(img) {
+    if (img.closest('.watch-log-md-item')) { img.classList.add('wl-poster'); return true; }
+    var p = img.parentNode;
+    if (p && p.tagName === 'P' && !(p.textContent || '').trim() && p.querySelectorAll('img').length === 1) p.classList.add('solo');
+    function size() { if (img.naturalWidth && img.naturalHeight > img.naturalWidth * 1.15) img.classList.add('tall'); }
+    if (img.complete) size(); else img.addEventListener('load', size, { once: true });
+    return false;
+  }
   function photoExtras(img) {
+    if (photoLook(img)) return; /* Watch Log posters: no caption or ALT badge on the little thumbnails */
     var cap = (img.getAttribute('title') || '').trim(), alt = realAlt(img.getAttribute('alt'));
     img.removeAttribute('title');
     if (cap && cap !== (img.getAttribute('alt') || '').trim() && !img.closest('figure')) {

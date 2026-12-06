@@ -249,3 +249,16 @@ article figure.photo { margin: 1.2em 0; }
   padding: 10px 12px; border-radius: 8px; background: rgba(20, 26, 38, .92); color: #fff;
   font: 500 14px/1.5 var(--ui); text-align: left; cursor: pointer; }
 .altpop[hidden] { display: none; }
+
+/* ---------- How photos sit (Dec 6) ----------
+   Tall photos smaller; a photo alone on its line centered; the Watch Log
+   with a small poster beside each show, like the blog (custom.css
+   Watch Log section: 64 x 96, rounded, floated left). */
+article img.tall { max-height: 45vh; }
+article p.solo { text-align: center; }
+article p.solo img { margin: 0 auto; }
+article .watch-log-md-item { display: flow-root; margin: 0 0 16px; }
+article .watch-log-md-item p { margin: 0; }
+article img.wl-poster { float: left; width: 64px; height: 96px; max-height: none; object-fit: cover;
+  margin: 3px 14px 0 0; border-radius: 6px; background: var(--chip); }
+article .watch-log-md-item p:has(> img.wl-poster:only-child) { display: contents; }

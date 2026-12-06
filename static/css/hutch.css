@@ -2885,3 +2885,23 @@ html.hutch .pg-art-hero{display:none !important}
   #hutch-home.dkden .hh-area:has(.hh-photos) .hh-photo{display:none !important}
   #hutch-home.dkden .hh-photos{grid-area:photo;display:flex}
 }
+
+/* ---------- Small tablets upright (Dec 6, 2026, Toby) ----------
+   The TCL 8-inch upright at 100% (533 x 741): "it could have a second line
+   for apps". Five apps in one row beside On This Day had their names
+   running into each other ("SurpriseSettingsFollowMemories"). Now two rows
+   of four, the names apart, in the same height as the card beside them:
+   Den, Surprise, Settings, Follow / Memories, Photos, Word Nerd, Calendar.
+   The rest stay in All apps. 520-599px wide, upright: phones (under 520px)
+   and the Pixel Fold (600px and wider) don't change. */
+@media (min-width:520px) and (max-width:599px) and (min-height:380px) and (orientation:portrait){
+  #hutch-home .hh-quad,#hutch-home:not(.nonow) .hh-quad{display:none}
+  #hutch-home .hh-dkapps,#hutch-home:not(.nonow) .hh-dkapps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;align-content:center;gap:6px 0;
+    width:100%;min-width:0;max-width:none;flex:1;margin:0;padding:0}
+  #hutch-home .hh-dkapps > span{display:contents}
+  #hutch-home .hh-dkapps > .hh-dkx,#hutch-home .hh-dkapps > span:nth-child(n+9){display:none}
+  #hutch-home .hh-dkapps .hh-ic{font-size:13.4px;width:auto}
+  #hutch-home .hh-dkapps .hh-ic span:last-child{white-space:nowrap;overflow:visible;max-width:none}
+  #hutch-home .hh-dkapps .hh-tile{width:44px;height:44px}
+  #hutch-home .hh-dkapps .hh-tile .hx-ic{width:21px;height:21px}
+}

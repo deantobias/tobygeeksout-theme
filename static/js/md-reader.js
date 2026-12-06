@@ -10,6 +10,7 @@
 
   var HOST = location.host;
   var POST_RE = /^\/\d{4}\/\d{2}\/\d{2}\/[^\/?#]+\.md$/;
+  var HTML_RE = /^\/\d{4}\/\d{2}\/\d{2}\/[^\/?#]+\.html$/;
   /* Two lists from the theme: window.tgoReader = posts the reader shows
      cleanly (reader-list.html); window.tgoMd = posts that also pass the
      stricter BonBon rule (md-list.html), which get the BonBon link. */
@@ -24,6 +25,7 @@
   function htmlPath(mdPath) { return mdPath.replace(/\.md$/, '.html'); }
   function isMarkdownPost(mdPath) { return !!MD_OK[htmlPath(mdPath)]; }
   function isBonbonPost(mdPath) { return !!BB_OK[htmlPath(mdPath)]; }
+  function readerHref(mdPath) { return '#' + (isMarkdownPost(mdPath) ? mdPath : htmlPath(mdPath)); }
   function dateOf(path) {
     var m = path.match(/^\/(\d{4})\/(\d{2})\/(\d{2})\//);
     return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
@@ -74,11 +76,13 @@
     try { url = new URL(a.getAttribute('href'), location.origin + '/'); } catch (e) { return; }
     if (url.host === HOST && /^\/\d{4}\/\d{2}\/\d{2}\/[^\/]+\.(md|html)$/.test(url.pathname)) {
       var md = url.pathname.replace(/\.html$/, '.md');
-      if (isMarkdownPost(md)) { a.href = '#' + md; return; }
-      a.href = htmlPath(md);
+      a.href = readerHref(md);
+      return;
     }
     if (url.host === HOST && /\.md$/.test(url.pathname)) a.href = url.pathname.replace(/\.md$/, '.html');
     if (a.getAttribute('href').charAt(0) === '#') return;
+    /* Own blog: same tab, so Back returns to the reader (Toby, Dec 6). */
+    if (url.host === HOST) return;
     a.target = '_blank';
     a.rel = 'noopener';
     a.append(el('span', { className: 'sr', textContent: ' (opens in a new tab)' }));
@@ -153,18 +157,22 @@
     return g;
   }
 
-  function blogTag() {
-    var tag = el('span', { className: 'tag' });
-    tag.innerHTML = ARROW;
-    tag.append(document.createTextNode('on the blog'));
-    tag.append(el('span', { className: 'sr', textContent: ', opens in a new tab' }));
+  /* Every post wears a small tag (Toby, Dec 6): Markdown posts show in
+     the reader's clean style, HTML posts show the way they look on the
+     blog. The tag says it in words, never by color alone. */
+  var MD_ICON = '<svg viewBox="0 0 24 16" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 11.5V4.5l2.5 3 2.5-3v7M15 4.5v6m-2.2-2.3L15 10.7l2.2-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var HTML_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function kindTag(md) {
+    var tag = el('span', { className: 'tag ' + (md ? 'tag-md' : 'tag-html') });
+    tag.innerHTML = md ? MD_ICON : HTML_ICON;
+    tag.append(document.createTextNode(md ? 'Markdown' : 'HTML'));
     return tag;
   }
 
   function postFoot(path) {
     var d = dateOf(path), foot = el('p', { className: 'foot' });
     if (d) foot.append(el('time', { dateTime: path.slice(1, 11).replace(/\//g, '-'), textContent: longDate(d) }), el('span', { className: 'dot', textContent: ' · ', ariaHidden: 'true' }));
-    foot.append(el('a', { href: htmlPath(path), textContent: 'Original post' }));
+    foot.append(el('a', { href: '#' + htmlPath(path), textContent: 'Original post' }));
     /* Open in BonBon (Dec 6): same .md file in a true Markdown browser.
        Icon: Toby's copy of BonBon's dog favicon in his uploads. */
     if (isBonbonPost(path)) {
@@ -189,7 +197,7 @@
         el('a', { href: '/', textContent: 'Full blog' })
       ]));
       frag.append(el('div', { className: 'index-bar' }, [
-        el('p', { className: 'intro', textContent: 'Posts in gray read best on the full blog.' }),
+        el('p', { className: 'intro', textContent: 'Markdown posts show clean and simple. HTML posts show just like the blog.' }),
         viewSwitch(mode)
       ]));
 
@@ -198,17 +206,17 @@
         posts.forEach(function (p) {
           var ok = isMarkdownPost(p.path);
           var art = el('article', { className: ok ? 'md' : 'blog' });
-          var link = el('a', { href: ok ? '#' + p.path : htmlPath(p.path), textContent: p.title });
+          var link = el('a', { href: readerHref(p.path), textContent: p.title });
           var h2 = el('h2', { className: 'post-title' }, [link]);
-          art.append(h2);
+          art.append(kindTag(ok), h2);
           if (ok) {
             var body = render(p.body);
             while (body.firstChild) art.append(body.firstChild);
           } else {
-            link.target = '_blank';
-            link.rel = 'noopener';
-            h2.append(blogTag());
-            art.append(el('p', { className: 'skip', textContent: 'This one has extra formatting that only shows on the full blog.' }));
+            art.append(el('p', { className: 'skip' }, [
+              document.createTextNode('This post is built in HTML, so it shows the way it looks on the blog. '),
+              el('a', { href: readerHref(p.path), textContent: 'Open it' })
+            ]));
           }
           art.append(postFoot(p.path));
           box.append(art);
@@ -224,8 +232,7 @@
             lastDay = day;
           }
           var ok = isMarkdownPost(p.path);
-          var a = el('a', { href: ok ? '#' + p.path : htmlPath(p.path) }, [el('span', { className: 't', textContent: p.title })]);
-          if (!ok) { a.target = '_blank'; a.rel = 'noopener'; a.append(blogTag()); }
+          var a = el('a', { href: readerHref(p.path) }, [el('span', { className: 't', textContent: p.title }), kindTag(ok)]);
           ul.append(el('li', { className: ok ? 'md' : 'blog' }, [a]));
         });
       }
@@ -237,10 +244,28 @@
       ]));
       frag.append(box);
       view.replaceChildren(frag);
+      restoreSpot();
     }).catch(function () {
       loading(false);
       showMessage('Couldn’t load the post list', 'Check your connection and tap reload.');
     });
+  }
+
+  /* Coming back from the full blog with Back: put the reader where it
+     was (the list or full posts load after the page does, so the browser
+     can't do it alone). */
+  var SPOT_KEY = 'tgo-reader-spot';
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || a.getAttribute('href').charAt(0) === '#') return;
+    try { sessionStorage.setItem(SPOT_KEY, JSON.stringify({ at: current(), y: window.scrollY })); } catch (err) {}
+  });
+  function restoreSpot() {
+    try {
+      var s = JSON.parse(sessionStorage.getItem(SPOT_KEY) || 'null');
+      sessionStorage.removeItem(SPOT_KEY);
+      if (s && s.at === current()) window.scrollTo(0, s.y);
+    } catch (e) {}
   }
 
   /* ---------- One post ---------- */
@@ -264,10 +289,63 @@
       frag.append(foot);
       view.replaceChildren(frag);
       window.scrollTo(0, 0);
+      restoreSpot();
     }).catch(function () {
       loading(false);
       showMessage('Post not found', 'That post doesn’t have a Markdown version, or it couldn’t load. Try the post list instead.');
     });
+  }
+
+  /* ---------- HTML posts, inside the reader (Toby, Dec 6) ----------
+     The blog's own page in a frame, with the blog's header, rail, tab bar
+     and footer hidden, so the post looks exactly like the blog. Same site,
+     so the reader can tidy the page and size the frame to fit. */
+  var HIDE_CHROME = '.site-header,.site-rail,.mobile-tab-bar,.site-footer,#scroll-bar,.skip-link{display:none!important}' +
+    'html,body{padding-top:0!important;padding-bottom:0!important;margin-top:0!important}';
+  var wrapEl = document.querySelector('.wrap');
+  var frameObs = null;
+  function plainView() {
+    wrapEl.classList.remove('wide');
+    if (frameObs) { frameObs.disconnect(); frameObs = null; }
+  }
+  function showHtmlPost(path) {
+    setAddress(path);
+    loading(true);
+    wrapEl.classList.add('wide');
+    var f = el('iframe', { className: 'blogframe', src: path, title: 'Blog post' });
+    f.addEventListener('load', function () {
+      loading(false);
+      var d;
+      try { d = f.contentDocument; } catch (e) { return; }
+      if (!d || !d.documentElement) return;
+      var st = d.createElement('style');
+      st.textContent = HIDE_CHROME;
+      d.head.appendChild(st);
+      if (d.title) document.title = d.title;
+      function fit() { f.style.height = d.documentElement.scrollHeight + 'px'; }
+      fit();
+      if (window.ResizeObserver) { frameObs = new ResizeObserver(fit); frameObs.observe(d.documentElement); }
+      setTimeout(fit, 600);
+      /* Links in the post: posts stay in the reader, the rest of the blog
+         opens in this tab, other sites in a new tab. */
+      d.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (!a || e.defaultPrevented || a.getAttribute('href').charAt(0) === '#') return;
+        var u;
+        try { u = new URL(a.href); } catch (err) { return; }
+        e.preventDefault();
+        if (u.host === HOST && /^\/\d{4}\/\d{2}\/\d{2}\/[^\/]+\.(md|html)$/.test(u.pathname)) {
+          location.hash = readerHref(u.pathname.replace(/\.html$/, '.md')).slice(1);
+        } else if (u.host === HOST) {
+          window.location.href = u.href;
+        } else {
+          window.open(u.href, '_blank', 'noopener');
+        }
+      });
+      restoreSpot();
+    });
+    view.replaceChildren(f);
+    window.scrollTo(0, 0);
   }
 
   /* ---------- Back / forward (the reader keeps its own list) ---------- */
@@ -287,6 +365,9 @@
     else if (stack[pos + 1] === h) pos++;
     else if (stack[pos] !== h) { stack.splice(pos + 1); stack.push(h); pos++; }
     updateButtons();
+    if (HTML_RE.test(h)) return showHtmlPost(h);
+    if (POST_RE.test(h) && (window.tgoReader || window.tgoMd) && !isMarkdownPost(h)) return showHtmlPost(htmlPath(h));
+    plainView();
     if (POST_RE.test(h)) showPost(h);
     else showIndex();
   }
@@ -316,7 +397,7 @@
     }
     var path = url.pathname.replace(/\.html$/, '.md');
     if (path === '/' || path === '/index.md' || path === '/reader/') return go('/');
-    if (POST_RE.test(path)) return go(path);
+    if (POST_RE.test(path)) return go(readerHref(path).slice(1));
     showMessage('Not a post', 'That address isn’t one of the posts. Try the post list instead.');
   });
   urlBox.addEventListener('focus', function () { urlBox.select(); });

@@ -2788,6 +2788,11 @@ html.hutch .pg-art-hero{display:none !important}
   #hutch-home.dkden .hh-otdw .hh-otd .pl,#hutch-home.dkden .hh-otdw .hh-otd .ex{display:none !important}
   /* Word Nerd's narrow header: just the arrow on the right */
   #hutch-home.dkden .hh-word .wsee .wl{display:none}
+  /* Dec 6 (Toby): the word starts at the top under its header, like
+     upright, instead of floating in the middle of the card */
+  #hutch-home.dkden .hh-area .hh-word > .hh-wtag{margin-bottom:0}
+  #hutch-home.dkden .hh-area .hh-word::after{display:none}
+  #hutch-home.dkden .hh-area .hh-word .w{margin-top:10px}
 }
 /* 1100px and wider (the iPad mini, TCL, iPad Pro, OnePlus): both rows of
    apps (Dec 6, Toby: on the iPad mini On This Day stood "funny tall with

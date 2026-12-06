@@ -535,7 +535,8 @@
       loading(false);
       var box = render(md);
       var frag = document.createDocumentFragment();
-      frag.append(el('a', { href: '#/', className: 'back', textContent: '← All posts' }));
+      /* "← All posts" removed Dec 6 (Toby): the house button goes to the
+         list, and Back returns to your spot in it */
       frag.append(box);
       /* Title stays on top, bold. The date sits quietly at the end with
          the link to the original post (Toby, Dec 6). */

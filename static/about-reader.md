@@ -24,7 +24,8 @@ Some of my posts, like my movie review cards, are built with full HTML. Readdown
 
 ## Getting around
 
-- Every post from the last two weeks shows up here, newest first. Older posts live in my Archive.
+- Every post from the last two weeks shows up here, newest first. Readdown isn't the whole blog: older posts, pages, and everything else live on the full blog, and my Archive has it all.
+- Like reading this way? **Bookmark this page.** It always opens on my latest two weeks, so it's an easy way to catch up.
 - Tap **Aa** to switch fonts: 70s, Modern, or Typewriter.
 - Want just the titles? Switch to **List**.
 - Use the back and forward buttons up top, just like a regular browser.

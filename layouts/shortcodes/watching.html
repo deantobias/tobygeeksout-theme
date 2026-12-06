@@ -106,8 +106,8 @@
       tget("/users/" + encodeURIComponent(USER) + "/ratings/seasons").catch(function () { return []; })
     ]).then(function (res) {
       var rated = {};
-      res[1].forEach(function (x) { if (x.show) (rated[norm(x.show.title)] = rated[norm(x.show.title)] || []).push({ s: 0, at: new Date(x.rated_at || 0).getTime() }); });
-      res[2].forEach(function (x) { if (x.show && x.season) (rated[norm(x.show.title)] = rated[norm(x.show.title)] || []).push({ s: x.season.number || 0, at: new Date(x.rated_at || 0).getTime() }); });
+      res[1].forEach(function (x) { if (x.show) (rated[norm(x.show.title)] = rated[norm(x.show.title)] || []).push({ s: 0, at: new Date(x.rated_at || 0).getTime(), r: x.rating || 0 }); });
+      res[2].forEach(function (x) { if (x.show && x.season) (rated[norm(x.show.title)] = rated[norm(x.show.title)] || []).push({ s: x.season.number || 0, at: new Date(x.rated_at || 0).getTime(), r: x.rating || 0 }); });
       var seen = {}, out = [];
       res[0].forEach(function (h) {
         var s = h.show, e = h.episode;

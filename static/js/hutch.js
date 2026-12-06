@@ -1149,7 +1149,7 @@
     });
     ((c && c.list) || []).forEach(function (t) {
       var n = tnorm(t.title), p = byN[n];
-      if (t.last <= bestAt || done(n, t.season, t.last)) return;
+      if (t.rv || t.last <= bestAt || done(n, t.season, t.last)) return;
       var d = new Date(t.last);
       best = { t: t.title, kind: 'TV', season: Math.max(t.season || 0, (p && p.season) || 0), ep: t.ep, epn: t.epn, tmdb: t.tmdb,
         cover: (p && p.cover) || ls('tgo_poster_v1_' + t.tmdb) && (JSON.parse(ls('tgo_poster_v1_' + t.tmdb)) || {}).u || '', d: MN3[d.getMonth()] + ' ' + d.getDate() };
@@ -1164,15 +1164,17 @@
     var since = new Date(Date.now() - 90 * 86400000).toISOString();
     Promise.all([get('ratings/shows'), get('ratings/seasons'), get('history/episodes?limit=60&start_at=' + encodeURIComponent(since)).catch(function () { return []; })]).then(function (res) {
       var rated = {}, seen = {}, list = [];
-      res[0].forEach(function (x) { if (x.show) (rated[tnorm(x.show.title)] = rated[tnorm(x.show.title)] || []).push({ s: 0, at: Date.parse(x.rated_at) || 0 }); });
-      res[1].forEach(function (x) { if (x.show && x.season) (rated[tnorm(x.show.title)] = rated[tnorm(x.show.title)] || []).push({ s: x.season.number || 0, at: Date.parse(x.rated_at) || 0 }); });
+      /* Dec 6: r = his Trakt rating (1-10), for Recently watched's stars */
+      res[0].forEach(function (x) { if (x.show) (rated[tnorm(x.show.title)] = rated[tnorm(x.show.title)] || []).push({ s: 0, at: Date.parse(x.rated_at) || 0, r: x.rating || 0 }); });
+      res[1].forEach(function (x) { if (x.show && x.season) (rated[tnorm(x.show.title)] = rated[tnorm(x.show.title)] || []).push({ s: x.season.number || 0, at: Date.parse(x.rated_at) || 0, r: x.rating || 0 }); });
       res[2].forEach(function (h) {
         var sh = h.show, e = h.episode; if (!sh || !sh.ids || !e || seen[sh.ids.trakt]) return;
         seen[sh.ids.trakt] = 1;
-        if (REV.indexOf(tnorm(sh.title)) > -1) return; /* reviewed = finished */
-        list.push({ title: sh.title, tmdb: sh.ids.tmdb || 0, slug: sh.ids.slug || '', season: e.season > 0 ? e.season : 1, ep: e.number || 0, epn: e.title || '', last: Date.parse(h.watched_at) || 0 });
+        /* reviewed = finished: Watching skips it (rv), and Recently
+           watched only takes the day he watched its last episode (Dec 6) */
+        list.push({ title: sh.title, tmdb: sh.ids.tmdb || 0, slug: sh.ids.slug || '', season: e.season > 0 ? e.season : 1, ep: e.number || 0, epn: e.title || '', last: Date.parse(h.watched_at) || 0, rv: REV.indexOf(tnorm(sh.title)) > -1 ? 1 : 0 });
       });
-      try { localStorage.setItem(TRAKT_KEY, JSON.stringify({ t: Date.now(), rated: rated, list: list.slice(0, 12) })); } catch (e) {}
+      try { localStorage.setItem(TRAKT_KEY, JSON.stringify({ t: Date.now(), rated: rated, list: list.slice(0, 16) })); } catch (e) {}
       done();
       /* a show only on Trakt has no poster here: ask Perch once, like the Watching page (shared 30-day cache) */
       var w = nowWatch(traktRated(), (HOME && HOME.now) || {});
@@ -1197,30 +1199,45 @@
     });
     ((c && c.list) || []).forEach(function (t) {
       var n = tnorm(t.title), p = by[n];
-      if (done(n, t.season, t.last) || (p && p.at >= t.last)) return;
+      if (t.rv || done(n, t.season, t.last) || (p && p.at >= t.last)) return;
       var pc = ls('tgo_poster_v1_' + t.tmdb), d = new Date(t.last);
       by[n] = { at: t.last, x: { t: t.title, n: n, kind: 'TV', season: Math.max(t.season || 0, (p && p.x.season) || 0), ep: t.ep, epn: t.epn, tmdb: t.tmdb, slug: t.slug,
         cover: (p && p.x.cover) || (pc && (JSON.parse(pc) || {}).u) || '', d: MN3[d.getMonth()] + ' ' + d.getDate() } };
     });
     return Object.keys(by).map(function (n) { return by[n]; }).sort(function (a, b) { return b.at - a.at; }).slice(0, k).map(function (o) { return o.x; });
   }
-  /* episodes in the season so far, for the progress bar (saved a day) */
-  function seasonEps(x) {
-    if (!x.slug || !x.season) return 0;
-    var c = null; try { c = JSON.parse(ls('tgo_home_eps_v1_' + x.slug) || 'null'); } catch (e) {}
-    if (c && Date.now() - c.t < 864e5) return c.s[x.season] || 0;
-    if (!seasonEps.asked[x.slug]) {
-      seasonEps.asked[x.slug] = 1;
+  /* a season's episodes (saved a day): aired so far, planned, and whether
+     a later season has aired (Dec 6: v2 keeps all three) */
+  function seasonInfo(x) {
+    if (!x.slug || !x.season) return null;
+    var c = null; try { c = JSON.parse(ls('tgo_home_eps_v2_' + x.slug) || 'null'); } catch (e) {}
+    if (c && Date.now() - c.t < 864e5) {
+      var z = c.s[x.season]; if (!z) return null;
+      var later = Object.keys(c.s).some(function (k) { return +k > x.season && c.s[k][0] > 0; });
+      return { a: z[0] || 0, c: z[1] || 0, later: later };
+    }
+    if (!seasonInfo.asked[x.slug]) {
+      seasonInfo.asked[x.slug] = 1;
       fetch('https://api.trakt.tv/shows/' + encodeURIComponent(x.slug) + '/seasons?extended=full', { headers: { 'trakt-api-version': '2', 'trakt-api-key': TRAKT_ID } })
         .then(function (q) { if (!q.ok) throw 0; return q.json(); }).then(function (list) {
-          var s = {}; (list || []).forEach(function (z) { s[z.number] = z.aired_episodes || z.episode_count || 0; });
-          ls('tgo_home_eps_v1_' + x.slug, JSON.stringify({ t: Date.now(), s: s }));
+          var s = {}; (list || []).forEach(function (z) { if (z.number > 0) s[z.number] = [z.aired_episodes || 0, z.episode_count || 0]; });
+          ls('tgo_home_eps_v2_' + x.slug, JSON.stringify({ t: Date.now(), s: s }));
           denSwap();
         }).catch(function () {});
     }
-    return 0;
+    return null;
   }
-  seasonEps.asked = {};
+  seasonInfo.asked = {};
+  /* episodes in the season so far, for the progress bar */
+  function seasonEps(x) { var i = seasonInfo(x); return i ? (i.a || i.c) : 0; }
+  /* Dec 6 (Toby): a season he has finished (its last episode watched, no
+     later season out yet; the Watching page's rule) leaves Watching for
+     Recently watched */
+  function seasonFin(x) {
+    if (!x || x.kind !== 'TV' || !x.ep) return false;
+    var i = seasonInfo(x), tot = Math.max(x.eps || 0, i ? i.a : 0, i ? i.c : 0);
+    return tot > 0 && x.ep >= tot && !(i && i.later);
+  }
   /* Dec 5 (Toby: the Recently watched covers were blank): Perch's lookup
      treats a bare TMDB number as a TV show, and movies need &type=movie
      (TMDB numbers movies and shows separately). Movies get their own
@@ -1279,13 +1296,28 @@
       denSwap();
     }).catch(function () {});
   }
-  function recentWatched(N, k) {
-    var rev = N.rev || [], mv = recentMovies(), since = Date.now() - MV_DAYS * 86400000, saw = {}, have = {}, out = [];
+  function recentWatched(N, k, tk) {
+    var rev = N.rev || [], mv = recentMovies(), since = Date.now() - MV_DAYS * 86400000, saw = {}, sawTV = {}, have = {}, out = [];
     mv.forEach(function (m) { if (!saw[m.n] || saw[m.n] < m.at) saw[m.n] = m.at; });
+    var tl = (tk && tk.list) || [];
+    tl.forEach(function (t) { var n = tnorm(t.title); if (!sawTV[n] || sawTV[n] < t.last) sawTV[n] = t.last; });
     (N.h || []).forEach(function (x) {
       if (!x || !x.t || x.kind === 'Book') return;
       var n = x.n || tnorm(x.t); have[n] = 1;
-      out.push({ x: x, at: (x.kind === 'Movie' && saw[n]) || Date.parse(x.wdate || '') || Date.parse((x.iso || '') + 'T12:00:00') || 0 });
+      out.push({ x: x, at: (x.kind === 'Movie' && saw[n]) || (x.kind === 'TV' && sawTV[n]) || Date.parse(x.wdate || '') || Date.parse((x.iso || '') + 'T12:00:00') || 0 });
+    });
+    /* Dec 6 (Toby): a season he finished (or rated on Trakt) with no review
+       post yet: "Finished Dec 3", or Trakt's stars, dated by the last
+       episode he watched; it opens in the Den's History */
+    tl.forEach(function (t) {
+      var n = tnorm(t.title); if (t.rv || have[n] || t.last < since || !t.slug) return;
+      var x = { t: t.title, n: n, kind: 'TV', season: t.season, ep: t.ep, slug: t.slug, tmdb: t.tmdb };
+      var q = null; ((tk.rated && tk.rated[n]) || []).forEach(function (z) { if ((z.s === 0 || z.s >= (t.season || 0)) && z.at >= t.last && (!q || z.at > q.at)) q = z; });
+      if (!q && !seasonFin(x)) return;
+      have[n] = 1;
+      var pc = ls('tgo_poster_v1_' + t.tmdb), d = new Date(t.last);
+      out.push({ at: t.last, x: { t: t.title, n: n, kind: 'TV', fin: 1, tv: 1, r: q && q.r ? q.r / 2 : 0, season: t.season, tmdb: t.tmdb, d: MN3[d.getMonth()] + ' ' + d.getDate(),
+        cover: (pc && (JSON.parse(pc) || {}).u) || '', u: 'https://trakt.tv/shows/' + encodeURIComponent(t.slug) } });
     });
     mv.forEach(function (m) {
       if (m.at < since || !m.slug || have[m.n] || rev.indexOf(m.n) > -1) return;
@@ -1298,7 +1330,7 @@
   }
   function denCard() {
     var N = (HOME && HOME.now) || {}, den = APPS.den[2] || '/watching/';
-    var ws = nowWatchList(traktRated(), N, 3), r = N.r && N.r.t ? N.r : null, hs = recentWatched(N, 3);
+    var tk = traktRated(), ws = nowWatchList(tk, N, 8).filter(function (x) { return !seasonFin(x); }).slice(0, 3), r = N.r && N.r.t ? N.r : null, hs = recentWatched(N, 3, tk);
     if (!ws.length && !r && !hs.length) return '';
     var cv = function (u) { return u ? '<img src="' + esc(tmdbSz(coverU(u))) + '" alt="" loading="lazy" decoding="async">' : '<span class="cv"></span>'; };
     /* every cover has the same four rows (cover, name, a line, a bar or
@@ -1315,8 +1347,8 @@
       '<b>' + esc(r.t.replace(/\s*\([^)]*\)\s*$/, '')) + '</b><span>' + (r.page ? 'Page ' + r.page + (r.total ? ' of ' + r.total : '') : esc(r.who ? 'by ' + r.who : '')) + '</span>' + bar(r.pct > 0 ? r.pct / 100 : 0) + '</a>');
     if (hs.length) out += sec('h', 'Recently watched', hs.map(function (x) {
       if (x.fin) denPoster(x);
-      var rt = +x.r || 0, wd = x.fin && !rt ? 'Watched ' + x.d : '';
-      return '<a class="hh-dp" href="' + esc(den + '#open=u-' + encodeURIComponent(x.u)) + '" aria-label="' + esc(x.t + ', ' + (wd ? wd.toLowerCase() + ', not rated yet' : rt + ' out of 5 stars')) + '">' + cv(x.cover) + '<b>' + esc(x.t) + '</b>' + (wd ? '<span class="wd"><i>Watched </i>' + esc(x.d) + '</span>' : denStars(rt)) + bar(0) + '</a>';
+      var rt = +x.r || 0, wv = x.tv ? 'Finished ' : 'Watched ', wd = x.fin && !rt ? wv + x.d : '';
+      return '<a class="hh-dp" href="' + esc(den + '#open=u-' + encodeURIComponent(x.u)) + '" aria-label="' + esc(x.t + ', ' + (wd ? wd.toLowerCase() + ', not rated yet' : rt + ' out of 5 stars')) + '">' + cv(x.cover) + '<b>' + esc(x.t) + '</b>' + (wd ? '<span class="wd"><i>' + wv + '</i>' + esc(x.d) + '</span>' : denStars(rt)) + bar(0) + '</a>';
     }).join(''));
     return '<section class="hh-wg hh-den" aria-label="Movies, TV and Books"><div class="hh-wtag">Movies, TV &amp; Books<a href="' + esc(den) + '">Den ›</a></div><div class="hh-dgrid">' + out + '</div></section>';
   }

@@ -209,9 +209,17 @@
     return g;
   }
 
-  function postFoot(path) {
+  /* Reading time (Toby, Dec 6): minutes, not words, like "N min read"
+     on the blog. Shown only for posts of 2 minutes or more. */
+  function readMins(node) {
+    var words = ((node && node.textContent) || '').trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(1, Math.round(words / 220));
+  }
+
+  function postFoot(path, mins) {
     var d = dateOf(path), foot = el('p', { className: 'foot' });
     if (d) foot.append(el('time', { dateTime: path.slice(1, 11).replace(/\//g, '-'), textContent: longDate(d) }), el('span', { className: 'dot', textContent: ' · ', ariaHidden: 'true' }));
+    if (mins >= 2) foot.append(document.createTextNode(mins + ' min read'), el('span', { className: 'dot', textContent: ' · ', ariaHidden: 'true' }));
     foot.append(el('a', { href: '#' + htmlPath(path), textContent: isMarkdownPost(path) ? 'Original post' : 'Original post (full design)' }));
     /* Open in BonBon (Dec 6): same .md file in a true Markdown browser.
        Icon: Toby's copy of BonBon's dog favicon in his uploads. */
@@ -257,6 +265,40 @@
   }
   var bodyObs = null;
 
+  /* Long posts in the full-posts view (Toby, Dec 6, option B): a post
+     taller than about a screen and a half shows its first two paragraphs
+     whole (photos in between too), stops at that clean break, and gets a
+     "Read more" button that opens the rest right there. Nothing is cut
+     mid-sentence. Short posts and micros show whole. Photos still loading
+     can make a post grow, so it checks again once they're in. */
+  var CLAMP = 560, KEEP = 2;
+  function clampLong(slot) {
+    function check() {
+      if (slot.classList.contains('open') || slot.querySelector('.later')) return;
+      if (slot.scrollHeight <= CLAMP * 1.35) return;
+      var kids = Array.prototype.slice.call(slot.children), shown = 0, cut = -1;
+      for (var i = 0; i < kids.length; i++) {
+        var k = kids[i], text = (k.textContent || '').trim();
+        if (text.length > 0 && !/^(IMG|FIGURE)$/.test(k.tagName)) shown++;
+        if (shown >= KEEP) { cut = i + 1; break; }
+      }
+      if (cut < 0 || kids.length - cut < 2) return;
+      kids.slice(cut).forEach(function (k) { k.classList.add('later'); });
+      slot.classList.add('clamped');
+      var mins = readMins(slot);
+      var btn = el('button', { type: 'button', className: 'readmore', textContent: mins >= 2 ? 'Read more · ' + mins + ' min' : 'Read more' });
+      btn.addEventListener('click', function () {
+        slot.querySelectorAll('.later').forEach(function (k) { k.classList.remove('later'); });
+        slot.classList.remove('clamped');
+        slot.classList.add('open');
+        btn.remove();
+      });
+      slot.after(btn);
+    }
+    check();
+    slot.querySelectorAll('img').forEach(function (img) { if (!img.complete) img.addEventListener('load', check, { once: true }); });
+  }
+
   function showIndex() {
     setAddress('/');
     document.title = 'Readdown · Toby Geeks Out!';
@@ -298,6 +340,7 @@
               var body = render(md);
               slot.replaceChildren();
               while (body.firstChild) slot.append(body.firstChild);
+              clampLong(slot);
             }).catch(function () {
               slot.replaceChildren(el('p', { className: 'skip' }, [
                 document.createTextNode('This post didn’t load. '),
@@ -371,7 +414,8 @@
          the link to the original post (Toby, Dec 6). */
       var h1 = box.querySelector('h1'), d = dateOf(path);
       document.title = h1 ? h1.textContent : (d ? longDate(d) : 'Toby Geeks Out!');
-      var foot = postFoot(path);
+      /* Reading time on titled posts only (micros skip it, like the blog). */
+      var foot = postFoot(path, h1 ? readMins(box) : 0);
       frag.append(foot);
       view.replaceChildren(frag);
       window.scrollTo(0, 0);

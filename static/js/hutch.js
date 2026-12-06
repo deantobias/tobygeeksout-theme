@@ -1233,6 +1233,12 @@
   }
   denPoster.asked = {};
   function tmdbSz(u) { return String(u || '').replace(/(image\.tmdb\.org\/t\/p\/)w\d+\//, '$1w342/'); }
+  /* Dec 6 (Toby: the Reading cover was blank on his Pixel Fold, in Brave):
+     book covers from other sites (images.isbndb.com ...) can be blocked by
+     a browser's shields or a site that refuses outside pages, so they come
+     through Micro.blog's own image server, like the photos. TMDB posters
+     and his own uploads load as they are. */
+  function coverU(u) { u = String(u || ''); return /^https?:\/\//.test(u) && !/image\.tmdb\.org\/|micro\.blog\//.test(u) ? 'https://cdn.micro.blog/photos/400x/' + encodeURIComponent(u) : u; }
   function denStars(r) {
     var row = function (fill) { var o = ''; for (var i = 0; i < 5; i++) o += '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>'; return '<span class="' + fill + '">' + o + '</span>'; };
     return '<span class="hh-dst" role="img" aria-label="' + r + ' out of 5 stars">' + row('o') + '<span class="f" style="width:' + Math.max(0, Math.min(100, r / 5 * 100)) + '%">' + row('i') + '</span></span>';
@@ -1290,7 +1296,7 @@
     var N = (HOME && HOME.now) || {}, den = APPS.den[2] || '/watching/';
     var ws = nowWatchList(traktRated(), N, 3), r = N.r && N.r.t ? N.r : null, hs = recentWatched(N, 3);
     if (!ws.length && !r && !hs.length) return '';
-    var cv = function (u) { return u ? '<img src="' + esc(tmdbSz(u)) + '" alt="" loading="lazy" decoding="async">' : '<span class="cv"></span>'; };
+    var cv = function (u) { return u ? '<img src="' + esc(tmdbSz(coverU(u))) + '" alt="" loading="lazy" decoding="async">' : '<span class="cv"></span>'; };
     /* every cover has the same four rows (cover, name, a line, a bar or
        an empty bar spot), so all the covers line up at one size */
     var bar = function (f) { return f > 0 ? '<span class="bar"><i style="width:' + Math.max(4, Math.min(100, Math.round(f * 100))) + '%"></i></span>' : '<span class="bar no"></span>'; };
@@ -1335,7 +1341,7 @@
           if (x.pct >= 0) { pct = x.pct; pc = x.pct + '%'; meta = x.page ? 'Page ' + x.page + (x.total ? ' of ' + x.total : '') : ''; }
         }
         /* Nov 12 (Toby): a tap opens this title's own screen in the Den, not the Den's first screen */
-        return '<a class="hh-nitem" href="' + esc(den + '#open=' + kind + '-' + encodeURIComponent(x.n || tnorm(x.t))) + '">' + (x.cover ? '<img src="' + esc(x.cover) + '" alt="" loading="lazy" decoding="async">' : '<span class="cv"></span>') +
+        return '<a class="hh-nitem" href="' + esc(den + '#open=' + kind + '-' + encodeURIComponent(x.n || tnorm(x.t))) + '">' + (x.cover ? '<img src="' + esc(coverU(x.cover)) + '" alt="" loading="lazy" decoding="async">' : '<span class="cv"></span>') +
           '<span class="tx"><small>' + (kind === 'w' ? 'Watching' : 'Reading') + '</small><b>' + esc(x.t) + '</b>' + (by ? '<i>' + esc(by) + '</i>' : '') + (meta ? '<em>' + (sn ? '<span class="sn">' + esc(sn) + '</span>' : '') + esc(meta) + (epn ? '<span class="epn"> · ' + esc(epn) + '</span>' : '') + '</em>' : '') +
           (pct >= 0 ? (pc ? '<span class="brow">' : '') + '<span class="bar"><i style="width:' + Math.max(3, Math.min(100, pct)) + '%"></i></span>' + (pc ? '<span class="pc">' + pc + '</span></span>' : '') : '') + '</span></a>';
       };
@@ -1710,10 +1716,13 @@
      the bottom line was cut). Checked again once fonts and images are in. */
   function nitemFit() {
     if (!homeEl) return;
-    [].forEach.call(homeEl.querySelectorAll('.hh-nitem'), function (x) { x.classList.remove('t1', 't2', 't3'); });
+    [].forEach.call(homeEl.querySelectorAll('.hh-nitem'), function (x) { x.classList.remove('t1', 'tt', 't2', 't3'); });
     coverFit();
+    /* Dec 6 (Toby: the book cover was missing on the Pixel Fold sideways):
+       before the cover goes, the title gets one line (tt), so a two-line
+       book title doesn't cost the cover */
     [].forEach.call(homeEl.querySelectorAll('.hh-nitem'), function (x) {
-      ['t1', 't2', 't3'].forEach(function (t) { if (x.scrollHeight > x.clientHeight + 1) x.classList.add(t); });
+      ['t1', 'tt', 't2', 't3'].forEach(function (t) { if (x.scrollHeight > x.clientHeight + 1) x.classList.add(t); });
     });
   }
   /* once fonts and images are in, every card is measured again (fit() runs nitemFit too) */

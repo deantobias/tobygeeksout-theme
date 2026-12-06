@@ -1301,8 +1301,10 @@ html:not(.hbl-two) .hbl-right .hx-arr{display:none}
   #hutch-home:not(.nonow) .hh-wtag{white-space:nowrap;gap:6px}
   #hutch-home:not(.nonow) .hh-wtag a{flex:none}
   .hh-now .hh-nitem em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* still too tall (hutch.js): the by/season line goes, then the cover */
+  /* still too tall (hutch.js): the by/season line goes, then the title
+     takes one line (Dec 6, Toby: so the book keeps its cover), then the cover */
   .hh-now .hh-nitem.t1 i:not(.bar i){display:none}
+  .hh-now .hh-nitem.tt b{-webkit-line-clamp:1 !important}
   .hh-now .hh-nitem.t2 img,.hh-now .hh-nitem.t2 .cv{display:none}
   .hh-now .hh-nitem.t3 em{display:none}
   /* a slightly smaller date leaves the middle and right columns room */

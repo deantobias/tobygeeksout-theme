@@ -66,7 +66,11 @@
       }
       return '<span class="hxd-stars" role="img" aria-label="' + rtext(r) + ' out of 5 stars">' + h + '</span>';
     }
-    function img(u, cls) { return u ? '<img class="' + (cls || 'pic') + '" src="' + esc(u) + '" alt="" loading="lazy" decoding="async">' : ''; }
+    /* Dec 6 (Toby): book covers from other sites come through Micro.blog's
+       image server (some browsers' shields block them); TMDB and his own
+       uploads load as they are. Same as coverU() in hutch.js. */
+    function coverU(u) { u = String(u || ''); return /^https?:\/\//.test(u) && !/image\.tmdb\.org\/|micro\.blog\//.test(u) ? 'https://cdn.micro.blog/photos/400x/' + encodeURIComponent(u) : u; }
+    function img(u, cls) { return u ? '<img class="' + (cls || 'pic') + '" src="' + esc(coverU(u)) + '" alt="" loading="lazy" decoding="async">' : ''; }
     function art(x) {
       if (x.kind === 'Book') return '<div class="cover" style="background:' + bookBg(x) + '"><div class="ct">' + esc(x.t) + '</div><div class="ca">' + esc(x.who || '') + '</div>' + img(x.cover) + '</div>';
       return '<div class="poster" style="background:' + grad(x) + '"><div class="pn">' + esc(x.t) + '</div>' + img(x.cover) +

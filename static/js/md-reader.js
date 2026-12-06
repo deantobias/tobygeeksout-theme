@@ -365,8 +365,9 @@
       var mode = getView();
       var frag = document.createDocumentFragment();
       frag.append(el('div', { className: 'index-head' }, [
-        el('h1', { textContent: 'Latest from Toby Geeks Out!' }),
-        el('a', { href: '/', textContent: 'Full blog' })
+        /* "Full blog" link removed Dec 6 (Toby): the blog's name in the
+           strip at the top goes home now, on every view */
+        el('h1', { textContent: 'Latest from Toby Geeks Out!' })
       ]));
       frag.append(el('div', { className: 'index-bar' }, [
         el('p', { className: 'intro', textContent: baked ? 'The last two weeks, clean and simple.' : 'The newest posts, clean and simple.' }),

@@ -1,0 +1,77 @@
+{{- /* Markdown Reader (Dec 6, 2026, Toby). A page of its own at /reader/
+     (content/reader.md picks this layout), standalone: no baseof, no
+     theme header, rail or footer. It looks like a small browser with
+     Toby's reader inside.
+
+     How it works (all in static/js/md-reader.js):
+     - The post list comes from Micro.blog's own /index.md, as is. Each
+       "## [Title](</yyyy/mm/dd/slug.md>)" heading there is one post.
+     - window.tgoMd (md-list.html, the same rule as the Markdown pill)
+       says which posts read well as Markdown. Those show in full color
+       and open inside the reader. The rest are gray, tagged "on the
+       blog", and open the regular post in a new tab.
+     - A Markdown post loads from its .md address, runs through marked,
+       then DOMPurify keeps only basic tags. Centering survives:
+       class="center" and text-align:center both become class="center".
+     - Fonts: 70s / Modern / Plain (Aa button), remembered per reader.
+       First visit follows the site's Look toggle (tgo-look).
+     - Light / dark follows the site's Sky setting (tgo-sky).
+     Single posts are untouched by this page. */ -}}
+<!DOCTYPE html>
+<html lang="en" data-font="70s">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ site.Title }} in Markdown</title>
+  <meta name="description" content="Read {{ site.Title }} posts in Markdown, in a clean reader.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="{{ .Site.Author.avatar }}">
+  <link rel="apple-touch-icon" href="{{ .Site.Author.avatar }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="stylesheet" href="{{ "css/md-reader.css" | relURL }}?v={{ site.Params.theme_seconds }}">
+  <script src="{{ "js/md-reader-boot.js" | relURL }}?v={{ site.Params.theme_seconds }}"></script>
+  {{ partialCached "md-list.html" . "md" }}
+</head>
+<body>
+<div class="window">
+  <header class="chrome">
+    <div class="row">
+      <button type="button" class="icon" id="back" aria-label="Back" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      </button>
+      <button type="button" class="icon" id="fwd" aria-label="Forward" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="icon wide" id="home" aria-label="Post list">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+      </button>
+      <button type="button" class="icon wide" id="reload" aria-label="Reload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+      </button>
+      <form class="addr" id="addr" role="search" aria-label="Open a post">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <input id="url" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Address">
+      </form>
+      <button type="button" class="icon" id="fontbtn" aria-label="Fonts" aria-expanded="false" aria-controls="fontmenu">Aa</button>
+    </div>
+    <div class="fontmenu" id="fontmenu" hidden>
+      <span>Font</span>
+      <div class="seg" role="group" aria-label="Font">
+        <button type="button" data-font="70s">70s</button>
+        <button type="button" data-font="modern">Modern</button>
+        <button type="button" data-font="plain">Plain</button>
+      </div>
+    </div>
+    <div class="progress" id="progress"></div>
+  </header>
+  <div class="wrap">
+    <main id="view" aria-live="polite">
+      <noscript><p>The Markdown reader needs JavaScript. <a href="{{ "/" | relURL }}">Read the full blog</a> instead.</p></noscript>
+    </main>
+  </div>
+</div>
+<script src="{{ "js/marked.min.js" | relURL }}?v={{ site.Params.theme_seconds }}"></script>
+<script src="{{ "js/purify.min.js" | relURL }}?v={{ site.Params.theme_seconds }}"></script>
+<script src="{{ "js/md-reader.js" | relURL }}?v={{ site.Params.theme_seconds }}"></script>
+</body>
+</html>

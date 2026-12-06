@@ -1,0 +1,138 @@
+/* Markdown Reader (Dec 6, 2026) — /reader/ only (layouts/reader/reader.html).
+   Colors are Toby's palette; every text pair passes WCAG AA:
+   day:   ink #1E2D4A on #FAF8F5 13.4:1 · link #A65326 5.1:1 · gray #555B66 6.4:1
+   night: ink #F3EEE7 on #141A26 15.6:1 · link #F2A988 9.0:1 · gray #C3CAD7 10.9:1
+   Gray titles stay readable; "on the blog" is also said with a tag + icon,
+   never by color alone. */
+
+:root {
+  --bg: #FAF8F5; --ink: #1E2D4A; --muted: #555B66; --link: #A65326;
+  --line: #E9DFD4; --chip: #F3E9DF; --quote: #C4622D;
+  --chrome: #F1EAE2; --field: #FFFFFF; --hover: #E4D9CD; --desk: #E7DED3;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+html[data-sky="night"] {
+  --bg: #141A26; --ink: #F3EEE7; --muted: #C3CAD7; --link: #F2A988;
+  --line: #2C3547; --chip: #1D2535; --quote: #E9875F;
+  --chrome: #1D2535; --field: #141A26; --hover: #2C3547; --desk: #0E131C;
+  color-scheme: dark;
+}
+
+/* The three font sets */
+html[data-font="70s"] {
+  --title: "Caprasimo", Georgia, serif; --title-weight: 700;
+  --body: "Fraunces", Georgia, serif;
+}
+html[data-font="70s"] body { font-variation-settings: "SOFT" 50, "WONK" 0; }
+html[data-font="70s"] h1, html[data-font="70s"] h2, html[data-font="70s"] h3 { font-synthesis: none; }
+html[data-font="modern"] {
+  --title: "Bricolage Grotesque", system-ui, sans-serif; --title-weight: 700;
+  --body: "Lora", Georgia, serif;
+}
+html[data-font="plain"] {
+  --title: var(--ui); --title-weight: 700;
+  --body: var(--ui);
+}
+
+* { box-sizing: border-box; }
+html { background: var(--desk); }
+body { margin: 0; background: var(--desk); color: var(--ink);
+       font: 18px/1.65 var(--body); -webkit-font-smoothing: antialiased; }
+
+/* ---------- Browser frame ---------- */
+.window { background: var(--bg); min-height: 100vh; min-height: 100dvh; }
+@media (min-width: 900px) {
+  body { padding: 32px 24px; }
+  .window { max-width: 900px; margin: 0 auto; min-height: calc(100vh - 64px);
+            border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 18px 48px rgba(30,45,74,.18); }
+  .chrome { border-radius: 14px 14px 0 0; }
+}
+.chrome { position: sticky; top: 0; z-index: 10; background: var(--chrome);
+          border-bottom: 1px solid var(--line); font-family: var(--ui); }
+.chrome .row { display: flex; align-items: center; gap: 2px; padding: 6px 8px; }
+.chrome button.icon { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%;
+          background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.chrome button.icon:hover { background: var(--hover); }
+.chrome button.icon:disabled { color: var(--muted); opacity: .45; cursor: default; background: none; }
+.chrome svg { width: 22px; height: 22px; }
+.chrome button.icon.wide { display: none; }
+@media (min-width: 520px) { .chrome button.icon.wide { display: grid; } }
+.addr { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px;
+        margin: 0 4px; padding: 0 14px; border-radius: 999px; background: var(--field); }
+.addr svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
+.addr input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink);
+              font: 500 15px var(--ui); padding: 0; text-overflow: ellipsis; }
+#fontbtn { font: 700 16px Georgia, serif; }
+#fontbtn[aria-expanded="true"] { background: var(--hover); }
+.fontmenu { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 2px 14px 10px; font: 600 13px var(--ui); color: var(--muted); }
+.fontmenu[hidden] { display: none; }
+.seg { display: inline-flex; background: var(--chip); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: none; color: var(--muted); font: 600 14px var(--ui);
+              padding: 0 14px; border-radius: 999px; cursor: pointer; min-height: 44px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.progress { height: 3px; margin-bottom: -1px; background: var(--quote);
+            transform: scaleX(0); transform-origin: left; opacity: 0;
+            transition: transform .6s ease, opacity .3s ease .3s; }
+.progress.go { transform: scaleX(.8); opacity: 1; transition: transform 1.2s ease; }
+.progress.done { transform: scaleX(1); opacity: 0; }
+
+/* Keyboard focus: always visible */
+button:focus-visible, a:focus-visible, .addr:focus-within {
+  outline: 2px solid var(--link); outline-offset: 2px;
+}
+
+/* ---------- Page text ---------- */
+.wrap { max-width: 38rem; margin: 0 auto; padding: 0 20px 64px; }
+h1, h2, h3, h4 { font-family: var(--title); font-weight: var(--title-weight); line-height: 1.15; }
+h1 { font-size: 2.1rem; margin: 28px 0 6px; }
+h2 { font-size: 1.45rem; margin: 36px 0 8px; }
+h3 { font-size: 1.2rem; margin: 28px 0 6px; }
+a { color: var(--link); text-underline-offset: 3px; }
+p { margin: 0 0 1.1em; }
+ul, ol { padding-left: 1.3em; }
+blockquote { margin: 1.4em 0; padding: 2px 0 2px 18px; border-left: 3px solid var(--quote); font-style: italic; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+code { font-size: .9em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--chip); padding: 12px 14px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* Photos: never wider than the column, never taller than 60% of the screen.
+   Tap one to open it full size. */
+img { max-width: 100%; max-height: 60vh; width: auto; height: auto;
+      border-radius: 6px; cursor: zoom-in; vertical-align: middle; }
+.center { text-align: center; }
+.center img { display: block; margin: 0 auto; }
+
+.meta { font: 500 14px var(--ui); color: var(--muted); margin: 0 0 24px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; font: 600 14px var(--ui);
+        margin: 10px 0 0; text-decoration: none; }
+.foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line);
+        font: 500 14px var(--ui); color: var(--muted); }
+/* Post title: bold in every font set. Caprasimo has one weight and is
+   already heavy, so it isn't faux-bolded (font-synthesis: none above);
+   the fallback serif gets real bold. */
+article h1 { font-weight: 700; margin-bottom: 20px; }
+.note { font: 500 14px/1.5 var(--ui); background: var(--chip); color: var(--ink);
+        border-radius: 10px; padding: 12px 14px; margin: 18px 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Post list ---------- */
+.index-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.index-head h1 { margin-bottom: 4px; }
+.index-head a { font: 600 14px var(--ui); }
+.index .intro { font: 500 15px/1.5 var(--ui); color: var(--muted); margin: 6px 0 4px; }
+.index h2 { font: 700 13px var(--ui); letter-spacing: .08em; text-transform: uppercase;
+            color: var(--link); margin: 28px 0 2px; }
+.index ul { list-style: none; padding: 0; margin: 0; }
+.index li { border-bottom: 1px solid var(--line); }
+.index li a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 0;
+              color: var(--ink); text-decoration: none; font-size: 1.05rem; line-height: 1.35; }
+.index li a:hover .t { color: var(--link); text-decoration: underline; }
+.index li.blog a { color: var(--muted); }
+.index li .t { flex: 1; }
+.tag { flex: none; display: inline-flex; align-items: center; gap: 4px; font: 600 12px var(--ui);
+       color: var(--muted); background: var(--chip); border-radius: 999px; padding: 3px 9px; }
+.tag svg { width: 12px; height: 12px; }
+.index .more { font: 500 15px/1.5 var(--ui); color: var(--muted); margin-top: 28px; }

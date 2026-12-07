@@ -11240,6 +11240,30 @@ h2.feed-label {
   color: var(--color-terra);
 }
 
+/* Same day, one date (Dec 7, 2026, Toby): when a day has more than one
+   change, the date and the spine dot show once. Each change keeps its own
+   title, stacked under the first. Mark the second (third...) entry of a day
+   with clog-entry--same in the shortcode. The date stays for screen readers. */
+.tg-changelog .clog-entry:has(+ .clog-entry--same) {
+  margin-bottom: 1.3rem;
+}
+
+.tg-changelog .clog-entry--same::before {
+  display: none;
+}
+
+.tg-changelog .clog-entry--same .clog-date {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @media (max-width: 639px) {
   .tg-changelog .clog-entries {
     margin-left: 0.2rem;

@@ -18631,6 +18631,14 @@ a.cs-pill.cs-rd-pill, a.cs-pill.cs-rd-pill:hover { text-decoration: none; }
 .journal-entry--rd:has(.journal-stretch:focus-visible) .journal-title,
 .journal-feature--rd:has(.journal-stretch:focus-visible) .journal-feature-title { color: var(--color-terra-text); }
 .journal-list .journal-entry--rd:has(.journal-stretch:focus-visible) .journal-date-day { color: var(--color-terra); }
+/* Dec 6 (Toby): hover lights up only the thing under the pointer.
+   Over Read the post, Readdown or BonBon, just that button changes; the
+   title, date and photo stay put (they only react to the title/row). */
+.journal-feature:has(.rg-actions:hover) .journal-feature-title,
+.journal-entry:has(.rg-actions:hover) .journal-title,
+.journal-list .journal-entry:has(.rg-actions:hover) .journal-date-day { color: var(--color-navy); }
+.journal-feature:has(.rg-actions:hover) .journal-feature-img,
+.journal-list .journal-entry:has(.rg-actions:hover) .journal-thumb { transform: none; }
 
 /* Titles underlined, so readers can tell the title opens the post.
    Dec 6 (Toby): the line sits just below the tails of g, y, p and q

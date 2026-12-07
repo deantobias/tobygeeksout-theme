@@ -259,10 +259,11 @@
           (w.ig ? '<a class="hxm-ig" href="' + esc(w.ig) + '" target="_blank" rel="noopener" aria-label="View on Instagram" title="View on Instagram">' + ic('ig') + '<span>Instagram</span></a>' : '') + '</div>' : '') +
         '<h1 class="hxm-tt" tabindex="-1">' + esc(p.t) + '</h1>' + words + '</div>' +
         '<div class="hxm-tb"><a class="hxm-perma" href="' + esc(p.u) + '" aria-label="' + esc('Permalink, posted ' + p.dl) + '">' + ic('link') + '<time datetime="' + esc(p.d) + '">' + esc(p.dl) + '</time></a>' +
-        /* Dec 2 (Toby): the post's Markdown copy, for posts from Dec 1, 2026 on */
-        (ctx.md && ctx.md(p.u) ? '<a class="hxm-perma hxm-md" href="' + esc(ctx.md(p.u)) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)" title="Opens in BonBon, the Markdown browser">' + ic('markdown') + '<img class="bb-ic" src="https://cdn.uploads.micro.blog/95313/2026/96d2b976df.jpg" alt="" width="16" height="16"><span>Markdown</span></a>' : '') +
         /* Dec 6 (Toby): the memory in Readdown, his clean reader */
         (window.tgoRdLink && tgoRdLink(p.u) ? '<a class="hxm-perma hxm-rdn" href="' + esc(tgoRdLink(p.u)) + '" aria-label="Read this memory in Readdown, the clean reader"><svg class="rd-mark" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg><span>Readdown</span></a>' : '') +
+        /* Dec 2 (Toby): the post's Markdown copy in BonBon. Dec 6 (Toby): after
+           Readdown, says BonBon, no dog icon (like the post pages) */
+        (ctx.md && ctx.md(p.u) ? '<a class="hxm-perma hxm-md" href="' + esc(ctx.md(p.u)) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)" title="Opens in BonBon, the Markdown browser">' + ic('markdown') + '<span>BonBon</span></a>' : '') +
         '<nav class="hxm-nav" aria-label="More memories">' + nav + '</nav></div>';
     }
     /* the ruled lines: one line height for the page, from its height */

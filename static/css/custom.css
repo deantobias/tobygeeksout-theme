@@ -18649,9 +18649,11 @@ a.cs-pill.cs-rd-pill, a.cs-pill.cs-rd-pill:hover { text-decoration: none; }
 .journal-feature .journal-feature-title { text-decoration-thickness: 3px; line-height: 1.24; }
 .journal-list .journal-title { line-height: 1.32; }
 
-/* read time · Or read in [Readdown] [BonBon]. "Or read in" and the two
-   buttons (.rg-go) never split. If a window is ever too narrow, the
-   whole .rg-go moves down together instead of running off the edge. */
+/* [Read the post · 3 min ›] or read in [Readdown] [BonBon]
+   Dec 6 (Toby): desktop on one line, phones on two (Read the post on
+   top, then "or read in" + both buttons). "or read in" and the two
+   buttons (.rg-go) never split; if a desktop window is very narrow,
+   .rg-go drops under Read the post, same as phones. */
 .rg-actions {
   position: relative;
   z-index: 2;
@@ -18664,25 +18666,43 @@ a.cs-pill.cs-rd-pill, a.cs-pill.cs-rd-pill:hover { text-decoration: none; }
 }
 .journal-feature .rg-actions { margin-top: 0; }
 .journal-list .journal-meta + .rg-actions { margin-top: 0.45rem; }
-.rg-rt { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.3px; color: var(--color-text-muted); white-space: nowrap; }
-.rg-dot { flex: none; width: 3px; height: 3px; margin: 0 -3px; border-radius: 50%; background: var(--color-terra); }
+/* Read the post: rounded box with an arrow, like the Hutch Blog cards */
+a.rg-post, a.rg-post:hover { text-decoration: none; }
+.rg-post {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 10px 0 14px;
+  border: 1.5px solid color-mix(in srgb, var(--color-terra) 45%, var(--color-border));
+  border-radius: 10px;
+  color: var(--color-terra-dark);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+body.tgo-night .rg-post { color: var(--color-terra-text); }
+.rg-post:hover { background: var(--color-terra-light); border-color: var(--color-terra); }
+.rg-post:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-terra-text); }
+.rg-chev { width: 15px; height: 15px; flex: none; }
 .rg-go, .rg-btns { display: inline-flex; flex-wrap: nowrap; align-items: center; white-space: nowrap; }
-.rg-go { gap: 10px; }
-.rg-btns { gap: 8px; }
-.rg-lead { font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted); }
+.rg-go { gap: 8px; }
+.rg-btns { gap: 6px; }
+.rg-lead { font-size: 0.72rem; font-weight: 600; color: var(--color-text-muted); }
 a.rg-btn, a.rg-btn:hover { text-decoration: none; }
 .rg-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-height: 40px;
-  padding: 6px 12px;
+  padding: 6px 11px;
   border: 1px solid var(--color-border);
   border-radius: 999px;
   background: var(--color-bg-card);
   color: var(--color-navy);
   font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 600;
   line-height: 1.2;
   transition: border-color 0.15s;
@@ -18691,19 +18711,16 @@ body.tgo-night .rg-btn { color: var(--color-text); }
 .rg-btn:hover { border-color: var(--color-terra); }
 .rg-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-terra-text); }
 .rg-ic { flex: none; color: var(--color-terra-text); }
-.rg-ic--rd { width: 21px; height: 14px; }
-.rg-ic--md { width: 21px; height: 13px; } /* same size as the R↓ */
+.rg-ic--rd { width: 19px; height: 13px; }
+.rg-ic--md { width: 19px; height: 12px; } /* same size as the R↓ */
 
-/* Phones: read time on its own line, then "Or read in" + both buttons
-   on one line. The site's base text is 20px, so the words go down to
-   about the single-post pill size here, with small icons. */
+/* Phones: two lines. Read the post on top, then "or read in" + both
+   buttons on one line, smaller, with small icons. */
 @media (max-width: 599px) {
-  .rg-actions { flex-direction: column; align-items: flex-start; gap: 6px; }
-  .rg-dot { display: none; }
+  .rg-actions { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .rg-post, .rg-lead, .rg-btn { font-size: 0.68rem; }
   .rg-go { gap: 7px; }
-  .rg-btns { gap: 6px; }
-  .rg-lead, .rg-rt { font-size: 0.68rem; }
-  .rg-btn { gap: 4px; padding: 6px 9px; font-size: 0.68rem; }
+  .rg-btn { gap: 4px; padding: 6px 9px; }
   .rg-ic--rd { width: 15px; height: 10px; }
   .rg-ic--md { width: 15px; height: 9.5px; }
 }
@@ -18717,17 +18734,6 @@ body.tgo-night .rg-btn { color: var(--color-text); }
 @media (max-width: 379px) {
   .rg-lead, .rg-btn { font-size: 0.64rem; }
   .rg-btn { padding: 6px 10px; }
-}
-/* When a row's text column is too narrow for one line (desktop with
-   the sidebar, a big photo beside the feature), switch to the clean
-   two-line layout instead of leaving the dot hanging after the read
-   time: read time on top, "Or read in" + both buttons below. Measures
-   the column itself (container query), not the screen. */
-.journal-text,
-.journal-feature-text { container-type: inline-size; }
-@container (max-width: 459px) {
-  .rg-actions { flex-direction: column; align-items: flex-start; gap: 6px; }
-  .rg-dot { display: none; }
 }
 @media print { .rg-actions { display: none !important; } }
 /* end section 152 */

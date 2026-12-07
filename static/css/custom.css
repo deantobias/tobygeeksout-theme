@@ -18632,15 +18632,22 @@ a.cs-pill.cs-rd-pill, a.cs-pill.cs-rd-pill:hover { text-decoration: none; }
 .journal-feature--rd:has(.journal-stretch:focus-visible) .journal-feature-title { color: var(--color-terra-text); }
 .journal-list .journal-entry--rd:has(.journal-stretch:focus-visible) .journal-date-day { color: var(--color-terra); }
 
-/* Titles underlined, so readers can tell the title opens the post */
+/* Titles underlined, so readers can tell the title opens the post.
+   Dec 6 (Toby): the line sits just below the tails of g, y, p and q
+   (0.3em, in em so it follows the font size and the 70s / Modern
+   fonts) and stays one solid line instead of breaking around them.
+   A little more line height so a two- or three-line title's underline
+   doesn't crowd the line below. */
 .journal-list .journal-title,
 .journal-feature .journal-feature-title {
   text-decoration: underline;
   text-decoration-color: var(--color-terra);
   text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.3em;
 }
-.journal-feature .journal-feature-title { text-decoration-thickness: 3px; text-underline-offset: 7px; }
+.journal-feature .journal-feature-title { text-decoration-thickness: 3px; line-height: 1.24; }
+.journal-list .journal-title { line-height: 1.32; }
 
 /* read time · Or read in [Readdown] [BonBon]. "Or read in" and the two
    buttons (.rg-go) never split. If a window is ever too narrow, the

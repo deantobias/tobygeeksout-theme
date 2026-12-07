@@ -303,20 +303,23 @@
         <span class="journal-kicker"><a class="spot-tag" href="{{ $spotURL }}">★ Spotlight</a><time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "Jan 2" }}</time></span>
         <a href="{{ .Permalink }}" class="journal-feature-title journal-stretch p-name u-url">{{ $rg.t }}</a>
         <span class="journal-feature-sum">{{ if $rg.s }}{{ $rg.s }}{{ else }}{{ partial "clean-summary.html" . }}{{ end }}</span>
-        {{ if .ReadingTime }}<span class="journal-meta"><span>{{ .ReadingTime }} min read</span></span>{{ end }}
+        {{ partial "rg-read.html" (dict "p" . "t" $rg.t) }}
       </span>
       {{ if $thumb }}<img class="journal-feature-img" src="{{ $thumb | safeURL }}" alt="" loading="lazy" decoding="async" width="640" height="480">{{ end }}
     </div>
     {{ else }}
-    <a href="{{ .Permalink }}" class="journal-feature u-url{{ if $thumb }} has-photo{{ end }}">
+    {{/* Dec 6 (Toby): a <div> now, like the Spotlight feature, so the
+         "Or read in" buttons can sit inside it. The title link stretches
+         over the whole feature, so it still opens the post anywhere. */}}
+    <div class="journal-feature journal-feature--rd{{ if $thumb }} has-photo{{ end }}">
       <span class="journal-feature-text">
         <span class="journal-kicker"><time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "Jan 2" }}</time></span>
-        <span class="journal-feature-title p-name">{{ $rg.t }}</span>
+        <a href="{{ .Permalink }}" class="journal-feature-title journal-stretch p-name u-url">{{ $rg.t }}</a>
         <span class="journal-feature-sum">{{ if $rg.s }}{{ $rg.s }}{{ else }}{{ partial "clean-summary.html" . }}{{ end }}</span>
-        {{ if .ReadingTime }}<span class="journal-meta"><span>{{ .ReadingTime }} min read</span></span>{{ end }}
+        {{ partial "rg-read.html" (dict "p" . "t" $rg.t) }}
       </span>
       {{ if $thumb }}<img class="journal-feature-img" src="{{ $thumb | safeURL }}" alt="" loading="lazy" decoding="async" width="640" height="480">{{ end }}
-    </a>
+    </div>
     {{ end }}
     {{ else if $isSpot }}
     <div class="journal-entry journal-entry--spot">
@@ -329,11 +332,14 @@
       <span class="journal-text">
         <a href="{{ .Permalink }}" class="journal-title journal-stretch u-url">{{ $rg.t }}</a>
         <span class="journal-sum">{{ if $rg.s }}{{ $rg.s }}{{ else }}{{ partial "clean-summary.html" . }}{{ end }}</span>
-        <span class="journal-meta"><a class="spot-tag" href="{{ $spotURL }}">★ Spotlight</a>{{ if .ReadingTime }}<span>{{ .ReadingTime }} min read</span>{{ end }}</span>
+        <span class="journal-meta"><a class="spot-tag" href="{{ $spotURL }}">★ Spotlight</a></span>
+        {{ partial "rg-read.html" (dict "p" . "t" $rg.t) }}
       </span>
     </div>
     {{ else }}
-    <a href="{{ .Permalink }}" class="journal-entry u-url">
+    {{/* Dec 6 (Toby): a <div> now (like Spotlight rows) so the "Or read
+         in" buttons can sit inside; the title link covers the row. */}}
+    <div class="journal-entry journal-entry--rd">
       <span class="journal-date" aria-hidden="true">
         <span class="journal-date-day">{{ .Date.Format "2" }}</span>
         <span class="journal-date-month">{{ .Date.Format "Jan" }}</span>
@@ -341,11 +347,11 @@
       </span>
       {{ if $thumb }}<img class="journal-thumb" src="{{ $thumb | safeURL }}" alt="" loading="lazy" decoding="async" width="168" height="112">{{ else }}<span class="journal-slot" aria-hidden="true"></span>{{ end }}
       <span class="journal-text">
-        <span class="journal-title">{{ $rg.t }}</span>
+        <a href="{{ .Permalink }}" class="journal-title journal-stretch u-url">{{ $rg.t }}</a>
         <span class="journal-sum">{{ if $rg.s }}{{ $rg.s }}{{ else }}{{ partial "clean-summary.html" . }}{{ end }}</span>
-        {{ if .ReadingTime }}<span class="journal-meta">{{ .ReadingTime }} min read</span>{{ end }}
+        {{ partial "rg-read.html" (dict "p" . "t" $rg.t) }}
       </span>
-    </a>
+    </div>
     {{ end }}
   {{ end }}
   </div>

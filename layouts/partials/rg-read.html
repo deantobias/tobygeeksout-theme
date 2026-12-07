@@ -1,0 +1,23 @@
+{{- /* partials/rg-read.html (Dec 6, 2026, Toby, mockup v4-rg-read-buttons)
+     The "Or read in" row after each Recent Geekouts summary on Classic's
+     home page: read time · Or read in [Readdown] [BonBon].
+       - Readdown on every post (it cleans up HTML posts too), opening
+         that one post at /reader/#/yyyy/mm/dd/slug.md
+       - BonBon only when partials/md-link.html says the post reads well
+         there (same rule as the single post's BonBon button). No dog icon.
+     The title (and the rest of the row) still opens the original post.
+     "Or read in" + the two buttons never split apart. Phones: read time
+     on its own line, small icons; under 400px wide, words only.
+     Styles: custom.css section 152.
+     Call: {{ partial "rg-read.html" (dict "p" . "t" $rg.t) }} */ -}}
+{{- $p := .p -}}
+{{- $t := .t | plainify -}}
+<span class="rg-actions">
+  {{- if $p.ReadingTime }}<span class="rg-rt">{{ $p.ReadingTime }} min read</span><span class="rg-dot" aria-hidden="true"></span>{{ end -}}
+  <span class="rg-go"><span class="rg-lead">Or read in</span><span class="rg-btns">
+    <a class="rg-btn rg-btn--rd" href="{{ "/reader/" | relURL }}#{{ replace $p.RelPermalink ".html" ".md" }}" aria-label="Read {{ $t }} in Readdown"><svg class="rg-ic rg-ic--rd" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg><span>Readdown</span></a>
+    {{- with partial "md-link.html" $p }}
+    <a class="rg-btn rg-btn--bb" href="{{ . }}" target="_blank" rel="noopener" aria-label="Read {{ $t }} in BonBon (opens in a new tab)"><svg class="rg-ic rg-ic--md" viewBox="0 0 208 128" aria-hidden="true"><path d="M15 0h178a15 15 0 0 1 15 15v98a15 15 0 0 1-15 15H15A15 15 0 0 1 0 113V15A15 15 0 0 1 15 0zM30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0l-30-33h20V30h20v35h20z" fill="currentColor" fill-rule="evenodd"/></svg><span>BonBon</span></a>
+    {{- end }}
+  </span></span>
+</span>

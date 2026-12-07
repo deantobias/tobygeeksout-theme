@@ -2817,14 +2817,15 @@
         '<div class="hbl-box hbl-me"><div class="hbl-row">' + (av ? '<img class="hbl-av" src="' + esc(av) + '" alt="">' : '') + '<div class="hbl-who">' + logoImg +
           '<p class="hbl-tg tgo-tagline-cycle" aria-live="polite">' + esc(tg) + '</p></div></div>' +
           '<a class="hbl-lnk" href="' + esc(aboutU) + '">About me' + sv('chev', 2.4) + '</a></div>' +
+        /* Dec 6 (Toby, mockup v2-read-buttons): Readdown, the clean reader for
+           the last two weeks (/reader/), right under About and in the warm
+           accent, so it gets noticed */
+        '<div class="hbl-box hbl-rdbox"><a class="hbl-rd" href="/reader/"><span class="rdt"><svg class="rdm" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg><span>Readdown</span></span>' + sv('chev', 2.4) + '<small>Read the last two weeks, clean.</small></a></div>' +
         '<div class="hbl-box"><h4>Show</h4><div class="hbl-show" role="group" aria-label="Show">' + TABS.map(function (t) { return '<button type="button" data-f="' + t[0] + '"><span>' + t[1] + '</span><small>' + t[2] + '</small></button>'; }).join('') + '</div></div>' +
         /* Nov 14 (Toby, v141): one row that opens the Follow app, which
            already has every way to follow; the icons hint at what's there */
         (APPS.follow ? '<div class="hbl-box"><a class="hbl-follow" href="' + esc(APPS.follow[2]) + '"><span>Follow along</span><span class="fic" aria-hidden="true">' +
           (ME.fm || []).map(function (f) { return f.ic || ''; }).join('') + (ME.fx || []).join('') + '</span>' + sv('chev', 2.4) + '</a></div>' : '') +
-        /* Dec 6 (Toby): Readdown, the clean reader for the last two weeks
-           (/reader/), as a row like Follow along, with its R↓ mark */
-        '<div class="hbl-box"><a class="hbl-follow hbl-rd" href="/reader/"><span>Readdown</span><span class="fic" aria-hidden="true"><svg viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:16px"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg><small style="font:500 13px var(--h-ui);color:var(--sub)">The last two weeks, clean</small></span>' + sv('chev', 2.4) + '</a></div>' +
       '</aside>' +
       '<div class="hbl-left">' +
         '<div class="hbl-head"><div class="hbl-row"><a class="hbl-me1" href="' + esc(aboutU) + '" aria-label="About me">' + (av ? '<img class="hbl-av" src="' + esc(av) + '" alt="">' : '') + '</a>' +
@@ -3014,20 +3015,30 @@
     /* Nov 22 (Toby, v189): the Micro.blog timeline's words, "Reply" and
        "2 replies". "Replies" while the count is still on its way. */
     function rlab(v) { return v > 0 ? hxConv.label(v) : v ? 'Replies' : 'Reply'; }
+    /* Dec 6 (Toby, mockup v2-read-buttons): every card offers the post in
+       Readdown and, when the post is plain Markdown, in BonBon, after a
+       small "or read in". They're extras: the title and the card still
+       open the post (or the Den, Word Nerd or Memories). */
+    function alts(x, lead) {
+      var r = rdLink(x.u), m = mdLink(x.u);
+      if (!r && !m) return '';
+      return '<span class="hbl-alts"><span class="or">' + (lead ? 'or read in' : 'Or read in') + '</span>' +
+        (r ? '<a class="hbl-a alt rd" href="' + esc(r) + '" aria-label="Read this post in Readdown, the clean reader">' + '<svg class="rdm" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg>' + '<span>Readdown</span></a>' : '') +
+        (m ? '<a class="hbl-a alt bb" href="' + esc(m) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">' + '<svg class="mdm" viewBox="0 0 208 128" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M15 0h178a15 15 0 0 1 15 15v98a15 15 0 0 1-15 15H15A15 15 0 0 1 0 113V15A15 15 0 0 1 15 0zM30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0l-30-33h20V30h20v35h20z"/></svg>' + '<span>BonBon</span></a>' : '') + '</span>';
+    }
     function actions(x) {
       /* Nov 22 (Toby, v183): no "Open in Den" / "Open in Word Nerd" (the card
          opens the app) and no Permalink (the date opens the post) */
-      var v = conv[x.u], al = appLink(x);
-      /* Nov 22 (Toby): a card whose app has more says how to get to it; the
-         same place a tap on the card goes (v190 C, the same box as "Read the post") */
-      var gl = x.k === 'wd' ? (wordIn(x).more ? 'See the full word' : '') : x.k === 'rv' ? 'See the full review' : appOf(x) === 'memories' ? 'See the memory' : al ? 'See book details' : '';
-      var go = gl ? '<a class="hbl-a go" href="' + esc(al) + '"><span>' + gl + '</span>' + sv('chev', 2.4) + '</a>' : '';
+      var v = conv[x.u], al = appLink(x), go = '';
+      /* Dec 6 (Toby): no "See the full word / review / memory / book
+         details" any more; the title and the card already go there */
       /* Nov 22 (Toby): "Read the post" moves down into this row too, in the
          same place as the cards' other buttons, above the divider line */
-      if (!go && !(al && appOf(x) === 'memories') && ((x.k === 'p' && (x.mo || x.cut)) || x.k === 'nw' || (x.k === 'rd' && !al))) go = goLink(x, x.k === 'p' ? (x.min || 1) : 0);
-      if (!v && !whole(x) && !go) return '';
+      if (!(al && appOf(x) === 'memories') && ((x.k === 'p' && (x.mo || x.cut)) || x.k === 'nw' || (x.k === 'rd' && !al))) go = goLink(x, x.k === 'p' ? (x.min || 1) : 0);
+      var alt = alts(x, !!go);
+      if (!v && !whole(x) && !go && !alt) return '';
       /* a Den or Word Nerd post: its conversation opens in the app (Nov 22, Toby) */
-      return '<div class="hbl-act' + (go ? ' wgo' : '') + '">' + go + (v || whole(x) ? '<a class="hbl-a rp' + (v ? ' vr' : '') + '" href="' + esc(al && appOf(x) !== 'memories' ? al : x.u + '#replies') + '"' + (al && appOf(x) !== 'memories' ? ' data-rapp="1"' : ' data-rp="1"') + '>' + sv('reply') + '<span>' + rlab(v) + '</span></a>' : '') + '</div>';
+      return '<div class="hbl-act' + (go ? ' wgo' : '') + '">' + go + alt + (v || whole(x) ? '<a class="hbl-a rp' + (v ? ' vr' : '') + '" href="' + esc(al && appOf(x) !== 'memories' ? al : x.u + '#replies') + '"' + (al && appOf(x) !== 'memories' ? ' data-rapp="1"' : ' data-rp="1"') + '>' + sv('reply') + '<span>' + rlab(v) + '</span></a>' : '') + '</div>';
     }
     function card(x, i) {
       /* Nov 22 (Toby, mockup v191 B): the category wears a tag in a soft box, so it
@@ -3066,8 +3077,8 @@
       var v = conv[x.u];
       /* Nov 22 (Toby): "Read the post" sits in the bottom row like every card's button */
       /* a short titled one (sh, 600 characters or less) shows whole: Reply, like a micro */
-      if (!x.mi && !x.sh) return '<div class="hbl-act wgo">' + goLink(x) + (v ? '<a class="hbl-a rp vr" href="' + esc(x.u) + '#replies" data-rp="1">' + sv('reply') + '<span>' + rlab(v) + '</span></a>' : '') + '</div>';
-      return '<div class="hbl-act"><a class="hbl-a rp' + (v ? ' vr' : '') + '" href="' + esc(x.u) + '#replies" data-rp="1">' + sv('reply') + '<span>' + rlab(v) + '</span></a></div>';
+      if (!x.mi && !x.sh) return '<div class="hbl-act wgo">' + goLink(x) + alts(x, true) + (v ? '<a class="hbl-a rp vr" href="' + esc(x.u) + '#replies" data-rp="1">' + sv('reply') + '<span>' + rlab(v) + '</span></a>' : '') + '</div>';
+      return '<div class="hbl-act">' + alts(x) + '<a class="hbl-a rp' + (v ? ' vr' : '') + '" href="' + esc(x.u) + '#replies" data-rp="1">' + sv('reply') + '<span>' + rlab(v) + '</span></a></div>';
     }
     function match(x) {
       if (cat && (x.cs || [x.c]).indexOf(cat) < 0) return false;

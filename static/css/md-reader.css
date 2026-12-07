@@ -255,6 +255,6 @@ article figure.photo { margin: 1.2em 0; }
 
 /* ---------- How photos sit (Dec 6) ----------
    Tall photos smaller; a photo alone on its line centered. */
-article img.tall { max-height: 45vh; }
+article img.tall { max-height: 62vh; } /* Dec 7 (Toby): halfway between BonBon (no limit) and the first try (45vh) */
 article p.solo { text-align: center; }
 article p.solo img { margin: 0 auto; }

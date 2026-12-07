@@ -18600,11 +18600,16 @@ a.post-print.post-bb, a.post-print.post-bb:hover { text-decoration: none; }
 }
 .post-header--poster .post-print.post-rd { color: var(--color-terra-text); border-color: color-mix(in srgb, var(--color-terra) 55%, var(--color-border)); }
 .post-header--poster .post-or { margin-right: -1em; }
+.post-header--poster .post-print.post-bb { margin-left: -1em; }
 @media (max-width: 480px) {
   .post-header-meta .post-print:not(.post-rd):not(.post-bb) { display: none; }
   .post-or-br { display: block; flex-basis: 100%; height: 0; }
   .post-header .post-header-meta .post-print.post-rd, .post-header .post-header-meta .post-print.post-bb { padding: 6px 12px; }
   .post-print.post-rd .post-print-label, .post-print.post-bb .post-print-label { display: inline; }
 }
-@media print { .post-bb, .post-or, .post-or-br { display: none !important; } }
+/* Readdown in the "This post" row too, beside Markdown */
+a.cs-pill.cs-rd-pill, a.cs-pill.cs-rd-pill:hover { text-decoration: none; }
+.post-actions .cs-rd-pill { line-height: normal; }
+.post-actions .cs-rd-pill .rd-mark { width: 21px; height: 14px; flex-shrink: 0; }
+@media print { .post-bb, .post-or, .post-or-br, .cs-rd-pill { display: none !important; } }
 /* end section 151 */

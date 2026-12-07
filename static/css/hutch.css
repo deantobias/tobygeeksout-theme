@@ -3022,11 +3022,20 @@ html.hutch .pg-art-hero{display:none !important}
    Memories), so it gets a quiet underline to say it's a link. */
 .hbl-act:has(.hbl-alts){justify-content:flex-start;align-items:center;gap:6px 8px;padding:8px 12px}
 .hbl-act:has(.hbl-alts) .hbl-a.rp{margin-left:auto}
-.hbl-alts{display:inline-flex;align-items:center;gap:6px;min-width:0}
-.hbl-alts .or{font:500 13px var(--h-ui);color:var(--sub);white-space:nowrap}
-#hutch-blog .hbl-a.alt{min-height:36px;padding:0 8px;gap:5px;border:1.5px solid var(--ln);font:600 13.5px var(--h-ui);color:var(--ink) !important}
+.hbl-alts{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.hbl-alts .or{font:500 14px var(--h-ui);color:var(--sub);white-space:nowrap}
+/* Dec 6 (Toby): the same size as Read the post */
+#hutch-blog .hbl-a.alt{min-height:40px;padding:0 10px;gap:6px;border:1.5px solid var(--ln);font:600 14.5px var(--h-ui);color:var(--ink) !important}
 #hutch-blog .hbl-a.alt .rdm{width:19px;height:13px;color:var(--acct)}
 #hutch-blog .hbl-a.alt .mdm{width:17px;height:11px;color:var(--acct)}
+/* phones: "Or read in" on its own line, then Readdown, BonBon and Reply in
+   one row, every button the same size as Read the post */
+@media (max-width:520px){
+  .hbl-act:has(.hbl-alts) .hbl-alts{display:contents}
+  .hbl-alts .or{flex-basis:100%;margin:2px 0 -2px 2px}
+  #hutch-blog .hbl-a.alt{padding:0 9px}
+  .hbl-act:has(.hbl-alts) .hbl-a.rp{padding:0 6px}
+}
 .hbl-it .hbl-tx h3,.hbl-it .hbl-df > b,.hbl-it .hbl-wl > b,.hbl-it .hbl-nw .ntx b,.hbl-it .hbl-rv .rt b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--acct) 55%,transparent);text-decoration-skip-ink:auto}
 @media (hover:hover){.hbl-it:hover .hbl-tx h3,.hbl-it:hover .hbl-df > b,.hbl-it:hover .hbl-wl > b,.hbl-it:hover .hbl-nw .ntx b,.hbl-it:hover .hbl-rv .rt b{text-decoration-color:var(--acct)}}
 /* the Readdown card in the sidebar, right under About, in the warm accent */

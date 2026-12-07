@@ -177,18 +177,29 @@ strong, b { font-weight: 700; font-family: var(--font-display); }
 em, i     { font-style: italic; }
 small     { font-size: 0.8125rem; }
 
+/* Section divider (Dec 7, 2026). Markdown --- becomes <hr>; the old
+   ::after had empty content, so dividers took space but showed nothing.
+   Now three terracotta dots, drawn in CSS (no font glyph), centered.
+   Terracotta is 3.86:1 on warm white, 4.26:1 on dark, above the 3:1
+   floor for graphics, so no opacity. */
 hr {
   all: unset;
   display: block;
-  text-align: center;
+  height: 6px;
   margin: 2.5rem 0;
-  opacity: 0.7;
+  text-align: center;
+  border: 0;
 }
 
 hr::after {
   content: "";
-  font-size: 1rem;
-  color: var(--color-terra-dark);
+  display: inline-block;
+  vertical-align: top;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-terra);
+  box-shadow: -18px 0 0 var(--color-terra), 18px 0 0 var(--color-terra);
 }
 
 blockquote {
@@ -18745,3 +18756,90 @@ body.tgo-night .rg-btn { color: var(--color-text); }
 }
 @media print { .rg-actions { display: none !important; } }
 /* end section 152 */
+
+/* ============================================================
+   SECTION 153 - Community Prompts page (Dec 7, 2026, Toby;
+   mockup v1-community-prompts)
+   ------------------------------------------------------------
+   Body of /community-prompts/ (layouts/shortcodes/community-
+   prompts.html): one card per blogging-community prompt Toby
+   joined (Knowember, IndieWeb Carnival, AuguStory), each with
+   "Read my entry" and "See everyone's entries". Same build as the
+   Directory (section 137): colors read the sky tokens, small
+   orange text is --color-terra-text (the contrast guard holds it
+   at 4.5+ in every sky), and the drawings are fixed sticker colors
+   on a #F0DDD3 tile so they read the same in every sky.
+   Selectors carry .page-body .cp-page so they beat the page-body
+   rules (p/li reading font, h2 underline, ul bullets, links).
+   Layout follows the page's own width (container queries):
+     under 520px   picture on top of each card's words
+     520px+        picture beside each card's words
+     620px+        corkboard beside the intro
+   Motion (the pinned cards sway) stops for Reduce Motion.
+   ============================================================ */
+.page-body .cp-page, .cp-page { max-width: none; container: cp / inline-size; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.cp-page svg { display: block; }
+.page-body .cp-page,
+.page-body .cp-page * { overflow-wrap: normal; word-break: normal; -webkit-hyphens: none; hyphens: none; }
+
+/* Intro + corkboard */
+.cp-page .cp-intro { display: grid; grid-template-columns: 1fr; gap: .75rem; align-items: center; margin: 0 0 1.5rem; }
+.cp-page .cp-art { width: 100%; max-width: 260px; margin: 0 auto; }
+.cp-page .cp-art svg { width: 100%; height: auto; overflow: visible; }
+.page-body .cp-page p.cp-lede { margin: 0 0 .75rem; }
+.page-body .cp-page p.cp-note { font-family: var(--font-body); font-size: 1rem; line-height: 1.5; color: var(--color-text-muted); margin: 0; }
+.page-body .cp-page p.cp-count { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; font-family: var(--font-body); }
+.cp-page .cp-count span { font-size: .875rem; font-weight: 600; color: var(--color-text); background: var(--color-bg-warm); border: 1px solid var(--color-border); border-radius: 999px; padding: .2rem .7rem; white-space: nowrap; }
+.cp-page .cp-count b { color: var(--color-terra-text); }
+
+/* Cards: no bullets, no reading font */
+.page-body .cp-page ul.cp-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.page-body .cp-page ul.cp-list > li { list-style: none; margin: 0; font-family: var(--font-body); }
+.page-body .cp-page ul.cp-list > li::before,
+.page-body .cp-page ul.cp-list > li::marker { content: none; }
+.page-body .cp-page li.cp-card { box-sizing: border-box; display: flex; flex-direction: column; gap: .6rem; background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: 8px; padding: 1rem; transition: border-color .2s ease; }
+.page-body .cp-page li.cp-card:hover { border-color: var(--color-terra-btn); }
+.cp-page .cp-ico { flex: none; width: 46px; height: 46px; border-radius: 12px; background: #F0DDD3; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(30, 45, 74, .08); }
+.cp-page .cp-ico svg { width: 36px; height: 36px; transition: transform .25s ease; }
+.cp-page .cp-card:hover .cp-ico svg { transform: rotate(-6deg) scale(1.06); }
+.cp-page .cp-body { flex: 1 1 0; min-width: 0; }
+
+/* Card text */
+.page-body .cp-page p.cp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin: 0 0 .2rem; font-family: var(--font-body); }
+.cp-page .cp-when { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--color-terra-text); }
+.cp-page .cp-host { font-size: .8rem; font-weight: 600; line-height: 1.4; color: var(--color-text); background: var(--color-bg-warm); border: 1px solid var(--color-border); border-radius: 999px; padding: .05rem .6rem; }
+.page-body .cp-page h2.cp-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.25; color: var(--color-text); margin: 0; padding: 0; border: 0; }
+.page-body .cp-page h2.cp-title a { color: inherit; text-decoration: none !important; }
+.page-body .cp-page h2.cp-title a:hover { text-decoration: underline !important; text-decoration-color: var(--color-terra) !important; text-underline-offset: 3px; }
+.page-body .cp-page p.cp-ask { font-family: var(--font-body); font-size: 1rem; line-height: 1.5; color: var(--color-text-muted); margin: .35rem 0 .7rem; }
+.cp-page .cp-ask-label { font-weight: 600; color: var(--color-text); }
+.page-body .cp-page p.cp-links { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin: 0; font-family: var(--font-body); font-size: .95rem; font-weight: 600; }
+.page-body .cp-page p.cp-links a { color: var(--color-terra-text); text-decoration: none !important; }
+.page-body .cp-page p.cp-links a:hover { text-decoration: underline !important; text-underline-offset: 2px; }
+.page-body .cp-page a:focus-visible { outline: 3px solid var(--color-terra-text); outline-offset: 2px; border-radius: 2px; }
+
+.page-body .cp-page p.cp-fine { font-family: var(--font-body); font-size: .875rem; line-height: 1.5; color: var(--color-text-muted); margin: 2rem 0 0; }
+.page-body .cp-page p.cp-fine a { color: var(--color-terra-text); text-decoration: underline !important; text-underline-offset: 2px; }
+
+/* 520px+: picture beside each card's words */
+@container cp (min-width: 520px) {
+  .page-body .cp-page li.cp-card { flex-direction: row; align-items: flex-start; gap: 1.1rem; padding: 1.2rem 1.25rem; }
+  .cp-page .cp-ico { width: 56px; height: 56px; border-radius: 14px; }
+  .cp-page .cp-ico svg { width: 44px; height: 44px; }
+}
+/* 620px+: corkboard beside the intro */
+@container cp (min-width: 620px) {
+  .cp-page .cp-intro { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem; }
+  .cp-page .cp-art { order: 2; max-width: 380px; }
+  .cp-page .cp-intro-text { order: 1; }
+}
+
+/* Pinned cards sway a little */
+.cp-page .cp-pin { transform-box: fill-box; transform-origin: 50% 0; animation: cp-sway 4.5s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+@keyframes cp-sway { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .cp-page .cp-pin { animation: none; }
+  .page-body .cp-page li.cp-card, .cp-page .cp-ico svg { transition: none; }
+}
+@media print { .cp-page .cp-art { display: none; } }
+/* end section 153 */

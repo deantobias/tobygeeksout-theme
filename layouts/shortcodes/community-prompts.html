@@ -1,0 +1,86 @@
+{{- /*
+  community-prompts.html - the /community-prompts/ page body.
+  Dec 7, 2026 (Toby): first version (mockup v1 approved). The blogging
+  community prompts Toby has joined in on: one post each, written for
+  someone else's prompt, with a link to his entry and to the host's page
+  where everyone's entries are listed. Longer runs (Blaugust, Blogvent,
+  100 Days To Offload) are challenges, not prompts, and stay under
+  "Up for a Challenge" in the Directory.
+  The Directory links here from Behind the Blog. Knowember moved here
+  from Up for a Challenge (it was Robert Birming's prompt: a photo and
+  three questions). The /knowember/ page itself stays where it is.
+  TO ADD A PROMPT: add a dict to $prompts, newest first.
+    when   month and year it ran, e.g. "December 2026"
+    host   who ran it, as it should read after "Hosted by" / in the pill
+    title  your entry's title
+    mine   your entry, a path on this site ("/2026/08/21/....html")
+    ask    the prompt in a sentence or two, in your own words
+    all    the host's page with everyone's entries (full URL)
+    art    story | carnival | hello | prompt (falls back to prompt)
+  The counts (prompts, hosts) work themselves out from the list.
+  The page title comes from the Micro.blog page itself; this shortcode
+  is only the body. Usage on the page: {{< community-prompts >}}
+  SVG ids are prefixed cp- so they can't clash with anything else.
+  No blank lines inside the HTML (Goldmark rule for raw HTML blocks).
+  Styles: custom.css section 153 (.cp-page). Classes are cp-*.
+*/ -}}
+{{- $prompts := slice
+  (dict "when" "November 2026" "host" "Hosted by Robert Birming" "hostname" "Robert Birming"
+        "title" "Knowember" "mine" "/knowember/"
+        "ask" "Share one photo and answer three get-to-know-you questions. What's your name, where do you blog from, and what's your blog about?"
+        "all" "https://robertbirming.com/knowember/" "art" "hello")
+  (dict "when" "August 2026" "host" "IndieWeb Carnival · hosted by Chris at Uncountable Thoughts" "hostname" "Chris at Uncountable Thoughts"
+        "title" "Purpose Doesn't Come First" "mine" "/2026/08/21/purpose-doesnt-come-first.html"
+        "ask" "Write about purpose. Is it fixed, or does it change? Do we even need one?"
+        "all" "https://thoughts.uncountable.uk/august-2026-indieweb-carnival-purpose/" "art" "carnival")
+  (dict "when" "August 2026" "host" "Hosted by Robert Birming" "hostname" "Robert Birming"
+        "title" "AuguStory: How I Started a Blog" "mine" "/2026/08/12/augustory-how-i-started-a.html"
+        "ask" "Tell the story of your blog. How you got started, where it's lived, and what keeps you going."
+        "all" "https://robertbirming.com/augustory-story-blog/" "art" "story")
+-}}
+{{- $hosts := slice -}}
+{{- range $prompts -}}{{- if not (in $hosts .hostname) -}}{{- $hosts = $hosts | append .hostname -}}{{- end -}}{{- end -}}
+{{- $arts := slice "story" "carnival" "hello" "prompt" -}}
+<div class="cp-page">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="cp-hello" viewBox="0 0 48 48"><rect x="4" y="11" width="40" height="27" rx="4" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="2.2"/><path d="M4 15a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v6H4z" fill="#C4622D" stroke="#1E2D4A" stroke-width="2.2" stroke-linejoin="round"/><text x="24" y="19.4" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="6.6" fill="#FFFFFF" letter-spacing=".6">HELLO</text><path d="M11 31c2.5-5 4.5 2 7-1.5s4-4 6 0 3.5 1.5 5.5-.5 3-1 4 .8 3 .8 4-.5" fill="none" stroke="#1E2D4A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="cp-story" viewBox="0 0 48 48"><path d="M24 13c-5-3-12-3.5-18-2v25c6-1.5 13-1 18 2z" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 13c5-3 12-3.5 18-2v25c-6-1.5-13-1-18 2z" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 18c3.5-.7 7-.5 10 .8M10 23c3.5-.7 7-.5 10 .8M28 18.8c3-1.3 6.5-1.5 10-.8M28 23.8c3-1.3 6.5-1.5 10-.8" stroke="#C4622D" stroke-width="1.8" stroke-linecap="round"/><path d="M33 28l2 4 2-4" fill="none" stroke="#E9A23B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 13v25" stroke="#1E2D4A" stroke-width="2.2"/></symbol>
+  <symbol id="cp-carnival" viewBox="0 0 48 48"><path d="M24 7v6" stroke="#1E2D4A" stroke-width="2"/><path d="M24 7l7 2.5-7 2.5z" fill="#E9A23B" stroke="#1E2D4A" stroke-width="1.4" stroke-linejoin="round"/><path d="M24 13L7 26h34z" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 13l-6 13h6zM24 13l12 13h-6z" fill="#C4622D"/><rect x="9" y="26" width="30" height="14" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="2.2"/><path d="M15 26v14M33 26v14" stroke="#C4622D" stroke-width="4"/><path d="M20 40v-7a4 4 0 0 1 8 0v7z" fill="#1E2D4A"/><path d="M7 26q4.25 4 8.5 0t8.5 0 8.5 0 8.5 0" fill="none" stroke="#1E2D4A" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="cp-prompt" viewBox="0 0 48 48"><rect x="7" y="9" width="30" height="24" rx="3" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="2.2" transform="rotate(-6 22 21)"/><circle cx="21" cy="10" r="3" fill="#C4622D" stroke="#1E2D4A" stroke-width="1.6"/><path d="M13 19h15M13 24h11" stroke="#1E2D4A" stroke-width="2" stroke-linecap="round" transform="rotate(-6 22 21)"/><path d="M26 27h15a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-8l-5 4v-4h-2a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z" fill="#E9A23B" stroke="#1E2D4A" stroke-width="2.2" stroke-linejoin="round"/><circle cx="29" cy="33" r="1.3" fill="#1E2D4A"/><circle cx="33.5" cy="33" r="1.3" fill="#1E2D4A"/><circle cx="38" cy="33" r="1.3" fill="#1E2D4A"/></symbol>
+</svg>
+<section class="cp-intro">
+<div class="cp-art">
+<svg viewBox="0 0 380 250" role="img" aria-label="An illustrated corkboard with three prompt cards pinned to it: a HELLO name tag, an open storybook, and a striped carnival tent, above a note that says I joined in.">
+  <ellipse cx="190" cy="236" rx="150" ry="8" fill="#1E2D4A" opacity=".1"/>
+  <rect x="30" y="22" width="320" height="206" rx="12" fill="#8B3E18" stroke="#1E2D4A" stroke-width="4"/>
+  <rect x="44" y="36" width="292" height="178" rx="6" fill="#D9A46E"/>
+  <g fill="#B97F4A" opacity=".55"><circle cx="70" cy="60" r="2"/><circle cx="120" cy="190" r="2.4"/><circle cx="210" cy="56" r="1.8"/><circle cx="300" cy="200" r="2.2"/><circle cx="320" cy="70" r="1.6"/><circle cx="160" cy="120" r="1.6"/><circle cx="260" cy="140" r="2"/><circle cx="90" cy="140" r="1.8"/></g>
+  <g class="cp-pin" style="--d:0s"><g transform="rotate(-6 110 110)"><rect x="62" y="64" width="96" height="92" rx="6" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="3.5"/><use href="#cp-hello" x="78" y="80" width="65" height="65"/></g><circle cx="110" cy="66" r="7" fill="#C4622D" stroke="#1E2D4A" stroke-width="2.5"/></g>
+  <g class="cp-pin" style="--d:.7s"><g transform="rotate(4 190 118)"><rect x="142" y="78" width="96" height="92" rx="6" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="3.5"/><use href="#cp-story" x="158" y="94" width="65" height="65"/></g><circle cx="190" cy="80" r="7" fill="#E9A23B" stroke="#1E2D4A" stroke-width="2.5"/></g>
+  <g class="cp-pin" style="--d:1.3s"><g transform="rotate(-3 270 104)"><rect x="222" y="58" width="96" height="92" rx="6" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="3.5"/><use href="#cp-carnival" x="238" y="74" width="65" height="65"/></g><circle cx="270" cy="60" r="7" fill="#2E4470" stroke="#1E2D4A" stroke-width="2.5"/></g>
+  <g transform="rotate(-2 190 196)"><rect x="118" y="180" width="144" height="28" rx="4" fill="#FAF8F5" stroke="#1E2D4A" stroke-width="2.5"/><text x="190" y="199" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="13" fill="#1E2D4A" letter-spacing=".5">I JOINED IN!</text></g>
+</svg>
+</div>
+<div class="cp-intro-text">
+<p class="cp-lede">Every so often, someone in the blogging community puts out a prompt and invites the rest of us to write our own take on it. These are the ones I've joined in on.</p>
+<p class="cp-note">Each one links to my entry and to the host's page, so you can go read what everyone else wrote too. That's the best part.</p>
+<p class="cp-count"><span><b>{{ len $prompts }}</b> {{ cond (eq (len $prompts) 1) "prompt" "prompts" }}</span> <span><b>{{ len $hosts }}</b> {{ cond (eq (len $hosts) 1) "host" "hosts" }}</span></p>
+</div>
+</section>
+<ul class="cp-list">
+{{- range $prompts }}
+{{- $art := cond (in $arts .art) .art "prompt" }}
+{{- $mine := .mine | absURL }}
+<li class="cp-card">
+<span class="cp-ico"><svg aria-hidden="true" focusable="false"><use href="#cp-{{ $art }}"/></svg></span>
+<div class="cp-body">
+<p class="cp-meta"><span class="cp-when">{{ .when }}</span> <span class="cp-host">{{ .host }}</span></p>
+<h2 class="cp-title"><a href="{{ $mine }}">{{ .title }}</a></h2>
+<p class="cp-ask"><span class="cp-ask-label">The prompt:</span> {{ .ask }}</p>
+<p class="cp-links"><a href="{{ $mine }}">Read my entry <span aria-hidden="true">→</span></a> <a href="{{ .all }}">See everyone's entries <span aria-hidden="true">↗</span></a></p>
+</div>
+</li>
+{{- end }}
+</ul>
+<p class="cp-fine">Looking for the longer stretches, like Blaugust and Blogvent? Those live under Up for a Challenge in the <a href="{{ "/directory/" | absURL }}">Directory</a>.</p>
+</div>

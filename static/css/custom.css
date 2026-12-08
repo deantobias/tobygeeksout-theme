@@ -17315,6 +17315,14 @@ html.hutch .otp { right: 16px; bottom: calc(82px + env(safe-area-inset-bottom));
    ============================================================ */
 snow-fall { z-index: 990; }
 html.hutch snow-fall { z-index: 9850; }
+/* Dec 8, 2026 (Toby): Classic's full snow (home page, and the Watching,
+   Watched and Queue pages) fell behind the phone header, so the header's
+   cream background hid it over his photo and logo. It now sits level with
+   the header and comes after it on the page, so it falls over the header
+   too. The phone tab bar moves up one step on those pages so the snow
+   still passes under it, as before. */
+html:not(.hutch) snow-fall[data-tgo="full"] { z-index: 1000; }
+html:not(.hutch) body:has(> snow-fall[data-tgo="full"]) .mobile-tab-bar { z-index: 1001; }
 @media (prefers-reduced-motion: reduce) {
   snow-fall { display: none !important; }
   .tgo-snow-btn { display: none !important; }   /* nothing to switch */

@@ -45,10 +45,15 @@
       'movie reviews': ['Den', 'den', '/watching/'], 'tv reviews': ['Den', 'den', '/watching/'], 'book reviews': ['Den', 'den', '/watching/'] };
     var PRI = ['spotlight', 'blaugust', 'blogvent', 'blogging', 'technology', 'personal', 'ai']; /* Dec 3 (Toby): Blogvent right after Blaugust */
     function pri(n) { n = n.toLowerCase(); for (var i = 0; i < PRI.length; i++) if (n === PRI[i] || (PRI[i] === 'blaugust' && n.indexOf('blaugust') === 0)) return i; return 99; }
-    var FOLDERS = D.cats.map(function (c, i) {
+    /* Dec 7 (Toby: "how can they look up tags?"): tags (tg "#bible") open
+       like a folder but sit in their own Tags row; Blogvent is both */
+    var ALLC = D.cats.map(function (c, i) {
       var a = APPF[String(c.n).toLowerCase()];
-      return { id: 'c' + i, ci: i, n: String(c.n), c: c.c || 0, l: c.l || '', u: c.u, f: c.f, fs: c.fs, fi: c.fi, app: a ? a[0] : '', ai: a ? a[1] : '', au: a ? a[2] : '' };
+      return { id: 'c' + i, ci: i, n: String(c.n), tg: c.tg || '', c: c.c || 0, l: c.l || '', u: c.u, f: c.f, fs: c.fs, fi: c.fi, app: a ? a[0] : '', ai: a ? a[1] : '', au: a ? a[2] : '' };
     }).filter(function (f) { return f.c > 0; });
+    var FOLDERS = ALLC.filter(function (f) { return !f.tg || f.n === 'Blogvent'; });
+    var TAGS = ALLC.filter(function (f) { return f.tg; }).sort(function (a, b) { return a.tg.toLowerCase() < b.tg.toLowerCase() ? -1 : 1; });
+    function tagHTML(f) { return '<button type="button" class="ar-tag" data-f="' + f.id + '">' + esc(f.tg) + '<small>' + f.c + '</small></button>'; }
     FOLDERS.sort(function (a, b) {
       var pa = pri(a.n), pb = pri(b.n);
       if (pa !== pb) return pa - pb;
@@ -57,7 +62,7 @@
     });
     FOLDERS.forEach(function (f, i) { f.col = C[(i + 1) % C.length]; });
     var ALL = { id: 'all', n: 'All posts', c: D.total || POSTS.length, l: POSTS[0].d, all: true, col: C[0], f: POSTS[0].u };
-    var BYID = {}; FOLDERS.concat([ALL]).forEach(function (f) { BYID[f.id] = f; });
+    var BYID = {}; FOLDERS.concat(TAGS, [ALL]).forEach(function (f) { BYID[f.id] = f; });
     var RECENT = FOLDERS.slice().sort(function (a, b) { return a.l < b.l ? 1 : a.l > b.l ? -1 : 0; }).slice(0, 4);
 
     function fic(f, big) {
@@ -96,6 +101,7 @@
         '<div class="ar-recent-wrap"><div class="ar-lbl">Recent</div><div class="ar-recent">' + RECENT.map(function (f) {
           var tag = f.au ? 'a href="' + f.au + '"' : 'button type="button"';
           return '<' + tag + ' class="ar-rc" data-f="' + f.id + '">' + fic(f) + '<span>' + esc(f.n) + '</span><small>' + short(f.l) + '</small></' + tag.split(' ')[0] + '>'; }).join('') + '</div></div>' +
+        (TAGS.length ? '<div class="ar-tags-wrap"><div class="ar-lbl">Tags<span>' + TAGS.length + '</span></div><div class="ar-tags">' + TAGS.map(tagHTML).join('') + '</div></div>' : '') +
         /* the folders run most posts first, so this is the Top categories list (Nov 3, Toby: they don't fit on the Fold's home screen) */
         '<div class="ar-lbl">Top categories<span>' + FOLDERS.length + '</span></div><div class="ar-fwrap"></div></div></div></div>' +
       '<div class="ar-view ar-cat ar-off" aria-hidden="true"><div class="ar-scroll"></div></div>' +
@@ -114,7 +120,8 @@
 
     function list() {
       var L = [ALL].concat(FOLDERS);
-      return q ? L.filter(function (f) { return f.n.toLowerCase().indexOf(q) > -1; }) : L;
+      /* a search finds tags too ("kjv" finds #kjv) */
+      return q ? L.concat(TAGS.filter(function (f) { return FOLDERS.indexOf(f) < 0; })).filter(function (f) { return (f.n + ' ' + f.tg).toLowerCase().indexOf(q.replace(/^#/, '')) > -1; }) : L;
     }
     function drawFolders() {
       var L = list();
@@ -124,12 +131,17 @@
           '<span class="ar-nm"><b>' + esc(f.n) + '</b><small>' + f.c + (f.c === 1 ? ' post' : ' posts') + '</small></span></' + tag.split(' ')[0] + '>'; }).join('') + '</div>'
         : '<p class="ar-more">No folders match "' + esc(q) + '"</p>';
       root.querySelector('.ar-recent-wrap').hidden = !!q;
+      var tw = root.querySelector('.ar-tags-wrap'); if (tw) tw.hidden = !!q;
     }
     function drawList() {
-      flist.innerHTML = list().map(function (f) {
+      /* two panes: the tags first, under the search (Dec 7, Toby: with 75
+         categories they'd be far down at the bottom) */
+      flist.innerHTML = (!q && TAGS.length ? '<div class="ar-lbl ar-tlbl">Tags<span>' + TAGS.length + '</span></div><div class="ar-tags ar-tags-l">' + TAGS.map(function (f) { return tagHTML(f).replace('class="ar-tag"', 'class="ar-tag' + (f.id === sel ? ' ar-sel' : '') + '"'); }).join('') + '</div>' +
+        '<div class="ar-lbl ar-tlbl">Top categories<span>' + FOLDERS.length + '</span></div>' : '') + (list().map(function (f) {
         var tag = f.au ? 'a href="' + f.au + '"' : 'button type="button"';
         return '<' + tag + ' class="ar-row' + (f.id === sel ? ' ar-sel' : '') + '" data-f="' + f.id + '"' + (f.id === sel ? ' aria-current="true"' : '') + '>' + fic(f) + '<b>' + esc(f.n) + '</b>' +
-          (f.app ? '<span class="ar-app">' + esc(f.app) + '</span>' : '<small>' + f.c + '</small>') + '</' + tag.split(' ')[0] + '>'; }).join('') || '<p class="ar-more">No folders match "' + esc(q) + '"</p>';
+          (f.app ? '<span class="ar-app">' + esc(f.app) + '</span>' : '<small>' + f.c + '</small>') + '</' + tag.split(' ')[0] + '>'; }).join('') ||
+        '<p class="ar-more">No folders match "' + esc(q) + '"</p>');
     }
     function showInPane(id) {
       sel = id; drawList();

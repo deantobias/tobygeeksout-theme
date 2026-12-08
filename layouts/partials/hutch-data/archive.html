@@ -13,14 +13,19 @@
 {{- /* Dec 1, 2026: tag-... categories are hashtags, not folders.
      Dec 3 (Toby): except #Blogvent, which is a series (like the Blog
      app's Series list); its folder is called "Blogvent" */ -}}
+{{- /* Dec 7 (Toby: "how can they look up tags?"): tags come along too,
+     with tg = "#name" (the Classic archive's spelling). The app shows
+     them as a Tags row, not as folders; Blogvent stays a folder too. */ -}}
 {{- $terms := slice -}}
-{{- range ($.Site.GetPage "taxonomyTerm" "categories").Pages -}}{{- if or (not (in .RelPermalink "/categories/tag-")) (in .RelPermalink "/categories/tag-blogvent/") -}}{{- $terms = $terms | append . -}}{{- end -}}{{- end -}}
+{{- range ($.Site.GetPage "taxonomyTerm" "categories").Pages -}}{{- $terms = $terms | append . -}}{{- end -}}
 {{- $idx := dict -}}
 {{- $cats := slice -}}
 {{- range $i, $t := $terms -}}
-  {{- $idx = merge $idx (dict (path.Base (strings.TrimSuffix "/" $t.RelPermalink)) $i) -}}
+  {{- $slug := strings.TrimSuffix ".html" (path.Base (strings.TrimSuffix "/" $t.RelPermalink)) -}}
+  {{- $idx = merge $idx (dict (lower $slug) $i) -}}
   {{- $ps := $t.Pages.ByDate.Reverse -}}
   {{- $c := dict "n" (cond (in $t.RelPermalink "/categories/tag-blogvent/") "Blogvent" $t.Title) "u" $t.RelPermalink "c" (len $ps) -}}
+  {{- if in $t.RelPermalink "/categories/tag-" -}}{{- $tg := printf "#%s" (substr $slug 4) -}}{{- $c = merge $c (dict "tg" $tg) -}}{{- if not (in $t.RelPermalink "/categories/tag-blogvent/") -}}{{- $c = merge $c (dict "n" $tg) -}}{{- end -}}{{- end -}}
   {{- with $ps -}}
     {{- $p := index . 0 -}}
     {{- $posters := slice -}}

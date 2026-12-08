@@ -157,3 +157,14 @@ html.hx-dark .hx-ar .ar-fi,html.hx-dark .hx-ar .ar-big{color:color-mix(in srgb,v
 @media (min-width:690px){.hx-ar .ar-feat .ar-h:not(.ar-untitled){font-size:29px}}
 .hx-ar .ar-feat p,.hx-ar .ar-ent .ar-sm,.hx-ar .ar-ent.ar-micro .ar-ln b{font-family:var(--font-reading,Georgia,serif)}
 html.fonts-70s.hx-dark .hx-ar :is(.ar-feat p,.ar-ent .ar-sm,.ar-ent.ar-micro .ar-ln b){font-weight:450}
+
+/* Dec 7 (Toby: "how can they look up tags?"): the Tags row, between
+   Recent and Top categories (in two panes, at the top of the list).
+   A tag opens like a folder. */
+.hx-ar .ar-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.hx-ar .ar-tag{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid var(--ln);background:var(--surf);border-radius:999px;font:600 14.5px var(--h-ui);color:var(--ink);cursor:pointer}
+.hx-ar .ar-tag small{font:500 13px var(--h-ui);color:var(--sub)}
+.hx-ar .ar-tag:hover{border-color:var(--acc)}
+.hx-ar .ar-tag.ar-sel{background:var(--accs);border-color:var(--acc)}
+.hx-ar .ar-tlbl{margin:14px 16px 10px}
+.hx-ar .ar-tags-l{padding:0 16px;margin-bottom:8px}

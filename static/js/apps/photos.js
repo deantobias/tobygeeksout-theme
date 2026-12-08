@@ -55,11 +55,22 @@
       var inner = ic('pin') + '<span>' + esc(p.ln) + '</span>' + (ext && p.lu ? ic('open') : '');
       return p.lu ? '<a class="' + cls + '" href="' + esc(p.lu) + '" aria-label="' + esc(p.ln + ', open the map') + '">' + inner + '</a>' : '<span class="' + cls + '">' + inner + '</span>';
     }
-    /* Dec 2 (Toby): and the post's Markdown copy, on posts from Dec 1, 2026 on */
+    /* Dec 2 (Toby): and the post's Markdown copy, on posts from Dec 1, 2026 on.
+       Dec 8 (Toby: "you didn't add Readdown in the Photos app"): under View
+       the post, "Or read in" Readdown then BonBon, like the Blog cards; the
+       Markdown pill now says BonBon, as everywhere else */
+    var RD = '<svg class="rd-mark" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg>';
+    function alts(p) {
+      var rd = window.tgoRdLink ? tgoRdLink(p.u) : '', md = ctx.md ? ctx.md(p.u) : '';
+      return {
+        rd: rd ? '<a class="hxp-read hxp-alt" href="' + esc(rd) + '" aria-label="Read this post in Readdown, the clean reader">' + RD + 'Readdown</a>' : '',
+        md: md ? '<a class="hxp-read hxp-alt hxp-md" href="' + esc(md) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">' + ic('markdown') + 'BonBon</a>' : ''
+      };
+    }
     function readMore(p) {
-      var md = ctx.md ? ctx.md(p.u) : '';
+      var a = alts(p);
       return '<a class="hxp-read" href="' + esc(p.u) + '">View the post<span class="hxp-sr"> about ' + esc(p.l) + '</span>' + ic('open') + '</a>' +
-        (md ? '<a class="hxp-read hxp-md" href="' + esc(md) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">' + ic('markdown') + 'Markdown</a>' : '');
+        (a.rd || a.md ? '<div class="hxp-alts"><span class="hxp-or">Or read in</span>' + a.rd + a.md + '</div>' : '');
     }
 
     /* Nov 24 (Toby, mockup v210): a screen 1000px wide or more (the big
@@ -240,8 +251,10 @@
           '<button type="button" class="hxp-arrow r" data-step="1" aria-label="Next">' + ic('r') + '</button></div>' +
         '<div class="hxv-dots">' + dots(n) + '</div>' +
         '<div class="hxv-bot"><div class="hxv-cap"><b>' + esc(p.t || p.l) + '</b><small><span>' + esc(p.dl) + '</span>' + (p.ln ? '<span class="hxv-sep" aria-hidden="true">·</span>' + place(p, 'hxv-loc') : '') + '</small>' + (p.c ? '<p>' + esc(p.c) + '</p>' : '') + '</div>' +
-          (ctx.md && ctx.md(p.u) ? '<span class="hxv-acts"><a class="hxv-act hxv-md" href="' + esc(ctx.md(p.u)) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">' + ic('markdown') + 'Markdown</a>' : '') +
-          '<a class="hxv-act" href="' + esc(p.u) + '"' + (p.m ? '>View the post' + ic('open') : ' data-pl>' + ic('link') + 'Permalink') + '</a>' + (ctx.md && ctx.md(p.u) ? '</span>' : '') + '</div>';
+          /* Dec 8 (Toby): Readdown, then BonBon, then View the post */
+          '<span class="hxv-acts">' + (window.tgoRdLink && tgoRdLink(p.u) ? '<a class="hxv-act hxv-rd" href="' + esc(tgoRdLink(p.u)) + '" aria-label="Read this post in Readdown, the clean reader">' + RD + 'Readdown</a>' : '') +
+          (ctx.md && ctx.md(p.u) ? '<a class="hxv-act hxv-md" href="' + esc(ctx.md(p.u)) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">' + ic('markdown') + 'BonBon</a>' : '') +
+          '<a class="hxv-act" href="' + esc(p.u) + '"' + (p.m ? '>View the post' + ic('open') : ' data-pl>' + ic('link') + 'Permalink') + '</a></span></div>';
       var sync = function (kk) {
         stepK = kk;
         det.querySelector('.hxv-n').textContent = n > 1 ? (kk + 1) + ' of ' + n : '';

@@ -275,7 +275,14 @@
       if (short) {
         var tb = pg.querySelector('.hxm-tb');
         phl = Math.max(3, Math.floor((h - (tb ? tb.offsetHeight : 64) - lh) / lh - 1.9));
-      } else phl = one && !root.classList.contains('tab') ? (L < 22 ? 4 : 5) : (L < 18 ? 4 : L < 19 ? 5 : L < 23 ? 6 : 7);
+      } else if (one && !root.classList.contains('tab')) {
+        /* Dec 8 (Toby): phones: the photo as big as the page's width allows
+           (room kept for the map that hangs off its right side), and never
+           more than about 4 in 10 of the page's height */
+        var W = pg.clientWidth || 360, shot = pg.querySelector('.hxm-shot'), solo = !shot || shot.classList.contains('solo');
+        var pw = solo ? W * 0.84 - 20 : W - 36 - lh * 3.6;
+        phl = Math.max(L < 22 ? 4 : 5, Math.min(Math.floor(pw * 0.75 / lh), Math.floor(L * 0.42)));
+      } else phl = L < 18 ? 4 : L < 19 ? 5 : L < 23 ? 6 : 7;
       pg.style.setProperty('--phl', phl);
     }
     /* every line of writing sits on a ruled line (Nov 26, Toby) */

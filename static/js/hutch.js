@@ -2841,6 +2841,9 @@
         '<div class="hbl-box"><h4>Categories</h4><div class="hbl-cats">' + MAINCATS.map(function (c) { return '<button type="button" data-cat="' + esc(c.n) + '"><span>' + esc(c.n) + '</span><small>' + c.c + ' post' + (c.c === 1 ? '' : 's') + '</small></button>'; }).join('') + '</div>' +
           '<a class="hbl-lnk" href="' + esc(APPS.archive[2] || '/archive/') + '">See all categories' + sv('chev', 2.4) + '</a></div>' +
         (SERIES.length ? '<div class="hbl-box"><h4>Series</h4><div class="hbl-cats">' + SERIES.map(function (c) { return '<a class="hbl-ser" href="' + esc(seriesU(c)) + '">' + serIcon(c) + '<span class="t"><span>' + esc(c.n) + '</span><small>' + c.c + ' post' + (c.c === 1 ? '' : 's') + '</small></span>' + sv('chev', 2.4) + '</a>'; }).join('') + '</div></div>' : '') +
+        /* Dec 7 (Toby, mockup v1-blog-hero): his new Community Prompts page,
+           under Series (no count, so it never goes stale) */
+        '<div class="hbl-box hbl-cpbox"><h4>Community prompts</h4><div class="hbl-cats"><a class="hbl-ser hbl-cp" href="/community-prompts/"><span class="hh-tile hbl-cpt" aria-hidden="true">' + sv('hand', 2) + '</span><span class="t"><span>Prompts I joined</span><small>My take, and everyone else\'s</small></span>' + sv('chev', 2.4) + '</a></div></div>' +
       '</aside></div>');
     document.body.appendChild(wrap);
     var list = wrap.querySelector('.hbl-tl'), right = wrap.querySelector('.hbl-right'), left = wrap.querySelector('.hbl-left');
@@ -2860,7 +2863,10 @@
     function serIcon(c) { var k = serApp(c); return k ? tile(k) : '<span class="hbl-noic" aria-hidden="true"></span>'; }
     function seriesRows(L) { return L.map(function (c) { return '<a class="hbl-opt ser" href="' + esc(seriesU(c)) + '">' + serIcon(c) + '<span>' + esc(c.n) + '</span><small>' + c.c + '</small>' + sv('chev', 2.4) + '</a>'; }).join(''); }
     var moreSheet = sheet('hbl-more', '<div class="hx-scroll hbl-sh">' +
-      (SERIES.length ? '<h4>Series</h4>' + seriesRows(SERIES) : '') + '<h4>Categories</h4>' + catRows(MAINCATS) +
+      (SERIES.length ? '<h4>Series</h4>' + seriesRows(SERIES) : '') +
+      /* Dec 7 (Toby): Community Prompts where there's no third column */
+      '<h4>Community prompts</h4><a class="hbl-opt ser cp" href="/community-prompts/"><span class="hh-tile hbl-cpt" aria-hidden="true">' + sv('hand', 2) + '</span><span>Prompts I joined</span>' + sv('chev', 2.4) + '</a>' +
+      '<h4>Categories</h4>' + catRows(MAINCATS) +
       '<a class="hbl-opt all" href="' + esc(APPS.archive[2] || '/archive/') + '">See all categories' + sv('chev', 2.4) + '</a></div>');
     moreBtn.addEventListener('click', function () { openSheet(moreSheet); });
 
@@ -2968,10 +2974,11 @@
         var nw = x.nw, nbd = x.bd ? x.bd.replace(/(image\.tmdb\.org\/t\/p\/)(?:w1280|original)\//, '$1w780/') : '';
         var ncv = nbd ? '' : (nw.cv || '').replace(/(image\.tmdb\.org\/t\/p\/)(?:w500|w780|w1280|original)\//, '$1w342/');
         /* Nov 15 (Toby): the backdrop sits at the bottom, like reviews and photo posts */
+        /* Dec 7 (Toby, mockup v1-blog-hero): the backdrop moved to the top
+           of the card (hero(), in card()) */
         return '<div class="hbl-nw' + (ncv ? ' po' : '') + '">' +
           '<div class="nt">' + (ncv ? '<img class="po" src="' + esc(ncv) + '" alt="" loading="lazy" decoding="async">' : '') + '<div class="ntx"><span class="lab">Watching</span><b>' + esc(nw.t) + '</b>' +
-          (nw.se ? '<small>' + esc(nw.se) + '</small>' : '') + (nw.syn ? '<p>' + esc(nw.syn) + '</p>' : '') + '</div></div></div>' +
-          (nbd ? '<div class="hbl-nwbd"><img src="' + esc(nbd) + '" alt="" loading="lazy" decoding="async"></div>' : '');
+          (nw.se ? '<small>' + esc(nw.se) + '</small>' : '') + (nw.syn ? '<p>' + esc(nw.syn) + '</p>' : '') + '</div></div></div>';
       }
       if ((x.k === 'rv' || x.k === 'rd') && dn.t) {
         var meta = [], kind = dn.kind === 'TV' ? 'TV' : dn.kind || '';
@@ -2988,13 +2995,15 @@
         /* Nov 14 (Toby): a review with a wide backdrop shows it whole at the
            bottom of the card; otherwise the poster or book cover sits on the
            left at its own shape, never cut to fit */
-        var bd = x.k === 'rv' && x.bd ? x.bd.replace(/(image\.tmdb\.org\/t\/p\/)(?:w1280|original)\//, '$1w780/') : '';
+        /* Dec 7 (Toby, mockup v1-blog-hero): the backdrop is the big
+           picture across the top of the card (hero()); a Watching post
+           with one gets it too. Books keep the cover on the left. */
+        var bd = heroSrc(x);
         var cov = bd ? '' : (dn.cover || '').replace(/(image\.tmdb\.org\/t\/p\/)(?:w500|w780|w1280|original)\//, '$1w342/');
         h = '<div class="hbl-rv' + (cov ? '' : ' nopo') + '">' + (cov ? '<img class="po" src="' + esc(cov) + '" alt="" loading="lazy" decoding="async">' : bd ? '' : '<span class="po"></span>') +
           '<div class="rt">' + (lab ? '<span class="lab">' + lab + '</span>' : '') + '<b>' + esc(dn.t) + '</b>' + (meta.length ? '<small>' + esc(meta.join(' · ')) + '</small>' : '') +
           (x.k === 'rv' ? '<span class="st" aria-label="' + (+dn.r || 0) + ' out of 5 stars">' + stars(dn.r) + '</span>' : '') + prog +
-          (line ? '<p>' + esc(line) + '</p>' : '') + '</div></div>' +
-          (bd ? '<div class="hbl-bd"><img src="' + esc(bd) + '" alt="" loading="lazy" decoding="async"></div>' : '');
+          (line ? '<p>' + esc(line) + '</p>' : '') + '</div></div>';
         /* Nov 15 (Toby): reading and watching cards keep "Read the post";
            a book in the Den's Currently reading also gets Open in Den */
         return h;
@@ -3041,12 +3050,25 @@
       /* a Den or Word Nerd post: its conversation opens in the app (Nov 22, Toby) */
       return '<div class="hbl-act' + (go ? ' wgo' : '') + '">' + go + alt + (v || whole(x) ? '<a class="hbl-a rp' + (v ? ' vr' : '') + '" href="' + esc(al && appOf(x) !== 'memories' ? al : x.u + '#replies') + '"' + (al && appOf(x) !== 'memories' ? ' data-rapp="1"' : ' data-rp="1"') + '>' + sv('reply') + '<span>' + rlab(v) + '</span></a>' : '') + '</div>';
     }
+    /* Dec 7 (Toby, mockup v1-blog-hero): a movie or TV card with a wide
+       backdrop shows it big across the top, before the date and title
+       (21:9 on wide screens, never taller than 250px; 16:9 on phones).
+       Reviews, Now Watching and Watching posts; never books. */
+    function heroSrc(x) {
+      if (!x.bd || !(x.k === 'rv' || x.k === 'nw' || x.k === 'rd')) return '';
+      if (x.dn && x.dn.kind === 'Book') return '';
+      return x.bd.replace(/(image\.tmdb\.org\/t\/p\/)(?:w1280|original)\//, '$1w780/');
+    }
+    function hero(x) {
+      var u = heroSrc(x);
+      return u ? '<div class="hbl-hero"><img src="' + esc(u) + '" alt="" loading="lazy" decoding="async"></div>' : '';
+    }
     function card(x, i) {
       /* Nov 22 (Toby, mockup v191 B): the category wears a tag in a soft box, so it
          reads as a category (it shows that category's posts), not as the app */
       var c = x.c ? '<span class="hbl-dot" aria-hidden="true"> · </span><button type="button" class="hbl-cat" data-cat="' + esc(x.c) + '" aria-label="Show only ' + esc(x.c) + ' posts">' + sv('tag', 2) + '<span>' + esc(x.c) + '</span></button>' : '';
       var app = appOf(x);
-      return '<article tabindex="0" class="hbl-it k-' + (x.k || (x.m ? 'm' : 'p')) + (app ? ' app' : '') + (x.u === sel ? ' sel' : '') + '" data-i="' + i + '" data-u="' + esc(x.u) + '">' +
+      return '<article tabindex="0" class="hbl-it k-' + (x.k || (x.m ? 'm' : 'p')) + (app ? ' app' : '') + (x.u === sel ? ' sel' : '') + (heroSrc(x) ? ' hero' : '') + '" data-i="' + i + '" data-u="' + esc(x.u) + '">' + hero(x) +
         '<div class="hbl-k"><span class="hbl-kl"><a class="hbl-dt" href="' + esc(x.u) + '" data-op="1" title="Open the post">' + sv('link', 2.2) + '<span>' + esc(when(x)) + '</span></a>' + c + '</span>' +
         (app ? '<span class="hbl-app">' + sv(app === 'den' ? 'den' : app === 'memories' ? 'mem' : 'word', 2.2) + '<span>' + (app === 'den' ? 'Den' : app === 'memories' ? 'Memories' : 'Word Nerd') + '</span></span>' : '') + '</div>' + body(x) + actions(x) + '</article>';
     }

@@ -3046,3 +3046,19 @@ html.hutch .pg-art-hero{display:none !important}
 .hbl-rd > svg{width:18px;height:18px;color:var(--acct)}
 .hbl-rd small{grid-column:1 / -1;font:500 14px var(--h-ui);color:var(--ink)}
 .hbl-rd:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+
+/* Dec 7 (Toby, mockup v1-blog-hero): a movie or TV card's wide backdrop
+   runs across the top of the card, before the date and title. 21:9 and
+   never taller than 250px; 16:9 on phones and in the narrow feed column.
+   Books keep the cover on the left. */
+.hbl-hero{line-height:0;background:var(--ln);width:100%;aspect-ratio:21/9;max-height:250px;overflow:hidden}
+.hbl-hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.hbl-it.hero .hbl-k{padding-top:12px}
+html.hbl-two .hbl-hero{aspect-ratio:16/9;max-height:220px}
+@media (max-width:600px){.hbl-hero{aspect-ratio:16/9;max-height:none}}
+/* Community Prompts (third column, and the More sheet): a terracotta
+   circle with a raised hand; white on #A65326 is 5.4:1 */
+.hbl-cpt{background:#A65326}
+.hbl-ser .hh-tile.hbl-cpt svg,.hbl-opt .hh-tile.hbl-cpt svg{width:18px;height:18px}
+.hbl-opt.cp>svg:last-child{margin-left:auto}
+.hx-sheet .hh-tile.hbl-cpt svg{width:24px;height:24px}

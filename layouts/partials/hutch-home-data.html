@@ -403,9 +403,12 @@
       {{- $h = replaceRE `(?s)<p\b[^>]*>\s*</p>` "" $h -}}
       {{- if and (trim ($h | plainify) " \n\t ") (lt (len $h) 8000) -}}{{- $xh = trim $h " \n\t" -}}{{- end -}}
     {{- end -}}
-    {{/* bd: a review's wide backdrop picture, shown whole at the bottom of its card */}}
+    {{/* bd: a review's wide backdrop picture. Dec 7 (Toby, mockup
+         v1-blog-hero): it's the big picture across the top of the card.
+         Perch's Markdown cards give theirs through the card reader. */}}
     {{- $bd := "" -}}
     {{- with findRE `<img[^>]*\breview-backdrop\b[^>]*>` $c 1 -}}{{- $bd = htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" (index . 0)) -}}{{- end -}}
+    {{- if and (not $bd) (in $c "review-md") -}}{{- $cmd := partialCached "card-md.html" . .RelPermalink -}}{{- if and $cmd.md (ne $cmd.kind "Book") -}}{{- $bd = $cmd.backdrop -}}{{- end -}}{{- end -}}
     {{/* nw: a Now Watching post (Nov 15, Toby, v148 A). Found by its card,
          not its title: a review or movie card with no stars, in Reel and
          Remote (or Currently Watching), not in a review category. Before,

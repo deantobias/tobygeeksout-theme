@@ -65,8 +65,19 @@
 {{- $out := dict "md" false -}}
 {{- $p := . -}}
 {{- $c := .Content -}}
-{{- with findRE `(?s)<div class="review-md(?:\s[^"]*)?"[^>]*>.*?</div>\s*</div>` $c 1 -}}
-  {{- $card := index . 0 -}}
+{{/* Dec 7 (Toby, Dust Bunny): the card as it reaches the site. The
+     sectioned card (review-md-stars, review-md-facts ...) ends in two
+     </div>s. A plain one is just <div class="review-md"> around
+     Markdown (picture, stars, facts list, tagline, synopsis, links):
+     that's how Dust Bunny, Disclosure Day and The Magic Faraway Tree
+     came out, so the reader sorts its paragraphs into the same
+     sections below (plain). Before, those cards weren't read at all,
+     and the Den and Blog showed "My Rating Scale ↗ Watched ..." as
+     the summary and the backdrop as a little poster. */}}
+{{- $card := "" -}}{{- $plain := false -}}
+{{- with findRE `(?s)<div class="review-md(?:\s[^"]*)?"[^>]*>.*?</div>\s*</div>` $c 1 -}}{{- if in (index . 0) `class="review-md-` -}}{{- $card = index . 0 -}}{{- end -}}{{- end -}}
+{{- if not $card -}}{{- with findRE `(?s)<div class="review-md(?:\s[^"]*)?"[^>]*>.*?</div>` $c 1 -}}{{- if not (in (index . 0) `class="review-md-`) -}}{{- $card = index . 0 -}}{{- $plain = true -}}{{- end -}}{{- end -}}{{- end -}}
+{{- with $card -}}
   {{- $cls := replaceRE `(?s)^<div class="([^"]*)".*$` "$1" $card -}}
   {{- $isPoster := in $cls "review-md--poster" -}}
   {{- $isBook := in $cls "book-md" -}}
@@ -74,6 +85,38 @@
   {{- range findRE `(?s)<div class="review-md-[a-z]+">.*?</div>` $card -}}
     {{- $k := replaceRE `(?s)^<div class="review-md-([a-z]+)">.*$` "$1" . -}}
     {{- $blk = merge $blk (dict $k (replaceRE `(?s)^<div class="review-md-[a-z]+">(.*)</div>$` "$1" .)) -}}
+  {{- end -}}
+  {{/* plain card: sort its blocks into the sections the sectioned card
+       names. Perch's order: [label] picture [label] [S1E4 / Season 5]
+       [stars] [facts list] [Page n of m] [*tagline*] [synopsis]
+       [**My review** + his words] [**Trailer** ...] [Where to watch]. */}}
+  {{- if $plain -}}
+    {{- with findRE `<img[^>]+alt="[^"]*"` $card 1 -}}{{- $isPoster = not (findRE `(?i)backdrop"$` (index . 0) 1) -}}{{- end -}}
+    {{- $mode := "" -}}{{- $seenImg := false -}}{{- $seenFacts := false -}}
+    {{- $pt := dict "tag" "" "byline" "" "stars" "" "facts" "" "progress" "" "tagline" "" "synopsis" "" "note" "" "trailer" "" "links" "" -}}
+    {{- range findRE `(?s)<p\b[^>]*>.*?</p>|<ul\b[^>]*>.*?</ul>|<ol\b[^>]*>.*?</ol>|<blockquote\b[^>]*>.*?</blockquote>` $card -}}
+      {{- $b := trim . " \n\t" -}}
+      {{- $tx := trim (replaceRE `\s+` " " (htmlUnescape (replaceRE `(?s)<[^>]*>` " " $b))) " " -}}
+      {{- $isLinks := and (findRE `(?s)^<p>\s*(?:<a\b[^>]*>[^<]*</a>\s*(?:·\s*)?)+</p>$` $b 1) (findRE `(?i)where to watch|book details` $tx 1) -}}
+      {{- $isLabel := findRE `(?s)^<p><strong>[^<]+</strong></p>$` $b 1 -}}
+      {{- $sec := "" -}}
+      {{- if $isLinks -}}{{- $sec = "links" -}}
+      {{- else if and $isLabel (eq $tx "Trailer") -}}{{- $mode = "trailer" -}}{{- $sec = "trailer" -}}
+      {{- else if eq $mode "trailer" -}}{{- $sec = "trailer" -}}
+      {{- else if $isLabel -}}{{- $mode = "note" -}}{{- $sec = "note" -}}
+      {{- else if eq $mode "note" -}}{{- $sec = "note" -}}
+      {{- else if and (not $seenImg) (in $b "<img") -}}{{- $seenImg = true -}}
+      {{- else if and (not (index $pt "stars")) (findRE `^[★☆½]{2,}` $tx 1) -}}{{- $sec = "stars" -}}
+      {{- else if and (not $seenFacts) (hasPrefix $b "<ul") -}}{{- $seenFacts = true -}}{{- $sec = "facts" -}}
+      {{- else if findRE `^Page \d+` $tx 1 -}}{{- $sec = "progress" -}}
+      {{- else if and (not $seenFacts) (not (index $pt "stars")) (not (index $pt "synopsis")) (not (findRE `(?s)^<p><em>.*</em></p>$` $b 1)) -}}
+        {{- if or (not $seenImg) (findRE `(?i)^(?:out\b|premieres\b|“|"|\d+ pages|did not finish ·)` $tx 1) -}}{{- $sec = "tag" -}}{{- else -}}{{- $sec = "byline" -}}{{- end -}}
+      {{- else if and (not (index $pt "tagline")) (not (index $pt "synopsis")) (findRE `(?s)^<p><em>.*</em></p>$` $b 1) -}}{{- $sec = "tagline" -}}
+      {{- else -}}{{- $sec = "synopsis" -}}
+      {{- end -}}
+      {{- with $sec -}}{{- $pt = merge $pt (dict . (printf "%s%s" (index $pt .) $b)) -}}{{- end -}}
+    {{- end -}}
+    {{- range $k, $v := $pt -}}{{- if $v -}}{{- $blk = merge $blk (dict $k $v) -}}{{- end -}}{{- end -}}
   {{- end -}}
   {{- $txt := dict -}}
   {{- range $k, $v := $blk -}}

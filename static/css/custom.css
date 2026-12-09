@@ -18875,3 +18875,99 @@ body.tgo-night .rg-btn { color: var(--color-text); }
 }
 @media print { .cp-page .cp-art { display: none; } }
 /* end section 153 */
+
+/* ============================================================
+   154 · HOME: BOOKSHELF SPLIT — READING NOW + LAST FINISHED
+         (Dec 9, 2026, Toby, from mockup v1)
+   ============================================================
+   The Bookshelf card (section 116) splits into two columns: Reading
+   now and Last finished (newest Book Reviews post with stars). Each
+   book stands like it's on a shelf: cover on top, details under it.
+   Side by side at every width, phones too. The empty state (no rated
+   book yet, or nothing in progress at all) is a dashed outline cover
+   with an SVG book, in muted ink so it flips with the sky.
+   Each column clicks through via .shelf-stretch (the date, or the
+   name when there is no post), same idea as .wr-card--split.
+   Contrast: kicker/line text uses --color-text-muted (5.1:1 on the
+   warm card); stars are terracotta graphics with an aria-label.
+   ============================================================ */
+.shelf-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.shelf-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-top: 1rem;
+  align-items: start;
+}
+.shelf-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.shelf-kicker {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.shelf-col .wr-cover { margin-bottom: 0.35rem; }
+.home-duo .wna--shelf .shelf-col .wr-name {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.shelf-by,
+.shelf-line {
+  font-family: var(--font-reading);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--color-text);
+}
+.shelf-line { color: var(--color-text-muted); }
+.home-duo .wna--shelf .shelf-col .shelf-name--empty { color: var(--color-text-muted); }
+.shelf-col .wr-prog { width: 100%; }
+.shelf-stars { display: inline-flex; gap: 2px; color: var(--color-terra); }
+.shelf-stars svg { width: 0.85rem; height: 0.85rem; display: block; }
+.shelf-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1.5px dashed var(--color-text-light);
+  box-shadow: none;
+  color: var(--color-text-light);
+  opacity: 0.85;
+}
+.shelf-empty svg { width: 30%; height: auto; aspect-ratio: 1; }
+
+/* the whole column clicks through */
+.shelf-stretch::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.shelf-stretch { -webkit-tap-highlight-color: transparent; }
+.shelf-stretch:focus-visible { outline: none; }
+.shelf-stretch:focus-visible::after {
+  outline: 2px solid var(--color-terra);
+  outline-offset: 4px;
+  border-radius: var(--radius-lg);
+}
+.shelf-col:hover .wr-name { color: var(--color-terra-text); }
+.home-duo .wna--shelf .shelf-col:hover .shelf-name--empty { color: var(--color-terra-text); }
+.shelf-col:hover .wr-date { color: var(--color-terra-text); }
+.shelf-col:hover .wr-cover { transform: translateY(-2px); }
+.shelf-col .wr-cover { transition: transform 0.3s ease; }
+@media (hover: none) { .shelf-col:hover .wr-cover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .shelf-col .wr-cover { transition: none; } }
+
+/* phones (root is 16px here): a touch bigger so it reads well */
+@media (max-width: 639px) {
+  .shelf-split { gap: 1rem; }
+  .home-duo .wna--shelf .shelf-col .wr-name { font-size: 1.05rem; }
+  .shelf-by, .shelf-line { font-size: 0.9rem; }
+  .shelf-kicker { font-size: 0.7rem; }
+}
+/* end section 154 */

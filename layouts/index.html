@@ -89,9 +89,11 @@
 {{/* Dec 9, 2026 (Toby): "Bookshelf can go through but not Currently
      Reading or book rating." Bookshelf came OFF this list (trigger:
      the Neuromancer post, tagged Reel and Remote + Bookshelf, was kept
-     out). Currently Reading and Book Reviews stay out on their own, so
-     the July double-tag worry is covered. The old retired "Want to
-     Read - ..." posts are tagged Bookshelf, so "want to read" joined
+     out). Currently Reading stays out on its own, so the July
+     double-tag worry is covered. Book Reviews stay out too: the same
+     day the Bookshelf card split into Reading now + Last finished, so
+     the newest book rating has its own home spot (no doubling).
+     The old retired "Want to Read - ..." posts are tagged Bookshelf, so "want to read" joined
      the title list below to keep them out of the rows and From the
      archive (same title-only rule as "Now Watching:"). */}}
 {{ $excluded := slice "Movie Reviews" "TV Reviews" "Book Reviews" "Micro" "Currently Reading" "Word of the Day" }}
@@ -610,7 +612,7 @@
        watched.html: greyed-out stars split the run in raw HTML.
        ============================================================ */}}
   {{- $reelCats := slice "Movie Reviews" "TV Reviews" "Reel and Remote" -}}
-  {{- $wrReel := false -}}{{- $wrBook := false -}}{{- $wrQueue := false -}}
+  {{- $wrReel := false -}}{{- $wrBook := false -}}{{- $wrQueue := false -}}{{- $wrDone := false -}}
   {{- $bookKeys := slice -}}
   {{- range where .Site.Pages.ByDate.Reverse "Type" "post" -}}
     {{- $isReel := false -}}{{- $isCR := false -}}
@@ -618,6 +620,9 @@
       {{- if in $reelCats . -}}{{- $isReel = true -}}{{- end -}}
       {{- if eq . "Currently Reading" -}}{{- $isCR = true -}}{{- end -}}
     {{- end -}}
+    {{/* Dec 9, 2026 (Toby): Last finished = the newest Book Reviews post
+         that carries stars (a DNF with no stars doesn't count). */}}
+    {{- if and (not $wrDone) (in (.Params.categories | default (slice)) "Book Reviews") (findRE `[★☆½]{2,}` (replaceRE `(?s)<[^>]*>` "" .Content) 1) -}}{{- $wrDone = . -}}{{- end -}}
     {{- if and $isReel (not $wrReel) (findRE `[★☆½]{2,}` (replaceRE `(?s)<[^>]*>` "" .Content) 1) -}}{{- $wrReel = . -}}{{- end -}}
     {{- if and $isCR .Title -}}
       {{- $k := lower (replaceRE `(?i)^.*?currently reading:\s*` "" .Title) -}}
@@ -704,41 +709,84 @@
           <strong>The Bookshelf</strong>
           <a class="wna-all" href="{{ "/reading/" | absURL }}">See the Bookshelf →</a>
         </p>
-        {{ if $wrBook }}<div class="wr-card wr-card--split">{{ else }}<a class="wr-card" href="{{ "/reading/" | absURL }}">{{ end }}
-        {{ $bookCover := index $covers "book" | default $shelfCover }}
-        {{/* Oct 9, 2026 (Toby): a real cover image when the book has one;
-             only when it has none, an empty book cover with the title
-             on it (custom.css section 116), not a plain emoji box. */}}
-        {{ with $bookCover }}<img class="wr-cover" src="{{ . | safeURL }}" alt="" loading="lazy" decoding="async" width="150" height="225">{{ else }}{{ if $bookTitle }}<span class="wr-cover bcover" aria-hidden="true"><b>{{ $bookTitle }}</b></span>{{ else }}<span class="wr-cover wr-cover--blank" aria-hidden="true">📚</span>{{ end }}{{ end }}
-        <span class="wr-body">
-          {{ with $wrBook }}
-            {{/* Plainify FIRST (July 26 lesson): raw HTML matched the
-                 card's own width:100% and filled the bar. Tags become
-                 spaces first (Oct 7): the plain card's "Page 141 of 496"
-                 and "28%" sit in two cells and glued into "49628%". */}}
-            {{ $plain := replaceRE `(?s)<[^>]*>` " " .Content | plainify }}
-            {{ $pages := findRE `Page \d+ of \d+` $plain 1 }}
-            {{ $pct := findRE `\d{1,3}%` $plain 1 }}
-          <span class="wr-name">{{ $bookTitle }}</span>
-          <span class="wr-line">Reading now{{ if gt (len $bookKeys) 1 }} <span class="wr-more">+ {{ sub (len $bookKeys) 1 }} more</span>{{ end }}</span>
-          {{ if or $pages $pct }}
-          <span class="wr-prog">
-            {{ with $pct }}<span class="wr-bar" aria-hidden="true"><span class="wr-bar-fill" style="width: {{ index . 0 }};"></span></span>{{ end }}
-            <span class="wr-prog-text">{{ with $pages }}{{ index . 0 }}{{ end }}{{ if and $pages $pct }} · {{ end }}{{ with $pct }}{{ index . 0 }}{{ end }}</span>
-          </span>
-          {{ end }}
-          <a class="wr-date wr-stretch u-url" href="{{ .Permalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time> ∞</a>
-          {{ else }}
-          {{ with $shelfTitle }}
-          <span class="wr-name">{{ . }}</span>
-          <span class="wr-line">Reading now{{ if gt $shelfCount 1 }} <span class="wr-more">+ {{ sub $shelfCount 1 }} more</span>{{ end }}</span>
-          {{ else }}
-          <span class="wr-name">On my shelf</span>
-          <span class="wr-line">Nothing in progress right now</span>
-          {{ end }}
-          {{ end }}
-        </span>
-      {{ if $wrBook }}</div>{{ else }}</a>{{ end }}
+        {{/* Dec 9, 2026 (Toby, from mockup v1): the card splits in two,
+             Reading now (left) and Last finished (right, the newest Book
+             Reviews post with stars), each book standing like it's on a
+             shelf: cover on top, details under it. Side by side on every
+             width, phones too. With no rated book yet the right side
+             shows an empty dashed cover and "Nothing rated yet". Each
+             column clicks through to its post (the date is the stretch
+             link, like the other home cards). Styles: custom.css
+             section 154. */}}
+        <svg class="shelf-defs" width="0" height="0" aria-hidden="true" focusable="false">
+          <defs><clipPath id="shelf-half"><rect x="0" y="0" width="12" height="24"/></clipPath></defs>
+          <symbol id="shelf-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></symbol>
+          <symbol id="shelf-star-o" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></symbol>
+          <symbol id="shelf-star-h" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/><path fill="currentColor" clip-path="url(#shelf-half)" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></symbol>
+          <symbol id="shelf-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 22H19v-5"/></symbol>
+        </svg>
+        <div class="shelf-split">
+
+          {{/* ---- Reading now ---- */}}
+          <div class="shelf-col">
+            <p class="shelf-kicker">Reading now</p>
+            {{ $bookCover := index $covers "book" | default $shelfCover }}
+            {{/* Oct 9, 2026 (Toby): a real cover image when the book has one;
+                 only when it has none, an empty book cover with the title
+                 on it (custom.css section 116), not a plain emoji box. */}}
+            {{ with $bookCover }}<img class="wr-cover" src="{{ . | safeURL }}" alt="" loading="lazy" decoding="async" width="150" height="225">{{ else }}{{ if $bookTitle }}<span class="wr-cover bcover" aria-hidden="true"><b>{{ $bookTitle }}</b></span>{{ else }}<span class="wr-cover shelf-empty" aria-hidden="true"><svg><use href="#shelf-book"/></svg></span>{{ end }}{{ end }}
+            {{ with $wrBook }}
+              {{ $rb := partialCached "shelf-book.html" . .RelPermalink }}
+              {{/* Plainify FIRST (July 26 lesson): raw HTML matched the
+                   card's own width:100% and filled the bar. Tags become
+                   spaces first (Oct 7): the plain card's "Page 141 of 496"
+                   and "28%" sit in two cells and glued into "49628%". */}}
+              {{ $plain := replaceRE `(?s)<[^>]*>` " " .Content | plainify }}
+              {{ $pages := findRE `Page \d+ of \d+` $plain 1 }}
+              {{ $pct := findRE `\d{1,3}%` $plain 1 }}
+            <span class="wr-name">{{ $bookTitle }}</span>
+            {{ with $rb.a }}<span class="shelf-by">{{ . }}</span>{{ end }}
+            {{ if gt (len $bookKeys) 1 }}<span class="wr-more">+ {{ sub (len $bookKeys) 1 }} more</span>{{ end }}
+            {{ if or $pages $pct }}
+            <span class="wr-prog">
+              {{ with $pct }}<span class="wr-bar" aria-hidden="true"><span class="wr-bar-fill" style="width: {{ index . 0 }};"></span></span>{{ end }}
+              <span class="wr-prog-text">{{ with $pages }}{{ index . 0 }}{{ end }}{{ if and $pages $pct }} · {{ end }}{{ with $pct }}{{ index . 0 }}{{ end }}</span>
+            </span>
+            {{ end }}
+            <a class="wr-date shelf-stretch u-url" href="{{ .Permalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time> ∞</a>
+            {{ else }}
+            {{ with $shelfTitle }}
+            <a class="wr-name shelf-stretch" href="{{ "/reading/" | absURL }}">{{ . }}</a>
+            {{ if gt $shelfCount 1 }}<span class="wr-more">+ {{ sub $shelfCount 1 }} more</span>{{ end }}
+            {{ else }}
+            <a class="wr-name shelf-name--empty shelf-stretch" href="{{ "/reading/" | absURL }}">On my shelf</a>
+            <span class="shelf-line">Nothing in progress right now</span>
+            {{ end }}
+            {{ end }}
+          </div>
+
+          {{/* ---- Last finished ---- */}}
+          <div class="shelf-col">
+            <p class="shelf-kicker">Last finished</p>
+            {{ with $wrDone }}
+              {{ $fb := partialCached "shelf-book.html" . .RelPermalink }}
+              {{ with $fb.cover }}<img class="wr-cover" src="{{ . | safeURL }}" alt="" loading="lazy" decoding="async" width="150" height="225">{{ else }}<span class="wr-cover bcover bcover--navy" aria-hidden="true"><b>{{ $fb.t }}</b></span>{{ end }}
+            <span class="wr-name">{{ $fb.t }}</span>
+            {{ with $fb.a }}<span class="shelf-by">{{ . }}</span>{{ end }}
+            {{ with $fb.stars }}
+              {{ $r := 0.0 }}{{ $n := 0 }}
+              {{ range split . "" }}{{ $n = add $n 1 }}{{ if eq . "★" }}{{ $r = add $r 1.0 }}{{ else if eq . "½" }}{{ $r = add $r 0.5 }}{{ end }}{{ end }}
+            <span class="shelf-stars" role="img" aria-label="{{ $r }} out of {{ $n }} stars">{{ range split . "" }}{{ if eq . "★" }}<svg aria-hidden="true"><use href="#shelf-star"/></svg>{{ else if eq . "½" }}<svg aria-hidden="true"><use href="#shelf-star-h"/></svg>{{ else if eq . "☆" }}<svg aria-hidden="true"><use href="#shelf-star-o"/></svg>{{ end }}{{ end }}</span>
+            {{ end }}
+            <a class="wr-date shelf-stretch u-url" href="{{ .Permalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time> ∞</a>
+            {{ else }}
+            <span class="wr-cover shelf-empty" aria-hidden="true"><svg><use href="#shelf-book"/></svg></span>
+            <span class="wr-name shelf-name--empty">Nothing rated yet</span>
+            <span class="shelf-line">My next finished book and its stars will show here.</span>
+            {{ end }}
+          </div>
+
+        </div>
       </section>
       {{ if $wordPool }}
     {{ $now := index $wordPool 0 }}

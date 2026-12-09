@@ -1,0 +1,47 @@
+{{- /* ============================================================
+     SHELF BOOK (Dec 9, 2026, Toby): title, author, cover and stars for
+     ONE book post, for the home Bookshelf's two columns (Reading now,
+     Last finished). Same reading rules as shortcodes/reading-calendar.html
+     (card h3 first, then the post title; byline / Author fact / Perch's
+     Markdown card for the author) and the home page's cover rule.
+     Use: {{ $b := partialCached "shelf-book.html" $page $page.RelPermalink }}
+     Returns: t (title), a (author), cover, stars (the run, e.g. "★★★★☆")
+     ============================================================ */ -}}
+{{- $p := . -}}
+{{- $t := "" -}}
+{{- with findRE `(?s)<h3[^>]*>.*?</h3>` $p.Content 1 -}}
+  {{- $t = trim (htmlUnescape (replaceRE `(?s)<[^>]*>` "" (index . 0))) " \n\t" -}}
+{{- end -}}
+{{- if not $t -}}
+  {{- $t = replaceRE `(?i)^.*?currently reading:\s*` "" $p.Title -}}
+  {{- $t = replaceRE `^[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}\x{200D}]+\s*` "" $t -}}
+{{- end -}}
+{{- $a := "" -}}
+{{- with findRE `(?s)<p[^>]*book-card-byline[^>]*>.*?</p>` $p.Content 1 -}}
+  {{- $a = trim (htmlUnescape (replaceRE `(?s)<[^>]*>` "" (index . 0))) " \n\t" -}}
+{{- end -}}
+{{- if findRE `\d` $a 1 -}}{{- $a = "" -}}{{- end -}}
+{{- if not $a -}}
+  {{- with findRE `(?s)review-fact-label[^>]*>\s*Author\s*</td>\s*<td[^>]*review-fact-value[^>]*>.*?</td>` $p.Content 1 -}}
+    {{- $a = trim (htmlUnescape (replaceRE `(?s)<[^>]*>` "" (replaceRE `(?s)^.*?review-fact-value[^>]*>` "" (index . 0)))) " \n\t" -}}
+  {{- end -}}
+{{- end -}}
+{{- $md := partialCached "card-md.html" $p $p.RelPermalink -}}
+{{- if $md.md -}}{{- with $md.who -}}{{- $a = . -}}{{- end -}}{{- with $md.t -}}{{- $t = . -}}{{- end -}}{{- end -}}
+{{- with $a -}}{{- $t = strings.TrimSuffix (printf " by %s" .) $t -}}{{- end -}}
+{{- $cover := "" -}}
+{{- with findRE `(?s)(?:(?:book|movie)-card-poster|review-top-poster)[^>]*>\s*<img[^>]+src="[^"]+"` $p.Content 1 -}}
+  {{- $cover = htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" (index . 0)) -}}
+{{- end -}}
+{{- if and (not $cover) $md.md -}}{{- $cover = $md.poster | default $md.img | default "" -}}{{- end -}}
+{{- if not $cover -}}
+  {{- range findRE `<img[^>]+src="[^"]+"` $p.Content -}}
+    {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) -}}
+    {{- if and (not $cover) (or (in $u "books.google.com") (in $u "cdn.micro.blog/books") (in $u "cdn.uploads.micro.blog")) -}}{{- $cover = $u -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $cover -}}{{- $cover = replaceRE `&(amp;)?edge=curl` "" $cover -}}{{- end -}}
+{{- $plain := replaceRE `(?s)<[^>]*>` " " $p.Content | plainify -}}
+{{- $stars := "" -}}
+{{- range findRE `[★☆½]{2,}` $plain -}}{{- if gt (len .) (len $stars) -}}{{- $stars = . -}}{{- end -}}{{- end -}}
+{{- return (dict "t" $t "a" $a "cover" $cover "stars" $stars) -}}

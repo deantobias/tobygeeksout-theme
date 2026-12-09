@@ -734,7 +734,7 @@
             {{/* Oct 9, 2026 (Toby): a real cover image when the book has one;
                  only when it has none, an empty book cover with the title
                  on it (custom.css section 116), not a plain emoji box. */}}
-            {{ with $bookCover }}<img class="wr-cover" src="{{ . | safeURL }}" alt="" loading="lazy" decoding="async" width="150" height="225">{{ else }}{{ if $bookTitle }}<span class="wr-cover bcover" aria-hidden="true"><b>{{ $bookTitle }}</b></span>{{ else }}<span class="wr-cover shelf-empty" aria-hidden="true"><svg><use href="#shelf-book"/></svg></span>{{ end }}{{ end }}
+            {{ with $bookCover }}<img class="wr-cover" src="{{ . | safeURL }}" alt="" loading="lazy" decoding="async" width="150" height="225">{{ else }}{{ if $bookTitle }}<span class="wr-cover bcover" aria-hidden="true"><b>{{ $bookTitle }}</b></span>{{ else }}<span class="wr-cover shelf-empty" aria-hidden="true"><svg width="28" height="28" focusable="false"><use href="#shelf-book"/></svg></span>{{ end }}{{ end }}
             {{ with $wrBook }}
               {{ $rb := partialCached "shelf-book.html" . .RelPermalink }}
               {{/* Plainify FIRST (July 26 lesson): raw HTML matched the
@@ -780,7 +780,7 @@
             {{ end }}
             <a class="wr-date shelf-stretch u-url" href="{{ .Permalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time> ∞</a>
             {{ else }}
-            <span class="wr-cover shelf-empty" aria-hidden="true"><svg><use href="#shelf-book"/></svg></span>
+            <span class="wr-cover shelf-empty" aria-hidden="true"><svg width="28" height="28" focusable="false"><use href="#shelf-book"/></svg></span>
             <span class="wr-name shelf-name--empty">Nothing rated yet</span>
             <span class="shelf-line">My next finished book and its stars will show here.</span>
             {{ end }}

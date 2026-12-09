@@ -561,7 +561,11 @@
          so a movie watched earlier but rated today sorts in its place. */}}
     {{- $h := slice -}}
     {{- range first 8 (where .history "kind" "!=" "Book") -}}{{- $h = $h | append (dict "t" .t "n" (lower (replaceRE `[^\pL\pN]+` "" .t)) "kind" .kind "cover" .cover "r" .r "u" .url "season" .season "iso" .iso "wdate" .wdate) -}}{{- end -}}
-    {{- $now = dict "w" $w "ws" $ws "r" $r "rev" $nw.reviewed "h" $h -}}
+    {{/* f (Dec 9, Toby, mockup v2-den-widget-books): his newest rated book
+         (a Book Reviews post with stars), the widget's "Last finished" */}}
+    {{- $f := dict -}}
+    {{- range .history -}}{{- if and (not $f) (eq .kind "Book") .r -}}{{- if gt (float .r) 0 -}}{{- $f = dict "t" .t "who" .who "cover" .cover "r" .r "u" .url "iso" .iso -}}{{- end -}}{{- end -}}{{- end -}}
+    {{- $now = dict "w" $w "ws" $ws "r" $r "rev" $nw.reviewed "h" $h "f" $f -}}
   {{- end -}}
 {{- end -}}
 

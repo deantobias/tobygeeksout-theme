@@ -1336,27 +1336,34 @@
   }
   function denCard() {
     var N = (HOME && HOME.now) || {}, den = APPS.den[2] || '/watching/';
-    var tk = traktRated(), ws = nowWatchList(tk, N, 8).filter(function (x) { return !seasonFin(x); }).slice(0, 3), r = N.r && N.r.t ? N.r : null, hs = recentWatched(N, 3, tk);
-    if (!ws.length && !r && !hs.length) return '';
+    /* Dec 9 (Toby, mockup v2-den-widget-books): "Last finished", his newest
+       rated book, after Reading, once he has one. Then Watching has 2 spots
+       instead of 3 (so 2 + 1 + 1 + 3 covers, the same size); Recently
+       watched always keeps 3. Without a rated book, nothing changes. */
+    var f = N.f && N.f.t && +N.f.r > 0 ? N.f : null;
+    var tk = traktRated(), ws = nowWatchList(tk, N, 8).filter(function (x) { return !seasonFin(x); }).slice(0, f ? 2 : 3), r = N.r && N.r.t ? N.r : null, hs = recentWatched(N, 3, tk);
+    if (!ws.length && !r && !f && !hs.length) return '';
     var cv = function (u) { return u ? '<img src="' + esc(tmdbSz(coverU(u))) + '" alt="" loading="lazy" decoding="async">' : '<span class="cv"></span>'; };
     /* every cover has the same four rows (cover, name, a line, a bar or
        an empty bar spot), so all the covers line up at one size */
     var bar = function (f) { return f > 0 ? '<span class="bar"><i style="width:' + Math.max(4, Math.min(100, Math.round(f * 100))) + '%"></i></span>' : '<span class="bar no"></span>'; };
-    var sec = function (cls, label, items) { return '<div class="hh-dsec ' + cls + '"><small>' + label + '</small><div class="hh-dshelf">' + items + '</div></div>'; };
+    var sec = function (cls, label, items, n) { return '<div class="hh-dsec ' + cls + '"' + (n ? ' style="flex:' + n + ' 1 0"' : '') + '><small>' + label + '</small><div class="hh-dshelf">' + items + '</div></div>'; };
     var out = '';
     if (ws.length) out += sec('w', 'Watching', ws.map(function (x) {
       denPoster(x);
       var eps = x.eps || seasonEps(x), sub = x.kind === 'TV' ? (x.season ? 'S' + x.season + (x.ep ? ' · E' + x.ep : '') : 'TV') : (x.y || 'Movie');
       return '<a class="hh-dp" href="' + esc(den + '#open=w-' + encodeURIComponent(x.n || tnorm(x.t))) + '" aria-label="' + esc(x.t + ', ' + sub) + '">' + cv(x.cover) + '<b>' + esc(x.t) + '</b><span>' + esc(sub) + '</span>' + bar(x.ep && eps ? x.ep / eps : 0) + '</a>';
-    }).join(''));
+    }).join(''), f ? 2 : 0);
     if (r) out += sec('r', 'Reading', '<a class="hh-dp" href="' + esc(den + '#open=r-' + encodeURIComponent(r.n || tnorm(r.t))) + '" aria-label="' + esc(r.t) + '">' + cv(r.cover) +
       '<b>' + esc(r.t.replace(/\s*\([^)]*\)\s*$/, '')) + '</b><span>' + (r.page ? 'Page ' + r.page + (r.total ? ' of ' + r.total : '') : esc(r.who ? 'by ' + r.who : '')) + '</span>' + bar(r.pct > 0 ? r.pct / 100 : 0) + '</a>');
+    if (f) out += sec('f', 'Last finished', '<a class="hh-dp" href="' + esc(den + '#open=u-' + encodeURIComponent(f.u)) + '" aria-label="' + esc(f.t + ', finished, ' + (+f.r) + ' out of 5 stars') + '">' + cv(f.cover) +
+      '<b>' + esc(f.t.replace(/\s*\([^)]*\)\s*$/, '')) + '</b>' + denStars(+f.r) + bar(0) + '</a>');
     if (hs.length) out += sec('h', 'Recently watched', hs.map(function (x) {
       if (x.fin) denPoster(x);
       /* Dec 6 (Toby): "Watched" for a finished season too, like the movies */
       var rt = +x.r || 0, wv = 'Watched ', wd = x.fin && !rt ? wv + x.d : '';
       return '<a class="hh-dp" href="' + esc(den + '#open=u-' + encodeURIComponent(x.u)) + '" aria-label="' + esc(x.t + ', ' + (wd ? wd.toLowerCase() + ', not rated yet' : rt + ' out of 5 stars')) + '">' + cv(x.cover) + '<b>' + esc(x.t) + '</b>' + (wd ? '<span class="wd"><i>' + wv + '</i>' + esc(x.d) + '</span>' : denStars(rt)) + bar(0) + '</a>';
-    }).join(''));
+    }).join(''), f ? 3 : 0);
     return '<section class="hh-wg hh-den" aria-label="Movies, TV and Books"><div class="hh-wtag">Movies, TV &amp; Books<a href="' + esc(den) + '">Den ›</a></div><div class="hh-dgrid">' + out + '</div></section>';
   }
   function denSwap() {

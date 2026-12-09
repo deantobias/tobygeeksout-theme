@@ -86,7 +86,15 @@
      Found by the "On This Day" category, or a title starting with
      "On This Day" for any post missing the category. They keep the
      Photos category; nothing about the posts changes. */}}
-{{ $excluded := slice "Movie Reviews" "TV Reviews" "Book Reviews" "Micro" "Bookshelf" "Currently Reading" "Word of the Day" }}
+{{/* Dec 9, 2026 (Toby): "Bookshelf can go through but not Currently
+     Reading or book rating." Bookshelf came OFF this list (trigger:
+     the Neuromancer post, tagged Reel and Remote + Bookshelf, was kept
+     out). Currently Reading and Book Reviews stay out on their own, so
+     the July double-tag worry is covered. The old retired "Want to
+     Read - ..." posts are tagged Bookshelf, so "want to read" joined
+     the title list below to keep them out of the rows and From the
+     archive (same title-only rule as "Now Watching:"). */}}
+{{ $excluded := slice "Movie Reviews" "TV Reviews" "Book Reviews" "Micro" "Currently Reading" "Word of the Day" }}
 {{ $recentPool := slice }}
 {{ range where .Site.Pages.ByDate.Reverse "Type" "post" }}
   {{ $skip := false }}
@@ -94,7 +102,7 @@
     {{ if in $excluded . }}{{ $skip = true }}{{ end }}
   {{ end }}
   {{ if not .Title }}{{ $skip = true }}{{ end }}
-  {{ if findRE `(?i)^\W*(now watching|watchlist|currently reading)\b` .Title 1 }}{{ $skip = true }}{{ end }}
+  {{ if findRE `(?i)^\W*(now watching|watchlist|currently reading|want to read)\b` .Title 1 }}{{ $skip = true }}{{ end }}
   {{ if or (in .Content "watch-log-head") (in .Content "watch-log-md-head") }}{{ $skip = false }}{{ end }}
   {{ if or (in (lower (delimit (.Params.categories | default (slice)) "|")) "on this day") (hasPrefix (trim .Title " ") "On This Day") }}{{ $skip = true }}{{ end }}
   {{ if not $skip }}{{ $recentPool = $recentPool | append . }}{{ end }}

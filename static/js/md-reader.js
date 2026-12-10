@@ -166,6 +166,19 @@
     if (parts.meta.title && !/^\s*#\s/.test(text)) text = '# ' + parts.meta.title + '\n\n' + text;
     var box = el('article');
     box.innerHTML = DOMPurify.sanitize(marked.parse(text), { ALLOWED_TAGS: ALLOWED_TAGS, ALLOWED_ATTR: ALLOWED_ATTR });
+    /* Dec 9 (Toby): Micro.blog adds its own book cover line
+       (cdn.micro.blog/books/..., no alt) above a post that links to a
+       book. On a Markdown card that's a second cover, so drop the one
+       outside the card and keep the card's own (with alt). HTML posts
+       and posts without a Markdown card are left alone. */
+    if (box.querySelector('.review-md')) {
+      box.querySelectorAll('img[src*="cdn.micro.blog/books/"]').forEach(function (img) {
+        if (img.closest('.review-md')) return;
+        var p = img.parentElement;
+        img.remove();
+        if (p && p !== box && p.tagName === 'P' && !(p.textContent || '').trim() && !p.querySelector('img, iframe, video')) p.remove();
+      });
+    }
     tidy(box);
     box.querySelectorAll('a[href]').forEach(routeLink);
     box.querySelectorAll('img').forEach(function (img) {

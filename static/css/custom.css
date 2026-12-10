@@ -17786,18 +17786,6 @@ html body:not(.type-newsletter) :is(.review-md, .define-md, .recipe-md, .link-md
 }
 
 
-/* Dec 9, 2026 (Toby): Micro.blog adds its own small book cover
-   (img.microblog_book, no alt text) in front of any post that links to
-   a book. HTML cards never got it, because Micro.blog skips posts that
-   already have an <img>, but Markdown cards slip through, so a book
-   post showed two covers. Hide Micro.blog's copy when it sits next to
-   a Markdown review card; the card's own cover (with alt) stays.
-   HTML posts are untouched. !important beats Micro.blog's inline style. */
-:has(> .review-md) > img.microblog_book,
-:has(> .review-md) > p:has(> img.microblog_book:only-child) {
-  display: none !important;
-}
-
 /* ---------- 2. Review card (movie, TV, Watchlist, book) ----------
    Markup: <div class="review-md [review-md--poster] [book-md]">, then
    the picture as a plain Markdown image, then review-md-tag, -byline,

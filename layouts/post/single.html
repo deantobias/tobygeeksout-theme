@@ -1208,6 +1208,52 @@
 })();
 </script>
 {{ end }}
+{{/* Reading progress bar (Dec 10, 2026, Toby): Perch's Markdown book
+     card writes its progress as one plain line, "Page 242 of 397 · 61%",
+     in div.review-md-progress, and carries the numbers as data-page and
+     data-pages on the card. On the single post this turns that line into
+     the old HTML card's look: the page count on the left, the percent in
+     bold terracotta on the right, and a thin bar under it (custom.css,
+     next to the .review-md-progress rule). The post itself is never
+     edited, so the .md copy, BonBon, Readdown, RSS and the email keep the
+     plain line. No numbers on the card, no change. */}}
+{{ if in .Content "review-md-progress" }}
+<script>
+(function () {
+  function go() {
+    [].forEach.call(document.querySelectorAll('.review-md[data-page][data-pages]'), function (card) {
+      var box = card.querySelector('.review-md-progress');
+      if (!box || box.querySelector('.rmp')) return;
+      var page = parseInt(card.getAttribute('data-page'), 10);
+      var pages = parseInt(card.getAttribute('data-pages'), 10);
+      if (!(page >= 0) || !(pages > 0)) return;
+      var pct = Math.max(0, Math.min(100, Math.round(page / pages * 100)));
+      var row = document.createElement('div');
+      row.className = 'rmp';
+      var left = document.createElement('span');
+      left.className = 'rmp-page';
+      left.textContent = 'Page ' + page.toLocaleString('en-US') + ' of ' + pages.toLocaleString('en-US');
+      var right = document.createElement('span');
+      right.className = 'rmp-pct';
+      right.textContent = pct + '%';
+      row.appendChild(left);
+      row.appendChild(right);
+      var bar = document.createElement('div');
+      bar.className = 'rmp-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      var fill = document.createElement('span');
+      fill.style.width = pct + '%';
+      bar.appendChild(fill);
+      [].forEach.call(box.querySelectorAll('p'), function (p) { p.hidden = true; });
+      box.appendChild(row);
+      box.appendChild(bar);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
+  else go();
+})();
+</script>
+{{ end }}
 {{/* Movie details and "The crowd" on review posts (Nov 20, 2026, Toby,
      mockup v173 sections 8 and 9) - custom.css section 131.
      Classic's own copy of the Den's logic (js/apps/den.js is a Hutch

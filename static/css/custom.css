@@ -17959,6 +17959,39 @@ body:not(.type-newsletter) .review-md-progress p {
   color: var(--color-text-muted, #69635C);
   margin: 14px 0 0;
 }
+/* Dec 10, 2026 (Toby): the same line as a bar on single posts, built
+   by the script in post/single.html: page count left, percent right in
+   bold terracotta, thin bar below. Colors are section 110's tokens, which
+   are contrast-guarded in every sky (terra-text on the page, terra bar on
+   the border-color track). */
+body:not(.type-newsletter) .review-md-progress .rmp {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 14px 0 6px;
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+body:not(.type-newsletter) .review-md-progress .rmp-page { color: var(--color-text-muted, #69635C); }
+body:not(.type-newsletter) .review-md-progress .rmp-pct { color: var(--color-terra-text, #A65326); font-weight: 700; }
+body:not(.type-newsletter) .review-md-progress .rmp-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-border, #E5DDD5);
+  overflow: hidden;
+}
+body:not(.type-newsletter) .review-md-progress .rmp-bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-terra, #C4622D);
+  border-radius: 3px 0 0 3px;
+}
+@media (min-width: 1024px) {
+  body:not(.type-newsletter) .review-md-progress .rmp { font-size: 0.85rem; }
+}
+html.hutch-embed-wide body:not(.type-newsletter) .review-md-progress .rmp { font-size: 0.85rem; }
 
 /* Tagline, synopsis, your note */
 body:not(.type-newsletter) .review-md-tagline p {

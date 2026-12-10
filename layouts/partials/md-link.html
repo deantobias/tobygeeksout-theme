@@ -54,6 +54,13 @@
   {{- end -}}
   {{- $raw = delimit $keep "\n\n" -}}
   {{- $raw = replaceRE `(?i)<br\s*/?>` "" $raw -}}
+  {{- /* Dec 10 (Toby): divs never break BonBon, so every div tag passes,
+       even with Markdown on the same line. Micro.blog's own book cover
+       (<img class="microblog_book">) passes too: Micro.blog adds it as
+       HTML when it publishes, but the .md copy shows it as a plain
+       Markdown image, so BonBon shows it fine. */ -}}
+  {{- $raw = replaceRE `(?i)</?div\b[^>]*>` "" $raw -}}
+  {{- $raw = replaceRE `(?i)<img\b[^>]*\bmicroblog_book\b[^>]*>` "" $raw -}}
   {{- $html := findRE `</?[a-zA-Z][a-zA-Z0-9-]*(\s[^>]*)?/?>|<!--` $raw 1 -}}
   {{- $sc := findRE `\{\{\s*[<%]` $raw 1 -}}
   {{- if not (or $html $sc) -}}

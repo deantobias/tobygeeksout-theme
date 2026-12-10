@@ -253,6 +253,24 @@
       {{- $posters = $posters | append (htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" .)) -}}
     {{- end -}}
     {{- $img := "" -}}{{- $imgs := slice -}}{{- $ni := 0 -}}{{- $ai := slice -}}
+    {{/* em (Dec 9, Toby, mockup v1-embed-label): a picture that links out
+         to Instagram, YouTube and such (Perch's embed: the reel's picture,
+         then "▶ View on Instagram") gets a "▶ Instagram" label on the card,
+         and tapping it opens the reel; the caption line leaves the card */}}
+    {{- $em := slice -}}
+    {{- range findRE `(?s)<a\b[^>]*href="[^"]+"[^>]*>\s*<img\b[^>]*>` .Content -}}
+      {{- $h := htmlUnescape (replaceRE `(?s)^<a\b[^>]*?href="([^"]+)".*$` "$1" .) -}}
+      {{- $s := "" -}}
+      {{- if findRE `(?i)^https?://([a-z]+\.)?instagram\.com/` $h 1 -}}{{- $s = "Instagram" -}}
+      {{- else if findRE `(?i)^https?://([a-z]+\.)?(youtube\.com|youtu\.be)/` $h 1 -}}{{- $s = "YouTube" -}}
+      {{- else if findRE `(?i)^https?://([a-z]+\.)?tiktok\.com/` $h 1 -}}{{- $s = "TikTok" -}}
+      {{- else if findRE `(?i)^https?://([a-z]+\.)?vimeo\.com/` $h 1 -}}{{- $s = "Vimeo" -}}
+      {{- else if findRE `(?i)^https?://([a-z]+\.)?threads\.(net|com)/` $h 1 -}}{{- $s = "Threads" -}}
+      {{- else if findRE `(?i)^https?://bsky\.app/` $h 1 -}}{{- $s = "Bluesky" -}}
+      {{- else if findRE `(?i)^https?://([a-z]+\.)?facebook\.com/` $h 1 -}}{{- $s = "Facebook" -}}
+      {{- end -}}
+      {{- if $s -}}{{- $em = $em | append (dict "i" (htmlUnescape (replaceRE `(?s)^.*<img\b[^>]*?src="([^"]+)".*$` "$1" .)) "s" $s "u" $h) -}}{{- end -}}
+    {{- end -}}
     {{/* Nov 22 (Toby: a Tab Dump without its pictures): a post's pictures
          from Unsplash count too, like his own uploads.
          ai (Nov 29, Toby): the ones he marks class="ai", so the card can
@@ -393,6 +411,7 @@
     {{- if or (eq $k "m") (eq $k "p") -}}
       {{/* Nov 22 (v199): a reblog box keeps its own look (partials/hutch-card-html.html) */}}
       {{- $h := partial "hutch-card-html.html" $sc -}}
+      {{- $h = replaceRE `(?s)<div\b[^>]*class="[^"]*\bembed-md-caption\b[^"]*"[^>]*>.*?</div>` "" $h -}}
       {{- if eq $k "p" -}}
         {{- $blocks := slice -}}
         {{- range findRE `(?s)<p\b[^>]*>.*?</p>|<blockquote\b.*?</blockquote>|<ul\b.*?</ul>|<ol\b.*?</ol>` $h -}}
@@ -452,6 +471,8 @@
          They come off the end of the card's text so they don't show twice
          (a short post used to show them as links in its text; a longer one
          cut them off at "…"). Hashtags in the middle of a sentence stay. */}}
+    {{- $x = replaceRE `\s*▶\s*(?:View|Watch) on (?:Instagram|YouTube|TikTok|Vimeo|Threads|Bluesky|Facebook)` "" $x -}}
+    {{- $xf = replaceRE `\s*▶\s*(?:View|Watch) on (?:Instagram|YouTube|TikTok|Vimeo|Threads|Bluesky|Facebook)` "" $xf -}}
     {{- $tg := slice -}}{{- $tgu := slice -}}
     {{- range findRE `<a\b[^>]*/categories/tag-[^>]*>#[^<]+</a>` $c -}}{{- $n := replaceRE `(?s)^.*>(#[^<]+)</a>$` "$1" . | htmlUnescape -}}{{- if not (in $tg $n) -}}{{- $tg = $tg | append $n -}}{{- $tgu = $tgu | append (replaceRE `(?s)^.*?href="(?:https?://[^/"]+)?([^"]*)".*$` "$1" .) -}}{{- end -}}{{- end -}}
     {{- if not $tg -}}{{- range .Params.categories -}}{{- if hasPrefix (lower .) "tag-" -}}{{- $n := printf "#%s" (substr . 4) -}}{{- if not (in $tg $n) -}}{{- $tg = $tg | append $n -}}{{- $tgu = $tgu | append (printf "/categories/%s/" (urlize .)) -}}{{- end -}}{{- end -}}{{- end -}}{{- end -}}
@@ -471,7 +492,7 @@
         {{- $lu = printf "https://www.openstreetmap.org/?mlat=%v&mlon=%v#map=15/%v/%v" .latitude .longitude .latitude .longitude -}}
       {{- end -}}
     {{- end -}}{{- end -}}
-    {{- $tl = $tl | append (dict "ln" $ln "lu" $lu "t" .Title "u" .RelPermalink "d" (.Date.Format "Jan 2") "y" (.Date.Format "2006") "tm" (.Date.Format "3:04 PM") "iso" (.Date.Format "2006-01-02") "om" (not $inWin) "img" $img "imgs" $imgs "ni" $ni "ai" $ai "x" (trim $x " \n\t") "xf" (trim $xf " \n\t") "xh" $xh "bd" $bd "m" $micro "k" $k "min" .ReadingTime "c" $cat "cs" $cs "tg" $tg "tgu" $tgu "rs" $rs "wl" $wl "dn" $dn "wn" $wn "nw" $nw "mo" $mo "rb" (in $xh "reblog")) -}}
+    {{- $tl = $tl | append (dict "ln" $ln "lu" $lu "t" .Title "u" .RelPermalink "d" (.Date.Format "Jan 2") "y" (.Date.Format "2006") "tm" (.Date.Format "3:04 PM") "iso" (.Date.Format "2006-01-02") "om" (not $inWin) "img" $img "imgs" $imgs "ni" $ni "ai" $ai "em" $em "x" (trim $x " \n\t") "xf" (trim $xf " \n\t") "xh" $xh "bd" $bd "m" $micro "k" $k "min" .ReadingTime "c" $cat "cs" $cs "tg" $tg "tgu" $tgu "rs" $rs "wl" $wl "dn" $dn "wn" $wn "nw" $nw "mo" $mo "rb" (in $xh "reblog")) -}}
   {{- end -}}
   {{- end -}}
 {{- end -}}

@@ -3076,3 +3076,13 @@ html.hbl-two .hbl-hero{aspect-ratio:16/9;max-height:220px}
 #hutch-blog .hbl-tg:focus-visible,#hutch-blog .hbl-tmore:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #hutch-blog .hbl-tags .d{color:var(--sub);opacity:.6}
 
+/* Dec 9 (Toby, mockup v1-embed-label): the picture from a reel or video
+   wears "▶ Instagram" in its corner (white on near-black) and opens it */
+#hutch-blog .hbl-pce{cursor:pointer}
+#hutch-blog .hbl-emb{position:absolute;left:10px;bottom:10px;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 9px;border-radius:999px;background:rgba(10,12,18,.8);color:#fff;font:600 13.5px/1.2 var(--h-ui);pointer-events:none}
+#hutch-blog .hbl-emb svg{width:13px;height:13px;fill:#fff}
+#hutch-blog .hbl-pce:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+/* Dec 9 (Toby: "it sits weird after the photo"): tags under photos get the
+   same room above them as under text */
+#hutch-blog .hbl-pics + .hbl-tags{padding-top:12px;margin-top:0}
+

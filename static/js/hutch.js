@@ -2948,6 +2948,11 @@
         /* Nov 29 (Toby): a small tag on a picture that isn't his own photo */
         var src = /(^|\/\/)images\.unsplash\.com\//i.test(u) ? 'Unsplash' : x.ai && x.ai.indexOf(u) > -1 ? 'AI-generated' : '';
         if (src) extra += '<span class="hbl-src">' + src + '</span>';
+        /* Dec 9 (Toby, mockup v1-embed-label): a picture from an Instagram
+           reel, a YouTube video and such says so in its corner, and opens
+           it on that site */
+        var em = (x.em || []).filter(function (e) { return e.i === u; })[0];
+        if (em) return '<a class="hbl-pc hbl-pce" href="' + esc(em.u) + '" target="_blank" rel="noopener" aria-label="Watch on ' + esc(em.s) + ' (opens ' + esc(em.s) + ')"><img src="' + esc(hsz(u, im.length === 1 ? 1200 : 700)) + '" alt="" loading="lazy" decoding="async">' + (j === 2 && n > 3 ? '<em>+' + (n - 3) + '</em>' : '') + '<span class="hbl-emb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5l12.5 7.5L7 19.5z"/></svg>' + esc(em.s) + '</span></a>';
         return '<button type="button" class="hbl-pc" data-pi="' + j + '" aria-label="Photo ' + (j + 1) + ' of ' + n + '">' + (j === 0 ? '<span class="hbl-big" aria-hidden="true">' + sv('big', 2.2) + '</span>' : '') + '<img src="' + esc(hsz(u, im.length === 1 ? 1200 : 700)) + '" alt="" loading="lazy" decoding="async">' + extra + '</button>';
       }).join('') + '</div>';
     }

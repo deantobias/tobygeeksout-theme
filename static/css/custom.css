@@ -17988,6 +17988,9 @@ body:not(.type-newsletter) .review-md-progress .rmp-bar span {
   background: var(--color-terra, #C4622D);
   border-radius: 3px 0 0 3px;
 }
+/* Capped so the percent stays near the page count and the bar lines
+   up with the facts above it on wide screens (phones are narrower). */
+body:not(.type-newsletter) .review-md-progress :is(.rmp, .rmp-bar) { max-width: 420px; }
 @media (min-width: 1024px) {
   body:not(.type-newsletter) .review-md-progress .rmp { font-size: 0.85rem; }
 }

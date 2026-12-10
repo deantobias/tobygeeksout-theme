@@ -3062,3 +3062,17 @@ html.hbl-two .hbl-hero{aspect-ratio:16/9;max-height:220px}
 .hbl-ser .hh-tile.hbl-cpt svg,.hbl-opt .hh-tile.hbl-cpt svg{width:18px;height:18px}
 .hbl-opt.cp>svg:last-child{margin-left:auto}
 .hx-sheet .hh-tile.hbl-cpt svg{width:24px;height:24px}
+
+/* Dec 9 (Toby, mockup v2-blog-tags): a post's tags, one quiet line above
+   the card's buttons; gray like the date (5.9:1), orange and underlined
+   under the pointer. "+N" opens the rest, which may wrap. */
+#hutch-blog .hbl-tags{display:flex;align-items:baseline;flex-wrap:nowrap;gap:2px 6px;padding:0 16px 12px;margin-top:-2px;overflow:hidden;white-space:nowrap;font:500 14px/1.45 var(--h-ui);color:var(--sub)}
+#hutch-blog .hbl-tags.all{flex-wrap:wrap;white-space:normal}
+#hutch-blog .hbl-tags .hbl-trest{display:contents}
+#hutch-blog .hbl-tags .hbl-trest[hidden]{display:none}
+#hutch-blog .hbl-tg,#hutch-blog .hbl-tmore{all:unset;cursor:pointer;color:var(--sub);font:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;border-radius:4px}
+#hutch-blog .hbl-tmore{flex:none}
+#hutch-blog .hbl-tg:hover,#hutch-blog .hbl-tmore:hover{color:var(--acct);text-decoration:underline;text-underline-offset:3px}
+#hutch-blog .hbl-tg:focus-visible,#hutch-blog .hbl-tmore:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#hutch-blog .hbl-tags .d{color:var(--sub);opacity:.6}
+

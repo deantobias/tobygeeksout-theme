@@ -3070,6 +3070,16 @@
       var u = heroSrc(x);
       return u ? '<div class="hbl-hero"><img src="' + esc(u) + '" alt="" loading="lazy" decoding="async"></div>' : '';
     }
+    /* Dec 9 (Toby, mockup v2-blog-tags): a post's hashtags as one quiet gray
+       line above the card's buttons, long post or short: the first 3, then
+       "+N" (tap it for the rest). A tag filters the timeline the way a
+       category does ("Showing: #WinterinFocus"). */
+    function tagLine(x) {
+      var T = x.tg || []; if (!T.length) return '';
+      var b = function (t) { return '<button type="button" class="hbl-tg" data-cat="' + esc(t) + '" aria-label="Show only posts tagged ' + esc(t) + '">' + esc(t) + '</button>'; };
+      return '<div class="hbl-tags">' + T.slice(0, 3).map(b).join('<span class="d" aria-hidden="true">·</span>') +
+        (T.length > 3 ? '<button type="button" class="hbl-tmore" aria-label="Show ' + (T.length - 3) + ' more tags">+' + (T.length - 3) + '</button><span class="hbl-trest" hidden>' + T.slice(3).map(function (t) { return '<span class="d" aria-hidden="true">·</span>' + b(t); }).join('') + '</span>' : '') + '</div>';
+    }
     function card(x, i) {
       /* Nov 22 (Toby, mockup v191 B): the category wears a tag in a soft box, so it
          reads as a category (it shows that category's posts), not as the app */
@@ -3077,7 +3087,7 @@
       var app = appOf(x);
       return '<article tabindex="0" class="hbl-it k-' + (x.k || (x.m ? 'm' : 'p')) + (app ? ' app' : '') + (x.u === sel ? ' sel' : '') + (heroSrc(x) ? ' hero' : '') + '" data-i="' + i + '" data-u="' + esc(x.u) + '">' + hero(x) +
         '<div class="hbl-k"><span class="hbl-kl"><a class="hbl-dt" href="' + esc(x.u) + '" data-op="1" title="Open the post">' + sv('link', 2.2) + '<span>' + esc(when(x)) + '</span></a>' + c + '</span>' +
-        (app ? '<span class="hbl-app">' + sv(app === 'den' ? 'den' : app === 'memories' ? 'mem' : 'word', 2.2) + '<span>' + (app === 'den' ? 'Den' : app === 'memories' ? 'Memories' : 'Word Nerd') + '</span></span>' : '') + '</div>' + body(x) + actions(x) + '</article>';
+        (app ? '<span class="hbl-app">' + sv(app === 'den' ? 'den' : app === 'memories' ? 'mem' : 'word', 2.2) + '<span>' + (app === 'den' ? 'Den' : app === 'memories' ? 'Memories' : 'Word Nerd') + '</span></span>' : '') + '</div>' + body(x) + tagLine(x) + actions(x) + '</article>';
     }
     function archCard(x) {
       if (!x) return '';
@@ -3111,7 +3121,7 @@
       return '<div class="hbl-act">' + alts(x) + '<a class="hbl-a rp' + (v ? ' vr' : '') + '" href="' + esc(x.u) + '#replies" data-rp="1">' + sv('reply') + '<span>' + rlab(v) + '</span></a></div>';
     }
     function match(x) {
-      if (cat && (x.cs || [x.c]).indexOf(cat) < 0) return false;
+      if (cat && (x.cs || [x.c]).indexOf(cat) < 0 && (x.tg || []).indexOf(cat) < 0) return false;
       /* Nov 15 (Toby): Posts is every post with a title, however it was
          posted; Micros and Photos go by his Micro and Photos categories (a
          movie poster uploaded into a Reel and Remote post had slipped into
@@ -3162,6 +3172,8 @@
         if (tab === 'all' && !cat && n % 12 === 6) out += archCard(picks[(n - 6) / 12]);
       });
       var cu = cat ? (CATS.filter(function (c) { return c.n === cat; })[0] || {}).u : null;
+      /* Dec 9: a tag's own page (Micro.blog's /categories/tag-name/) */
+      if (cat && !cu && cat.charAt(0) === '#') TL.some(function (x) { var k = (x.tg || []).indexOf(cat); if (k > -1 && x.tgu && x.tgu[k]) { cu = x.tgu[k]; return true; } return false; });
       var none = cat ? 'No ' + esc(cat) + ' posts in the last 30 days.' : 'Nothing here in the last 30 days.';
       list.innerHTML = (out || '<p class="hbl-none">' + none + '</p>') +
         '<div class="hbl-more"><p>That’s everything ' + (cat ? 'in ' + esc(cat) + ' ' : '') + 'from the last 30 days.</p><a href="' + esc(cu || APPS.archive[2] || '/archive/') + '">' + (cat ? 'See every ' + esc(cat) + ' post in Archive' : 'Everything older is in Archive') + ' ›</a></div>';
@@ -3258,6 +3270,7 @@
     wrap.addEventListener('click', function (e) {
       var t = e.target;
       var f = t.closest('[data-f]'); if (f) { setTab(f.getAttribute('data-f')); return; }
+      var tm = t.closest('.hbl-tmore'); if (tm) { e.preventDefault(); var tl = tm.parentNode; tl.classList.add('all'); tm.nextElementSibling.hidden = false; tm.remove(); return; }
       var cb = t.closest('[data-cat]'); if (cb) { e.preventDefault(); setCat(cb.getAttribute('data-cat') === cat && cb.closest('.hbl-side') ? null : cb.getAttribute('data-cat')); return; }
       if (t.closest('.hbl-fx')) { setCat(null); return; }
       var rm = t.closest('.hbl-rm');

@@ -447,6 +447,20 @@
       {{- $pl := $sc | replaceRE `(?s)<span\b[^>]*\bsocial-embed-caption\b[^>]*>.*?</span>` "" | plainify | htmlUnescape -}}
       {{- if or (gt (countwords $pl) (add (countwords $shown) 3)) (gt $ni 3) (findRE `(?i)<(iframe|video|audio|table|object)\b` (replaceRE `(?is)<blockquote\b[^>]*\bclass=["'][^"']*\breblog.*?</blockquote>` "" .Content) 1) -}}{{- $mo = true -}}{{- end -}}
     {{- end -}}
+    {{/* tg (Dec 9, Toby, mockup v2-blog-tags): the post's hashtags, as he
+         wrote them (#WinterinFocus), for the quiet tag line on its card.
+         They come off the end of the card's text so they don't show twice
+         (a short post used to show them as links in its text; a longer one
+         cut them off at "…"). Hashtags in the middle of a sentence stay. */}}
+    {{- $tg := slice -}}{{- $tgu := slice -}}
+    {{- range findRE `<a\b[^>]*/categories/tag-[^>]*>#[^<]+</a>` $c -}}{{- $n := replaceRE `(?s)^.*>(#[^<]+)</a>$` "$1" . | htmlUnescape -}}{{- if not (in $tg $n) -}}{{- $tg = $tg | append $n -}}{{- $tgu = $tgu | append (replaceRE `(?s)^.*?href="(?:https?://[^/"]+)?([^"]*)".*$` "$1" .) -}}{{- end -}}{{- end -}}
+    {{- if not $tg -}}{{- range .Params.categories -}}{{- if hasPrefix (lower .) "tag-" -}}{{- $n := printf "#%s" (substr . 4) -}}{{- if not (in $tg $n) -}}{{- $tg = $tg | append $n -}}{{- $tgu = $tgu | append (printf "/categories/%s/" (urlize .)) -}}{{- end -}}{{- end -}}{{- end -}}{{- end -}}
+    {{- if $tg -}}
+      {{- $x = replaceRE `(?:[\s\x{00A0}]*#[\p{L}\p{N}_]*)+[\s\x{00A0}]*…?$` "" $x -}}
+      {{- $xf = replaceRE `(?:[\s\x{00A0}]*#[\p{L}\p{N}_]*)+[\s\x{00A0}]*…?$` "" $xf -}}
+      {{- $xh = replaceRE `(?s)(?:\s|&nbsp;|\x{00A0})*(?:<a\b[^>]*/categories/tag-[^>]*>#[^<]*</a>(?:\s|&nbsp;|\x{00A0})*)+(</p>)?\s*$` "$1" $xh -}}
+      {{- $xh = replaceRE `(?s)\s*<p\b[^>]*>\s*</p>\s*$` "" $xh -}}
+    {{- end -}}
     {{/* ln / lu (Nov 22, Toby): the check-in place and its map link, the
          same as the Photos app's (hutch-data/photos.html) */}}
     {{- $ln := "" -}}{{- $lu := "" -}}
@@ -457,7 +471,7 @@
         {{- $lu = printf "https://www.openstreetmap.org/?mlat=%v&mlon=%v#map=15/%v/%v" .latitude .longitude .latitude .longitude -}}
       {{- end -}}
     {{- end -}}{{- end -}}
-    {{- $tl = $tl | append (dict "ln" $ln "lu" $lu "t" .Title "u" .RelPermalink "d" (.Date.Format "Jan 2") "y" (.Date.Format "2006") "tm" (.Date.Format "3:04 PM") "iso" (.Date.Format "2006-01-02") "om" (not $inWin) "img" $img "imgs" $imgs "ni" $ni "ai" $ai "x" (trim $x " \n\t") "xf" (trim $xf " \n\t") "xh" $xh "bd" $bd "m" $micro "k" $k "min" .ReadingTime "c" $cat "cs" $cs "rs" $rs "wl" $wl "dn" $dn "wn" $wn "nw" $nw "mo" $mo "rb" (in $xh "reblog")) -}}
+    {{- $tl = $tl | append (dict "ln" $ln "lu" $lu "t" .Title "u" .RelPermalink "d" (.Date.Format "Jan 2") "y" (.Date.Format "2006") "tm" (.Date.Format "3:04 PM") "iso" (.Date.Format "2006-01-02") "om" (not $inWin) "img" $img "imgs" $imgs "ni" $ni "ai" $ai "x" (trim $x " \n\t") "xf" (trim $xf " \n\t") "xh" $xh "bd" $bd "m" $micro "k" $k "min" .ReadingTime "c" $cat "cs" $cs "tg" $tg "tgu" $tgu "rs" $rs "wl" $wl "dn" $dn "wn" $wn "nw" $nw "mo" $mo "rb" (in $xh "reblog")) -}}
   {{- end -}}
   {{- end -}}
 {{- end -}}

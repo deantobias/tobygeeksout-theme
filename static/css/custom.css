@@ -17838,6 +17838,43 @@ body:not(.type-newsletter) .review-md--poster :is(.review-md-tagline, .review-md
   body:not(.type-newsletter) .review-md--poster > p:first-child img { width: 220px; height: 330px; }
 }
 
+/* Dec 10, 2026 (Toby): Micro.blog's own auto book cover
+   (img.microblog_book) at the same size as the card poster above:
+   100x150, 150x225 at 600px+, 200x300 at 760px+, 220x330 at 1100px+.
+   It still floats left (Micro.blog's align="left"). !important beats
+   Micro.blog's inline max-width: 60px and margins. */
+body:not(.type-newsletter) img.microblog_book {
+  width: 100px !important;
+  max-width: none !important;
+  height: 150px !important;
+  object-fit: cover;
+  border-radius: 8px;
+  margin: 0 12px 8px 0 !important;
+  background: var(--color-bg-warm, #F2EDE8);
+}
+@media (min-width: 600px) {
+  body:not(.type-newsletter) img.microblog_book { width: 150px !important; height: 225px !important; margin: 0 20px 8px 0 !important; }
+}
+@media (min-width: 760px) {
+  body:not(.type-newsletter) img.microblog_book { width: 200px !important; height: 300px !important; margin: 0 24px 12px 0 !important; }
+}
+@media (min-width: 1100px) {
+  body:not(.type-newsletter) img.microblog_book { width: 220px !important; height: 330px !important; }
+}
+/* When Micro.blog's cover sits right before a Markdown card, the card
+   wraps beside it like the poster layout: no clear, no top margin, and
+   not its own block (no flow-root), so the facts and progress sit next
+   to the cover and the links line (clear: both above) drops below it. */
+body:not(.type-newsletter) img.microblog_book + .review-md {
+  clear: none;
+  display: block;
+  margin-top: 0;
+  margin-left: 0;
+}
+body:not(.type-newsletter) img.microblog_book + .review-md > :first-child,
+body:not(.type-newsletter) img.microblog_book + .review-md > :first-child > :first-child,
+body:not(.type-newsletter) img.microblog_book + .review-md .review-md-facts ul { margin-top: 0; }
+
 /* Small terracotta label on top ("Out June 15, 2027", "312 pages") */
 body:not(.type-newsletter) .review-md-tag p {
   font-size: 0.75rem;

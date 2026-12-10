@@ -26,6 +26,10 @@
      around them and never over his words or photos. Phones and tablets
      held upright have no room on both sides, so there the band comes
      down over his logo, photo and name to the All / Posts / Micros tabs.
+   - Dec 9 (Toby): the Den keeps full snow on its shelves, but a single
+     movie, show or book open in it gets only the band, down to its title,
+     and the band scrolls away with the page. Back on the shelves, full
+     snow again.
    Styles (layering, reduced motion) are in custom.css section 142.
 
    The <snow-fall> element below is Zach Leatherman's snow-fall
@@ -91,14 +95,32 @@
   function kind() {
     var p = location.pathname, de = document.documentElement;
     if (/^\/memories\//.test(p)) return 'none';
-    if (/^\/(watching|watched|the-queue)\/?$/.test(p)) return 'full';
+    if (/^\/(watching|watched|the-queue)\/?$/.test(p)) return denDx() ? 'top' : 'full';
     if ((p === '/' || p === '/index.html') && !/[?&]app=/.test(location.search)) return 'full';
     return 'top';
+  }
+  /* Dec 9 (Toby): the single title open in the Den, if any: the detail view
+     (phones, tablets upright) or the right-hand pane beside the list (wide
+     screens). Its title is the h2 in its header (.dxhead). */
+  function denDx() {
+    var v = document.querySelector('.hx-den .hxd-detail:not(.off) .dx') || document.querySelector('.hx-den .hxd-list:not(.off) .rdet .dx');
+    return v && v.offsetHeight && v.querySelector('.dxhead h2') ? v : null;
+  }
+  function denKey() {
+    var dx = denDx(); if (!dx) return '';
+    var h = dx.querySelector('.dxhead h2').getBoundingClientRect();
+    return dx.getAttribute('data-dx') + '|' + Math.round(h.bottom) + '|' + Math.round(h.left);
   }
   /* the band above the words: a header that stays put (Hutch's app bar,
      Classic's phone header), or else the top of the page down to where
      the first words start */
   function band() {
+    /* a title in the Den: from the top down to its title, over its own pane */
+    var dx = denDx();
+    if (dx) {
+      var ttl = dx.querySelector('.dxhead h2').getBoundingClientRect(), pane = (dx.closest('.pscroll') || dx).getBoundingClientRect();
+      return { fixed: false, h: Math.round(ttl.bottom + 12), side: pane.width < window.innerWidth * 0.8 ? { l: Math.round(pane.left), w: Math.round(pane.width) } : null, scroller: dx.closest('.pscroll') };
+    }
     /* Dec 2 (Toby): on a post, from the top of the page down to the date
        line, title and all; on a page or category page, to the bottom of
        its title header. It scrolls away with the page. */
@@ -150,9 +172,11 @@
     var de = document.documentElement;
     return de.classList.contains('hutch-blog') && de.classList.contains('hbl-three') && !!document.getElementById('hutch-blog');
   }
+  var unScroll = null;
   function clear() {
     [].forEach.call(document.querySelectorAll('snow-fall'), function (s) { s.remove(); });
     mine = null;
+    if (unScroll) { unScroll(); unScroll = null; }
   }
   function build() {
     clear();
@@ -172,6 +196,13 @@
       s.className = 'tgo-snow-top' + (b.fixed ? ' is-fixed' : '') + (b.art ? ' is-art' : '');
       s.style.height = b.h + 'px';
       if (b.side) { s.style.left = b.side.l + 'px'; s.style.right = 'auto'; s.style.width = b.side.w + 'px'; }
+      /* the Den's title page scrolls inside its own pane, not the page:
+         the band moves up with it */
+      if (b.scroller) {
+        var sc = b.scroller, onS = function () { s.style.transform = 'translateY(' + (-sc.scrollTop) + 'px)'; };
+        sc.addEventListener('scroll', onS, { passive: true }); onS();
+        unScroll = function () { sc.removeEventListener('scroll', onS); };
+      }
     }
     mine = s;
     document.body.appendChild(s);
@@ -260,8 +291,19 @@
       clearTimeout(t); t = setTimeout(build, 200);
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   }
+  /* Dec 9 (Toby): build again when a title opens or closes in the Den, or
+     another title takes its place */
+  function watchDen() {
+    if (!window.MutationObserver || !/^\/(watching|watched|the-queue)\/?$/.test(location.pathname)) return;
+    var was = denKey(), t = 0;
+    new MutationObserver(function () {
+      clearTimeout(t);
+      t = setTimeout(function () { var now = denKey(); if (now === was) return; was = now; build(); }, 350);
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
   function start() {
     build();
+    watchDen();
     guard();
     follow();
     pillsIn();

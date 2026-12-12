@@ -209,6 +209,8 @@
     blaugust: '<path d="M12 3.2 14.7 9l6.3.6-4.8 4.2 1.5 6.2-5.7-3.5-5.7 3.5 1.5-6.2-4.8-4.2 6.3-.6Z"/>',
     /* Dec 3 (Toby): Blogvent, a snow globe on its base */
     blogvent: '<circle cx="12" cy="10" r="7"/><path d="M7.5 17h9l1.5 4h-12z"/><path d="M8 13l2.5-3 1.8 1.8 1.7-2 2 3.2"/>',
+    /* Dec 12 (Toby): Winter in Focus, a camera with a snowflake for a lens */
+    winterinfocus: '<path d="M8 6.5l1.5-2.5h5l1.5 2.5"/><rect x="3" y="6.5" width="18" height="13" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M12 10.5v5M9.8 11.75l4.4 2.5M9.8 14.25l4.4-2.5"/>',
     mb: '<path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-8.5L6 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V6.5A1.5 1.5 0 0 1 5 5Z"/><path d="M8 9.5h8 M8 12.5h5"/>',
     /* Nov 8 (Toby): The Long Road Here (a winding road) and Knowember (a
        name tag) become apps, like the Classic footer's "Get to know me" */
@@ -309,6 +311,9 @@
       '<path d="M15.5 12.5 A11 11 0 0 1 21.5 7.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>' +
       '<path d="M14 33.5h20l3.5 9.5h-27z" fill="#C4622D"/><rect x="12.5" y="32" width="23" height="3.2" rx="1.6" fill="#C4622D" stroke="#1E2D4A" stroke-opacity=".2" stroke-width=".6"/>' +
       '<path d="M17.5 39h13" stroke="#F6D2B4" stroke-width="1.6" stroke-linecap="round"/>',
+    /* Dec 12 (Toby): Winter in Focus, the same camera with a snowflake lens
+       as its row on the Community Prompts page (cp-winter) */
+    winterinfocus: '<path d="M16 15l3-5h10l3 5" fill="#C4622D" stroke="#1E2D4A" stroke-width="2.2" stroke-linejoin="round"/><rect x="6" y="15" width="36" height="25" rx="4" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="2.2"/><circle cx="24" cy="27.5" r="8.5" fill="#DCE8F3" stroke="#1E2D4A" stroke-width="2.2"/><path d="M24 22v11M19.2 24.75l9.6 5.5M19.2 30.25l9.6-5.5" fill="none" stroke="#1E2D4A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="20.5" r="1.7" fill="#E9A23B"/><path d="M40 6v7M36.97 7.75l6.06 3.5M36.97 11.25l6.06-3.5" stroke="#5B8DB8" stroke-width="1.6" stroke-linecap="round"/>',
     /* the real Micro.blog logo, the one on the post Share buttons, in its
        yellow-gold with a pale yellow star (Nov 5, Toby) */
     mb: '<defs><linearGradient id="%ID%m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C649"/><stop offset="1" stop-color="#F09434"/></linearGradient></defs>' +
@@ -394,6 +399,8 @@
     blaugust: ['Blaugust', '#D98E3C', '/blaugust/'],
     /* Dec 3 (Toby): his Blogvent page, renamed from /blogvent-2026/ to /blogvent/ the same night so one address works every December */
     blogvent: ['Blogvent', '#3E5580', '/blogvent/', 'Blogvent 2026'],
+    /* Dec 12 (Toby): his Winter in Focus page (a stamp album of the 12 days) */
+    winterinfocus: ['Winter in Focus', '#2F5E8A', '/winter-in-focus/'],
     /* Nov 5 (Toby: "should microblog go straight to timeline not
        profile?"): the profile only repeats the blog. micro.blog/ is the
        Timeline when signed in, and Micro.blog's own welcome page for
@@ -424,7 +431,7 @@
       ['about', /^about/i, /\/about/i], ['now', /^now$/i, /\/now\b/i], ['contact', /^contact/i, /\/contact/i],
       ['archive', /^archive/i, /\/archive/i], ['uses', /^(geek gear|uses?|gear)$/i, /\/uses?\//i],
       ['follow', /^(follow|subscribe)/i, /\/(subscribe|follow)/i], ['surprise', /surprise/i, /\/surprise/i],
-      ['blaugust', /^blaugust/i, /\/blaugust/i], ['blogvent', /^blogvent/i, /\/blogvent/i], ['pulse', /pulse/i, /\/(the-)?pulse\//i], ['reading', /^reading$/i, /\/reading\//i],
+      ['blaugust', /^blaugust/i, /\/blaugust/i], ['blogvent', /^blogvent/i, /\/blogvent/i], ['winterinfocus', /^winter in focus/i, /\/winter-in-focus/i], ['pulse', /pulse/i, /\/(the-)?pulse\//i], ['reading', /^reading$/i, /\/reading\//i],
       ['tinkering', /tinkering|changelog/i, /\/(changelog|tinkering)\//i], ['memories', /^memories$/i, /\/memories\//i],
       ['directory', /^directory$/i, /\/directory\//i]
     ];
@@ -508,7 +515,7 @@
      his slash pages, so it lives in the Directory now; it stays an app for
      its own page (title and icon in the bar) and can still be searched. */
   /* Dec 3 (Toby): Blogvent joins Blaugust: its Series row in the Blog app, not All apps */
-  var NOHOME = { tinkering: 1, reading: 1, longroad: 1, blaugust: 1, blogvent: 1, uses: 1, colophon: 1, chipotle: 1 };
+  var NOHOME = { tinkering: 1, reading: 1, longroad: 1, blaugust: 1, blogvent: 1, winterinfocus: 1, uses: 1, colophon: 1, chipotle: 1 };
   /* Dec 1 (Toby, v332): these stay off the home screen but fill out All
      apps, so readers find his pages without opening the Directory (more
      slash pages will join later) */
@@ -565,7 +572,7 @@
     var map = [['/archive/', 'archive'], ['/about-me/', 'about'], ['/about/', 'about'], ['/now/', 'now'], ['/contact/', 'contact'], ['/watching/', 'den'],
       ['/surprise-me/', 'surprise'], ['/uses/', 'uses'], ['/directory/', 'directory'], ['/use/', 'uses'], ['/subscribe/', 'follow'], ['/photo/', 'photos'],
       ['/categories/word-of-the-day/', 'words'], ['/memories/', 'memories'], ['/calendar/', 'calendar'], ['/the-pulse/', 'pulse'], ['/pulse/', 'pulse'],
-      ['/reading/', 'reading'], ['/blaugust', 'blaugust'], ['/blogvent', 'blogvent'], ['/changelog/', 'tinkering'], ['/tinkering/', 'tinkering']];
+      ['/reading/', 'reading'], ['/blaugust', 'blaugust'], ['/blogvent', 'blogvent'], ['/winter-in-focus', 'winterinfocus'], ['/changelog/', 'tinkering'], ['/tinkering/', 'tinkering']];
     for (var i = 0; i < map.length; i++) if (path.indexOf(map[i][0]) === 0) return map[i][1];
     if (path.indexOf('/categories/') === 0) return 'archive';
     return 'blog';
@@ -2881,7 +2888,7 @@
     /* a series opens its own page (Blaugust's lives in the Blaugust app):
        its posts are mostly older than the feed's 30 days */
     /* Dec 3 (Toby): Blogvent opens his Blogvent 2026 page and gets its snow globe, like Blaugust */
-    function serApp(c) { var k = /blaugust/i.test(c.n) ? 'blaugust' : /blogvent/i.test(c.n) ? 'blogvent' : ''; return k && APPS[k] && APPS[k][2] ? k : ''; }
+    function serApp(c) { var k = /blaugust/i.test(c.n) ? 'blaugust' : /blogvent/i.test(c.n) ? 'blogvent' : /winterinfocus/i.test(c.n) ? 'winterinfocus' : ''; return k && APPS[k] && APPS[k][2] ? k : ''; }
     function seriesU(c) { var k = serApp(c); return k ? APPS[k][2] : c.u; }
     /* Nov 14 (Toby, v141): a series opens somewhere else, so it gets an arrow; Blaugust also gets its app icon */
     function serIcon(c) { var k = serApp(c); return k ? tile(k) : /winterinfocus/i.test(c.n) ? '<span class="hh-tile hbl-wft" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg></span>' : '<span class="hbl-noic" aria-hidden="true"></span>'; }

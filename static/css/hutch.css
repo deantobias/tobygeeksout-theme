@@ -3125,3 +3125,32 @@ html.hbl-two .hbl-hero{aspect-ratio:16/9;max-height:220px}
   #hutch-home.dkden .hh-otdw .hh-otd .nl{white-space:normal;overflow:visible}
   #hutch-home.dkden .hh-otdw .hh-otd .nl .ny{display:none}
 }
+
+/* Dec 12 (Toby, mockup v1-otd-print-timeline, an experiment): an On This Day
+   post's one photo in the Blog timeline is a print, like in Memories: the
+   whole photo in a thin white border, tape on the top corners, a slight
+   tilt and the orange date stamp, on a soft blurred copy of itself
+   (darkened a little so the white print stands out) */
+#hutch-blog .hbl-pics.hbl-otdp{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:30px 24px 34px;aspect-ratio:auto;background:#2A2420}
+#hutch-blog .hbl-obg{position:absolute;inset:-34px;background-size:cover;background-position:center;filter:blur(22px) brightness(.72) saturate(1.1);pointer-events:none}
+#hutch-blog .hbl-opr{position:relative;z-index:1;display:block;max-width:88%;background:#fff;padding:9px;border-radius:3px;transform:rotate(-2deg);box-shadow:0 10px 26px rgba(0,0,0,.42)}
+#hutch-blog .hbl-opr::before,#hutch-blog .hbl-opr::after{content:"";position:absolute;top:4px;width:70px;height:20px;background:rgba(236,214,192,.82);z-index:3;pointer-events:none}
+#hutch-blog .hbl-opr::before{left:-16px;transform:rotate(-36deg)}
+#hutch-blog .hbl-opr::after{right:-16px;transform:rotate(36deg)}
+#hutch-blog .hbl-otdp .hbl-pc{aspect-ratio:auto;width:auto;max-width:100%;background:#E6DCCD}
+#hutch-blog .hbl-otdp .hbl-pc img{width:auto;height:auto;max-width:100%;max-height:440px;min-width:120px;min-height:90px;object-fit:contain}
+#hutch-blog .hbl-ostamp{position:absolute;right:20px;bottom:17px;z-index:2;font:700 15px/1 "Courier New",Courier,monospace;letter-spacing:.06em;color:#FF9A3D;text-shadow:0 0 4px rgba(255,120,30,.8),0 0 1px rgba(0,0,0,.6);pointer-events:none}
+#hutch-blog .hbl-otdp .hbl-emb{left:10px;bottom:10px}
+#hutch-blog .hbl-otdp .hbl-big{left:10px;top:10px}
+@media (max-width:599px){
+  #hutch-blog .hbl-pics.hbl-otdp{padding:24px 26px 28px}
+  #hutch-blog .hbl-otdp .hbl-pc img{max-height:320px}
+  /* room on both sides, so the blur and the tape show */
+  #hutch-blog .hbl-opr{padding:7px;max-width:80%}
+  #hutch-blog .hbl-opr::before,#hutch-blog .hbl-opr::after{width:52px;height:16px;top:3px}
+  #hutch-blog .hbl-opr::before{left:-12px}
+  #hutch-blog .hbl-opr::after{right:-12px}
+  #hutch-blog .hbl-ostamp{font-size:12.5px;right:15px;bottom:14px}
+  /* with a "▶ Instagram" label, the stamp sits just above it, out of its way */
+  #hutch-blog .hbl-opr:has(.hbl-emb) .hbl-ostamp{bottom:48px}
+}

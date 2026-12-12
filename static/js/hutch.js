@@ -2955,7 +2955,27 @@
       var im = x.imgs || [], n = x.ni || im.length;
       if (!im.length) return '';
       var cls = im.length === 1 ? 'one' : im.length === 2 ? 'two' : 'many';
-      return '<div class="hbl-pics ' + cls + '">' + im.map(function (u, j) {
+      /* Dec 12 (Toby, mockup v1-otd-print-timeline, an experiment): an On
+         This Day post's one photo shows whole as a print, like in Memories
+         (thin white border, tape on the top corners, a slight tilt, the
+         orange date stamp from the day it was first shared), on a soft
+         blurred copy of itself. His other photo posts stay as they are. */
+      if (im.length === 1 && isOtd(x)) {
+        var one = pics1(x, im, n);
+        return '<div class="hbl-pics one hbl-otdp"><span class="hbl-obg" aria-hidden="true" style="background-image:url(&quot;' + esc(hsz(im[0], 700)) + '&quot;)"></span>' +
+          '<span class="hbl-opr">' + one + otdStamp(x) + '</span></div>';
+      }
+      return '<div class="hbl-pics ' + cls + '">' + pics1(x, im, n) + '</div>';
+    }
+    /* the date stamp: the post's date, less the "10 years ago" its words give */
+    function otdStamp(x) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x.iso || ''); if (!m) return '';
+      var w = /\b(\d{1,3})\s+years?\s+ago\b/i.exec((x.t || '') + ' ' + (x.x || '') + ' ' + String(x.xh || '').replace(/<[^>]*>/g, ' '));
+      var yr = +m[1] - (w ? +w[1] : 0);
+      return '<span class="hbl-ostamp" aria-hidden="true">\'' + String(yr).slice(-2) + ' ' + m[2] + ' ' + m[3] + '</span>';
+    }
+    function pics1(x, im, n) {
+      return im.map(function (u, j) {
         var extra = j === 2 && n > 3 ? '<em>+' + (n - 3) + '</em>' : '';
         /* Nov 14 (Toby, v146): one photo shows whole; a tall one sits in a
            square (640px high at most) with a soft blur of itself in the gaps */
@@ -2968,7 +2988,7 @@
         var em = (x.em || []).filter(function (e) { return e.i === u; })[0];
         if (em) return '<a class="hbl-pc hbl-pce" href="' + esc(em.u) + '" target="_blank" rel="noopener" aria-label="Watch on ' + esc(em.s) + ' (opens ' + esc(em.s) + ')"><img src="' + esc(hsz(u, im.length === 1 ? 1200 : 700)) + '" alt="" loading="lazy" decoding="async">' + (j === 2 && n > 3 ? '<em>+' + (n - 3) + '</em>' : '') + '<span class="hbl-emb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5l12.5 7.5L7 19.5z"/></svg>' + esc(em.s) + '</span></a>';
         return '<button type="button" class="hbl-pc" data-pi="' + j + '" aria-label="Photo ' + (j + 1) + ' of ' + n + '">' + (j === 0 ? '<span class="hbl-big" aria-hidden="true">' + sv('big', 2.2) + '</span>' : '') + '<img src="' + esc(hsz(u, im.length === 1 ? 1200 : 700)) + '" alt="" loading="lazy" decoding="async">' + extra + '</button>';
-      }).join('') + '</div>';
+      }).join('');
     }
     function inside(x) {
       var w = wordIn(x);

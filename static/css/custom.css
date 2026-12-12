@@ -19224,7 +19224,8 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
    for the /winter-in-focus/ page. A header with a "What's Winter in
    Focus?" box, the most recent prompt in a big icy card, and a stamp
    album: each day's photo as a perforated stamp with a postmark, empty
-   days as frosted dashed spots.
+   days as frosted dashed spots. After the last day the prompt card gives
+   way to a wrap-up card with a fan of every stamp (mockup v4).
    Layout follows the page's own width (container queries), so desktop,
    tablets, foldables and phones each get their own column count.
    Text uses theme tokens (every sky passes WCAG AA through the sky
@@ -19377,6 +19378,25 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
 .wf-wait svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .wf-wait b { font-family: var(--font-display); font-size: 15px; font-weight: 800; color: var(--ink-wait); }
 .wf-wait small { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+
+/* ---------- wrap-up card, after the last day (mockup v4) ---------- */
+.wf-feat[hidden] { display: none; }
+.wf-fan { position: relative; z-index: 1; width: 280px; height: 220px; --fw: 72px; }
+@container wf (min-width: 640px) { .wf-fan { width: 300px; height: 250px; --fw: 80px; } }
+@container wf (min-width: 940px) { .wf-fan { width: 380px; height: 300px; --fw: 96px; } }
+.wf-fs { position: absolute; left: 50%; bottom: 44px; width: var(--fw); margin-left: calc(var(--fw) / -2); transform-origin: 50% 165%; transform: rotate(var(--a)); }
+.wf-fsw { display: block; filter: drop-shadow(0 4px 6px rgba(30,45,74,.25)); }
+.wf-fs .wf-perf { padding: 5px; --hr: 3px; --hs: 9px; }
+.wf-fph { display: block; aspect-ratio: 3 / 4; background: #DCE8F3; overflow: hidden; }
+.page-body .wf .wf-fph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wf-fan-pm { position: absolute; z-index: 20; right: -4px; top: 30px; width: 84px; height: 84px; transform: rotate(-12deg); filter: drop-shadow(0 3px 6px rgba(30,45,74,.2)); }
+@container wf (min-width: 640px) { .wf-fan-pm { width: 92px; height: 92px; } }
+@container wf (min-width: 940px) { .wf-fan-pm { width: 104px; height: 104px; } }
+.page-body .wf p.wf-words { margin: 0 auto 18px; max-width: 30em; font-family: var(--font-reading); font-style: italic; font-weight: 600; font-size: 1.02rem; line-height: 1.6; color: var(--feat-ink); }
+@container wf (min-width: 640px) { .page-body .wf p.wf-words { margin: 0 0 18px; font-size: 1.1rem; } }
+.wf-words span { white-space: nowrap; }
+.wf-words i { font-style: normal; color: #7E98B5; margin: 0 4px; }
 
 /* links */
 .page-body .wf p.wf-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; margin: 30px 0 0; }

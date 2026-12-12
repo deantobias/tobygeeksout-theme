@@ -3154,3 +3154,11 @@ html.hbl-two .hbl-hero{aspect-ratio:16/9;max-height:220px}
   /* with a "▶ Instagram" label, the stamp sits just above it, out of its way */
   #hutch-blog .hbl-opr:has(.hbl-emb) .hbl-ostamp{bottom:48px}
 }
+/* Dec 12 (Toby: "why is my Toby Geeks Out logo small... when text changes
+   the logo changes"): in the About card the avatar's column grew to fit
+   the longest tagline (it spans both columns), which squeezed the logo
+   beside it, down to nothing for "On Micro.blog since 2022." The avatar's
+   column is now a fixed 60px (52px avatar plus its margin), so the logo
+   keeps the same size whatever the tagline says */
+.hbl-box.hbl-me .hbl-row{grid-template-columns:60px minmax(0,1fr)}
+.hbl-box.hbl-me .hbl-tg{min-width:0}

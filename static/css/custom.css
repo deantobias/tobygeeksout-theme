@@ -19044,3 +19044,123 @@ body.tgo-night .rg-btn { color: var(--color-text); }
   .shelf-kicker { font-size: 0.7rem; }
 }
 /* end section 154 */
+
+
+/* ============================================================
+   155 · MENTIONED ELSEWHERE, MARKDOWN VERSION  (Dec 12, 2026, Toby)
+   ============================================================
+   The same look as section 82 (.post-mentions), for the box written
+   in Markdown so the post stays clean in Readdown and BonBon and the
+   link still sends its webmention. Markup as Micro.blog renders it:
+
+     <div class="post-mentions-md">
+
+     **Mentioned Elsewhere**
+
+     [Title](https://their-post)<br>
+     Name · site.com · December 10, 2026
+
+     </div>
+
+   - First paragraph = the label (bold in the Markdown).
+   - Every paragraph after it = one mention card. Its first link is
+     the title, the text after the <br> is the source line. Use <br>
+     (not a backslash: Micro.blog shows the backslash inside a div).
+   - The whole card clicks through, like the HTML card: the title
+     link is stretched over the card (screen only, so print still
+     prints the link's address).
+   - Same specificity note as section 82: body:not(.type-newsletter)
+     lifts every rule over .post-body p (0,1,1) and the body link
+     group (0,2,1). Email never sees this (plain Markdown there,
+     like section 147's -md cards).
+   - Keep the values in sync with section 82 when that one changes.
+   ============================================================ */
+
+body:not(.type-newsletter) .post-mentions-md {
+  max-width: 980px;
+  margin: var(--space-2xl) auto var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Label */
+body:not(.type-newsletter) .post-mentions-md > p:first-child {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--color-text-light);
+  margin: 0 0 var(--space-md);
+}
+body:not(.type-newsletter) .post-mentions-md > p:first-child :is(strong, b) {
+  font-family: inherit;
+  font-weight: 700;
+  color: inherit;
+}
+
+/* Card (its own text is the source line) */
+body:not(.type-newsletter) .post-mentions-md > p:not(:first-child) {
+  position: relative;
+  background-color: var(--color-bg-card, var(--color-bg));
+  border-left: 3px solid var(--color-terra);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: var(--space-md) var(--space-lg);
+  margin: 0 0 var(--space-md);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  overflow-wrap: break-word;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+body:not(.type-newsletter) .post-mentions-md > p:last-child {
+  margin-bottom: 0;
+}
+body:not(.type-newsletter) .post-mentions-md > p:not(:first-child):hover {
+  background-color: var(--color-bg-warm);
+  border-left-color: var(--color-terra-dark);
+}
+
+/* Title (the card's first link) */
+body:not(.type-newsletter) .post-mentions-md > p:not(:first-child) > a:first-child {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-navy);
+  text-decoration: none;
+  margin: 0 0 var(--space-xs);
+}
+body:not(.type-newsletter) .post-mentions-md > p:not(:first-child):hover > a:first-child {
+  color: var(--color-terra-dark);
+}
+/* The title is a block now, so the <br> after it would add an empty line */
+body:not(.type-newsletter) .post-mentions-md > p:not(:first-child) > a:first-child + br {
+  display: none;
+}
+/* Whole card clicks through */
+@media screen {
+  body:not(.type-newsletter) .post-mentions-md > p:not(:first-child) > a:first-child::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+
+@media (max-width: 479px) {
+  body:not(.type-newsletter) .post-mentions-md > p:not(:first-child) { padding: var(--space-md); }
+}
+
+/* Cross sky: white, like section 82 */
+html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p,
+html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:first-child) > a:first-child {
+  color: #FFFFFF;
+}
+html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:first-child) {
+  border-left-color: #FFFFFF;
+}
+/* end section 155 */

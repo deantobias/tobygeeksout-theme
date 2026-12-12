@@ -126,7 +126,9 @@ html.hx-dark .hx-mem{
 .hxm-shot.solo{transform:none}
 .hxm-ph{position:relative;display:block;margin:0;border:0;background:var(--polar);padding:10px 10px 6px;border-radius:2px;transform:rotate(-2deg);cursor:zoom-in;
   box-shadow:0 1px 1px rgba(38,42,54,.08),0 14px 30px -10px rgba(38,42,54,.34)}
-.hxm-ph img,.hxm-blank{display:block;height:calc(var(--lh) * var(--phl,6));aspect-ratio:4/3;width:auto;max-width:none;object-fit:cover;background:#E6DCCD}
+/* Dec 11 (Toby): the photo's own shape (--ar, 3:4 to 16:9, set by memories.js once it loads); on phones never wider than the page (--pmax). Odd shapes (.fit) show whole on polaroid paper */
+.hxm-ph img,.hxm-blank{display:block;height:calc(var(--lh) * var(--phl,6));aspect-ratio:var(--ar,4/3);width:auto;max-width:var(--pmax,none);object-fit:cover;background:#E6DCCD}
+.hxm-ph img.fit{object-fit:contain;background:var(--polar)}
 .hxm-blank{display:grid;place-items:center;padding:12px;font:700 calc(var(--lh) * .7)/1.1 var(--hand);color:var(--ink);text-align:center}
 .hxm-cap{display:flex;align-items:center;justify-content:center;min-height:calc(var(--lh) * 1.1);font:700 min(calc(var(--lh) * .78),28px)/1 var(--hand);color:var(--ink);white-space:nowrap}
 .hxm-tape{position:absolute;top:-11px;left:50%;width:96px;height:22px;margin-left:-48px;background:rgba(236,214,192,.72);transform:rotate(-3deg);z-index:1}
@@ -136,9 +138,11 @@ html.hx-dark .hx-mem{
 .hxm-cnt{position:absolute;left:16px;top:16px;display:flex;align-items:center;gap:6px;background:rgba(255,253,248,.94);color:#262A36;font:600 12.5px var(--h-ui);padding:3px 10px;border-radius:999px}
 .hxm-cnt svg{width:14px;height:14px}
 /* Nov 27 (Toby): a small, quiet expand mark says the photo opens bigger; bottom left of the photo, clear of the map and the tape */
-.hxm-exp{position:absolute;left:18px;bottom:calc(var(--lh) * 1.1 + 14px);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(20,22,28,.32);color:#fff;opacity:.8;transition:opacity .2s,background .2s}
-.hxm-exp svg{width:13px;height:13px;stroke-width:2}
-.hxm-ph:hover .hxm-exp,.hxm-ph:focus-visible .hxm-exp{opacity:1;background:rgba(20,22,28,.5)}
+/* Dec 11 (Toby: "no expand icon"): it was there but too faint on dark photos;
+   now a bit bigger, darker, with a thin white edge so it shows on any photo */
+.hxm-exp{position:absolute;left:18px;bottom:calc(var(--lh) * 1.1 + 14px);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(20,22,28,.62);box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 2px 6px rgba(0,0,0,.25);color:#fff;transition:background .2s}
+.hxm-exp svg{width:15px;height:15px;stroke-width:2.2}
+.hxm-ph:hover .hxm-exp,.hxm-ph:focus-visible .hxm-exp{background:rgba(20,22,28,.82)}
 .hx-mem .hxm-ph:focus-visible{outline:3px solid var(--terra);outline-offset:4px}
 /* the little map, tucked beside the polaroid like a second print */
 .hxm-map{position:absolute;right:calc(var(--lh) * -3.4);bottom:calc(var(--lh) * .9);width:calc(var(--lh) * 4.2);z-index:3;display:block;text-decoration:none;
@@ -336,3 +340,16 @@ html.hx-dark .hx-mem{
 .hx-mem .hxm-rdn .rd-mark{width:22px;height:15px}
 @media (max-width:560px){.hx-mem .hxm-perma.hxm-rdn{margin-left:2px;padding:0 8px;min-width:40px;justify-content:center}.hx-mem .hxm-rdn span{display:none}}
 @media (max-width:400px){.hx-mem .hxm-perma.hxm-rdn{min-width:28px;padding:0 4px;margin-left:0}.hx-mem .hxm-tb:has(.hxm-rdn){gap:4px}}
+
+/* Dec 11 (Toby, mockup v3-photo-print): a photo print, not a Polaroid. A
+   thin even white border, tall or wide to fit the photo (memories.js sets
+   --ar), taped at its two top corners, no handwriting; an old camera's
+   orange date stamp in the corner of the photo. */
+.hx-mem .hxm-ph{padding:9px;border-radius:3px}
+.hx-mem .hxm-ph .hxm-cap{display:none}
+.hx-mem .hxm-tape{top:4px;left:-16px;width:70px;height:20px;margin-left:0;transform:rotate(-36deg)}
+.hx-mem button.hxm-ph::after{content:"";position:absolute;top:4px;right:-16px;width:70px;height:20px;background:rgba(236,214,192,.72);transform:rotate(36deg);z-index:1;pointer-events:none}
+.hx-mem .hxm-exp{bottom:19px;left:19px}
+.hx-mem .hxm-stamp{position:absolute;right:20px;bottom:17px;font:700 15px/1 "DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#FF9A3D;text-shadow:0 0 3px rgba(255,110,20,.85),0 0 8px rgba(255,110,20,.45);opacity:.92;pointer-events:none}
+.hx-mem .hxm-ph img.fit + .hxm-cap + .hxm-stamp{display:none}
+

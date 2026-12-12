@@ -180,6 +180,22 @@
     de.classList.add('hxm-on');
     ctx.own();
 
+    /* Dec 11 (Toby, mockup v1-polaroid-shape): the polaroid takes its photo's
+       own shape, from 4:5 (tall) to 3:2 (wide), so almost the whole photo
+       shows; only odd shapes get trimmed a little. The stacked prints
+       behind it match. Kept per photo so a page drawn again has it. */
+    var AR = {};
+    function arOf(ph) { return ph && AR[ph.s] ? AR[ph.s] : 0; }
+    root.addEventListener('load', function (e) {
+      var t = e.target;
+      if (!t || t.tagName !== 'IMG' || !t.closest('button.hxm-ph') || !t.naturalWidth) return;
+      var r0 = t.naturalWidth / t.naturalHeight, r = Math.round(Math.max(0.75, Math.min(16 / 9, r0)) * 1000) / 1000, o = t.getAttribute('data-o');
+      /* past 3:4 or 16:9 (a screenshot, a panorama) the whole photo fits inside, with polaroid paper around it */
+      t.classList.toggle('fit', Math.abs(r0 - r) > 0.02);
+      var shot = t.closest('.hxm-shot'); if (!shot || Math.abs((AR[o] || 0) - r) < 0.01 && shot.style.getPropertyValue('--ar')) return;
+      AR[o] = r; shot.style.setProperty('--ar', r);
+      if (cur >= 0 && shot.closest('.hxm-pg') === pg) { sizes(); snap(); }
+    }, true);
     /* a resized photo that will not load falls back to the original; a map
        that will not load becomes the drawn one */
     root.addEventListener('error', function (e) {
@@ -226,12 +242,19 @@
       var h = d.innerHTML.replace(/(\s|&nbsp;|<br\s*\/?>)+$/i, '').trim();
       return { h: h, ig: url };
     }
+    /* Dec 11 (Toby, mockup v3-photo-print): an old camera's orange date
+       stamp in the photo's corner, the day it was taken: '16 12 11 */
+    function stamp(p) {
+      var m = /^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})$/.exec(p.tk || p.dl || ''); if (!m) return '';
+      var mo = ('JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[1]) / 3) + 1; if (mo < 1) return '';
+      return '<span class="hxm-stamp" aria-hidden="true">\'' + m[3].slice(2) + ' ' + ('0' + mo).slice(-2) + ' ' + ('0' + m[2]).slice(-2) + '</span>';
+    }
     function pageHTML(i) {
       var p = P[i], ph = p.ph || [], n = ph.length, s = '', pl = place(p), sp = pl ? spot(p) : null;
       for (var k = Math.min(n, 3) - 1; k >= 1; k--) s += '<span class="hxm-ph hxm-b' + k + '" aria-hidden="true">' + img(ph[k], 800, '', true) + '<span class="hxm-cap">&nbsp;</span></span>';
       s += '<button type="button" class="hxm-ph" data-k="0" aria-label="' + esc('See the whole photo' + (n > 1 ? ', 1 of ' + n : '')) + '"><i class="hxm-tape" aria-hidden="true"></i>' +
         (n ? img(ph[0], 800, ph[0].a || p.t) : '<span class="hxm-blank">' + esc(p.t) + '</span>') +
-        '<span class="hxm-cap">' + esc(p.tk || p.dl) + '</span>' + (n ? '<span class="hxm-exp" aria-hidden="true">' + ic('big') + '</span>' : '') + (n > 1 ? '<span class="hxm-cnt">' + ic('stack') + n + ' photos</span>' : '') + '</button>';
+        '<span class="hxm-cap">' + esc(p.tk || p.dl) + '</span>' + (n ? stamp(p) + '<span class="hxm-exp" aria-hidden="true">' + ic('big') + '</span>' : '') + (n > 1 ? '<span class="hxm-cnt">' + ic('stack') + n + ' photos</span>' : '') + '</button>';
       var ms = !p.ln && maps(p), chip;
       if (ms && ms.length > 1) {
         /* Nov 29 (Toby): two places, two little maps stacked like prints,
@@ -252,7 +275,7 @@
       var nav = '<button type="button" class="hxm-nv" data-go="-1" aria-label="Newer memory"' + (i === 0 ? ' disabled' : '') + '>' + ic('l') + 'Newer</button>' +
         '<button type="button" class="hxm-nv o" data-go="1" aria-label="Older memory"' + (i === P.length - 1 ? ' disabled' : '') + '>Older' + ic('r') + '</button>';
       return '<div class="hxm-in"><button type="button" class="hxm-back" data-a="index">' + ic('l') + 'Index</button>' +
-        '<div class="hxm-shot' + (chip ? '' : ' solo') + (n > 1 ? ' multi' : '') + (ms && ms.length > 1 ? ' two' : '') + '">' + s + chip + '</div>' +
+        '<div class="hxm-shot' + (chip ? '' : ' solo') + (n > 1 ? ' multi' : '') + (ms && ms.length > 1 ? ' two' : '') + '"' + (arOf(ph[0]) ? ' style="--ar:' + arOf(ph[0]) + '"' : '') + '>' + s + chip + '</div>' +
         '<div class="hxm-ya">' + esc(years(p) || 'On this day') + '</div>' +
         /* Nov 26 (Toby): the Instagram link sits at the end of the place's line */
         (pl || w.ig ? '<div class="hxm-pl">' + (pl ? PIN + '<span class="hxm-plt">' + esc(pl) + '</span>' : '') +
@@ -280,8 +303,11 @@
            (room kept for the map that hangs off its right side), and never
            more than about 4 in 10 of the page's height */
         var W = pg.clientWidth || 360, shot = pg.querySelector('.hxm-shot'), solo = !shot || shot.classList.contains('solo');
-        var pw = solo ? W * 0.84 - 20 : W - 36 - lh * 3.6;
-        phl = Math.max(L < 22 ? 4 : 5, Math.min(Math.floor(pw * 0.75 / lh), Math.floor(L * 0.42)));
+        var pw = solo ? W * 0.84 - 20 : W - 36 - lh * 3.6, ar = shot && parseFloat(shot.style.getPropertyValue('--ar')) || 4 / 3;
+        /* Dec 11: a wide photo is as wide as the page allows (so a bit
+           shorter); a tall one tops out at 4 in 10 of the page */
+        phl = Math.max(L < 22 ? 4 : 5, Math.min(Math.floor(pw / ar / lh), Math.floor(L * 0.42)));
+        pg.style.setProperty('--pmax', Math.round(pw) + 'px');
       } else phl = L < 18 ? 4 : L < 19 ? 5 : L < 23 ? 6 : 7;
       pg.style.setProperty('--phl', phl);
     }

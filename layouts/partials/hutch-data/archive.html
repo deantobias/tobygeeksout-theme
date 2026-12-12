@@ -24,8 +24,10 @@
   {{- $slug := strings.TrimSuffix ".html" (path.Base (strings.TrimSuffix "/" $t.RelPermalink)) -}}
   {{- $idx = merge $idx (dict (lower $slug) $i) -}}
   {{- $ps := $t.Pages.ByDate.Reverse -}}
-  {{- $c := dict "n" (cond (in $t.RelPermalink "/categories/tag-blogvent/") "Blogvent" $t.Title) "u" $t.RelPermalink "c" (len $ps) -}}
-  {{- if in $t.RelPermalink "/categories/tag-" -}}{{- $tg := printf "#%s" (substr $slug 4) -}}{{- $c = merge $c (dict "tg" $tg) -}}{{- if not (in $t.RelPermalink "/categories/tag-blogvent/") -}}{{- $c = merge $c (dict "n" $tg) -}}{{- end -}}{{- end -}}
+  {{- /* Dec 11 (Toby: "it should follow exactly the case they use"): a tag,
+       Blogvent too, is named the way the posts write it (#Blogvent) */ -}}
+  {{- $c := dict "n" $t.Title "u" $t.RelPermalink "c" (len $ps) -}}
+  {{- if in $t.RelPermalink "/categories/tag-" -}}{{- $tg := partialCached "tag-name.html" $t $t.RelPermalink -}}{{- $c = merge $c (dict "tg" $tg "n" $tg) -}}{{- end -}}
   {{- with $ps -}}
     {{- $p := index . 0 -}}
     {{- $posters := slice -}}
@@ -55,6 +57,15 @@
       {{- $s := partial "clean-summary.html" (dict "page" . "cut" 110) | plainify | htmlUnescape -}}
       {{/* Nov 12 (Toby: odd characters): a second unescape for doubly escaped text, and no-break spaces become plain spaces */}}
       {{- $s = trim (replaceRE `[\s\x{00A0}]+` " " ($s | htmlUnescape)) " " -}}
+      {{/* Dec 11 (Toby: "why doesn't Illuminated have an excerpt?"): when
+           Micro.blog's short summary comes back empty though the post has
+           words (Winter in Focus, Day 3), use its first sentences instead,
+           cut to the same length */}}
+      {{- if not $s -}}
+        {{- $s = partial "clean-summary.html" (dict "page" .) | plainify | htmlUnescape -}}
+        {{- $s = trim (replaceRE `[\s\x{00A0}]+` " " ($s | htmlUnescape)) " " -}}
+        {{- if gt (len $s) 110 -}}{{- $s = printf "%s…" (trim (replaceRE `\s+\S*$` "" (substr $s 0 110)) " ,;:") -}}{{- end -}}
+      {{- end -}}
       {{- $ps = $ps | append (dict "t" .Title "s" $s "u" .RelPermalink "d" (.Date.Format "2006-01-02") "c" $ci) -}}
     {{- end -}}
     {{- $months = $months | append (dict "m" .Key "n" (len .Pages) "p" $ps) -}}

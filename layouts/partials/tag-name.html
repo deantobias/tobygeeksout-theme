@@ -1,0 +1,25 @@
+{{- /*
+  partials/tag-name.html (Dec 11, 2026, Toby: "why is it lower case?")
+  A hashtag's name as Toby writes it (#WinterinFocus), not as its web
+  address has it (Micro.blog can lowercase /categories/tag-winterinfocus/).
+  Call with the tag's term page:
+    {{ partialCached "tag-name.html" $term $term.RelPermalink }}
+  Looks at the hashtag links in its newest posts and takes the spelling of
+  the first one that matches; with none, the address's spelling. Returns
+  "#Name" as plain text.
+*/ -}}
+{{- $slug := strings.TrimSuffix ".html" (path.Base (strings.TrimSuffix "/" .RelPermalink)) -}}
+{{- $base := substr $slug 4 -}}
+{{- $name := printf "#%s" $base -}}
+{{- $found := false -}}
+{{- range first 8 .Pages -}}
+  {{- if not $found -}}
+    {{- range findRE `<a\b[^>]*/categories/tag-[^>]*>#[^<]+</a>` .Content -}}
+      {{- if not $found -}}
+        {{- $t := replaceRE `(?s)^.*>#([^<]+)</a>$` "$1" . | htmlUnescape -}}
+        {{- if eq (lower $t) (lower $base) -}}{{- $name = printf "#%s" $t -}}{{- $found = true -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $name -}}

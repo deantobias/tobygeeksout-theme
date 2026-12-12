@@ -44,14 +44,14 @@
     var APPF = { 'word of the day': ['Word Nerd', 'words', '/categories/word-of-the-day/'], 'photos': ['Photos', 'photos', '/photo/'],
       'movie reviews': ['Den', 'den', '/watching/'], 'tv reviews': ['Den', 'den', '/watching/'], 'book reviews': ['Den', 'den', '/watching/'] };
     var PRI = ['spotlight', 'blaugust', 'blogvent', 'blogging', 'technology', 'personal', 'ai']; /* Dec 3 (Toby): Blogvent right after Blaugust */
-    function pri(n) { n = n.toLowerCase(); for (var i = 0; i < PRI.length; i++) if (n === PRI[i] || (PRI[i] === 'blaugust' && n.indexOf('blaugust') === 0)) return i; return 99; }
+    function pri(n) { n = n.toLowerCase().replace(/^#/, ''); for (var i = 0; i < PRI.length; i++) if (n === PRI[i] || (PRI[i] === 'blaugust' && n.indexOf('blaugust') === 0)) return i; return 99; }
     /* Dec 7 (Toby: "how can they look up tags?"): tags (tg "#bible") open
        like a folder but sit in their own Tags row; Blogvent is both */
     var ALLC = D.cats.map(function (c, i) {
       var a = APPF[String(c.n).toLowerCase()];
       return { id: 'c' + i, ci: i, n: String(c.n), tg: c.tg || '', c: c.c || 0, l: c.l || '', u: c.u, f: c.f, fs: c.fs, fi: c.fi, app: a ? a[0] : '', ai: a ? a[1] : '', au: a ? a[2] : '' };
     }).filter(function (f) { return f.c > 0; });
-    var FOLDERS = ALLC.filter(function (f) { return !f.tg || f.n === 'Blogvent'; });
+    var FOLDERS = ALLC.filter(function (f) { return !f.tg || /\/tag-blogvent\b/i.test(f.u); });
     var TAGS = ALLC.filter(function (f) { return f.tg; }).sort(function (a, b) { return a.tg.toLowerCase() < b.tg.toLowerCase() ? -1 : 1; });
     function tagHTML(f) { return '<button type="button" class="ar-tag" data-f="' + f.id + '">' + esc(f.tg) + '<small>' + f.c + '</small></button>'; }
     FOLDERS.sort(function (a, b) {

@@ -49,7 +49,9 @@
     </script>
   {{ end }}
   {{/* Tags (Dec 1, 2026, Toby): tag-... categories (tag-blogvent),
-       shown as #blogvent, in their own fold under Categories. Same
+       shown as #blogvent, in their own fold under Categories. Dec 11:
+       the name is spelled the way the posts write it (#WinterinFocus),
+       from partials/tag-name.html, same as tag pages and Hutch. Same
        look as the Categories fold (section 14); .archive-tags-fold only
        tightens the gap between the two (section 141). Hidden until the
        first tag exists. /archive/#tags opens it. */}}
@@ -58,7 +60,7 @@
       <summary>Browse all {{ len . }} {{ if eq (len .) 1 }}tag{{ else }}tags{{ end }}</summary>
       <div class="archive_categories">
         {{ range . }}
-          <p><a href="{{ .Permalink }}">#{{ substr (path.Base (strings.TrimSuffix "/" .RelPermalink)) 4 }}</a></p>
+          <p><a href="{{ .Permalink }}">{{ partialCached "tag-name.html" . .RelPermalink }}</a></p>
         {{ end }}
       </div>
     </details>

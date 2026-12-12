@@ -56,6 +56,11 @@
 {{- /* Nov 19, 2026: a check-in post starts with the venue name Micro.blog
        adds; drop it so blurbs start with the post's own words. */ -}}
 {{- $content := partial "loc-strip.html" (dict "page" $p "html" $p.Content) -}}
+{{- /* Dec 11, 2026 (Toby): an embed's "▶ View on Instagram" line is a
+       link, not the post's words; blurbs leave it out (it used to end
+       the Nyle DiMarco row with a lone "▶ ...") */ -}}
+{{- $capRE := `(?s)<div\b[^>]*class="[^"]*\bembed-md-caption\b[^"]*"[^>]*>.*?</div>|<span\b[^>]*class="[^"]*\bsocial-embed-caption\b[^"]*"[^>]*>.*?</span>|<p>\s*<a\b[^>]*>\s*▶[^<]*</a>\s*</p>` -}}
+{{- $content = replaceRE $capRE "" $content -}}
 
 {{- $dm := partialCached "define-md.html" $p $p.RelPermalink -}}
 {{- if and (not $cut) $p.Description -}}
@@ -139,7 +144,7 @@
 
 {{- else -}}
   {{- $src := $content -}}
-  {{- if $cut -}}{{- $src = partial "loc-strip.html" (dict "page" $p "html" $p.Summary) -}}{{- end -}}
+  {{- if $cut -}}{{- $src = replaceRE $capRE "" (partial "loc-strip.html" (dict "page" $p "html" $p.Summary)) -}}{{- end -}}
   {{- $text := partial "marked.html" $src -}}
 
   {{- if $cut -}}

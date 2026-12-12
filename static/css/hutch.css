@@ -3214,3 +3214,10 @@ html.hbl-two .hbl-hero{aspect-ratio:16/9;max-height:220px}
 .hbl-box .hbl-cats.hbl-pills button small{font-size:12.5px;color:var(--sub);font-weight:600}
 .hbl-box .hbl-cats.hbl-pills button:hover{border-color:var(--acc)}
 .hbl-box .hbl-cats.hbl-pills button.on{border-color:var(--acc)}
+/* Dec 12 (Toby: "a scroll bar on the right sidebar when there's nothing to
+   scroll"): the side columns' 24px bottom padding plus the last box's 12px
+   margin pushed them 14px past the screen on his laptop, so a scroll bar
+   showed for empty space. The last box has no margin and the padding is
+   12px, so a bar shows only when the boxes really don't fit */
+html.hbl-three .hbl-side{padding-bottom:12px}
+html.hbl-three .hbl-side > :last-child{margin-bottom:0}

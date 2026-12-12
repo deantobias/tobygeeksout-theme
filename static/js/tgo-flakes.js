@@ -30,6 +30,9 @@
      movie, show or book open in it gets only the band, down to its title,
      and the band scrolls away with the page. Back on the shelves, full
      snow again.
+   - Dec 12 (Toby): in Hutch, only the home screen snows (the apps scrolled
+     like jelly with it). The Den and Blog app rules above are for Classic
+     pages only now; Hutch skips them.
    Styles (layering, reduced motion) are in custom.css section 142.
 
    The <snow-fall> element below is Zach Leatherman's snow-fall
@@ -100,6 +103,13 @@
        The app around it already snows, behind the columns and at the top,
        so the pane made a third layer of about 120 flakes on top of the two */
     if (de.classList.contains('hutch-embed')) return 'none';
+    /* Dec 12 (Toby: "it seems to happen in other apps, I think the snowflake
+       is the cause"): in Hutch the snow falls on the home screen only. In
+       the apps (Blog, Den, Archive, Word Nerd, Photos, a post...) the moving
+       flakes made the browser redraw the big scrolling areas over and over:
+       about 15 to 20 frames a second with snow, 80 to 90 without, on his
+       laptop. Classic keeps its snow as before. */
+    if (de.classList.contains('hutch')) return (p === '/' || p === '/index.html') && !/[?&]app=/.test(location.search) && !de.classList.contains('hutch-app') ? 'full' : 'none';
     if (/^\/(watching|watched|the-queue)\/?$/.test(p)) return denDx() ? 'top' : 'full';
     if ((p === '/' || p === '/index.html') && !/[?&]app=/.test(location.search)) return 'full';
     return 'top';

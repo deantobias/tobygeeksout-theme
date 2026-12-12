@@ -3107,3 +3107,21 @@ html.hbl-two .hbl-hero{aspect-ratio:16/9;max-height:220px}
   #hutch-home.dkden .hh-otdw .hh-otd .pr::before{left:-9px}
   #hutch-home.dkden .hh-otdw .hh-otd .pr::after{right:-9px}
 }
+/* Dec 12 (Toby: "if it is on 13 inch why not get the same design like 4th
+   screen?"): on short laptops (under 700px tall) the photo above the words
+   came out about 60px tall, so On This Day puts the photo beside the
+   words, like the phone card, and the photo uses the card's height */
+@media (min-width:960px) and (max-height:699px) and (orientation:landscape) and (pointer:fine){
+  #hutch-home.dkden .hh-otdw .hh-otd{flex-direction:row;align-items:center;gap:14px;padding:14px 16px}
+  #hutch-home.dkden .hh-otdw .hh-otd .pr{flex:none;align-self:center;padding:5px !important;transform:rotate(-3deg)}
+  #hutch-home.dkden .hh-otdw .hh-otd .pr::before,#hutch-home.dkden .hh-otdw .hh-otd .pr::after{top:-1px;width:30px;height:11px}
+  #hutch-home.dkden .hh-otdw .hh-otd .pr::before{left:-9px}
+  #hutch-home.dkden .hh-otdw .hh-otd .pr::after{right:-9px}
+  #hutch-home.dkden .hh-otdw .hh-otd .pr img{height:112px;width:auto;max-width:128px;max-height:none;aspect-ratio:var(--ar,4/3)}
+  #hutch-home.dkden .hh-otdw .hh-otd .tx{flex:1 1 auto;min-width:0;align-self:center}
+  #hutch-home.dkden .hh-otdw .hh-otd .ago{font-size:17px}
+  #hutch-home.dkden .hh-otdw .hh-otd b{font-size:15px;-webkit-line-clamp:2}
+  #hutch-home.dkden .hh-otdw .hh-otd .pl,#hutch-home.dkden .hh-otdw .hh-otd .ex{display:none}
+  #hutch-home.dkden .hh-otdw .hh-otd .nl{white-space:normal;overflow:visible}
+  #hutch-home.dkden .hh-otdw .hh-otd .nl .ny{display:none}
+}

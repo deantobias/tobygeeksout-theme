@@ -1077,7 +1077,7 @@
        first lines ("Took it 6 years ago today ...") stay out, since
        they'd no longer be true. */
     var isToday = o.iso === today, yrs = o.y ? o.y + (o.y === 1 ? ' year ago' : ' years ago') : '';
-    var ago = isToday ? (yrs ? yrs + ' today' : 'Today') : 'No memory for today yet', late = isToday ? '' : 'Latest memory: ' + o.d;
+    var ago = isToday ? (yrs ? yrs + ' today' : 'Today') : 'No memory for today yet', late = isToday ? '' : 'Latest memory: ' + String(o.d || '').replace(/ /g, '\u00a0'); /* Dec 12: the date never splits across two lines */
     var pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
     /* Nov 25 (Toby): the label at the top beside the photo, with "Memories ›" at the right like the other widgets */
     /* opens this memory in the Memories app (Nov 25, Toby); Back comes home */

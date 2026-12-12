@@ -1053,6 +1053,20 @@
      a journal page: the photo as a tilted print, "3 years ago today", the
      title, the place and its first lines. Tapping it opens the post (the
      On This Day app comes next). */
+  /* Dec 12 (Toby): the big On This Day card shows its print in the photo's
+     own shape (3:4 to 16:9), like the Memories app; hutch.css reads --ar */
+  document.addEventListener('load', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG' || !t.naturalWidth || !t.parentNode || !t.parentNode.classList || !t.parentNode.classList.contains('pr') || !t.closest('.hh-otd')) return;
+    t.style.setProperty('--ar', (Math.round(Math.max(0.75, Math.min(16 / 9, t.naturalWidth / t.naturalHeight)) * 1000) / 1000) + '');
+  }, true);
+  /* Dec 12 (Toby): a YouTube video's wide picture (hq720.jpg, from
+     partials/yt-pics.html) that the video doesn't have falls back to the
+     picture every video has */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && /i\.ytimg\.com\/vi\/[^/]+\/(hq720|oardefault)\.jpg/.test(t.src)) t.src = t.src.replace(/(hq720|oardefault)\.jpg/, 'hqdefault.jpg');
+  }, true);
   function otdCard() {
     var o = HOME.otd; if (!o || !o.u) return '';
     var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);

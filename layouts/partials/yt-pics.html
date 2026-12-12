@@ -1,0 +1,22 @@
+{{- /*
+  partials/yt-pics.html (Dec 12, 2026, Toby: a YouTube Short "shows black
+  image" on its Blog card, "but it shows image in post just fine")
+  The YouTube videos a post plays in the page (the youtube shortcode's
+  div.yt-embed with its iframe). A Blog card can't play them, so it shows
+  the video's picture instead, labeled "▶ YouTube", and tapping it opens the
+  video (the Dec 9 embed label). A Short gets its upright picture
+  (oardefault.jpg, 1080x1920); any other video its wide one (hq720.jpg;
+  hutch.js falls back to hqdefault.jpg if a video has none).
+  Call with the post's HTML; returns a slice of dict "i" picture, "s"
+  "YouTube", "u" the video's address.
+*/ -}}
+{{- $out := slice -}}
+{{- range findRE `(?is)<div\b[^>]*\byt-embed\b[^>]*>\s*<iframe\b[^>]*src="[^"]*youtube(?:-nocookie)?\.com/embed/[A-Za-z0-9_-]+` (string .) -}}
+  {{- $id := replaceRE `(?is)^.*/embed/([A-Za-z0-9_-]+)$` "$1" . -}}
+  {{- if findRE `(?i)\byt-shorts\b` . 1 -}}
+    {{- $out = $out | append (dict "i" (printf "https://i.ytimg.com/vi/%s/oardefault.jpg" $id) "s" "YouTube" "u" (printf "https://www.youtube.com/shorts/%s" $id)) -}}
+  {{- else -}}
+    {{- $out = $out | append (dict "i" (printf "https://i.ytimg.com/vi/%s/hq720.jpg" $id) "s" "YouTube" "u" (printf "https://www.youtube.com/watch?v=%s" $id)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

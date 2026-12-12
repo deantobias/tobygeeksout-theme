@@ -283,6 +283,16 @@
         {{- if lt (len $imgs) 3 -}}{{- $imgs = $imgs | append $u -}}{{- if findRE `class="(?:[^"]*\s)?ai(?:\s[^"]*)?"` . 1 -}}{{- $ai = $ai | append $u -}}{{- end -}}{{- end -}}
       {{- end -}}
     {{- end -}}
+    {{/* Dec 12 (Toby): a YouTube video the post plays in the page shows
+         as its picture with the "▶ YouTube" label (partials/yt-pics.html) */}}
+    {{- range partial "yt-pics.html" .Content -}}
+      {{- if not (in $imgs .i) -}}
+        {{- $em = $em | append . -}}
+        {{- if not $img -}}{{- $img = .i -}}{{- end -}}
+        {{- $ni = add $ni 1 -}}
+        {{- if lt (len $imgs) 3 -}}{{- $imgs = $imgs | append .i -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
     {{- $micro := not .Title -}}
     {{/* sc (Nov 22, Toby): the post's HTML without the check-in name
          Micro.blog puts in front ("1114 Florida Ave NE. Took it..."); the
@@ -542,6 +552,17 @@
         {{- if lt (len $imgs) 3 -}}{{- $imgs = $imgs | append $u -}}{{- end -}}
       {{- end -}}
     {{- end -}}
+    {{/* Dec 12 (Toby: the archive card "shows black image"): its YouTube
+         video shows as the video's picture, like the feed (yt-pics.html) */}}
+    {{- $em := slice -}}
+    {{- range partial "yt-pics.html" $p.Content -}}
+      {{- if not (in $imgs .i) -}}
+        {{- $em = $em | append . -}}
+        {{- if not $img -}}{{- $img = .i -}}{{- end -}}
+        {{- $ni = add $ni 1 -}}
+        {{- if lt (len $imgs) 3 -}}{{- $imgs = $imgs | append .i -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
     {{- $mi := not $p.Title -}}
     {{/* a micro's own words stand in for the title (mi) */}}
     {{- $x := "" -}}
@@ -570,7 +591,7 @@
          the start, so Show more opens it right in the card. A micro is any
          post without a title, Micro category or not. Only when there's no axh. */}}
     {{- $axf := "" -}}{{- if and $mi (not $axh) (gt (len $p.Plain) 200) -}}{{- $axf = trim (partial "loc-strip.html" (dict "page" $p "html" $p.Content) | plainify | htmlUnescape | truncate 2000 | htmlUnescape) " \n\t" -}}{{- end -}}
-    {{- $arch = $arch | append (dict "xh" $axh "t" ($p.Title | plainify | htmlUnescape) "u" $p.RelPermalink "iso" ($p.Date.Format "2006-01-02") "m" ($p.Date.Format "January 2006") "img" $img "imgs" $imgs "ni" $ni "x" $x "mi" $mi "sh" $sh "xf" $axf) -}}
+    {{- $arch = $arch | append (dict "xh" $axh "t" ($p.Title | plainify | htmlUnescape) "u" $p.RelPermalink "iso" ($p.Date.Format "2006-01-02") "m" ($p.Date.Format "January 2006") "img" $img "imgs" $imgs "ni" $ni "em" $em "x" $x "mi" $mi "sh" $sh "xf" $axf) -}}
   {{- end -}}
 {{- end -}}
 

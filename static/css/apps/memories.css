@@ -353,3 +353,10 @@ html.hx-dark .hx-mem{
 .hx-mem .hxm-stamp{position:absolute;right:20px;bottom:17px;font:700 15px/1 "DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#FF9A3D;text-shadow:0 0 3px rgba(255,110,20,.85),0 0 8px rgba(255,110,20,.45);opacity:.92;pointer-events:none}
 .hx-mem .hxm-ph img.fit + .hxm-cap + .hxm-stamp{display:none}
 
+
+/* Dec 12 (Toby): the Index card's photo is a print too: a thin white border
+   on every side and tape over the top corners, like the page's print */
+.hxm-nph{position:relative;padding:6px;border-radius:3px}
+.hxm-nph::before,.hxm-nph::after{content:"";position:absolute;top:0;width:40px;height:13px;background:rgba(236,214,192,.82);z-index:1;pointer-events:none}
+.hxm-nph::before{left:-11px;transform:rotate(-36deg)}
+.hxm-nph::after{right:-11px;transform:rotate(36deg)}

@@ -15,6 +15,10 @@
      is a map picture and a place name; on a card it would be a lone link */}}
 {{- $h = replaceRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` "" $h -}}
 {{- $h = replaceRE `(?i)<(img|source|embed|input|br\s+class="[^"]*")\b[^>]*>` "" $h -}}
+{{/* Dec 12 (Toby): a YouTube video's box (div.yt-embed) is empty once its
+     iframe is out, and showed as a black box on the card; the card shows
+     the video's picture instead (partials/yt-pics.html) */}}
+{{- $h = replaceRE `(?is)<div\b[^>]*\byt-embed\b[^>]*>\s*</div>` "" $h -}}
 {{- $h = replaceRE `(?i)\s(style|onclick|onload|onerror)="[^"]*"` "" $h -}}
 {{- range $i, $b := $rbs -}}
   {{- $b2 := replaceRE `(?is)<(script|style|iframe|video|audio|object|noscript)\b.*?</(script|style|iframe|video|audio|object|noscript)>` "" $b -}}

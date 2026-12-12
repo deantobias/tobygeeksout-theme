@@ -3086,3 +3086,24 @@ html.hbl-two .hbl-hero{aspect-ratio:16/9;max-height:220px}
    same room above them as under text */
 #hutch-blog .hbl-pics + .hbl-tags{padding-top:12px;margin-top:0}
 
+
+/* Dec 12 (Toby: "you did not change the memories widget?"): On This Day's
+   photo is a print like the Memories app now, not a Polaroid: the same thin
+   white border on every side and a strip of tape over each top corner. The
+   big card (Den beside it) keeps the photo's own shape (--ar, set by
+   hutch.js when the photo loads); the small cards keep their crop. */
+#hutch-home .hh-otd .pr{position:relative;padding:5px !important;border-radius:3px}
+#hutch-home .hh-otd .pr::before,#hutch-home .hh-otd .pr::after{content:"";position:absolute;top:-1px;width:30px;height:11px;background:rgba(236,214,192,.82);z-index:1;pointer-events:none}
+#hutch-home .hh-otd .pr::before{left:-9px;transform:rotate(-36deg)}
+#hutch-home .hh-otd .pr::after{right:-9px;transform:rotate(36deg)}
+#hutch-home.dkden .hh-otdw .hh-otd .pr{padding:8px !important;transform:rotate(-2deg)}
+#hutch-home.dkden .hh-otdw .hh-otd .pr::before,#hutch-home.dkden .hh-otdw .hh-otd .pr::after{top:2px;width:56px;height:18px}
+#hutch-home.dkden .hh-otdw .hh-otd .pr::before{left:-15px}
+#hutch-home.dkden .hh-otdw .hh-otd .pr::after{right:-15px}
+#hutch-home.dkden .hh-otdw .hh-otd .pr img{aspect-ratio:var(--ar,4/3)}
+@media (min-width:960px) and (orientation:landscape) and (pointer:coarse){
+  #hutch-home.dkden .hh-otdw .hh-otd .pr{padding:5px !important;transform:rotate(-3deg) !important}
+  #hutch-home.dkden .hh-otdw .hh-otd .pr::before,#hutch-home.dkden .hh-otdw .hh-otd .pr::after{top:-1px;width:30px;height:11px}
+  #hutch-home.dkden .hh-otdw .hh-otd .pr::before{left:-9px}
+  #hutch-home.dkden .hh-otdw .hh-otd .pr::after{right:-9px}
+}

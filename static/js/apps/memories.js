@@ -308,7 +308,16 @@
            shorter); a tall one tops out at 4 in 10 of the page */
         phl = Math.max(L < 22 ? 4 : 5, Math.min(Math.floor(pw / ar / lh), Math.floor(L * 0.42)));
         pg.style.setProperty('--pmax', Math.round(pw) + 'px');
-      } else phl = L < 18 ? 4 : L < 19 ? 5 : L < 23 ? 6 : 7;
+      } else {
+        /* Dec 12 (Toby: "can you make it bigger"): on tablets, laptops and
+           desktops the print takes over 4 in 10 of the page's height (a bit
+           less on short laptops, so the words still show; it used to
+           stop at 4 to 7 lines and leave empty ruled lines under the words),
+           and a wide one is only as wide as the page allows */
+        var W2 = pg.clientWidth || 560, shot2 = pg.querySelector('.hxm-shot'), solo2 = !shot2 || shot2.classList.contains('solo');
+        var pw2 = solo2 ? W2 - 96 : W2 - 96 - lh * 3.6, ar2 = shot2 && parseFloat(shot2.style.getPropertyValue('--ar')) || 4 / 3;
+        phl = Math.max(L < 18 ? 4 : L < 19 ? 5 : L < 23 ? 6 : 7, Math.min(Math.floor(pw2 / ar2 / lh), Math.floor(L * (L < 20 ? 0.36 : 0.44))));
+      }
       pg.style.setProperty('--phl', phl);
     }
     /* every line of writing sits on a ruled line (Nov 26, Toby) */

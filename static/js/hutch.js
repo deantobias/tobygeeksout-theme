@@ -2793,7 +2793,7 @@
     var TL = HOME.tl || [], ME = HOME.me || {}, CATS = HOME.cats || [], ARCH = HOME.arch || [];
     de.classList.add('hutch-blog');
     var tab = 'all', cat = null, sel = null, full = false, conv = {};
-    var SERIES = CATS.filter(function (c) { return /blaugust|blogvent|100\s*days/i.test(c.n); }); /* Dec 2: Blogvent joins the Series list */
+    var SERIES = CATS.filter(function (c) { return /blaugust|blogvent|100\s*days|winterinfocus/i.test(c.n); }); /* Dec 2: Blogvent joins the Series list. Dec 12 (Toby): so does #WinterinFocus, and the list is called Challenges */
     var MAINCATS = CATS.filter(function (c) { return SERIES.indexOf(c) < 0; }).slice(0, 8);
     var aboutU = APPS.about[2] || '/about/', den = APPS.den[2] || '/watching/', wordsU = APPS.words[2] || '/categories/word-of-the-day/';
     var av = ME.av || PAGE.avatar || ((document.querySelector('link[rel="icon"]') || {}).href || '');
@@ -2861,7 +2861,7 @@
       '<aside class="hbl-side r" aria-label="Categories and series">' +
         '<div class="hbl-box"><h4>Categories</h4><div class="hbl-cats">' + MAINCATS.map(function (c) { return '<button type="button" data-cat="' + esc(c.n) + '"><span>' + esc(c.n) + '</span><small>' + c.c + ' post' + (c.c === 1 ? '' : 's') + '</small></button>'; }).join('') + '</div>' +
           '<a class="hbl-lnk" href="' + esc(APPS.archive[2] || '/archive/') + '">See all categories' + sv('chev', 2.4) + '</a></div>' +
-        (SERIES.length ? '<div class="hbl-box"><h4>Series</h4><div class="hbl-cats">' + SERIES.map(function (c) { return '<a class="hbl-ser" href="' + esc(seriesU(c)) + '">' + serIcon(c) + '<span class="t"><span>' + esc(c.n) + '</span><small>' + c.c + ' post' + (c.c === 1 ? '' : 's') + '</small></span>' + sv('chev', 2.4) + '</a>'; }).join('') + '</div></div>' : '') +
+        (SERIES.length ? '<div class="hbl-box"><h4>Challenges</h4><div class="hbl-cats">' + SERIES.map(function (c) { var in1 = serIcon(c) + '<span class="t"><span>' + esc(c.n) + '</span><small>' + c.c + ' post' + (c.c === 1 ? '' : 's') + '</small></span>'; return serTag(c) ? '<button type="button" class="hbl-ser" data-cat="' + esc(c.n) + '">' + in1 + '</button>' : '<a class="hbl-ser" href="' + esc(seriesU(c)) + '">' + in1 + sv('chev', 2.4) + '</a>'; }).join('') + '</div></div>' : '') +
         /* Dec 7 (Toby, mockup v1-blog-hero): his new Community Prompts page,
            under Series (no count, so it never goes stale) */
         '<div class="hbl-box hbl-cpbox"><h4>Community prompts</h4><div class="hbl-cats"><a class="hbl-ser hbl-cp" href="/community-prompts/"><span class="hh-tile hbl-cpt" aria-hidden="true">' + sv('hand', 2) + '</span><span class="t"><span>Prompts I joined</span><small>My take, and everyone else\'s</small></span>' + sv('chev', 2.4) + '</a></div></div>' +
@@ -2881,10 +2881,13 @@
     function serApp(c) { var k = /blaugust/i.test(c.n) ? 'blaugust' : /blogvent/i.test(c.n) ? 'blogvent' : ''; return k && APPS[k] && APPS[k][2] ? k : ''; }
     function seriesU(c) { var k = serApp(c); return k ? APPS[k][2] : c.u; }
     /* Nov 14 (Toby, v141): a series opens somewhere else, so it gets an arrow; Blaugust also gets its app icon */
-    function serIcon(c) { var k = serApp(c); return k ? tile(k) : '<span class="hbl-noic" aria-hidden="true"></span>'; }
-    function seriesRows(L) { return L.map(function (c) { return '<a class="hbl-opt ser" href="' + esc(seriesU(c)) + '">' + serIcon(c) + '<span>' + esc(c.n) + '</span><small>' + c.c + '</small>' + sv('chev', 2.4) + '</a>'; }).join(''); }
+    function serIcon(c) { var k = serApp(c); return k ? tile(k) : /winterinfocus/i.test(c.n) ? '<span class="hh-tile hbl-wft" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg></span>' : '<span class="hbl-noic" aria-hidden="true"></span>'; }
+    /* Dec 12 (Toby): a challenge that is only a tag (#WinterinFocus, no page
+       of its own) filters the timeline, like tapping the tag on a card */
+    function serTag(c) { return !serApp(c) && /^#/.test(c.n || ''); }
+    function seriesRows(L) { return L.map(function (c) { return serTag(c) ? '<button type="button" class="hbl-opt ser" data-cat="' + esc(c.n) + '">' + serIcon(c) + '<span>' + esc(c.n) + '</span><small>' + c.c + '</small></button>' : '<a class="hbl-opt ser" href="' + esc(seriesU(c)) + '">' + serIcon(c) + '<span>' + esc(c.n) + '</span><small>' + c.c + '</small>' + sv('chev', 2.4) + '</a>'; }).join(''); }
     var moreSheet = sheet('hbl-more', '<div class="hx-scroll hbl-sh">' +
-      (SERIES.length ? '<h4>Series</h4>' + seriesRows(SERIES) : '') +
+      (SERIES.length ? '<h4>Challenges</h4>' + seriesRows(SERIES) : '') +
       /* Dec 7 (Toby): Community Prompts where there's no third column */
       '<h4>Community prompts</h4><a class="hbl-opt ser cp" href="/community-prompts/"><span class="hh-tile hbl-cpt" aria-hidden="true">' + sv('hand', 2) + '</span><span>Prompts I joined</span>' + sv('chev', 2.4) + '</a>' +
       '<h4>Categories</h4>' + catRows(MAINCATS) +
@@ -2965,7 +2968,21 @@
         return '<div class="hbl-pics one hbl-otdp"><span class="hbl-obg" aria-hidden="true" style="background-image:url(&quot;' + esc(hsz(im[0], 700)) + '&quot;)"></span>' +
           '<span class="hbl-opr">' + one + otdStamp(x) + '</span></div>';
       }
+      /* Dec 12 (Toby, mockup v1-photo-styles): a #WinterinFocus post's one
+         photo is a postage stamp on an icy panel, with a postmark (the
+         date, "Day 3 of 12", the prompt word); same as the post page
+         (partials/wif-stamp.html) */
+      if (im.length === 1 && isWif(x)) return wifPics(x, im, n);
       return '<div class="hbl-pics ' + cls + '">' + pics1(x, im, n) + '</div>';
+    }
+    function isWif(x) { return (x.tg || []).some(function (t) { return /^#winterinfocus$/i.test(t); }); }
+    function wifPics(x, im, n) {
+      var t = String(x.t || ''), d = /\bday\s+(\d{1,2})\b/i.exec(t), w = /[:\-\u2013\u2014]\s*([^:\-\u2013\u2014]+)$/.exec(t);
+      var word = w ? w[1].replace(/[^\p{L}\p{N}' ]+/gu, '').trim() : '';
+      var pm = '<small>' + esc(String((x.d || '') + ' ' + (x.y || '')).toUpperCase().trim()) + '</small>' + (d ? '<b>DAY ' + d[1] + '<br>OF 12</b>' : '<b>WINTER<br>IN FOCUS</b>') + (word ? '<i>' + esc(word) + '</i>' : '');
+      var flake = '<svg class="wif-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg>';
+      var waves = '<svg class="wif-waves" viewBox="0 0 96 44" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M0 8q8-6 16 0t16 0 16 0 16 0 16 0 16 0"/><path d="M0 22q8-6 16 0t16 0 16 0 16 0 16 0 16 0"/><path d="M0 36q8-6 16 0t16 0 16 0 16 0 16 0 16 0"/></svg>';
+      return '<div class="hbl-pics one hbl-wifp">' + flake + '<span class="wif-stampw"><span class="wif-perf"><span class="wif-in">' + pics1(x, im, n) + '</span></span><span class="wif-pm" aria-hidden="true"><span>' + pm + '</span></span>' + waves + '</span></div>';
     }
     /* the date stamp: the post's date, less the "10 years ago" its words give */
     function otdStamp(x) {

@@ -19164,3 +19164,51 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
   border-left-color: #FFFFFF;
 }
 /* end section 155 */
+
+/* ==================================================================
+   SECTION 156: Winter in Focus stamp (Dec 12, 2026, Toby, mockup
+   v1-photo-styles: "if it is winterinfocus tag in it, it should use the
+   stamp frame"). A #WinterinFocus post's first photo is a postage stamp
+   on an icy panel: a zigzag stamp edge, a slight tilt, a round postmark
+   in its corner (the post's date, "Day 3 of 12", the prompt word) with
+   wavy cancel lines, and a snowflake. Markup: partials/wif-stamp.html.
+   The Hutch Blog app has its own copy in hutch.css.
+   ================================================================== */
+.wif-card{position:relative;display:block;margin:4px auto 8px;padding:46px 124px 40px;border-radius:14px;overflow:hidden;text-align:center;line-height:0;
+  background:radial-gradient(120% 90% at 50% 0%,#F4F8FC 0%,#DCE8F3 55%,#C9DAEA 100%)}
+.wif-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 80% at 50% 50%,transparent 62%,rgba(255,255,255,.85) 100%)}
+.wif-stampw{position:relative;display:inline-block;max-width:100%;transform:rotate(-1.5deg);filter:drop-shadow(0 8px 16px rgba(30,58,95,.28))}
+.wif-perf{--r:5px;--s:16px;display:block;padding:10px;background:#fff;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,radial-gradient(var(--r) at var(--r) var(--r),#0000 97%,#000) calc(-1*var(--r)) calc(-1*var(--r))/var(--s) var(--s) round;
+          mask:linear-gradient(#000 0 0) content-box,radial-gradient(var(--r) at var(--r) var(--r),#0000 97%,#000) calc(-1*var(--r)) calc(-1*var(--r))/var(--s) var(--s) round}
+.wif-in{display:block;background:#fff;padding:6px}
+.post-body .wif-card img,.wif-card img{display:block;margin:0 !important;max-width:100%;max-height:560px;width:auto;height:auto;border-radius:0}
+.wif-pm{position:absolute;right:-46px;top:-34px;z-index:2;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  color:#1E3A5F;border:2.5px solid #1E3A5F;background:rgba(244,248,252,.92);box-shadow:inset 0 0 0 4px rgba(244,248,252,.92),inset 0 0 0 5.5px #1E3A5F;transform:rotate(-14deg);line-height:1.1}
+.wif-pm small{display:block;font:700 8.5px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.1em;margin-bottom:2px}
+.wif-pm b{display:block;font:800 15px/1.05 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.06em}
+.wif-pm i{display:block;font:italic 700 11px/1.15 Georgia,"Times New Roman",serif;margin-top:3px;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wif-waves{position:absolute;right:-128px;top:-2px;width:96px;height:44px;color:#1E3A5F;opacity:.75;z-index:2;transform:rotate(-14deg)}
+.wif-flake{position:absolute;left:18px;bottom:16px;width:22px;height:22px;color:#fff;filter:drop-shadow(0 1px 1px rgba(30,58,95,.35))}
+/* under 900px the wavy lines step aside, so the stamp can be wider */
+@media (max-width:899px){
+  .wif-card{padding:44px 60px 36px}
+  .wif-waves{display:none}
+}
+@media (max-width:599px){
+  .wif-card{padding:36px 34px 30px}
+  .wif-pm{width:84px;height:84px;right:-30px;top:-26px}
+  .wif-pm b{font-size:12.5px}
+  .wif-pm small{font-size:7.5px}
+  .wif-pm i{font-size:9.5px;max-width:68px}
+  .wif-waves{display:none}
+  .post-body .wif-card img,.wif-card img{max-height:420px}
+}
+@media print{
+  .wif-card{background:none;padding:0}
+  .wif-card::before,.wif-waves,.wif-flake{display:none}
+  .wif-stampw{transform:none;filter:none}
+  .wif-perf{-webkit-mask:none;mask:none;padding:0}
+  .wif-pm{display:none}
+}
+/* end section 156 */

@@ -3162,3 +3162,43 @@ html.hbl-two .hbl-hero{aspect-ratio:16/9;max-height:220px}
    keeps the same size whatever the tagline says */
 .hbl-box.hbl-me .hbl-row{grid-template-columns:60px minmax(0,1fr)}
 .hbl-box.hbl-me .hbl-tg{min-width:0}
+/* Dec 12 (Toby): #WinterinFocus in the Challenges list: a white snowflake on
+   winter blue (white on #2F5E8A is 6.8:1). A challenge that is only a tag
+   is a button that filters the timeline, so it has no arrow */
+.hbl-wft{background:#2F5E8A;color:#fff}
+.hbl-ser .hh-tile.hbl-wft svg,.hbl-opt .hh-tile.hbl-wft svg{width:18px;height:18px}
+.hx-sheet .hh-tile.hbl-wft svg{width:24px;height:24px}
+.hbl-box .hbl-cats button.hbl-ser{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:4px 8px;text-align:left}
+
+/* Dec 12 (Toby, mockup v1-photo-styles): a #WinterinFocus post's one photo
+   in the Blog timeline is a postage stamp on an icy panel, with a postmark
+   (date, "Day 3 of 12", prompt word), wavy cancel lines and a snowflake.
+   The same look as the post page (custom.css section 156) */
+#hutch-blog .hbl-pics.hbl-wifp{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:46px 56px 38px;aspect-ratio:auto;
+  background:radial-gradient(120% 90% at 50% 0%,#F4F8FC 0%,#DCE8F3 55%,#C9DAEA 100%)}
+#hutch-blog .hbl-wifp::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 80% at 50% 50%,transparent 62%,rgba(255,255,255,.85) 100%)}
+#hutch-blog .wif-stampw{position:relative;display:block;max-width:100%;transform:rotate(-1.5deg);filter:drop-shadow(0 8px 16px rgba(30,58,95,.28))}
+#hutch-blog .wif-perf{--r:5px;--s:16px;display:block;padding:10px;background:#fff;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,radial-gradient(var(--r) at var(--r) var(--r),#0000 97%,#000) calc(-1*var(--r)) calc(-1*var(--r))/var(--s) var(--s) round;
+          mask:linear-gradient(#000 0 0) content-box,radial-gradient(var(--r) at var(--r) var(--r),#0000 97%,#000) calc(-1*var(--r)) calc(-1*var(--r))/var(--s) var(--s) round}
+#hutch-blog .wif-in{display:block;background:#fff;padding:6px}
+#hutch-blog .hbl-wifp .hbl-pc{aspect-ratio:auto;width:auto;max-width:100%;background:#E6DCCD}
+#hutch-blog .hbl-wifp .hbl-pc img{width:auto;height:auto;max-width:100%;max-height:420px;min-width:120px;min-height:90px;object-fit:contain}
+#hutch-blog .wif-pm{position:absolute;right:-44px;top:-32px;z-index:3;width:100px;height:100px;border-radius:50%;display:grid;place-items:center;text-align:center;pointer-events:none;
+  color:#1E3A5F;border:2.5px solid #1E3A5F;background:rgba(244,248,252,.92);box-shadow:inset 0 0 0 4px rgba(244,248,252,.92),inset 0 0 0 5.5px #1E3A5F;transform:rotate(-14deg);line-height:1.1}
+#hutch-blog .wif-pm small{display:block;font:700 8.5px/1.2 var(--h-ui);letter-spacing:.1em;margin-bottom:2px}
+#hutch-blog .wif-pm b{display:block;font:800 15px/1.05 var(--h-ui);letter-spacing:.06em}
+#hutch-blog .wif-pm i{display:block;font:italic 700 11px/1.15 Georgia,"Times New Roman",serif;margin-top:3px;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the wavy cancel lines need more room than a card has, so they stay on the post page */
+#hutch-blog .hbl-wifp .wif-waves{display:none}
+#hutch-blog .wif-flake{position:absolute;left:16px;bottom:14px;width:20px;height:20px;color:#fff;filter:drop-shadow(0 1px 1px rgba(30,58,95,.35));pointer-events:none}
+#hutch-blog .hbl-wifp .hbl-big{left:10px;top:10px}
+#hutch-blog .hbl-wifp .hbl-emb{left:10px;bottom:10px}
+@media (max-width:599px){
+  #hutch-blog .hbl-pics.hbl-wifp{padding:36px 40px 30px}
+  #hutch-blog .hbl-wifp .hbl-pc img{max-height:320px}
+  #hutch-blog .wif-pm{width:80px;height:80px;right:-28px;top:-24px}
+  #hutch-blog .wif-pm b{font-size:12.5px}
+  #hutch-blog .wif-pm small{font-size:7.5px}
+  #hutch-blog .wif-pm i{font-size:9.5px;max-width:64px}
+}

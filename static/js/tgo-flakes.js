@@ -95,6 +95,11 @@
   function kind() {
     var p = location.pathname, de = document.documentElement;
     if (/^\/memories\//.test(p)) return 'none';
+    /* Dec 12 (Toby: a post open in the Blog app scrolled like jelly): a page
+       shown inside Hutch (the Blog app's post pane) gets no snow of its own.
+       The app around it already snows, behind the columns and at the top,
+       so the pane made a third layer of about 120 flakes on top of the two */
+    if (de.classList.contains('hutch-embed')) return 'none';
     if (/^\/(watching|watched|the-queue)\/?$/.test(p)) return denDx() ? 'top' : 'full';
     if ((p === '/' || p === '/index.html') && !/[?&]app=/.test(location.search)) return 'full';
     return 'top';

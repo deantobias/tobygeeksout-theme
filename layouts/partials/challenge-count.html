@@ -19,6 +19,11 @@
 
      Adding a future challenge = one more branch below.
 
+     Winter in Focus (Dec 12, 2026): hashtag category tag-winterinfocus,
+     12 days, counted within the year like Blogvent, but the day number
+     is read from the post title ("Day 3") so it matches the postmark
+     on the photo: "Winter in Focus 2026, day 3 of 12".
+
      Blogvent (Dec 2, 2026): Toby tags it with the hashtag category
      tag-blogvent, which comes back every December, so the count only
      takes posts from the SAME YEAR as this one ("Blogvent 2026, post
@@ -49,6 +54,9 @@
   {{- else if or (eq $lc "tag-blogvent") (hasPrefix $lc "blogvent") -}}
     {{- $goal = 25 -}}{{- $word = "post" -}}{{- $label = printf "Blogvent %d" $.Date.Year -}}{{- $byYear = true -}}
     {{- $try = slice (printf "/blogvent-%d" $.Date.Year) "/blogvent" -}}
+  {{- else if eq $lc "tag-winterinfocus" -}}
+    {{- $goal = 12 -}}{{- $word = "day" -}}{{- $label = printf "Winter in Focus %d" $.Date.Year -}}{{- $byYear = true -}}
+    {{- $try = slice (printf "/winter-in-focus-%d" $.Date.Year) "/winter-in-focus" "/winterinfocus" -}}
   {{- end -}}
   {{- if gt $goal 0 -}}
     {{- $all := where site.RegularPages "Params.categories" "intersect" (slice .) -}}
@@ -56,6 +64,13 @@
     {{- if $byYear -}}
       {{- $n = 0 -}}
       {{- range $all -}}{{- if and (eq .Date.Year $.Date.Year) (le .Date.Unix $.Date.Unix) -}}{{- $n = add $n 1 -}}{{- end -}}{{- end -}}
+    {{- end -}}
+    {{- /* Winter in Focus (Dec 12, 2026, Toby, mockup v2): the day comes from
+         the title ("Winter in Focus, Day 3: Illuminated"), the same place the
+         photo's postmark reads it (wif-stamp.html), so the two always agree
+         even if a day is skipped or posted late. Falls back to the count. */ -}}
+    {{- if eq $lc "tag-winterinfocus" -}}
+      {{- with findRE `(?i)\bday\s+(\d{1,2})\b` ($.Title | plainify | htmlUnescape) 1 -}}{{- $n = int (replaceRE `(?i)^day\s+` "" (index . 0)) -}}{{- end -}}
     {{- end -}}
     {{- if gt $n $goal }}{{ $goal = $n }}{{ end -}}
     {{- $href := printf "%s%s/" ("/categories/" | absURL) (. | urlize) -}}

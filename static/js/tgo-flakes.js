@@ -145,7 +145,11 @@
     if (bh && bh.offsetHeight && !document.documentElement.classList.contains('hbl-three')) {
       return { fixed: false, h: Math.round(bh.getBoundingClientRect().bottom + window.scrollY), side: null, art: true };
     }
-    var heroes = ['.bv-hero', '.post-header-meta', '.post-header', '.page-header', '.category-page-header',
+    /* Winter in Focus page (Dec 12, Toby): from the top down through the
+       title and intro to the row of 12 mini stamps ("5 of 12 stamps
+       collected"), never over the prompt card or the album. Its page
+       title is hidden, so this comes before .page-header. */
+    var heroes = ['.bv-hero', '.wf-prog', '.post-header-meta', '.post-header', '.page-header', '.category-page-header',
       '.hxw-dbody .hxw-pos', '.hxw-dbody .hxw-syl', '.hxw-dbody .hxw-word', '.hxw-today .hxw-pos', '.hxw-today .hxw-syl', '.hxw-today .hxw-word',
       /* Photos (Dec 2, Toby): over the profile, down to the "Newest" line */
       '.hxp-nhead', '.hxp-prof',
@@ -163,6 +167,9 @@
         var col = e.closest('.hxw-detail'), cr = col && col.getBoundingClientRect();
         var side = cr && cr.width < window.innerWidth * 0.8 ? { l: Math.round(cr.left), w: Math.round(cr.width) } : null;
         if (heroes[j] === '.bv-hero') return { fixed: false, h: Math.round(hb + 4), side: null, art: true };
+        /* Winter in Focus: keep falling all the way to the mini stamps,
+           fading only in the last few pixels (is-art), not the last quarter */
+        if (heroes[j] === '.wf-prog') return { fixed: false, h: Math.round(hb + 10), side: null, art: true };
         return { fixed: false, h: Math.round(hb + 10), side: side };
       }
     }

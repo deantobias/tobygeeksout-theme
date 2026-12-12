@@ -2864,7 +2864,7 @@
            a category is a pill with its name and count */
         '<div class="hbl-box"><h4>Categories</h4><div class="hbl-cats hbl-pills">' + MAINCATS.map(function (c) { return '<button type="button" data-cat="' + esc(c.n) + '" aria-label="' + esc(c.n) + ', ' + c.c + ' post' + (c.c === 1 ? '' : 's') + '"><span>' + esc(c.n) + '</span><small>' + c.c + '</small></button>'; }).join('') + '</div>' +
           '<a class="hbl-lnk" href="' + esc(APPS.archive[2] || '/archive/') + '">See all categories' + sv('chev', 2.4) + '</a></div>' +
-        (SERIES.length ? '<div class="hbl-box"><h4>Challenges</h4><div class="hbl-cats">' + SERIES.map(function (c) { var in1 = serIcon(c) + '<span class="t"><span>' + esc(c.n) + '</span><small>' + c.c + ' post' + (c.c === 1 ? '' : 's') + '</small></span>'; return serTag(c) ? '<button type="button" class="hbl-ser" data-cat="' + esc(c.n) + '">' + in1 + '</button>' : '<a class="hbl-ser" href="' + esc(seriesU(c)) + '">' + in1 + sv('chev', 2.4) + '</a>'; }).join('') + '</div></div>' : '') +
+        (SERIES.length ? '<div class="hbl-box"><h4>Challenges</h4><div class="hbl-cats">' + SERIES.map(function (c) { var in1 = serIcon(c) + '<span class="t"><span>' + esc(c.n) + '</span><small>' + c.c + ' post' + (c.c === 1 ? '' : 's') + '</small></span>'; return '<a class="hbl-ser" href="' + esc(seriesU(c)) + '">' + in1 + sv('chev', 2.4) + '</a>'; }).join('') + '</div></div>' : '') +
         /* Dec 7 (Toby, mockup v1-blog-hero): his new Community Prompts page,
            under Series (no count, so it never goes stale) */
         '<div class="hbl-box hbl-cpbox"><h4>Community prompts</h4><div class="hbl-cats"><a class="hbl-ser hbl-cp" href="/community-prompts/"><span class="hh-tile hbl-cpt" aria-hidden="true">' + sv('hand', 2) + '</span><span class="t"><span>Prompts I joined</span><small>My take, and everyone else\'s</small></span>' + sv('chev', 2.4) + '</a></div></div>' +
@@ -2885,10 +2885,11 @@
     function seriesU(c) { var k = serApp(c); return k ? APPS[k][2] : c.u; }
     /* Nov 14 (Toby, v141): a series opens somewhere else, so it gets an arrow; Blaugust also gets its app icon */
     function serIcon(c) { var k = serApp(c); return k ? tile(k) : /winterinfocus/i.test(c.n) ? '<span class="hh-tile hbl-wft" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg></span>' : '<span class="hbl-noic" aria-hidden="true"></span>'; }
-    /* Dec 12 (Toby): a challenge that is only a tag (#WinterinFocus, no page
-       of its own) filters the timeline, like tapping the tag on a card */
-    function serTag(c) { return !serApp(c) && /^#/.test(c.n || ''); }
-    function seriesRows(L) { return L.map(function (c) { return serTag(c) ? '<button type="button" class="hbl-opt ser" data-cat="' + esc(c.n) + '">' + serIcon(c) + '<span>' + esc(c.n) + '</span><small>' + c.c + '</small></button>' : '<a class="hbl-opt ser" href="' + esc(seriesU(c)) + '">' + serIcon(c) + '<span>' + esc(c.n) + '</span><small>' + c.c + '</small>' + sv('chev', 2.4) + '</a>'; }).join(''); }
+    /* Dec 12 (Toby: "it is better to refer to the page instead of tag or
+       category in the Blog app because of 30 days"): the timeline only holds
+       the last 30 days, so a challenge always opens its page. One without a
+       page of its own yet (#WinterinFocus) opens its tag page, every post */
+    function seriesRows(L) { return L.map(function (c) { return '<a class="hbl-opt ser" href="' + esc(seriesU(c)) + '">' + serIcon(c) + '<span>' + esc(c.n) + '</span><small>' + c.c + '</small>' + sv('chev', 2.4) + '</a>'; }).join(''); }
     var moreSheet = sheet('hbl-more', '<div class="hx-scroll hbl-sh">' +
       (SERIES.length ? '<h4>Challenges</h4>' + seriesRows(SERIES) : '') +
       /* Dec 7 (Toby): Community Prompts where there's no third column */

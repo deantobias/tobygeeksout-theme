@@ -2859,7 +2859,10 @@
       '<div class="hbl-right"><div class="hbl-pbar"><button type="button" class="hbl-pback">' + ic('back') + '<span>Back to the feed</span></button>' +
         '<span class="hbl-pnav"><button type="button" data-d="1">' + ic('back', 2.4) + '<span>Newer</span></button><button type="button" data-d="-1"><span>Older</span>' + ic('fwd', 2.4) + '</button></span></div></div>' +
       '<aside class="hbl-side r" aria-label="Categories and series">' +
-        '<div class="hbl-box"><h4>Categories</h4><div class="hbl-cats">' + MAINCATS.map(function (c) { return '<button type="button" data-cat="' + esc(c.n) + '"><span>' + esc(c.n) + '</span><small>' + c.c + ' post' + (c.c === 1 ? '' : 's') + '</small></button>'; }).join('') + '</div>' +
+        /* Dec 12 (Toby: "categories can be pills instead of a list, so Community
+           prompts can be shown without scrolling on 13 inch and up laptops"):
+           a category is a pill with its name and count */
+        '<div class="hbl-box"><h4>Categories</h4><div class="hbl-cats hbl-pills">' + MAINCATS.map(function (c) { return '<button type="button" data-cat="' + esc(c.n) + '" aria-label="' + esc(c.n) + ', ' + c.c + ' post' + (c.c === 1 ? '' : 's') + '"><span>' + esc(c.n) + '</span><small>' + c.c + '</small></button>'; }).join('') + '</div>' +
           '<a class="hbl-lnk" href="' + esc(APPS.archive[2] || '/archive/') + '">See all categories' + sv('chev', 2.4) + '</a></div>' +
         (SERIES.length ? '<div class="hbl-box"><h4>Challenges</h4><div class="hbl-cats">' + SERIES.map(function (c) { var in1 = serIcon(c) + '<span class="t"><span>' + esc(c.n) + '</span><small>' + c.c + ' post' + (c.c === 1 ? '' : 's') + '</small></span>'; return serTag(c) ? '<button type="button" class="hbl-ser" data-cat="' + esc(c.n) + '">' + in1 + '</button>' : '<a class="hbl-ser" href="' + esc(seriesU(c)) + '">' + in1 + sv('chev', 2.4) + '</a>'; }).join('') + '</div></div>' : '') +
         /* Dec 7 (Toby, mockup v1-blog-hero): his new Community Prompts page,
@@ -3574,21 +3577,21 @@
     /* Nov 15 (Toby): one line, always: a longer tagline steps its size
        down a little (never under 13px) to fit before it would be cut */
     function fitTg() {
-      [].forEach.call(wrap.querySelectorAll('.hbl-tg'), function (t) {
+      [].forEach.call(wrap.querySelectorAll('.hbl-tg.tgo-tagline-cycle'), function (t) {
         if (!t.offsetParent) return;
         t.style.fontSize = '';
         var s = parseFloat(getComputedStyle(t).fontSize) || 15;
         while (t.scrollWidth > t.clientWidth + 1 && s > 13) { s -= 0.5; t.style.fontSize = s + 'px'; }
       });
     }
-    if (window.MutationObserver) [].forEach.call(wrap.querySelectorAll('.hbl-tg'), function (t) { new MutationObserver(fitTg).observe(t, { childList: true, characterData: true, subtree: true }); });
+    if (window.MutationObserver) [].forEach.call(wrap.querySelectorAll('.hbl-tg.tgo-tagline-cycle'), function (t) { new MutationObserver(fitTg).observe(t, { childList: true, characterData: true, subtree: true }); });
     window.addEventListener('resize', fitTg);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTg);
     setTimeout(fitTg, 50);
     /* the tagline list (custom_footer.html) can arrive after the Blog is drawn */
     if (!tg) window.addEventListener('load', function () {
       var w = window.tgoTaglines; if (!w || !w.length) return;
-      [].forEach.call(wrap.querySelectorAll('.hbl-tg'), function (e) { if (!e.textContent) e.textContent = w[0]; });
+      [].forEach.call(wrap.querySelectorAll('.hbl-tg.tgo-tagline-cycle'), function (e) { if (!e.textContent) e.textContent = w[0]; });
     });
     /* back from a post: the feed scrolls to the post you came from and lights it up */
     /* Nov 15 (Toby): back from the Den or Word Nerd too, and the card comes

@@ -22,6 +22,8 @@
     mineText  optional link text when "mine" is a list of entries
               (default "Read my entry"); Winter in Focus uses
               "Read my entries" since it links to all 12 days.
+              (Later Dec 12: Winter in Focus now links to its own
+              /winter-in-focus/ page, "See my stamp album".)
   Dec 12, 2026 (Toby): added Winter in Focus (Micro.blog's 12-day photo
   prompts) with its own winter icon (cp-winter: camera, snowflake lens).
   The counts (prompts, hosts) work themselves out from the list.
@@ -33,7 +35,7 @@
 */ -}}
 {{- $prompts := slice
   (dict "when" "December 2026" "host" "Hosted by Micro.blog" "hostname" "Micro.blog" "hostUrl" "https://micro.blog/challenges"
-        "title" "Winter in Focus" "mine" "/categories/tag-winterinfocus/" "mineText" "Read my entries"
+        "title" "Winter in Focus" "mine" "/winter-in-focus/" "mineText" "See my stamp album"
         "ask" "Twelve days, twelve winter words. Each day brings a new word, like Knitted or Illuminated, and you share a photo that fits it."
         "all" "https://micro.blog/discover/winterinfocus" "art" "winter")
   (dict "when" "November 2026" "host" "Hosted by Robert Birming" "hostname" "Robert Birming"

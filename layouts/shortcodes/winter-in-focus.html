@@ -1,0 +1,144 @@
+{{- /* ------------------------------------------------------------------
+     WINTER IN FOCUS PAGE (Dec 12, 2026, Toby; mockup v3-winter-in-focus-page)
+     Pairs with custom.css section 157.
+
+     Usage on a Micro.blog page at /winter-in-focus/:
+         {{< winter-in-focus year="2026" start="2026-12-08" >}}
+     year   the run to show (keep it set so the page stays on this run
+            until Toby is ready for the next one, like /blogvent/)
+     start  the date of Day 1 (Micro.blog's 2026 run: Dec 8 to Dec 19)
+     days   how many days the run has (default 12)
+
+     A stamp album. Posts: everything in the hashtag category
+     tag-winterinfocus from that year. Each post's first photo becomes a
+     perforated stamp with a postmark (its date, "Day N of 12"), tilted a
+     little as if stuck in by hand, with the day's word underneath. The day
+     and word come from the title ("Winter in Focus, Day 3: Illuminated"),
+     the same way the post page's stamp reads them (partials/wif-stamp.html).
+     Days with no post yet are frosted dashed spots with their date.
+
+     Top to bottom: header (title, intro, a strip of 12 mini stamps with
+     "N of 12 stamps collected") beside a "What's Winter in Focus?" box
+     (with a link to Micro.blog's community challenges); the most recent
+     prompt in a big card (its stamp, the day, the word, "Read my post",
+     "See the prompt on Micro.blog", and when the next word comes); the
+     album; then links (everyone's entries on Micro.blog, Community
+     Prompts) and a line about Micro.blog's challenges.
+     Toby (Dec 12): no mail theme (no mailbox, postcard or airmail): it's
+     a community prompt. The stamps stay, matching the post pages.
+
+     "Today" comes from the READER's clock (the small script at the end),
+     not the build, so it never goes stale between rebuilds: today's stamp
+     gets a TODAY tag, the next empty spot says "Tomorrow", and the big
+     card's label reads "Today's prompt" (otherwise "Latest prompt") and
+     its next-word line says "tomorrow" or "today". Without JavaScript
+     nothing breaks; the card simply reads "Latest prompt".
+
+     The page's own title is hidden from sight (kept for screen readers and
+     the browser tab), since the header already says "Winter in Focus".
+     Colours: the stamps, postmarks, the prompt card and the album page carry their own
+     colours (objects, like the Blogvent globes). Text uses theme tokens.
+     No blank lines inside the HTML (Goldmark rule for raw HTML blocks).
+     ------------------------------------------------------------------ */ -}}
+{{- $year := int (.Get "year" | default (now.Format "2006")) -}}
+{{- $start := time (.Get "start" | default (printf "%d-12-08" $year)) -}}
+{{- $total := int (.Get "days" | default "12") -}}
+{{- $by := dict -}}
+{{- range site.RegularPages -}}
+  {{- $p := . -}}
+  {{- $is := false -}}
+  {{- range $p.Params.categories -}}{{- if eq (lower .) "tag-winterinfocus" -}}{{- $is = true -}}{{- end -}}{{- end -}}
+  {{- if and $is (eq $p.Date.Year $year) -}}
+    {{- $t := $p.Title | plainify | htmlUnescape -}}
+    {{- $day := 0 -}}
+    {{- with findRE `(?i)\bday\s+(\d{1,2})\b` $t 1 -}}{{- $day = int (replaceRE `(?i)^day\s+` "" (index . 0)) -}}{{- end -}}
+    {{- if eq $day 0 -}}{{- $day = add (int (div (sub $p.Date.Unix $start.Unix) 86400)) 1 -}}{{- end -}}
+    {{- $word := "" -}}
+    {{- with findRE `[:\-–—]\s*([^:\-–—]+)$` $t 1 -}}{{- $word = trim (replaceRE `[^\p{L}\p{N}' ]+` "" (replaceRE `^[:\-–—]\s*` "" (index . 0))) " " -}}{{- end -}}
+    {{- $src := "" -}}
+    {{- with findRE `(?i)<img\b[^>]*>` (string $p.Content) 1 -}}
+      {{- with findRE `(?i)\bsrc="[^"]+"` (index . 0) 1 -}}{{- $src = replaceRE `(?i)^src="|"$` "" (index . 0) -}}{{- end -}}
+    {{- end -}}
+    {{- if and (ge $day 1) (le $day $total) -}}
+      {{- $by = merge $by (dict (string $day) (dict "u" $p.RelPermalink "w" $word "src" $src "pm" (upper ($p.Date.Format "Jan 2 2006")) "d" ($p.Date.Format "2006-01-02"))) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $got := len $by -}}
+{{- $last := 0 -}}
+{{- range $i := seq $total -}}{{- if index $by (string $i) -}}{{- $last = $i -}}{{- end -}}{{- end -}}
+{{- $tilts := slice "-2.5deg" "1.8deg" "-1.2deg" "2.4deg" "-1.8deg" "1.2deg" -}}
+<div class="wf" data-total="{{ $total }}">
+<section class="wf-hero">
+<div class="wf-hero-text">
+<p class="wf-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg>A community prompt · December {{ $year }}</p>
+<div class="wf-title" aria-hidden="true">Winter in Focus <span>my little stamp album</span></div>
+<p class="wf-lede">Twelve days, twelve winter words from Micro.blog. Every day I answer with a photo from my holler, and every photo becomes a stamp. Tap one to read the post.</p>
+<div class="wf-prog"><span class="wf-minis" aria-hidden="true">{{- range $i := seq $total -}}<span class="wf-mini{{ if index $by (string $i) }} is-got{{ end }}" data-day="{{ ($start.AddDate 0 0 (sub $i 1)).Format "2006-01-02" }}"></span>{{- end -}}</span> <span class="wf-prog-txt"><b>{{ $got }} of {{ $total }}</b> stamps collected</span></div>
+</div>
+<aside class="wf-about">
+<p class="wf-about-h"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 15l3-5h10l3 5" fill="#C4622D" stroke="#1E2D4A" stroke-width="2.2" stroke-linejoin="round"/><rect x="6" y="15" width="36" height="25" rx="4" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="2.2"/><circle cx="24" cy="27.5" r="8.5" fill="#DCE8F3" stroke="#1E2D4A" stroke-width="2.2"/><path d="M24 22v11M19.2 24.75l9.6 5.5M19.2 30.25l9.6-5.5" fill="none" stroke="#1E2D4A" stroke-width="1.6" stroke-linecap="round"/><circle cx="36" cy="20.5" r="1.7" fill="#E9A23B"/></svg>What's Winter in Focus?</p>
+<p>Micro.blog's 12-day holiday photo challenge. Each day the community gets one winter word, and everyone shares a photo that fits it. Anyone on Micro.blog can join in.</p>
+<p class="wf-about-link"><a href="https://micro.blog/challenges">Micro.blog community challenges <span aria-hidden="true">↗</span></a></p>
+<p class="wf-about-dates">{{ $start.Format "Jan 2" }} to {{ ($start.AddDate 0 0 (sub $total 1)).Format "Jan 2, 2006" }}</p>
+</aside>
+</section>
+{{- with index $by (string $last) }}
+<section class="wf-feat" data-day="{{ .d }}">
+<p class="wf-feat-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg><span class="wf-feat-label">Latest prompt</span></p>
+<a class="wf-feat-stamp" href="{{ .u }}" aria-label="Day {{ $last }}: {{ .w }}"><span class="wf-stampw" style="--r:-2deg"><span class="wf-perf"><span class="wf-ph">{{ with .src }}<img src="{{ . }}" alt="" decoding="async">{{ end }}</span></span><svg class="wf-pm" viewBox="0 0 120 120" aria-hidden="true"><path id="wf-arc-feat" d="M 23,62 A 37,37 0 0 1 97,62" fill="none"/><circle cx="60" cy="60" r="56" fill="#FAF8F5" fill-opacity=".94"/><circle cx="60" cy="60" r="56" fill="none" stroke="#1E2D4A" stroke-width="3.5"/><circle cx="60" cy="60" r="48.5" fill="none" stroke="#1E2D4A" stroke-width="1.6"/><text font-family="Inter, Arial, sans-serif" font-weight="800" font-size="12" letter-spacing="1.2" fill="#1E2D4A"><textPath href="#wf-arc-feat" startOffset="50%" text-anchor="middle">{{ .pm }}</textPath></text><text x="60" y="64" text-anchor="middle" font-family="'Bricolage Grotesque', Georgia, serif" font-weight="800" font-size="22" fill="#1E2D4A">DAY {{ $last }}</text><text x="60" y="84" text-anchor="middle" font-family="'Bricolage Grotesque', Georgia, serif" font-weight="800" font-size="17" fill="#1E2D4A">OF {{ $total }}</text></svg></span></a>
+<div class="wf-feat-info">
+<p class="wf-feat-day">Day {{ $last }} of {{ $total }} · {{ ($start.AddDate 0 0 (sub $last 1)).Format "Monday, Jan 2" }}</p>
+<p class="wf-feat-word">{{ .w | default (printf "Day %d" $last) }}</p>
+<p class="wf-feat-note">The word Micro.blog gave everyone, and my answer to it.</p>
+<p class="wf-feat-btns"><a class="wf-btn is-main" href="{{ .u }}">Read my post <span aria-hidden="true">→</span></a> <a class="wf-btn" href="https://challenges.micro.blog/">See the prompt on Micro.blog <span aria-hidden="true">↗</span></a></p>
+{{- if lt $last $total }}
+<p class="wf-feat-next" data-next="{{ ($start.AddDate 0 0 $last).Format "2006-01-02" }}" data-n="{{ add $last 1 }}" data-date="{{ ($start.AddDate 0 0 $last).Format "Jan 2" }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg><span>Next word: Day {{ add $last 1 }}, {{ ($start.AddDate 0 0 $last).Format "Jan 2" }}</span></p>
+{{- else }}
+<p class="wf-feat-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg><span>That's all {{ $total }}. Thanks for following along!</span></p>
+{{- end }}
+</div>
+</section>
+{{- end }}
+<section class="wf-album" aria-label="Stamp album">
+<p class="wf-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg>Stamp album · {{ $year }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg></p>
+<ul class="wf-grid">
+{{- range $n := seq $total -}}
+{{- $slot := $start.AddDate 0 0 (sub $n 1) -}}
+{{- $s := index $by (string $n) -}}
+{{- if $s }}
+<li class="wf-cell" data-day="{{ $s.d }}"><a class="wf-link" href="{{ $s.u }}"><span class="wf-box"><span class="wf-stampw" style="--r:{{ index $tilts (mod (sub $n 1) (len $tilts)) }}"><span class="wf-perf"><span class="wf-ph">{{ with $s.src }}<img src="{{ . }}" alt="" loading="lazy" decoding="async">{{ end }}</span></span><svg class="wf-pm" viewBox="0 0 120 120" aria-hidden="true"><path id="wf-arc-{{ $n }}" d="M 23,62 A 37,37 0 0 1 97,62" fill="none"/><circle cx="60" cy="60" r="56" fill="#FAF8F5" fill-opacity=".94"/><circle cx="60" cy="60" r="56" fill="none" stroke="#1E2D4A" stroke-width="3.5"/><circle cx="60" cy="60" r="48.5" fill="none" stroke="#1E2D4A" stroke-width="1.6"/><text font-family="Inter, Arial, sans-serif" font-weight="800" font-size="12" letter-spacing="1.2" fill="#1E2D4A"><textPath href="#wf-arc-{{ $n }}" startOffset="50%" text-anchor="middle">{{ $s.pm }}</textPath></text><text x="60" y="64" text-anchor="middle" font-family="'Bricolage Grotesque', Georgia, serif" font-weight="800" font-size="22" fill="#1E2D4A">DAY {{ $n }}</text><text x="60" y="84" text-anchor="middle" font-family="'Bricolage Grotesque', Georgia, serif" font-weight="800" font-size="17" fill="#1E2D4A">OF {{ $total }}</text></svg><span class="wf-today" aria-hidden="true">Today</span></span></span><span class="wf-cap"><span class="wf-word">{{ $s.w | default (printf "Day %d" $n) }}</span><span class="wf-date">Day {{ $n }} · {{ $slot.Format "Jan 2" }}</span></span></a></li>
+{{- else }}
+<li class="wf-cell is-empty" data-day="{{ $slot.Format "2006-01-02" }}"><span class="wf-box"><span class="wf-wait"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg><b>Day {{ $n }}</b><small>{{ $slot.Format "Jan 2" }}</small></span></span><span class="wf-cap"><span class="wf-soon"></span></span></li>
+{{- end -}}
+{{- end }}
+</ul>
+<p class="wf-links"><a class="wf-btn is-main" href="https://micro.blog/discover/winterinfocus">See everyone's entries on Micro.blog <span aria-hidden="true">↗</span></a> <a class="wf-btn" href="{{ "/community-prompts/" | absURL }}">More community prompts <span aria-hidden="true">→</span></a></p>
+<p class="wf-fine">Winter in Focus is one of <a href="https://micro.blog/challenges">Micro.blog's challenges</a>.</p>
+</section>
+</div>
+<script>
+(function () {
+  var wf = document.querySelector('.wf'); if (!wf) return;
+  var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var iso = function (x) { return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); };
+  var today = iso(d); d.setDate(d.getDate() + 1); var tomorrow = iso(d);
+  wf.querySelectorAll('.wf-cell').forEach(function (c) {
+    var day = c.getAttribute('data-day'), soon = c.querySelector('.wf-soon');
+    if (day === today) c.classList.add('is-today');
+    if (soon) { if (day === today) soon.textContent = 'Today'; else if (day === tomorrow) soon.textContent = 'Tomorrow'; }
+  });
+  var feat = wf.querySelector('.wf-feat');
+  if (feat) {
+    if (feat.getAttribute('data-day') === today) feat.querySelector('.wf-feat-label').textContent = "Today's prompt";
+    var nx = feat.querySelector('.wf-feat-next[data-next]');
+    if (nx) {
+      var nd = nx.getAttribute('data-next'), t = nx.querySelector('span');
+      var lbl = 'Day ' + nx.getAttribute('data-n') + ', ' + nx.getAttribute('data-date');
+      if (nd === tomorrow) t.textContent = 'Next word: Day ' + nx.getAttribute('data-n') + ', tomorrow (' + nx.getAttribute('data-date') + ')';
+      else if (nd === today) t.textContent = 'Day ' + nx.getAttribute('data-n') + "'s word is out today (" + nx.getAttribute('data-date') + ')';
+    }
+  }
+  wf.querySelectorAll('.wf-mini').forEach(function (m) { if (m.getAttribute('data-day') === today) m.classList.add('is-today'); });
+})();
+</script>

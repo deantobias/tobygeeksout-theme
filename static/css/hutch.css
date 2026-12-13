@@ -1501,7 +1501,7 @@ html:not(.hbl-two) .hbl-right .hx-arr{display:none}
      of it, the cards below use the full width (Nov 5, Toby: an empty gap
      on the right of Settings) */
   .hx-close{top:20px;right:20px}
-  .hx-set h2,#hutch-win .hx-wtitle{margin:0 48px 14px 4px;line-height:40px}
+  .hx-set h2{margin:0 48px 14px 4px;line-height:40px}
   /* Dec 1 (Toby: "the x circle is too obvious"): a plain ✕ that gets its
      circle only on hover, and the search boxes in All apps and Search stop
      short of it, so the ✕ never sits on the box's edge */
@@ -1525,19 +1525,7 @@ html:not(.hbl-two) .hbl-right .hx-arr{display:none}
   .hx-sheet,.hx-sheet.open{transition:none}
 }
 
-/* Desktop windows for Follow and Contact (Nov 5): the app runs inside,
-   with ?win=1 (html.hutch-win): no app bar, no extras, its own height */
-#hutch-win{display:none}
-@media (hover:hover) and (pointer:fine) and (min-width:1000px){
-  #hutch-win{display:flex;width:min(var(--ww,900px),calc(100% - 48px));max-height:94vh}
-  /* the same title as Settings, on one white window (Nov 5, Toby) */
-  #hutch-win .hx-sh-in{padding:20px 0 0;max-width:none}
-  #hutch-win .hx-sh-in > .hx-wtitle{font:500 26px/40px var(--h-ui) !important;margin:0 70px 4px 30px;color:inherit}
-  #hutch-win .hx-wframe{display:block;width:100%;border:0;background:transparent;border-radius:0 0 24px 24px}
-  #hutch-win .hx-wframe[hidden]{display:none}
-  /* short screens (the Windows laptop): no label line, the ✕ floats over the corner */
-  @media (max-height:760px){ #hutch-win .hx-sh-in{padding-top:14px} #hutch-win .hx-sh-in > .hx-wtitle{margin-bottom:0} }
-}
+/* the page inside an app window (?win=1, html.hutch-win): no app bar, no extras */
 html.hutch-win{--h-bar:0px}
 html.hutch-win #hutch-bar,html.hutch-win .hx-fab,html.hutch-win .hx-top,html.hutch-win .hx-peek,html.hutch-win .hx-swipetip,html.hutch-win .hb-tip{display:none !important}
 
@@ -3233,3 +3221,55 @@ html.hbl-three .hbl-side > :last-child{margin-bottom:0}
    switched off and the SVG fills the round space */
 #hutch-blog .wif-pm{background:none;border:0;box-shadow:none;display:block;color:#1E3A5F}
 #hutch-blog .wif-pm svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* ---------- App windows (Dec 13, 2026, Toby, mockup v1-app-windows) ----------
+   With a mouse or trackpad on a laptop or monitor, pages opened from the
+   home screen open in a window over it (hutch.js, openWin): a title bar to
+   drag (icon, name, the app's own buttons, maximize, close), edges and
+   corners to resize, maximize to fill the screen. The home screen stays
+   behind, a little dimmed, and still works (tap another app to switch). */
+.hx-win,.hx-wdim{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){
+  .hx-wdim{display:block;position:fixed;inset:0;z-index:9690;background:rgba(16,20,30,.22);pointer-events:none;opacity:0;transition:opacity .2s}
+  html.hx-winning .hx-wdim{opacity:1}
+  .hx-win{position:fixed;z-index:9695;flex-direction:column;border-radius:12px;overflow:hidden;background:#FBF8F4;color:#1E2D4A;font-family:var(--h-ui);
+    box-shadow:0 24px 64px rgba(10,14,24,.42),0 0 0 1px rgba(30,45,74,.12)}
+  .hx-win.on{display:flex;animation:hxWinIn .18s ease-out}
+  @keyframes hxWinIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.hx-win.on{animation:none}}
+  .hx-win.max{left:0 !important;top:0 !important;width:100vw !important;height:100vh !important;border-radius:0;box-shadow:none}
+  html.hx-dark .hx-win{background:#141A26;color:#F3EEE7;box-shadow:0 24px 64px rgba(0,0,0,.6),0 0 0 1px rgba(243,238,231,.14)}
+  .hx-wbar{flex:none;display:flex;align-items:center;gap:10px;height:50px;padding:0 6px 0 12px;border-bottom:1px solid rgba(30,45,74,.12);user-select:none;-webkit-user-select:none;cursor:default}
+  html.hx-dark .hx-wbar{border-bottom-color:rgba(243,238,231,.12)}
+  .hx-win:not(.max) .hx-wbar{cursor:grab}
+  .hx-win.busy .hx-wbar{cursor:grabbing}
+  .hx-wtile{flex:none;width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.16)}
+  .hx-wtile svg{width:86%;height:86%}
+  .hx-wnames{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+  .hx-wname{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hx-wsub{font-size:13px;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hx-wsub[hidden]{display:none}
+  .hx-wacts{flex:none;display:flex;align-items:center;gap:2px}
+  .hx-wbtn{flex:none;box-sizing:border-box;min-width:38px;height:38px;padding:0 9px;border:0;border-radius:9px;background:transparent;color:inherit;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font:600 14px var(--h-ui)}
+  .hx-wbtn svg{width:19px;height:19px}
+  .hx-wbtn:hover{background:rgba(127,127,127,.16)}
+  .hx-wbtn:focus-visible{outline:2px solid #C4622D;outline-offset:1px}
+  .hx-wx:hover{background:#C4422D;color:#fff}
+  .hx-wbody{position:relative;flex:1;min-height:0}
+  .hx-wf{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;display:block}
+  .hx-wshield{position:absolute;inset:0;display:none}
+  .hx-win.busy .hx-wshield{display:block}
+  .hx-win.busy{user-select:none;-webkit-user-select:none}
+  .hx-wrz{position:absolute;z-index:3}
+  .hx-wrz-n,.hx-wrz-s{left:12px;right:12px;height:8px;cursor:ns-resize}
+  .hx-wrz-n{top:-3px}.hx-wrz-s{bottom:-3px}
+  .hx-wrz-e,.hx-wrz-w{top:12px;bottom:12px;width:8px;cursor:ew-resize}
+  .hx-wrz-e{right:-3px}.hx-wrz-w{left:-3px}
+  .hx-wrz-ne,.hx-wrz-nw,.hx-wrz-se,.hx-wrz-sw{width:16px;height:16px}
+  .hx-wrz-ne{top:-3px;right:-3px;cursor:nesw-resize}.hx-wrz-sw{bottom:-3px;left:-3px;cursor:nesw-resize}
+  .hx-wrz-nw{top:-3px;left:-3px;cursor:nwse-resize}.hx-wrz-se{bottom:-3px;right:-3px;cursor:nwse-resize}
+  .hx-win.max .hx-wrz{display:none}
+}
+/* the page inside a window fills it (its own bar is hidden; html.hutch-win) */
+html.hutch-win,html.hutch-win body{min-height:100%}

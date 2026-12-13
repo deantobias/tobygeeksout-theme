@@ -2800,7 +2800,17 @@
     var TL = HOME.tl || [], ME = HOME.me || {}, CATS = HOME.cats || [], ARCH = HOME.arch || [];
     de.classList.add('hutch-blog');
     var tab = 'all', cat = null, sel = null, full = false, conv = {};
-    var SERIES = CATS.filter(function (c) { return /blaugust|blogvent|100\s*days|winterinfocus/i.test(c.n); }); /* Dec 2: Blogvent joins the Series list. Dec 12 (Toby): so does #WinterinFocus, and the list is called Challenges */
+    /* Dec 12 (Toby: "when Winter in Focus is over on the 19th remove it from
+       that list, it is already under Prompts I joined"): a challenge with an
+       end date leaves the list the day after it ends (the reader's own
+       date). Its page and its row in Prompts I joined stay. */
+    var CH_END = { winterinfocus: '2026-12-19' };
+    var today0 = (function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })(new Date());
+    var SERIES = CATS.filter(function (c) {
+      if (!/blaugust|blogvent|100\s*days|winterinfocus/i.test(c.n)) return false;
+      for (var k in CH_END) if (new RegExp(k, 'i').test(String(c.n).replace(/\s+/g, '')) && today0 > CH_END[k]) return false;
+      return true;
+    }); /* Dec 2: Blogvent joins the Series list. Dec 12 (Toby): so does #WinterinFocus, and the list is called Challenges */
     var MAINCATS = CATS.filter(function (c) { return SERIES.indexOf(c) < 0; }).slice(0, 8);
     var aboutU = APPS.about[2] || '/about/', den = APPS.den[2] || '/watching/', wordsU = APPS.words[2] || '/categories/word-of-the-day/';
     var av = ME.av || PAGE.avatar || ((document.querySelector('link[rel="icon"]') || {}).href || '');

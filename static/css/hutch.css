@@ -3221,3 +3221,9 @@ html.hbl-two .hbl-hero{aspect-ratio:16/9;max-height:220px}
    12px, so a bar shows only when the boxes really don't fit */
 html.hbl-three .hbl-side{padding-bottom:12px}
 html.hbl-three .hbl-side > :last-child{margin-bottom:0}
+/* Dec 12 (Toby: "reduce the icons in More in the Blog app, the challenges
+   icons are crowded", on phones): in the More sheet a challenge row's icon
+   is 32px like in the side column, not the sheet's 52px app size, so the
+   rows sit closer and calmer */
+.hx-sheet .hbl-opt .hh-tile{width:32px;height:32px}
+.hx-sheet .hbl-opt .hh-tile.hbl-cpt svg,.hx-sheet .hbl-opt .hh-tile.hbl-wft svg{width:18px;height:18px}

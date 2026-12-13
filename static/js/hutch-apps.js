@@ -900,7 +900,7 @@ window.HutchApps = window.HutchApps || {};
         else if (/^https?:\/\/(?:www\.)?themoviedb\.org\//i.test(h)) { if (/where to watch/i.test(tx)) out.where = h; else if (!out.tmdb) out.tmdb = h; }
         else if (/^https?:\/\/(?:www\.)?trakt\.tv\//i.test(h)) { if (!out.trakt) out.trakt = h; }
         else if (/rating-scale/i.test(h)) { if (!out.scale) out.scale = h; }
-        var m = h.match(/\/books\/(97[89]\d{10})\b/); if (m && !out.isbn) out.isbn = m[1];
+        var m = h.match(/(?:\/books\/|[?&]vid=ISBN)(97[89]\d{10})\b/); if (m && !out.isbn) out.isbn = m[1];
       });
       return out;
     }

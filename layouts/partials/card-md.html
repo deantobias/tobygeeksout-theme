@@ -203,7 +203,7 @@
   {{- $trailer := "" -}}{{- $where := "" -}}{{- $isbn := "" -}}
   {{- with findRE `href="https?://(?:www\.)?(?:youtu\.be|youtube\.com)/[^"]+"` $card 1 -}}{{- $trailer = htmlUnescape (replaceRE `^href="|"$` "" (index . 0)) -}}{{- end -}}
   {{- with findRE `href="https?://(?:www\.)?themoviedb\.org/[^"]+/watch[^"]*"` $card 1 -}}{{- $where = htmlUnescape (replaceRE `^href="|"$` "" (index . 0)) -}}{{- end -}}
-  {{- with findRE `/books/97[89]\d{10}\b` $card 1 -}}{{- $isbn = replaceRE `\D` "" (index . 0) -}}{{- end -}}
+  {{- with findRE `(?:/books/|[?&](?:amp;)?vid=ISBN)97[89]\d{10}\b` $card 1 -}}{{- $isbn = replaceRE `^.*?(97[89]\d{10})$` "$1" (index . 0) -}}{{- end -}}
 
   {{/* reading progress */}}
   {{- $page := 0 -}}{{- $total := 0 -}}{{- $pct := -1 -}}

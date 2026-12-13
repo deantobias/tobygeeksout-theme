@@ -20,13 +20,21 @@
   {{- $day := "" -}}{{- $word := "" -}}
   {{- with findRE `(?i)\bday\s+(\d{1,2})\b` $t 1 -}}{{- $day = replaceRE `(?i)^day\s+` "" (index . 0) -}}{{- end -}}
   {{- with findRE `[:\-–—]\s*([^:\-–—]+)$` $t 1 -}}{{- $word = trim (replaceRE `[^\p{L}\p{N}' ]+` "" (replaceRE `^[:\-–—]\s*` "" (index . 0))) " " -}}{{- end -}}
-  {{- $pm := printf `<small>%s</small>` (upper ($p.Date.Format "Jan 2 2006")) -}}
-  {{- if $day -}}{{- $pm = printf `%s<b>DAY %s<br>OF 12</b>` $pm $day -}}{{- else -}}{{- $pm = printf `%s<b>WINTER<br>IN FOCUS</b>` $pm -}}{{- end -}}
-  {{- with $word -}}{{- $pm = printf `%s<i>%s</i>` $pm (htmlEscape .) -}}{{- end -}}
+  {{- /* Dec 12 (Toby: on a phone the date and the word spilled past the
+       postmark's ring): the postmark is drawn as one SVG like a real one,
+       the date curved along the top, the word curved along the bottom and
+       "DAY 3 OF 12" in the middle, so it all scales with the circle */ -}}
+  {{- $pid := printf "wpm%s" (substr (md5 $p.RelPermalink) 0 8) -}}
+  {{- $wl := len $word -}}
+  {{- $wfs := cond (le $wl 10) "11" (cond (le $wl 14) "9.5" "8") -}}
+  {{- if gt $wl 18 -}}{{- $word = printf "%s…" (substr $word 0 17) -}}{{- end -}}
+  {{- $mid := cond (ne $day "") (printf `<text x="50" y="49" text-anchor="middle" font-size="15" font-weight="800" letter-spacing=".6">DAY %s</text><text x="50" y="63" text-anchor="middle" font-size="12.5" font-weight="800" letter-spacing=".6">OF 12</text>` $day) `<text x="50" y="49" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing=".5">WINTER</text><text x="50" y="62" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing=".5">IN FOCUS</text>` -}}
+  {{- $bot := cond (ne $word "") (printf `<text font-size="%s" font-style="italic" font-weight="700" font-family="Georgia,'Times New Roman',serif" text-anchor="middle"><textPath href="#%s-b" startOffset="50%%">%s</textPath></text>` $wfs $pid (htmlEscape $word)) "" -}}
+  {{- $pm := printf `<svg viewBox="0 0 100 100"><defs><path id="%s-t" d="M19 50A31 31 0 0 1 81 50"/><path id="%s-b" d="M13 50A37 37 0 0 0 87 50"/></defs><circle cx="50" cy="50" r="47" fill="#F4F8FC" fill-opacity=".92" stroke="currentColor" stroke-width="2.6"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="currentColor" stroke-width="1.2"/><g fill="currentColor" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"><text font-size="8.5" font-weight="700" letter-spacing="1.1" text-anchor="middle"><textPath href="#%s-t" startOffset="50%%">%s</textPath></text>%s</g><g fill="currentColor">%s</g></svg>` $pid $pid $pid (upper ($p.Date.Format "Jan 2 2006")) $mid $bot -}}
   {{- $waves := `<svg class="wif-waves" viewBox="0 0 96 44" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M0 8q8-6 16 0t16 0 16 0 16 0 16 0 16 0"/><path d="M0 22q8-6 16 0t16 0 16 0 16 0 16 0 16 0"/><path d="M0 36q8-6 16 0t16 0 16 0 16 0 16 0 16 0"/></svg>` -}}
   {{- $flake := `<svg class="wif-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg>` -}}
   {{- $label := printf "Winter in Focus%s" (cond (ne $day "") (printf ", day %s of 12" $day) "") -}}
-  {{- $wrap := printf `<span class="wif-card" role="group" aria-label="%s">%s<span class="wif-stampw"><span class="wif-perf"><span class="wif-in">${1}</span></span><span class="wif-pm" aria-hidden="true"><span>%s</span></span>%s</span></span>` $label $flake $pm $waves -}}
+  {{- $wrap := printf `<span class="wif-card" role="group" aria-label="%s">%s<span class="wif-stampw"><span class="wif-perf"><span class="wif-in">${1}</span></span><span class="wif-pm" aria-hidden="true">%s</span>%s</span></span>` $label $flake $pm $waves -}}
   {{- $h = replaceRE `(?i)(<img\b[^>]*>)` $wrap $h 1 -}}
 {{- end -}}
 {{- return ($h | safeHTML) -}}

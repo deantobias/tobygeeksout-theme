@@ -19214,6 +19214,11 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
   .wif-perf{-webkit-mask:none;mask:none;padding:0}
   .wif-pm{display:none}
 }
+/* Dec 12 (Toby): the postmark is one SVG (ring, curved date and word, the
+   day in the middle), so its own circle, border and text styles above are
+   switched off and the SVG fills the round space */
+.wif-pm{background:none;border:0;box-shadow:none;display:block;color:#1E3A5F}
+.wif-pm svg{display:block;width:100%;height:100%;overflow:visible}
 /* end section 156 */
 
 /* ==================================================================

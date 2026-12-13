@@ -2996,14 +2996,25 @@
       if (im.length === 1 && isWif(x)) return wifPics(x, im, n);
       return '<div class="hbl-pics ' + cls + '">' + pics1(x, im, n) + '</div>';
     }
+    var wifN = 0;
     function isWif(x) { return (x.tg || []).some(function (t) { return /^#winterinfocus$/i.test(t); }); }
     function wifPics(x, im, n) {
       var t = String(x.t || ''), d = /\bday\s+(\d{1,2})\b/i.exec(t), w = /[:\-\u2013\u2014]\s*([^:\-\u2013\u2014]+)$/.exec(t);
       var word = w ? w[1].replace(/[^\p{L}\p{N}' ]+/gu, '').trim() : '';
-      var pm = '<small>' + esc(String((x.d || '') + ' ' + (x.y || '')).toUpperCase().trim()) + '</small>' + (d ? '<b>DAY ' + d[1] + '<br>OF 12</b>' : '<b>WINTER<br>IN FOCUS</b>') + (word ? '<i>' + esc(word) + '</i>' : '');
+      /* Dec 12 (Toby: on a phone the date and the word spilled past the
+         ring): the postmark is one SVG, the date curved along the top and
+         the word along the bottom, the same as partials/wif-stamp.html */
+      var pid = 'wpm' + (++wifN), wl = word.length, wfs = wl <= 10 ? 11 : wl <= 14 ? 9.5 : 8;
+      if (wl > 18) word = word.slice(0, 17) + '…';
+      var mid = d ? '<text x="50" y="49" text-anchor="middle" font-size="15" font-weight="800" letter-spacing=".6">DAY ' + d[1] + '</text><text x="50" y="63" text-anchor="middle" font-size="12.5" font-weight="800" letter-spacing=".6">OF 12</text>'
+        : '<text x="50" y="49" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing=".5">WINTER</text><text x="50" y="62" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing=".5">IN FOCUS</text>';
+      var pm = '<svg viewBox="0 0 100 100"><defs><path id="' + pid + '-t" d="M19 50A31 31 0 0 1 81 50"/><path id="' + pid + '-b" d="M13 50A37 37 0 0 0 87 50"/></defs>' +
+        '<circle cx="50" cy="50" r="47" fill="#F4F8FC" fill-opacity=".92" stroke="currentColor" stroke-width="2.6"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="currentColor" stroke-width="1.2"/>' +
+        '<g fill="currentColor" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"><text font-size="8.5" font-weight="700" letter-spacing="1.1" text-anchor="middle"><textPath href="#' + pid + '-t" startOffset="50%">' + esc(String((x.d || '') + ' ' + (x.y || '')).toUpperCase().trim()) + '</textPath></text>' + mid + '</g>' +
+        (word ? '<text fill="currentColor" font-size="' + wfs + '" font-style="italic" font-weight="700" font-family="Georgia,Times New Roman,serif" text-anchor="middle"><textPath href="#' + pid + '-b" startOffset="50%">' + esc(word) + '</textPath></text>' : '') + '</svg>';
       var flake = '<svg class="wif-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg>';
       var waves = '<svg class="wif-waves" viewBox="0 0 96 44" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M0 8q8-6 16 0t16 0 16 0 16 0 16 0 16 0"/><path d="M0 22q8-6 16 0t16 0 16 0 16 0 16 0 16 0"/><path d="M0 36q8-6 16 0t16 0 16 0 16 0 16 0 16 0"/></svg>';
-      return '<div class="hbl-pics one hbl-wifp">' + flake + '<span class="wif-stampw"><span class="wif-perf"><span class="wif-in">' + pics1(x, im, n) + '</span></span><span class="wif-pm" aria-hidden="true"><span>' + pm + '</span></span>' + waves + '</span></div>';
+      return '<div class="hbl-pics one hbl-wifp">' + flake + '<span class="wif-stampw"><span class="wif-perf"><span class="wif-in">' + pics1(x, im, n) + '</span></span><span class="wif-pm" aria-hidden="true">' + pm + '</span>' + waves + '</span></div>';
     }
     /* the date stamp: the post's date, less the "10 years ago" its words give */
     function otdStamp(x) {

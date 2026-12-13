@@ -3227,3 +3227,9 @@ html.hbl-three .hbl-side > :last-child{margin-bottom:0}
    rows sit closer and calmer */
 .hx-sheet .hbl-opt .hh-tile{width:32px;height:32px}
 .hx-sheet .hbl-opt .hh-tile.hbl-cpt svg,.hx-sheet .hbl-opt .hh-tile.hbl-wft svg{width:18px;height:18px}
+
+/* Dec 12 (Toby): the postmark is one SVG (ring, curved date and word, the
+   day in the middle), so its own circle, border and text styles above are
+   switched off and the SVG fills the round space */
+#hutch-blog .wif-pm{background:none;border:0;box-shadow:none;display:block;color:#1E3A5F}
+#hutch-blog .wif-pm svg{display:block;width:100%;height:100%;overflow:visible}

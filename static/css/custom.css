@@ -19231,7 +19231,11 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
    Text uses theme tokens (every sky passes WCAG AA through the sky
    guard). The stamps, postmarks, art, postcard and album page are
    objects with pinned colours; on the dark skies (cross, dusk, night)
-   the album page and the prompt card go dark. Pinned text checks: navy #1E2D4A on
+   the album page and the prompt card go dark.
+   Dec 12 night fix: the card and album also carry a solid background-color
+   under their gradients, so Hutch's contrast check (which reads only
+   background-color) no longer turns their navy words cream on the night
+   sky, and their buttons keep pinned colours. Pinned text checks: navy #1E2D4A on
    the ice album 12.6:1, #4F6B88 on ice 4.9:1, #3E5A78 on ice 6.6:1,
    white on #B85C2A 4.8:1, #3E5A78 on the card's ice #DCE8F3 5.6:1;
    dark album and card: #F3EEE8 on #1F2840 13:1,
@@ -19287,6 +19291,7 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
 .wf-feat { position: relative; margin: 34px 0 40px; border-radius: 18px; padding: 40px 18px 26px;
   display: grid; grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 26px; align-items: center;
   background: radial-gradient(120% 90% at 20% 0%, #F4F8FC 0%, #DCE8F3 60%, #C9DAEA 100%); border: 1px solid #BFD1E4;
+  background-color: #DCE8F3; /* solid colour under the gradient: Hutch's contrast check reads only background-color (Dec 12 night fix) */
   --feat-ink: #1E2D4A; --feat-soft: #3E5A78; --feat-note: #2E4470; }
 .wf-feat::before { content: ""; position: absolute; inset: 0; border-radius: 18px; pointer-events: none; opacity: .8;
   background-image: radial-gradient(circle, #fff 0 2px, transparent 2.5px), radial-gradient(circle, #fff 0 1.5px, transparent 2px);
@@ -19313,12 +19318,16 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
 @container wf (min-width: 640px) { .page-body .wf p.wf-feat-note { margin: 0 0 18px; } }
 .page-body .wf p.wf-feat-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 @container wf (min-width: 640px) { .page-body .wf p.wf-feat-btns { justify-content: flex-start; } }
-.page-body .wf .wf-feat a.wf-btn:not(.is-main) { background: #fff; }
+/* the card and album are objects, so their buttons keep pinned colours on
+   every sky (the theme's night terracotta is too light on the white button) */
+.page-body .wf .wf-feat a.wf-btn, .page-body .wf .wf-album a.wf-btn { background: #FFFFFF; color: #A65326; border-color: #B85C2A; }
+.page-body .wf .wf-feat a.wf-btn.is-main, .page-body .wf .wf-album a.wf-btn.is-main { background: #B85C2A; color: #FFFFFF; }
 .page-body .wf p.wf-feat-next { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 0; font-size: 15px; font-weight: 600; color: var(--feat-soft); }
 @container wf (min-width: 640px) { .page-body .wf p.wf-feat-next { justify-content: flex-start; } }
 .wf-feat-next svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 [data-sky="cross"] .wf-feat, [data-sky="dusk"] .wf-feat, [data-sky="night"] .wf-feat {
   background: radial-gradient(120% 90% at 20% 0%, #2A355A 0%, #222C47 60%, #1C2540 100%); border-color: #2E3A5C;
+  background-color: #222C47;
   --feat-ink: #F3EEE8; --feat-soft: #B9C8DA; --feat-note: #DCE6F2; }
 [data-sky="cross"] .wf-feat::before, [data-sky="dusk"] .wf-feat::before, [data-sky="night"] .wf-feat::before { opacity: .15; }
 [data-sky="cross"] .page-body .wf .wf-feat a.wf-btn:not(.is-main), [data-sky="dusk"] .page-body .wf .wf-feat a.wf-btn:not(.is-main), [data-sky="night"] .page-body .wf .wf-feat a.wf-btn:not(.is-main) {
@@ -19330,6 +19339,7 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
     repeating-linear-gradient(0deg, rgba(30,45,74,.05) 0 1px, transparent 1px 22px),
     repeating-linear-gradient(90deg, rgba(30,45,74,.05) 0 1px, transparent 1px 22px),
     linear-gradient(180deg, #F4F8FC, #E7EFF7);
+  background-color: #EDF3F9; /* see .wf-feat */
   border: 1px solid #CBD9E7; box-shadow: inset 0 0 0 6px rgba(255,255,255,.6);
   --ink: #1E2D4A; --ink-soft: #4F6B88; --ink-wait: #3E5A78; --dash: #9FB4C9; --cap2: #5E584F; }
 @container wf (min-width: 640px) { .wf-album { padding: 44px 28px 32px; } }
@@ -19413,13 +19423,14 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
     repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 22px),
     repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 22px),
     linear-gradient(180deg, #222C47, #1C2540);
+  background-color: #1F2840;
   border-color: #2E3A5C; box-shadow: inset 0 0 0 6px rgba(255,255,255,.03);
   --ink: #F3EEE8; --ink-soft: #B9C8DA; --ink-wait: #DCE6F2; --dash: #6A7FA0; --cap2: #B4ACA2; }
 [data-sky="cross"] .page-body .wf p.wf-tab, [data-sky="dusk"] .page-body .wf p.wf-tab, [data-sky="night"] .page-body .wf p.wf-tab { background: #F3EEE8; color: #171E30; }
 [data-sky="cross"] .wf-wait, [data-sky="dusk"] .wf-wait, [data-sky="night"] .wf-wait {
   background: repeating-linear-gradient(135deg, rgba(255,255,255,.06) 0 8px, rgba(255,255,255,.02) 8px 16px); }
 /* the buttons sit on the album, so they use the album's ink there too */
-[data-sky="cross"] .page-body .wf a.wf-btn:not(.is-main), [data-sky="dusk"] .page-body .wf a.wf-btn:not(.is-main), [data-sky="night"] .page-body .wf a.wf-btn:not(.is-main) {
+[data-sky="cross"] .page-body .wf .wf-album a.wf-btn:not(.is-main), [data-sky="dusk"] .page-body .wf .wf-album a.wf-btn:not(.is-main), [data-sky="night"] .page-body .wf .wf-album a.wf-btn:not(.is-main) {
   background: transparent; color: #E8845A; border-color: #E8845A; }
 
 @media (prefers-reduced-motion: reduce) {

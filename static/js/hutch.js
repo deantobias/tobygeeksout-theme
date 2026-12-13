@@ -692,11 +692,20 @@
   var WIN_FIRST = { follow: [980, 560], contact: [740, 640] };
   var WS_KEY = 'hutch-wins2', winEl = null, winDim = null, winFr = null, winApp = '', winObs = null, winCarry = 0;
   function wsGet() { try { return JSON.parse(ls(WS_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  /* Dec 13 (Toby: moved from the 27 inch to the 15 inch and the windows
+     were off center): each screen size remembers its own spot and size */
+  function wsKey(k) { return k + '@' + (screen.width || 0) + 'x' + (screen.height || 0); }
+  function winFits(b) { return b.x >= 0 && b.y >= 0 && b.x + b.w <= innerWidth && b.y + b.h <= innerHeight; }
+  function winCenter(b) {
+    b.w = Math.min(b.w, innerWidth - 32); b.h = Math.min(b.h, innerHeight - 24);
+    b.x = Math.round((innerWidth - b.w) / 2); b.y = Math.max(12, Math.round((innerHeight - b.h) / 2) - 8);
+    return b;
+  }
   function wsSave(sized) {
     if (!winEl || !winApp) return;
-    var m = wsGet(), r = winEl.getBoundingClientRect(), old = m[winApp] || {};
-    m[winApp] = winEl.classList.contains('max') ? { x: old.x, y: old.y, w: old.w, h: old.h, max: 1 } : { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
-    if (sized || old.u) m[winApp].u = 1; /* sized by hand: keep it */
+    var m = wsGet(), r = winEl.getBoundingClientRect(), key = wsKey(winApp), old = m[key] || {};
+    m[key] = winEl.classList.contains('max') ? { x: old.x, y: old.y, w: old.w, h: old.h, max: 1 } : { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
+    if (sized || old.u) m[key].u = 1; /* sized by hand: keep it */
     ls(WS_KEY, JSON.stringify(m));
   }
   function winUrl(u) { var x = new URL(u, location.href); x.searchParams.set('win', '1'); return x.pathname + x.search + x.hash; }
@@ -723,13 +732,15 @@
     bt.setAttribute('aria-label', on ? 'Restore' : 'Maximize'); bt.title = on ? 'Restore' : 'Maximize';
   }
   function winFirstBox(k) {
-    var s = wsGet()[k] || {}, f = WIN_FIRST[k] || [Math.min(1180, Math.round(innerWidth * 0.78)), Math.min(860, Math.round(innerHeight * 0.86))];
+    var s = wsGet()[wsKey(k)] || {}, f = WIN_FIRST[k] || [Math.min(1180, Math.round(innerWidth * 0.78)), Math.min(860, Math.round(innerHeight * 0.86))];
     /* Dec 13 (Toby): the Blog app's three columns need 1200 wide, so on a
        monitor and 15 and 16 inch laptops its window opens wide enough;
        a 13 inch laptop keeps two (Maximize gives three there) */
     if (!WIN_FIRST[k] && k === 'blog' && innerWidth >= 1600) f = [Math.min(1320, innerWidth - 120), Math.min(900, Math.round(innerHeight * 0.86))];
     var w = s.w || f[0], h = s.h || f[1];
     var b = { w: w, h: h, x: s.x != null ? s.x : Math.round((innerWidth - Math.min(w, innerWidth - 16)) / 2), y: s.y != null ? s.y : Math.max(12, Math.round((innerHeight - Math.min(h, innerHeight - 16)) / 2) - 8) };
+    /* a spot saved when the browser was bigger: centered instead */
+    if (!winFits(b)) winCenter(b);
     return { b: winClamp(b), max: !!s.max };
   }
   function winBuild() {
@@ -779,7 +790,13 @@
     bar.addEventListener('pointerdown', function (e) { start(e, 'move'); });
     [].forEach.call(winEl.querySelectorAll('.hx-wrz'), function (h) { h.addEventListener('pointerdown', function (e) { start(e, h.getAttribute('data-d')); }); });
     winEl.addEventListener('pointermove', move); winEl.addEventListener('pointerup', end); winEl.addEventListener('pointercancel', end);
-    window.addEventListener('resize', function () { if (winEl.classList.contains('on') && !winEl.classList.contains('max')) { var r = winEl.getBoundingClientRect(); winPlace(winClamp({ x: r.left, y: r.top, w: r.width, h: r.height })); } });
+    /* the browser got smaller, or moved to another screen: a window that
+       no longer fits is centered again (and shrunk if it has to be) */
+    window.addEventListener('resize', function () {
+      if (!winEl.classList.contains('on') || winEl.classList.contains('max')) return;
+      var r = winEl.getBoundingClientRect(), b = { x: r.left, y: r.top, w: r.width, h: r.height };
+      if (!winFits(b)) winPlace(winClamp(winCenter(b)));
+    });
   }
   /* the title bar shows the app bar of the page inside: its icon, its name
      (and a post's title), and its buttons (More, Full screen...), which
@@ -847,7 +864,7 @@
      shown fully"): Follow and Contact grow to fit what's inside, as far
      as the screen allows, unless they were resized by hand */
   function winFit() {
-    if (!WIN_FIRST[winApp] || !winEl.classList.contains('on') || winEl.classList.contains('max') || (wsGet()[winApp] || {}).u) return;
+    if (!WIN_FIRST[winApp] || !winEl.classList.contains('on') || winEl.classList.contains('max') || (wsGet()[wsKey(winApp)] || {}).u) return;
     var d; try { d = winFr.contentDocument.documentElement; } catch (e) { return; }
     if (!d) return;
     var dh = d.scrollHeight - d.clientHeight, dw = d.scrollWidth - d.clientWidth;

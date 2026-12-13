@@ -688,7 +688,7 @@
      full-screen apps. (Until now only Follow and Contact had a window,
      Nov 5; they keep their smaller first size.) */
   var WIN_FIRST = { follow: [980, 560], contact: [740, 640] };
-  var WS_KEY = 'hutch-wins', winEl = null, winDim = null, winFr = null, winApp = '', winObs = null, winCarry = 0;
+  var WS_KEY = 'hutch-wins2', winEl = null, winDim = null, winFr = null, winApp = '', winObs = null, winCarry = 0;
   function wsGet() { try { return JSON.parse(ls(WS_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function wsSave() {
     if (!winEl || !winApp) return;
@@ -721,6 +721,10 @@
   }
   function winFirstBox(k) {
     var s = wsGet()[k] || {}, f = WIN_FIRST[k] || [Math.min(1180, Math.round(innerWidth * 0.78)), Math.min(860, Math.round(innerHeight * 0.86))];
+    /* Dec 13 (Toby): the Blog app's three columns need 1200 wide, so on a
+       monitor and 15 and 16 inch laptops its window opens wide enough;
+       a 13 inch laptop keeps two (Maximize gives three there) */
+    if (!WIN_FIRST[k] && k === 'blog' && innerWidth >= 1600) f = [Math.min(1320, innerWidth - 120), Math.min(900, Math.round(innerHeight * 0.86))];
     var w = s.w || f[0], h = s.h || f[1];
     var b = { w: w, h: h, x: s.x != null ? s.x : Math.round((innerWidth - Math.min(w, innerWidth - 16)) / 2), y: s.y != null ? s.y : Math.max(12, Math.round((innerHeight - Math.min(h, innerHeight - 16)) / 2) - 8) };
     return { b: winClamp(b), max: !!s.max };
@@ -815,7 +819,10 @@
     winEl.querySelector('.hx-wacts').innerHTML = '';
     if (!on) {
       winEl.classList.add('on'); de.classList.add('hx-winning');
-      try { history.pushState({ hutchWin: 1 }, ''); } catch (e) {}
+      /* opened from a sheet (All apps, Search): the sheet closes, and the
+         window takes its step in the back list */
+      if (openSheetEl) { closeSheet(true); try { history.replaceState({ hutchWin: 1 }, ''); } catch (e) {} }
+      else { try { history.pushState({ hutchWin: 1 }, ''); } catch (e) {} }
     }
     return true;
   }
@@ -3120,7 +3127,10 @@
          photo is a postage stamp on an icy panel, with a postmark (the
          date, "Day 3 of 12", the prompt word); same as the post page
          (partials/wif-stamp.html) */
-      if (im.length === 1 && isWif(x)) return wifPics(x, im, n);
+      /* Dec 13 (Toby: Day 6 had three photos and showed the plain grid):
+         a post with more photos gets the stamp too, with its first photo,
+         like the post page; tapping it still shows them all */
+      if (isWif(x)) return wifPics(x, im.slice(0, 1), n);
       return '<div class="hbl-pics ' + cls + '">' + pics1(x, im, n) + '</div>';
     }
     var wifN = 0;
@@ -3829,7 +3839,7 @@
        laptop's middle column the post is drawn about 780px wide, where
        Classic uses its phone / foldable reading size. The laptop gets
        the desktop size instead (hutch.css), the same as Classic there. */
-    try { if (window.top !== window && window.top.document.documentElement.classList.contains('hbl-three')) de.classList.add('hutch-embed-wide'); } catch (e) {}
+    try { if (window.parent !== window && window.parent.document.documentElement.classList.contains('hbl-three')) de.classList.add('hutch-embed-wide'); } catch (e) {}
     var h1 = document.querySelector('.post-header-title'), tick = false;
     var main = document.getElementById('main-content');
     if (main && !document.querySelector('.post-header, .newsletter-single')) {

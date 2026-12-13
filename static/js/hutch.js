@@ -235,7 +235,8 @@
     wmax: '<rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/>',
     wrestore: '<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>',
     /* Dec 13 (Toby): a window refreshes its own page */
-    wreload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 4.5v4.5h-4.5"/>'
+    wreload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 4.5v4.5h-4.5"/>',
+    wopen: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
   };
   function ic(k, w) { return '<svg class="hx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[k] || IC.blog) + '</svg>'; }
   /* Full color app icons (Nov 5, Toby picked B from mockup v63): a white
@@ -690,7 +691,15 @@
      full-screen apps. (Until now only Follow and Contact had a window,
      Nov 5; they keep their smaller first size.) */
   var WIN_FIRST = { follow: [980, 560], contact: [740, 640] };
-  var WS_KEY = 'hutch-wins2', winEl = null, winDim = null, winFr = null, winApp = '', winObs = null, winCarry = 0;
+  var WS_KEY = 'hutch-wins2', winEl = null, winDim = null, winFr = null, winApp = '', winObs = null, winCarry = 0, winExt = false, winLoads = 0;
+  /* Dec 13 (Toby): his Micro.blog profile opens in a window too (Micro.blog
+     lets other sites show its pages in a frame); other sites keep their tab */
+  var WIN_EXT = { mb: 1 };
+  function extApp(u) {
+    var n = String(u || '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+    for (var k in WIN_EXT) if (APPS[k] && APPS[k][2] && n === APPS[k][2].replace(/\/+$/, '')) return k;
+    return '';
+  }
   function wsGet() { try { return JSON.parse(ls(WS_KEY) || '{}') || {}; } catch (e) { return {}; } }
   /* Dec 13 (Toby: moved from the 27 inch to the 15 inch and the windows
      were off center): each screen size remembers its own spot and size */
@@ -747,6 +756,7 @@
     winDim = el('<div class="hx-wdim" aria-hidden="true"></div>');
     winEl = el('<div class="hx-win" role="dialog" aria-label="App window">' +
       '<div class="hx-wbar"><span class="hx-wtile hx-full"></span><span class="hx-wnames"><span class="hx-wname"></span><span class="hx-wsub"></span></span><span class="hx-wacts"></span>' +
+      '<button type="button" class="hx-wbtn hx-wext" aria-label="Open in a new tab" title="Open in a new tab">' + ic('wopen', 2) + '</button>' +
       '<button type="button" class="hx-wbtn hx-wre" aria-label="Refresh" title="Refresh">' + ic('wreload', 2) + '</button>' +
       '<button type="button" class="hx-wbtn hx-wmax"></button>' +
       '<button type="button" class="hx-wbtn hx-wx" aria-label="Close" title="Close (Esc)">' + ic('close', 2.2) + '</button></div>' +
@@ -755,6 +765,7 @@
     document.body.appendChild(winDim); document.body.appendChild(winEl);
     winSetMax(false);
     winEl.querySelector('.hx-wx').addEventListener('click', function () { closeWin(); });
+    winEl.querySelector('.hx-wext').addEventListener('click', function () { var a = APPS[winApp]; if (a && a[2]) window.open(a[2], '_blank', 'noopener'); });
     /* refresh only the page inside (the browser's own refresh reloads all of Hutch) */
     winEl.querySelector('.hx-wre').addEventListener('click', function () {
       var b = this; b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
@@ -832,18 +843,23 @@
       winObs.observe(d.documentElement, { attributes: true, attributeFilter: ['class'] }); /* the app's layout changes with the window's size */
     }
   }
-  function openWin(u) {
+  function openWin(u, xk) {
     if (!winEl) winBuild();
-    var k = appForUrl(u), on = winEl.classList.contains('on');
+    xk = xk || extApp(u);
+    var k = xk || appForUrl(u), on = winEl.classList.contains('on');
     if (on) { wsSave(); winCarry += winDepth(); } else winCarry = 0;
-    winApp = k;
+    winApp = k; winExt = !!xk; winLoads = 0; winEl.classList.toggle('ext', winExt);
     var fb = winFirstBox(k); winPlace(fb.b); winSetMax(fb.max);
     /* a fresh frame each time: changing a frame's page adds a step to the
        browser's back list (Nov 5); a frame created with its page doesn't */
     var f = document.createElement('iframe'); f.className = 'hx-wf'; f.title = APPS[k] ? APPS[k][0] : 'App';
-    f.src = winUrl(u);
+    f.src = winExt ? u : winUrl(u);
     var old = winEl.querySelector('.hx-wf'); old.parentNode.replaceChild(f, old); winFr = f;
-    f.addEventListener('load', function () { winSync(); winFit(); setTimeout(winFit, 700); try { f.contentWindow.focus(); } catch (e) {} });
+    f.addEventListener('load', function () {
+      winLoads++;
+      winSync(); if (winExt) return; /* another site: nothing inside to read, and Esc stays with Hutch */
+      winFit(); setTimeout(winFit, 700); try { f.contentWindow.focus(); } catch (e) {}
+    });
     winEl.querySelector('.hx-wtile').innerHTML = art(k);
     winEl.querySelector('.hx-wname').textContent = APPS[k] ? APPS[k][0] : '';
     var se = winEl.querySelector('.hx-wsub'); se.textContent = ''; se.hidden = true;
@@ -859,7 +875,10 @@
   }
   /* how many steps the page inside added to the browser's back list
      (a sheet, the photo viewer): they share the back list with this page */
-  function winDepth() { try { return winFr.contentWindow.hutchDepth() || 0; } catch (e) { return 0; } }
+  function winDepth() {
+    if (winExt) return Math.max(0, winLoads - 1); /* each page opened inside another site is a step */
+    try { return winFr.contentWindow.hutchDepth() || 0; } catch (e) { return 0; }
+  }
   /* Dec 13 (Toby: "Contact in a window ... no scrolling, it should be
      shown fully"): Follow and Contact grow to fit what's inside, as far
      as the screen allows, unless they were resized by hand */
@@ -901,8 +920,11 @@
      with a mouse; not Home itself, the Classic switch, files or feeds */
   document.addEventListener('click', function (e) {
     if (!DESK.matches || !isHome || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
-    var t = e.target.closest('a[href]'); if (!t || t.target || t.hasAttribute('download') || t.closest('[data-sheet]') || (winEl && winEl.contains(t))) return;
+    var t = e.target.closest('a[href]'); if (!t || t.hasAttribute('download') || t.closest('[data-sheet]') || (winEl && winEl.contains(t))) return;
     var h; try { h = new URL(t.href, location.href); } catch (er) { return; }
+    var xk = h.origin !== location.origin ? extApp(h.href) : '';
+    if (xk) { e.preventDefault(); e.stopPropagation(); openWin(h.href, xk); return; }
+    if (t.target) return;
     if (h.origin !== location.origin || /[?&]hutch=/.test(h.search) || /\.(xml|json|txt|jpe?g|png|gif|webp|pdf|mp4|zip)$/i.test(h.pathname)) return;
     if ((h.pathname === '/' || h.pathname === '/index.html') && !/[?&]app=/.test(h.search)) return;
     if (h.pathname === location.pathname && h.search === location.search && h.hash) return;
@@ -4270,7 +4292,34 @@
   });
   setTimeout(function () { refreshPosts(false); }, 2500);
 
+  /* Dec 13 (Toby: "it opens the photo slowly"): two head starts for the
+     apps. Each app's own part (js/hx/, css/hx/) is fetched while the home
+     screen sits idle, so the first open after a Hutch update doesn't wait
+     for it; and pointing at (or touching) a photo on the home screen
+     fetches the size the Photos app shows, before the tap. */
+  function warmApps() {
+    try {
+      var hb = window.hxBase, hv = window.hxVer; if (!hb || !hv) return;
+      var cn = navigator.connection; if (cn && (cn.saveData || /2g/.test(cn.effectiveType || ''))) return;
+      ['photos', 'memories', 'den', 'now', 'archive', 'words', 'calendar', 'small'].forEach(function (m) {
+        ['css/hx/' + m + '.css', 'js/hx/' + m + '.js'].forEach(function (u) {
+          var l = document.createElement('link'); l.rel = 'prefetch'; l.href = hb + u + '?' + hv; document.head.appendChild(l);
+        });
+      });
+    } catch (e) {}
+  }
+  var warmed = {};
+  function warmPhoto(e) {
+    var a = e.target.closest && e.target.closest('a[href^="/photo/#post="]'); if (!a) return;
+    var im = a.querySelector('img.main') || a.querySelector('img'); if (!im) return;
+    var src = im.getAttribute('src') || '', m = /cdn\.micro\.blog\/photos\/\d+x\/(.+)$/.exec(src), orig = m ? decodeURIComponent(m[1]) : src;
+    if (!orig || warmed[orig]) return; warmed[orig] = 1;
+    var w = innerWidth, big = (w >= 800 && w > innerHeight) || w >= 1000 || w >= 520 ? 1200 : 800;
+    [hsz(orig, big), hsz(orig, 400)].forEach(function (u) { var x = new Image(); x.decoding = 'async'; x.src = u; });
+  }
   function preload() {
+    warmApps();
+    if (homeEl && !homeEl.__warm) { homeEl.__warm = 1; homeEl.addEventListener('pointerover', warmPhoto, { passive: true }); homeEl.addEventListener('focusin', warmPhoto); homeEl.addEventListener('touchstart', warmPhoto, { passive: true }); }
     if (!swOK || !homeEl) return;
     /* the apps first (dock and home icons), then the cards' links: the
        page helper now renews old copies too, so every app should be on

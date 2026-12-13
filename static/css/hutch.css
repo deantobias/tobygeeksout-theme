@@ -3255,6 +3255,8 @@ html.hbl-three .hbl-side > :last-child{margin-bottom:0}
   .hx-wbtn svg{width:19px;height:19px}
   .hx-wbtn:hover{background:rgba(127,127,127,.16)}
   .hx-wbtn:focus-visible{outline:2px solid #C4622D;outline-offset:1px}
+  /* Open in a new tab: only for another site's page in a window (Micro.blog) */
+  .hx-win:not(.ext) .hx-wext{display:none}
   /* the refresh arrow turns once when tapped (Dec 13) */
   .hx-wre.spin svg{animation:hxWre .6s ease}
   @keyframes hxWre{to{transform:rotate(360deg)}}

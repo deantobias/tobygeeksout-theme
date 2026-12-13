@@ -170,7 +170,7 @@
       typed = v; root.classList.toggle('typed', v);
       try { if (v) localStorage.setItem('hxm-typed', '1'); else localStorage.removeItem('hxm-typed'); } catch (e) {}
       aaSync();
-      if (cur >= 0) { sizes(); snap(); }
+      if (cur >= 0) { sizes(); snap(); fitShot(); }
     }
     aaB.addEventListener('click', function () { setTyped(!typed); });
     var desk = root.querySelector('.hxm-desk'), book = root.querySelector('.hxm-book'), pg = root.querySelector('.hxm-pg'),
@@ -194,7 +194,7 @@
       t.classList.toggle('fit', Math.abs(r0 - r) > 0.02);
       var shot = t.closest('.hxm-shot'); if (!shot || Math.abs((AR[o] || 0) - r) < 0.01 && shot.style.getPropertyValue('--ar')) return;
       AR[o] = r; shot.style.setProperty('--ar', r);
-      if (cur >= 0 && shot.closest('.hxm-pg') === pg) { sizes(); snap(); }
+      if (cur >= 0 && shot.closest('.hxm-pg') === pg) { sizes(); snap(); fitShot(); }
     }, true);
     /* a resized photo that will not load falls back to the original; a map
        that will not load becomes the drawn one */
@@ -356,6 +356,18 @@
       if (root.classList.contains('short')) pg.style.setProperty('--sw', Math.round(wd.getBoundingClientRect().left - pg.getBoundingClientRect().left - 8) + 'px');
       fade();
     }
+    /* Dec 13 (Toby: "it is a short post, why does it need a scroll?"): on
+       tablets, laptops and in app windows, a memory that only just spills
+       over gets a smaller photo (a line at a time, down to 6 in 10 of its
+       size) so it all fits on the page; a long one still scrolls */
+    function fitShot() {
+      if (mode === 'one' && !root.classList.contains('tab')) return;
+      var inn = pg.querySelector('.hxm-in'); if (!inn) return;
+      var phl = parseFloat(pg.style.getPropertyValue('--phl')) || 0, low = Math.max(3, Math.ceil(phl * 0.6));
+      var over = inn.scrollHeight - inn.clientHeight;
+      if (over <= 0 || phl <= low || Math.ceil(over / lh) > phl - low) return;
+      for (var n = 0; n < 8 && phl > low && inn.scrollHeight > inn.clientHeight; n++) { phl--; pg.style.setProperty('--phl', phl); snap(); }
+    }
     /* a long post: the whole page scrolls, the photo and all (Nov 26, Toby);
        a soft fade over the bottom shows there's more */
     function fade() {
@@ -365,11 +377,11 @@
       if (more) inn.setAttribute('tabindex', '0'); else inn.removeAttribute('tabindex');
     }
     var fitT = 0;
-    function fitSoon() { clearTimeout(fitT); fitT = setTimeout(function () { if (cur >= 0) { sizes(); snap(); } }, 40); }
+    function fitSoon() { clearTimeout(fitT); fitT = setTimeout(function () { if (cur >= 0) { sizes(); snap(); fitShot(); } }, 40); }
     function fill(i) {
       cur = i;
       pg.innerHTML = pageHTML(i);
-      sizes(); snap();
+      sizes(); snap(); fitShot();
       var inn = pg.querySelector('.hxm-in'); if (inn) inn.addEventListener('scroll', fade, { passive: true });
       [].forEach.call(pg.querySelectorAll('img'), function (im) { if (!im.complete) im.addEventListener('load', fitSoon); });
       [].forEach.call(idx.querySelectorAll('[data-i].hxm-row'), function (b) { if (+b.getAttribute('data-i') === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
@@ -559,7 +571,7 @@
       rz = setTimeout(function () {
         var was = mode; layout();
         if (was !== mode && level === 1 && mode === 'desk') setLevel(0);
-        if (cur >= 0 && level === 2) { sizes(); snap(); }
+        if (cur >= 0 && level === 2) { sizes(); snap(); fitShot(); }
       }, 120);
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);

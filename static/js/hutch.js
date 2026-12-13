@@ -778,10 +778,11 @@
      an app"; "yes and About too"): small pop-up windows. They don't count
      toward the three, have no − button and no dock dot, and always sit
      above the other windows while they're open */
-  var WIN_PANEL = { follow: 1, contact: 1, about: 1, now: 1, directory: 1, colophon: 1, uses: 1, tinkering: 1, chipotle: 1, knowember: 1, longroad: 1 };
+  var WIN_PANEL = { follow: 1, contact: 1, about: 1, now: 1, directory: 1, colophon: 1, uses: 1, tinkering: 1, chipotle: 1, knowember: 1, longroad: 1, mb: 1 };
   /* (Now and Directory too; then Under the Hood, Uses, the Tinkering Log,
-     Chipotle, Knowember, and The Long Road Here at its bigger size, Dec 13, Toby) */
-  var WIN_NARROW = { about: 1, now: 1, directory: 1, colophon: 1, uses: 1, tinkering: 1, chipotle: 1, knowember: 1 };
+     Chipotle, Knowember, and The Long Road Here at its bigger size; and his
+     Micro.blog profile: "it is a profile", Dec 13, Toby) */
+  var WIN_NARROW = { about: 1, now: 1, directory: 1, colophon: 1, uses: 1, tinkering: 1, chipotle: 1, knowember: 1, mb: 1 };
   function appOpen(k) { return wins.some(function (w) { return w.app === k && !w.panel; }); }
   /* Esc and Back close a pop-up first, then the window in front */
   function winToClose() { var p = winsShown().filter(function (w) { return w.panel; }).sort(function (a, b) { return b.t - a.t; })[0]; return p || winTopShown(); }

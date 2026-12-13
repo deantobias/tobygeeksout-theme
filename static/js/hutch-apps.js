@@ -1497,10 +1497,12 @@ window.HutchApps = window.HutchApps || {};
       photo: function (sec) {
         var a = $('.tgn-photo a', sec), img = $('.tgn-photo img', sec); if (!a || !img) return '';
         var cap = $('.tgn-photo figcaption', sec), t = txt($('.tgn-cap-title', cap)), d = txt($('time', cap));
+        /* Dec 13 (Toby): the whole photo shows, never cropped, on a soft
+           blurred copy of itself (like the On This Day prints) */
         /* Nov 16 (Toby): the photo opens whole on black in the Photos viewer,
            like the home screen photo widget, with View the post from there */
         var pu = href(a); try { pu = new URL(pu, location.href).pathname; } catch (e) {}
-        return '<section class="nw-card" data-k="photo">' + head(sec) + '<a class="nw-photo" href="/photo/#post=' + encodeURIComponent(pu) + '"><img src="' + esc(img.getAttribute('src')) + '" alt="' + esc(img.getAttribute('alt') || '') + '" loading="lazy" decoding="async">' +
+        return '<section class="nw-card" data-k="photo">' + head(sec) + '<a class="nw-photo nw-whole" href="/photo/#post=' + encodeURIComponent(pu) + '"><span class="nw-pbg" aria-hidden="true" style="background-image:url(&quot;' + esc(img.getAttribute('src')) + '&quot;)"></span><img src="' + esc(img.getAttribute('src')) + '" alt="' + esc(img.getAttribute('alt') || '') + '" loading="lazy" decoding="async">' +
           '<span class="nw-cap"><small>' + esc(d) + '</small>' + (t ? '<b>' + esc(t) + '</b>' : '') + '</span></a></section>';
       },
       writing: function (sec) {

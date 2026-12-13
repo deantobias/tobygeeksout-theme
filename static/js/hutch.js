@@ -691,6 +691,8 @@
      inside the window stay in it; Home closes it. Phones and tablets keep
      full-screen apps. (Until now only Follow and Contact had a window,
      Nov 5; they keep their smaller first size.) */
+  /* About (Dec 13, Toby: "narrow ... but they can expand if they want to"):
+     a narrow, tall reading column; Maximize or the edges make it bigger */
   var WIN_FIRST = { follow: [980, 560], contact: [740, 640] };
   var WS_KEY = 'hutch-wins2', winEl = null, winDim = null, winFr = null, winApp = '', winObs = null, winCarry = 0, winExt = false, winLoads = 0;
   /* Dec 13 (Toby): his Micro.blog profile opens in a window too (Micro.blog
@@ -747,6 +749,9 @@
        monitor and 15 and 16 inch laptops its window opens wide enough;
        a 13 inch laptop keeps two (Maximize gives three there) */
     if (!WIN_FIRST[k] && k === 'blog' && innerWidth >= 1600) f = [Math.min(1320, innerWidth - 120), Math.min(900, Math.round(innerHeight * 0.86))];
+    /* About (Dec 13, Toby: "narrow ... but they can expand if they want
+       to"): a narrow, tall reading column; Maximize or the edges make it bigger */
+    if (k === 'about') f = [Math.min(780, innerWidth - 32), Math.min(940, Math.round(innerHeight * 0.86))];
     var w = s.w || f[0], h = s.h || f[1];
     var b = { w: w, h: h, x: s.x != null ? s.x : Math.round((innerWidth - Math.min(w, innerWidth - 16)) / 2), y: s.y != null ? s.y : Math.max(12, Math.round((innerHeight - Math.min(h, innerHeight - 16)) / 2) - 8) };
     /* a spot saved when the browser was bigger: centered instead */
@@ -767,6 +772,14 @@
      (winEl, winFr, winApp...); each window keeps its own copy of those in
      its record (wins), and the current one is swapped in when needed. */
   var WIN_MAX = 3, wins = [], curW = null, winGone = 0;
+  /* Dec 13 (Toby: "apps like Follow, Contact ... should not be treated like
+     an app"; "yes and About too"): small pop-up windows. They don't count
+     toward the three, have no − button and no dock dot, and always sit
+     above the other windows while they're open */
+  var WIN_PANEL = { follow: 1, contact: 1, about: 1 };
+  function appOpen(k) { return wins.some(function (w) { return w.app === k && !w.panel; }); }
+  /* Esc and Back close a pop-up first, then the window in front */
+  function winToClose() { var p = winsShown().filter(function (w) { return w.panel; }).sort(function (a, b) { return b.t - a.t; })[0]; return p || winTopShown(); }
   function wSave() { if (!curW) return; curW.el = winEl; curW.fr = winFr; curW.app = winApp; curW.obs = winObs; curW.carry = winCarry; curW.ext = winExt; curW.loads = winLoads; }
   function wLoad(w) { curW = w; winEl = w ? w.el : null; winFr = w ? w.fr : null; winApp = w ? w.app : ''; winObs = w ? w.obs : null; winCarry = w ? w.carry : 0; winExt = w ? w.ext : false; winLoads = w ? w.loads : 0; }
   function withWin(w, fn) {
@@ -780,7 +793,7 @@
   /* the window in front: the shown one used last */
   function winTopShown() { var s = winsShown(); s.sort(function (a, b) { return b.t - a.t; }); return s[0] || null; }
   function winOrder() {
-    var s = wins.slice().sort(function (a, b) { return a.t - b.t; }), top = winTopShown();
+    var s = wins.slice().sort(function (a, b) { return (a.panel ? 1 : 0) - (b.panel ? 1 : 0) || a.t - b.t; }), top = winTopShown();
     s.forEach(function (w, i) {
       w.el.style.zIndex = 9600 + i;
       var front = w === top;
@@ -813,8 +826,8 @@
     var dock = document.querySelector('#hutch-home .hh-dock'); if (!dock) return;
     [].forEach.call(dock.querySelectorAll('.hx-wextra,.hx-dsep'), function (x) { x.parentNode.removeChild(x); });
     var pinned = {};
-    [].forEach.call(dock.querySelectorAll('.hh-ic'), function (a) { var k = a.getAttribute('data-app') || extApp(a.href); if (!k) return; pinned[k] = 1; a.classList.toggle('hx-open', !!winFor(k)); });
-    var extra = wins.filter(function (w) { return !pinned[w.app] && APPS[w.app]; }).sort(function (a, b) { return a.born - b.born; });
+    [].forEach.call(dock.querySelectorAll('.hh-ic'), function (a) { var k = a.getAttribute('data-app') || extApp(a.href); if (!k) return; pinned[k] = 1; a.classList.toggle('hx-open', appOpen(k)); });
+    var extra = wins.filter(function (w) { return !w.panel && !pinned[w.app] && APPS[w.app]; }).sort(function (a, b) { return a.born - b.born; });
     if (!extra.length) return;
     dock.appendChild(el('<span class="hx-dsep" aria-hidden="true"></span>'));
     extra.forEach(function (w) {
@@ -978,10 +991,12 @@
       return true;
     }
     /* a fourth window: the one used longest ago closes to make room */
-    if (wins.length >= WIN_MAX) { var lru = wins.slice().sort(function (a, b) { return a.t - b.t; })[0]; closeW(lru, false, true); had = wins.length > 0; }
+    var apps = wins.filter(function (o) { return !o.panel; });
+    if (!WIN_PANEL[k] && apps.length >= WIN_MAX) { var lru = apps.sort(function (a, b) { return a.t - b.t; })[0]; closeW(lru, false, true); had = wins.length > 0; }
     wSave();
     w = winBuild(); wins.push(w); wLoad(w);
     winApp = k; winExt = !!xk; winCarry = 0; winEl.classList.toggle('ext', winExt);
+    w.panel = !!WIN_PANEL[k]; winEl.classList.toggle('panel', w.panel);
     var fb = winFirstBox(k), b = fb.b;
     /* a new window doesn't land exactly on top of another one */
     for (var n = 0; n < 6 && wins.some(function (o) { return o !== w && !o.min && Math.abs(parseFloat(o.el.style.left) - b.x) < 24 && Math.abs(parseFloat(o.el.style.top) - b.y) < 24; }); n++) { b.x += 36; b.y += 36; }
@@ -1031,10 +1046,10 @@
     var steps = 1 + winGone + depth; winGone = 0;
     if (!viaPop && !room && history.state && history.state.hutchWin) { try { history.go(-steps); } catch (e) {} }
   }
-  function closeWin(viaPop) { closeW(winTopShown() || curW, viaPop); }
+  function closeWin(viaPop) { closeW(winToClose() || curW, viaPop); }
   window.hutchWin = {
     open: openWin,
-    close: function (src) { closeW((src && winOf(src)) || winTopShown()); },
+    close: function (src) { closeW((src && winOf(src)) || winToClose()); },
     carry: function (n, src) { var w = (src && winOf(src)) || curW; if (w) { if (w === curW) winCarry += n || 0; else w.carry += n || 0; } },
     focus: function (src) { var w = src && winOf(src); if (w) focusWin(w); }
   };
@@ -1042,7 +1057,7 @@
      open, Back is ready to close the next one */
   window.addEventListener('popstate', function () {
     if (!wins.length || (history.state && history.state.hutchWin)) return;
-    var top = winTopShown();
+    var top = winToClose();
     if (top) closeW(top, true); else while (wins.length) closeW(wins[0], true);
     if (wins.length) { try { history.pushState({ hutchWin: 1 }, ''); } catch (e) {} }
   });
@@ -1050,7 +1065,7 @@
      opened with a title bar button), then that window */
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || openSheetEl) return;
-    var top = winTopShown(); if (!top) return;
+    var top = winToClose(); if (!top) return;
     try {
       var fd = top.fr.contentDocument, fw = top.fr.contentWindow;
       if (fd.querySelector('.hx-sheet.open') || fd.documentElement.classList.contains('hbl-viewing')) { fd.dispatchEvent(new fw.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); fw.focus(); return; }

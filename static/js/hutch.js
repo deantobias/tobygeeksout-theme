@@ -749,9 +749,11 @@
        monitor and 15 and 16 inch laptops its window opens wide enough;
        a 13 inch laptop keeps two (Maximize gives three there) */
     if (!WIN_FIRST[k] && k === 'blog' && innerWidth >= 1600) f = [Math.min(1320, innerWidth - 120), Math.min(900, Math.round(innerHeight * 0.86))];
-    /* About (Dec 13, Toby: "narrow ... but they can expand if they want
-       to"): a narrow, tall reading column; Maximize or the edges make it bigger */
-    if (k === 'about') f = [Math.min(780, innerWidth - 32), Math.min(940, Math.round(innerHeight * 0.86))];
+    /* About, Now and Directory (Dec 13, Toby: "vertical and narrow ... but
+       they can expand if they want to"; "directory, now, and about same
+       window size"): one narrow, tall size for all three; Maximize or the
+       edges make them bigger */
+    if (k === 'about' || k === 'now' || k === 'directory') f = [Math.min(860, innerWidth - 32), Math.min(940, Math.round(innerHeight * 0.86))];
     var w = s.w || f[0], h = s.h || f[1];
     var b = { w: w, h: h, x: s.x != null ? s.x : Math.round((innerWidth - Math.min(w, innerWidth - 16)) / 2), y: s.y != null ? s.y : Math.max(12, Math.round((innerHeight - Math.min(h, innerHeight - 16)) / 2) - 8) };
     /* a spot saved when the browser was bigger: centered instead */
@@ -776,7 +778,7 @@
      an app"; "yes and About too"): small pop-up windows. They don't count
      toward the three, have no − button and no dock dot, and always sit
      above the other windows while they're open */
-  var WIN_PANEL = { follow: 1, contact: 1, about: 1 };
+  var WIN_PANEL = { follow: 1, contact: 1, about: 1, now: 1, directory: 1 }; /* Now and Directory too (Dec 13, Toby) */
   function appOpen(k) { return wins.some(function (w) { return w.app === k && !w.panel; }); }
   /* Esc and Back close a pop-up first, then the window in front */
   function winToClose() { var p = winsShown().filter(function (w) { return w.panel; }).sort(function (a, b) { return b.t - a.t; })[0]; return p || winTopShown(); }

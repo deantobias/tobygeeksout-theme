@@ -409,7 +409,7 @@
        Timeline when signed in, and Micro.blog's own welcome page for
        anyone who isn't. The profile stays in the Follow app. */
     /* Nov 29 (Toby): his own profile, not the Micro.blog timeline */
-    mb: ['Micro.blog', '#4A6FA5', 'https://micro.blog/tobygeeksout'],
+    mb: ['Micro.blog', '#4A6FA5', 'https://micro.blog/technogeek75'],
     /* Nov 8 (Toby): The Long Road Here and Knowember join (the Classic
        footer's "Get to know me" line). A fourth item is the full name for
        the app's bar. */

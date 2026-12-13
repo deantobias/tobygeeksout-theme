@@ -3273,3 +3273,13 @@ html.hbl-three .hbl-side > :last-child{margin-bottom:0}
 }
 /* the page inside a window fills it (its own bar is hidden; html.hutch-win) */
 html.hutch-win,html.hutch-win body{min-height:100%}
+
+/* Scroll bars (Dec 13, Toby, Settings: "the scroll is in the way and
+   distracting"): with a mouse, every scroll bar in Hutch is thin, with no
+   track, and shows only while the pointer is over the part that scrolls.
+   :where() keeps these weaker than the bars hidden on purpose elsewhere. */
+@media (hover:hover) and (pointer:fine){
+  :where(html.hutch),:where(html.hutch) *{scrollbar-width:thin;scrollbar-color:transparent transparent}
+  :where(html.hutch):hover,:where(html.hutch) :hover{scrollbar-color:rgba(30,45,74,.3) transparent}
+  :where(html.hutch.hx-dark):hover,:where(html.hutch.hx-dark) :hover{scrollbar-color:rgba(243,238,231,.32) transparent}
+}

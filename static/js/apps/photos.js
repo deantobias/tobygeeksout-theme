@@ -415,6 +415,12 @@
           openPost(q, false);
           break;
         }
+        /* Dec 13 (Toby: "I had to refresh to show up"): a photo newer than
+           this copy of the page isn't in it yet, so the page is asked for
+           again, fresh from the site, once */
+        if (q === P.length && !/[?&]fresh=/.test(location.search)) {
+          location.replace(location.pathname + location.search + (location.search ? '&' : '?') + 'fresh=' + Date.now() + location.hash);
+        }
       }
     }
   };

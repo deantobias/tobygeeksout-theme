@@ -83,9 +83,14 @@ function freshen(res) {
   });
 }
 
+/* Dec 13 (Toby: a photo opened from the home screen came up blank the
+   first time): an app window asks for the page with ?win=1, which is the
+   same page (Hutch reads ?win=1 itself), so it shares the saved copy the
+   home screen keeps ready, instead of waiting on the site every time */
 function key(url) {
   var u = new URL(url);
   u.hash = '';
+  u.searchParams.delete('win');
   return u.href;
 }
 function skip(req) {

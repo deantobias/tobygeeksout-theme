@@ -855,8 +855,16 @@
     var f = document.createElement('iframe'); f.className = 'hx-wf'; f.title = APPS[k] ? APPS[k][0] : 'App';
     f.src = winExt ? u : winUrl(u);
     var old = winEl.querySelector('.hx-wf'); old.parentNode.replaceChild(f, old); winFr = f;
+    /* a spinner until the page inside arrives, so it never sits blank (Dec 13) */
+    winEl.classList.add('loading');
+    /* our own pages show as soon as they're read, not after every picture
+       and font has arrived (the frame's load waits for all of them) */
+    var wEl = winEl, tries = 0, rd = setInterval(function () {
+      var d = null; try { d = f.contentDocument; } catch (e) {}
+      if (++tries > 300 || !d || (d.URL !== 'about:blank' && d.readyState !== 'loading' && d.body && d.body.children.length)) { if (d || tries > 300) wEl.classList.remove('loading'); clearInterval(rd); }
+    }, 50);
     f.addEventListener('load', function () {
-      winLoads++;
+      winLoads++; winEl.classList.remove('loading');
       winSync(); if (winExt) return; /* another site: nothing inside to read, and Esc stays with Hutch */
       winFit(); setTimeout(winFit, 700); try { f.contentWindow.focus(); } catch (e) {}
     });

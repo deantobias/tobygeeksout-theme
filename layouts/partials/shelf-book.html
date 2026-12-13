@@ -37,7 +37,7 @@
 {{- if not $cover -}}
   {{- range findRE `<img[^>]+src="[^"]+"` $p.Content -}}
     {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) -}}
-    {{- if and (not $cover) (or (in $u "books.google.com") (in $u "cdn.micro.blog/books") (in $u "cdn.uploads.micro.blog")) -}}{{- $cover = $u -}}{{- end -}}
+    {{- if and (not $cover) (or (in $u "books.google.com") (in $u "images.isbndb.com") (in $u "covers.openlibrary.org") (in $u "cdn.micro.blog/books") (in $u "cdn.uploads.micro.blog")) -}}{{- $cover = $u -}}{{- end -}}
   {{- end -}}
 {{- end -}}
 {{- if $cover -}}{{- $cover = replaceRE `&(amp;)?edge=curl` "" $cover -}}{{- end -}}

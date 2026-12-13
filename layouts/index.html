@@ -645,9 +645,10 @@
       {{- if not $cover -}}
         {{- range findRE `<img[^>]+src="[^"]+"` $p.Content -}}
           {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) -}}
-          {{- if and (not $cover) (or (in $u "image.tmdb.org") (in $u "books.google.com") (in $u "cdn.micro.blog/books")) -}}{{- $cover = $u -}}{{- end -}}
+          {{- if and (not $cover) (or (in $u "image.tmdb.org") (in $u "books.google.com") (in $u "images.isbndb.com") (in $u "covers.openlibrary.org") (in $u "cdn.micro.blog/books")) -}}{{- $cover = $u -}}{{- end -}}
         {{- end -}}
       {{- end -}}
+      {{/* Dec 12, 2026: Currently Reading posts now carry ISBNdb covers (images.isbndb.com), a host that wasn't on the list, so The Ferryman's Daughter showed the plain title cover. ISBNdb and Open Library added here and in every other cover list. */}}
       {{/* Oct 10, 2026: the old zoom=2 bump is gone. Google Books has no zoom=2 image for some titles (The Ferryman's Daughter) and serves a grey "image not available" tile instead of an error, so the cover keeps the zoom the post already uses. */}}
       {{- if $cover -}}{{- $cover = replaceRE `&(amp;)?edge=curl` "" $cover -}}{{- end -}}
       {{- $covers = merge $covers (dict $key $cover) -}}

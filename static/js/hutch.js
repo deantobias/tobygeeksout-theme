@@ -753,7 +753,7 @@
        they can expand if they want to"; "directory, now, and about same
        window size"): one narrow, tall size for all three; Maximize or the
        edges make them bigger */
-    if (k === 'about' || k === 'now' || k === 'directory') f = [Math.min(860, innerWidth - 32), Math.min(940, Math.round(innerHeight * 0.86))];
+    if (WIN_NARROW[k]) f = [Math.min(860, innerWidth - 32), Math.min(940, Math.round(innerHeight * 0.86))];
     var w = s.w || f[0], h = s.h || f[1];
     var b = { w: w, h: h, x: s.x != null ? s.x : Math.round((innerWidth - Math.min(w, innerWidth - 16)) / 2), y: s.y != null ? s.y : Math.max(12, Math.round((innerHeight - Math.min(h, innerHeight - 16)) / 2) - 8) };
     /* a spot saved when the browser was bigger: centered instead */
@@ -778,7 +778,10 @@
      an app"; "yes and About too"): small pop-up windows. They don't count
      toward the three, have no − button and no dock dot, and always sit
      above the other windows while they're open */
-  var WIN_PANEL = { follow: 1, contact: 1, about: 1, now: 1, directory: 1 }; /* Now and Directory too (Dec 13, Toby) */
+  var WIN_PANEL = { follow: 1, contact: 1, about: 1, now: 1, directory: 1, colophon: 1, uses: 1, tinkering: 1, chipotle: 1, knowember: 1, longroad: 1 };
+  /* (Now and Directory too; then Under the Hood, Uses, the Tinkering Log,
+     Chipotle, Knowember, and The Long Road Here at its bigger size, Dec 13, Toby) */
+  var WIN_NARROW = { about: 1, now: 1, directory: 1, colophon: 1, uses: 1, tinkering: 1, chipotle: 1, knowember: 1 };
   function appOpen(k) { return wins.some(function (w) { return w.app === k && !w.panel; }); }
   /* Esc and Back close a pop-up first, then the window in front */
   function winToClose() { var p = winsShown().filter(function (w) { return w.panel; }).sort(function (a, b) { return b.t - a.t; })[0]; return p || winTopShown(); }
@@ -2733,8 +2736,12 @@
       '<p class="hh-wl-p">This is my blog, set up like a home screen full of apps and widgets. I call it Hutch. I write about tech, movies and TV, the words I learn, and whatever’s on my mind.</p>' +
       '<div class="hh-wl-sub">Apps to start with</div><div class="hh-wl-apps">' + apps + '</div>' +
       '<button type="button" class="hh-wl-more">See what every app does <span aria-hidden="true">›</span></button>' +
-      '<ul class="hh-wl-tips"><li><span class="hh-wl-bun" aria-hidden="true"><span class="hx-rab">' + RABBIT + '</span><span class="hh-wl-badge">' + ic('house', 2.4) + '</span></span><span>In any app, tap <b>the bunny</b> to come back home.</span></li>' +
-      (APPS.directory ? '<li><span class="hh-wl-ai sm" aria-hidden="true">' + tile('directory') + '</span><span><a href="' + esc(APPS.directory[2]) + '"><b>Directory</b></a> has every page in one place.</span></li>' : '') + '</ul>' +
+      /* the bunny tip is for phones and tablets: on a computer apps open in
+         windows, which close back to home (Dec 13) */
+      '<ul class="hh-wl-tips">' + (DESK.matches ? '' : '<li><span class="hh-wl-bun" aria-hidden="true"><span class="hx-rab">' + RABBIT + '</span><span class="hh-wl-badge">' + ic('house', 2.4) + '</span></span><span>In any app, tap <b>the bunny</b> to come back home.</span></li>') +
+      (APPS.directory ? '<li><span class="hh-wl-ai sm" aria-hidden="true">' + tile('directory') + '</span><span><a href="' + esc(APPS.directory[2]) + '"><b>Directory</b></a> has every page in one place.</span></li>' : '') +
+      /* Dec 13 (Toby): on a computer, a word about the windows */
+      (DESK.matches ? '<li><span class="hh-wl-ai sm hh-wl-wins" aria-hidden="true">' + ic('wrestore', 2) + '</span><span>On a computer, apps open in <b>windows</b>. Keep up to three open at once, and <b>−</b> tucks one into the dock.</span></li>' : '') + '</ul>' +
       '<div class="hh-wl-row"><a class="hh-wl-go" href="' + esc(APPS.blog[2]) + '">' + ic('doc', 2.2) + 'Start reading</a><a class="hh-wl-ab" href="' + esc(APPS.about[2] || '/about/') + '">About me</a></div>' +
       '<p class="hh-wl-cl">Prefer a regular blog? <a href="' + esc(location.pathname) + '?hutch=off">Switch to Classic</a></p>' +
       '<label class="hh-wl-dont"><input type="checkbox" id="hh-wl-dont"> Don’t show this again</label></div>');

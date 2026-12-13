@@ -2493,6 +2493,7 @@ html.hutch .hh-wl-x .hx-ic{width:18px;height:18px}
 .hh-wl-ai .hh-tile{width:100%;height:100%;display:grid;place-items:center;background:none;box-shadow:none}
 .hh-wl-ai .hx-art{width:30px;height:30px}
 .hh-wl-ai.sm{width:36px;height:36px}.hh-wl-ai.sm .hx-art{width:27px;height:27px}
+.hh-wl-wins{color:#1E2D4A}.hh-wl-wins .hx-ic{width:19px;height:19px}
 .hh-wl-at{min-width:0;display:flex;flex-direction:column}
 .hh-wl-at b{font:700 14.5px/1.25 var(--h-ui) !important;color:#1E2D4A}
 .hh-wl-at span{font:400 13px/1.3 var(--h-ui);color:#30384A}

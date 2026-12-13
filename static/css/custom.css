@@ -19178,7 +19178,12 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
    The Hutch Blog app has its own copy in hutch.css.
    ================================================================== */
 .wif-card{position:relative;display:block;margin:4px auto 8px;padding:46px 124px 40px;border-radius:14px;overflow:hidden;text-align:center;line-height:0;
-  background:radial-gradient(120% 90% at 50% 0%,#F4F8FC 0%,#DCE8F3 55%,#C9DAEA 100%)}
+  background:radial-gradient(120% 90% at 50% 0%,#F4F8FC 0%,#DCE8F3 55%,#C9DAEA 100%);
+  /* Dec 12 night fix: a solid colour under the gradient. Hutch's contrast
+     check reads only background-color; without it, it saw the dark night
+     page behind the card and turned the postmark's navy words cream on its
+     pale circle, so the date, day and word vanished. */
+  background-color:#DCE8F3}
 .wif-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 80% at 50% 50%,transparent 62%,rgba(255,255,255,.85) 100%)}
 .wif-stampw{position:relative;display:inline-block;max-width:100%;transform:rotate(-1.5deg);filter:drop-shadow(0 8px 16px rgba(30,58,95,.28))}
 .wif-perf{--r:5px;--s:16px;display:block;padding:10px;background:#fff;
@@ -19219,6 +19224,7 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
    switched off and the SVG fills the round space */
 .wif-pm{background:none;border:0;box-shadow:none;display:block;color:#1E3A5F}
 .wif-pm svg{display:block;width:100%;height:100%;overflow:visible}
+@media print{.wif-pm{display:none}}
 /* end section 156 */
 
 /* ==================================================================
@@ -19375,6 +19381,10 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
 .wf-stampw::before { left: -6px; top: -6px; clip-path: polygon(0 0, 100% 0, 0 100%); }
 .wf-stampw::after { right: -6px; bottom: -6px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 .wf-pm { position: absolute; z-index: 2; top: -18px; right: -16px; width: 56px; height: 56px; transform: rotate(-12deg); }
+/* Dec 12 (Toby): the postmarks are the post page's SVG postmark
+   (partials/wif-postmark.html), in the same navy */
+.wf-pm, .wf-fan-pm { display: block; color: #1E3A5F; }
+.wf-pm svg, .wf-fan-pm svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @container wf (min-width: 560px) { .wf-pm { top: -22px; right: -24px; width: 70px; height: 70px; } }
 .wf-today { display: none; position: absolute; z-index: 3; left: -10px; bottom: 16px; background: var(--color-terra-btn); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 4px 8px; border-radius: 3px; transform: rotate(-4deg); box-shadow: 0 2px 6px rgba(0,0,0,.18); }
 .wf-cell.is-today .wf-today { display: block; }

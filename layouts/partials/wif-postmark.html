@@ -1,0 +1,30 @@
+{{- /* ------------------------------------------------------------------
+  partials/wif-postmark.html (Dec 12, 2026, Toby)
+  The Winter in Focus postmark, as one SVG like a real postmark: the date
+  curved along the top, the prompt word curved along the bottom, and
+  "DAY 3 OF 12" in the middle, so it all scales with the circle. Drawn by
+  the Hutch chat for the post page (Dec 12, 22:15); Toby asked that the
+  Winter in Focus page use the same one, so both call this partial:
+    partials/wif-stamp.html          (the stamp on a post page)
+    shortcodes/winter-in-focus.html  (the page's stamps, prompt card, wrap-up)
+  The Hutch Blog app draws its own copy in hutch.js (wifPics); keep the
+  two in step.
+  Call:
+    {{ partial "wif-postmark.html" (dict "id" "wpm1a2b3c4d" "date" "DEC 12 2026" "day" "5" "word" "Flannel") }}
+  id     unique per page (the curved text paths use it)
+  date   the top line, already in capitals
+  day    the day number as text; empty shows WINTER / IN FOCUS instead
+  word   the bottom line (the prompt word); may be empty
+  total  days in the run (default 12)
+  Colour: the ring and words use currentColor; set it on the wrapper.
+  ------------------------------------------------------------------ */ -}}
+{{- $pid := .id -}}
+{{- $day := string (.day | default "") -}}
+{{- $word := string (.word | default "") -}}
+{{- $total := .total | default 12 -}}
+{{- $wl := len $word -}}
+{{- $wfs := cond (le $wl 10) "11" (cond (le $wl 14) "9.5" "8") -}}
+{{- if gt $wl 18 -}}{{- $word = printf "%s…" (substr $word 0 17) -}}{{- end -}}
+{{- $mid := cond (ne $day "") (printf `<text x="50" y="49" text-anchor="middle" font-size="15" font-weight="800" letter-spacing=".6">DAY %s</text><text x="50" y="63" text-anchor="middle" font-size="12.5" font-weight="800" letter-spacing=".6">OF %d</text>` $day $total) `<text x="50" y="49" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing=".5">WINTER</text><text x="50" y="62" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing=".5">IN FOCUS</text>` -}}
+{{- $bot := cond (ne $word "") (printf `<text font-size="%s" font-style="italic" font-weight="700" font-family="Georgia,'Times New Roman',serif" text-anchor="middle"><textPath href="#%s-b" startOffset="50%%">%s</textPath></text>` $wfs $pid (htmlEscape $word)) "" -}}
+{{- printf `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="%s-t" d="M19 50A31 31 0 0 1 81 50"/><path id="%s-b" d="M13 50A37 37 0 0 0 87 50"/></defs><circle cx="50" cy="50" r="47" fill="#F4F8FC" fill-opacity=".92" stroke="currentColor" stroke-width="2.6"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="currentColor" stroke-width="1.2"/><g fill="currentColor" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"><text font-size="8.5" font-weight="700" letter-spacing="1.1" text-anchor="middle"><textPath href="#%s-t" startOffset="50%%">%s</textPath></text>%s</g><g fill="currentColor">%s</g></svg>` $pid $pid $pid .date $mid $bot | safeHTML -}}

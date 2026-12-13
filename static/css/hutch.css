@@ -3255,6 +3255,10 @@ html.hbl-three .hbl-side > :last-child{margin-bottom:0}
   .hx-wbtn svg{width:19px;height:19px}
   .hx-wbtn:hover{background:rgba(127,127,127,.16)}
   .hx-wbtn:focus-visible{outline:2px solid #C4622D;outline-offset:1px}
+  /* the refresh arrow turns once when tapped (Dec 13) */
+  .hx-wre.spin svg{animation:hxWre .6s ease}
+  @keyframes hxWre{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.hx-wre.spin svg{animation:none}}
   .hx-wx:hover{background:#C4422D;color:#fff}
   .hx-wbody{position:relative;flex:1;min-height:0}
   .hx-wf{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;display:block}
@@ -3282,4 +3286,10 @@ html.hutch-win,html.hutch-win body{min-height:100%}
   :where(html.hutch),:where(html.hutch) *{scrollbar-width:thin;scrollbar-color:transparent transparent}
   :where(html.hutch):hover,:where(html.hutch) :hover{scrollbar-color:rgba(30,45,74,.3) transparent}
   :where(html.hutch.hx-dark):hover,:where(html.hutch.hx-dark) :hover{scrollbar-color:rgba(243,238,231,.32) transparent}
+}
+
+/* Dec 13 (Toby: More in a window): inside an app window the Blog's More
+   is a centered card like Settings, not a sheet stuck to the bottom */
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){
+  html.hutch-win #hbl-more{top:0;max-height:calc(100% - 40px);border-radius:24px;box-shadow:0 24px 60px rgba(15,23,38,.28)}
 }

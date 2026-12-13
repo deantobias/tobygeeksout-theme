@@ -233,7 +233,9 @@
     shrink: '<path d="M4 14h6v6 M20 10h-6V4 M14 10l7-7 M3 21l7-7"/>',
     /* Dec 13: app windows, maximize and restore */
     wmax: '<rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/>',
-    wrestore: '<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>'
+    wrestore: '<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>',
+    /* Dec 13 (Toby): a window refreshes its own page */
+    wreload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 4.5v4.5h-4.5"/>'
   };
   function ic(k, w) { return '<svg class="hx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[k] || IC.blog) + '</svg>'; }
   /* Full color app icons (Nov 5, Toby picked B from mockup v63): a white
@@ -734,6 +736,7 @@
     winDim = el('<div class="hx-wdim" aria-hidden="true"></div>');
     winEl = el('<div class="hx-win" role="dialog" aria-label="App window">' +
       '<div class="hx-wbar"><span class="hx-wtile hx-full"></span><span class="hx-wnames"><span class="hx-wname"></span><span class="hx-wsub"></span></span><span class="hx-wacts"></span>' +
+      '<button type="button" class="hx-wbtn hx-wre" aria-label="Refresh" title="Refresh">' + ic('wreload', 2) + '</button>' +
       '<button type="button" class="hx-wbtn hx-wmax"></button>' +
       '<button type="button" class="hx-wbtn hx-wx" aria-label="Close" title="Close (Esc)">' + ic('close', 2.2) + '</button></div>' +
       '<div class="hx-wbody"><iframe class="hx-wf" title="App"></iframe><div class="hx-wshield"></div></div>' +
@@ -741,6 +744,11 @@
     document.body.appendChild(winDim); document.body.appendChild(winEl);
     winSetMax(false);
     winEl.querySelector('.hx-wx').addEventListener('click', function () { closeWin(); });
+    /* refresh only the page inside (the browser's own refresh reloads all of Hutch) */
+    winEl.querySelector('.hx-wre').addEventListener('click', function () {
+      var b = this; b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
+      try { winFr.contentWindow.location.reload(); } catch (e) { try { winFr.src = winFr.src; } catch (er) {} }
+    });
     winEl.querySelector('.hx-wmax').addEventListener('click', function () { winSetMax(!winEl.classList.contains('max')); wsSave(); });
     var bar = winEl.querySelector('.hx-wbar');
     bar.addEventListener('dblclick', function (e) { if (e.target.closest('button')) return; winSetMax(!winEl.classList.contains('max')); wsSave(); });
@@ -788,6 +796,10 @@
     var acts = winEl.querySelector('.hx-wacts'); acts.innerHTML = '';
     if (bar) [].forEach.call(bar.querySelectorAll('.hb-btn'), function (b) {
       if (b.classList.contains('hb-back') || b.classList.contains('hb-home')) return;
+      /* Dec 13 (Toby: "the arrow up and down, what does that do?"): only
+         the buttons the app shows at this size (with three columns the
+         Blog app hides Full screen and More: Categories has its own column) */
+      if (b.hidden || getComputedStyle(b).display === 'none') return;
       var p = el('<button type="button" class="hx-wbtn hx-wact"></button>');
       p.innerHTML = b.innerHTML;
       if (b.getAttribute('aria-label')) p.setAttribute('aria-label', b.getAttribute('aria-label'));
@@ -800,6 +812,7 @@
       var t0 = 0;
       winObs = new MutationObserver(function () { clearTimeout(t0); t0 = setTimeout(winSync, 80); });
       winObs.observe(bar, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-label', 'title'] });
+      winObs.observe(d.documentElement, { attributes: true, attributeFilter: ['class'] }); /* the app's layout changes with the window's size */
     }
   }
   function openWin(u) {

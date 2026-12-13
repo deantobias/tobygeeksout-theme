@@ -236,6 +236,7 @@
     wrestore: '<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>',
     /* Dec 13 (Toby): a window refreshes its own page */
     wreload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 4.5v4.5h-4.5"/>',
+    wmin: '<path d="M6 12.5h12"/>',
     wopen: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
   };
   function ic(k, w) { return '<svg class="hx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[k] || IC.blog) + '</svg>'; }
@@ -752,36 +753,112 @@
     if (!winFits(b)) winCenter(b);
     return { b: winClamp(b), max: !!s.max };
   }
+  /* Several windows (Dec 13, Toby, mockup v1-multi-windows: "good. i like
+     it"). Up to three windows can be open at once, each its own app; the
+     one in front has the darker title bar. A click on a window behind
+     brings it to the front (the first click only does that, like a Mac).
+     The − button minimizes a window: it keeps running, tucked into the
+     dock. The dock is the taskbar: a dot under an open app, apps that
+     aren't in the dock join it after a thin line while they're open, and
+     a tap on an open app's icon brings its window back. Opening a fourth
+     closes the one used longest ago. Esc and the browser's Back close the
+     window in front. Windows behind pause their snow and motion.
+     How it works: the window functions above work on "the current window"
+     (winEl, winFr, winApp...); each window keeps its own copy of those in
+     its record (wins), and the current one is swapped in when needed. */
+  var WIN_MAX = 3, wins = [], curW = null, winGone = 0;
+  function wSave() { if (!curW) return; curW.el = winEl; curW.fr = winFr; curW.app = winApp; curW.obs = winObs; curW.carry = winCarry; curW.ext = winExt; curW.loads = winLoads; }
+  function wLoad(w) { curW = w; winEl = w ? w.el : null; winFr = w ? w.fr : null; winApp = w ? w.app : ''; winObs = w ? w.obs : null; winCarry = w ? w.carry : 0; winExt = w ? w.ext : false; winLoads = w ? w.loads : 0; }
+  function withWin(w, fn) {
+    if (!w) return;
+    var prev = curW; wSave(); wLoad(w);
+    try { return fn(); } finally { wSave(); if (prev && prev !== w && wins.indexOf(prev) >= 0) wLoad(prev); }
+  }
+  function winFor(k) { for (var i = 0; i < wins.length; i++) if (wins[i].app === k) return wins[i]; return null; }
+  function winOf(src) { for (var i = 0; i < wins.length; i++) { try { if (wins[i].fr && wins[i].fr.contentWindow === src) return wins[i]; } catch (e) {} } return null; }
+  function winsShown() { return wins.filter(function (w) { return !w.min; }); }
+  /* the window in front: the shown one used last */
+  function winTopShown() { var s = winsShown(); s.sort(function (a, b) { return b.t - a.t; }); return s[0] || null; }
+  function winOrder() {
+    var s = wins.slice().sort(function (a, b) { return a.t - b.t; }), top = winTopShown();
+    s.forEach(function (w, i) {
+      w.el.style.zIndex = 9600 + i;
+      var front = w === top;
+      w.el.classList.toggle('front', front);
+      w.el.setAttribute('aria-current', front ? 'true' : 'false');
+      winBg(w, !front);
+    });
+    if (winDim) winDim.classList.toggle('on', s.some(function (w) { return !w.min; }));
+    de.classList.toggle('hx-winning', winsShown().length > 0);
+    winDock();
+  }
+  /* windows behind pause their snow and motion (not for other sites) */
+  function winBg(w, bg) { try { var d = w.fr.contentDocument; if (d && d.documentElement) d.documentElement.classList.toggle('hutch-bgwin', !!bg); } catch (e) {} }
+  function focusWin(w) {
+    if (!w) return;
+    w.t = Date.now(); if (w.min) { w.min = false; w.el.classList.add('on'); winFresh(w); }
+    wSave(); wLoad(w); winOrder();
+  }
+  /* the opening animation plays once, not every time a window comes forward */
+  function winFresh(w) { w.el.classList.add('fresh'); setTimeout(function () { w.el.classList.remove('fresh'); }, 260); }
+  function minWin(w) {
+    if (!w) return;
+    withWin(w, function () { wsSave(); });
+    w.min = true; w.el.classList.remove('on');
+    var top = winTopShown(); if (top) { wSave(); wLoad(top); } winOrder();
+  }
+  /* the dock: a dot under each open app; apps that aren't in the dock join
+     it after a thin line while they're open */
+  function winDock() {
+    var dock = document.querySelector('#hutch-home .hh-dock'); if (!dock) return;
+    [].forEach.call(dock.querySelectorAll('.hx-wextra,.hx-dsep'), function (x) { x.parentNode.removeChild(x); });
+    var pinned = {};
+    [].forEach.call(dock.querySelectorAll('.hh-ic'), function (a) { var k = a.getAttribute('data-app') || extApp(a.href); if (!k) return; pinned[k] = 1; a.classList.toggle('hx-open', !!winFor(k)); });
+    var extra = wins.filter(function (w) { return !pinned[w.app] && APPS[w.app]; }).sort(function (a, b) { return a.born - b.born; });
+    if (!extra.length) return;
+    dock.appendChild(el('<span class="hx-dsep" aria-hidden="true"></span>'));
+    extra.forEach(function (w) {
+      var a = APPS[w.app];
+      dock.appendChild(el('<a class="hh-ic hx-wextra hx-open" data-app="' + w.app + '" href="' + esc(a[2]) + '" aria-label="' + esc(a[0]) + ' (open)"><span class="hh-tile hx-full">' + art(w.app) + '</span><span>' + esc(a[0]) + '</span></a>'));
+    });
+  }
   function winBuild() {
-    winDim = el('<div class="hx-wdim" aria-hidden="true"></div>');
+    if (!winDim) { winDim = el('<div class="hx-wdim" aria-hidden="true"></div>'); document.body.appendChild(winDim); }
     winEl = el('<div class="hx-win" role="dialog" aria-label="App window">' +
       '<div class="hx-wbar"><span class="hx-wtile hx-full"></span><span class="hx-wnames"><span class="hx-wname"></span><span class="hx-wsub"></span></span><span class="hx-wacts"></span>' +
       '<button type="button" class="hx-wbtn hx-wext" aria-label="Open in a new tab" title="Open in a new tab">' + ic('wopen', 2) + '</button>' +
+      '<button type="button" class="hx-wbtn hx-wmin" aria-label="Minimize" title="Minimize (stays open in the dock)">' + ic('wmin', 2.2) + '</button>' +
       '<button type="button" class="hx-wbtn hx-wre" aria-label="Refresh" title="Refresh">' + ic('wreload', 2) + '</button>' +
       '<button type="button" class="hx-wbtn hx-wmax"></button>' +
       '<button type="button" class="hx-wbtn hx-wx" aria-label="Close" title="Close (Esc)">' + ic('close', 2.2) + '</button></div>' +
       '<div class="hx-wbody"><iframe class="hx-wf" title="App"></iframe><div class="hx-wshield"></div></div>' +
       ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map(function (d) { return '<span class="hx-wrz hx-wrz-' + d + '" data-d="' + d + '"></span>'; }).join('') + '</div>');
-    document.body.appendChild(winDim); document.body.appendChild(winEl);
+    document.body.appendChild(winEl);
+    winFr = winEl.querySelector('.hx-wf');
+    var me = { el: winEl, fr: winFr, app: '', obs: null, carry: 0, ext: false, loads: 0, t: Date.now(), born: Date.now(), min: false, url: '' };
     winSetMax(false);
-    winEl.querySelector('.hx-wx').addEventListener('click', function () { closeWin(); });
-    winEl.querySelector('.hx-wext').addEventListener('click', function () { var a = APPS[winApp]; if (a && a[2]) window.open(a[2], '_blank', 'noopener'); });
+    /* any press or focus on a window makes it the current one, first */
+    me.el.addEventListener('pointerdown', function () { if (curW !== me || !me.el.classList.contains('front')) focusWin(me); }, true);
+    me.el.addEventListener('focusin', function () { if (curW !== me) focusWin(me); });
+    me.el.querySelector('.hx-wx').addEventListener('click', function () { closeW(me); });
+    me.el.querySelector('.hx-wmin').addEventListener('click', function () { minWin(me); });
+    me.el.querySelector('.hx-wext').addEventListener('click', function () { var a = APPS[me.app]; if (a && a[2]) window.open(a[2], '_blank', 'noopener'); });
     /* refresh only the page inside (the browser's own refresh reloads all of Hutch) */
-    winEl.querySelector('.hx-wre').addEventListener('click', function () {
+    me.el.querySelector('.hx-wre').addEventListener('click', function () {
       var b = this; b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
-      try { winFr.contentWindow.location.reload(); } catch (e) { try { winFr.src = winFr.src; } catch (er) {} }
+      try { me.fr.contentWindow.location.reload(); } catch (e) { try { me.fr.src = me.fr.src; } catch (er) {} }
     });
-    winEl.querySelector('.hx-wmax').addEventListener('click', function () { winSetMax(!winEl.classList.contains('max')); wsSave(); });
-    var bar = winEl.querySelector('.hx-wbar');
-    bar.addEventListener('dblclick', function (e) { if (e.target.closest('button')) return; winSetMax(!winEl.classList.contains('max')); wsSave(); });
+    me.el.querySelector('.hx-wmax').addEventListener('click', function () { withWin(me, function () { winSetMax(!winEl.classList.contains('max')); wsSave(); }); });
+    var bar = me.el.querySelector('.hx-wbar');
+    bar.addEventListener('dblclick', function (e) { if (e.target.closest('button')) return; withWin(me, function () { winSetMax(!winEl.classList.contains('max')); wsSave(); }); });
     /* drag the title bar to move it; drag an edge or corner to resize */
     var drag = null;
     function start(e, mode) {
       if (e.button) return;
-      if (mode === 'move' && (e.target.closest('button') || winEl.classList.contains('max'))) return;
-      var r = winEl.getBoundingClientRect();
+      if (mode === 'move' && (e.target.closest('button') || me.el.classList.contains('max'))) return;
+      var r = me.el.getBoundingClientRect();
       drag = { mode: mode, px: e.clientX, py: e.clientY, x: r.left, y: r.top, w: r.width, h: r.height };
-      winEl.classList.add('busy'); e.preventDefault();
+      me.el.classList.add('busy'); e.preventDefault();
       try { e.target.setPointerCapture(e.pointerId); } catch (er) {}
     }
     function move(e) {
@@ -795,24 +872,27 @@
         if (d.indexOf('w') >= 0) { b.w = Math.max(mw, drag.w - dx); b.x = drag.x + drag.w - b.w; }
         if (d.indexOf('n') >= 0) { b.h = Math.max(mh, drag.h - dy); b.y = drag.y + drag.h - b.h; }
       }
-      winPlace(d === 'move' ? winClamp(b) : b);
+      withWin(me, function () { winPlace(d === 'move' ? winClamp(b) : b); });
     }
-    function end() { if (!drag) return; var sized = drag.mode !== 'move'; drag = null; winEl.classList.remove('busy'); wsSave(sized); }
+    function end() { if (!drag) return; var sized = drag.mode !== 'move'; drag = null; me.el.classList.remove('busy'); withWin(me, function () { wsSave(sized); }); }
     bar.addEventListener('pointerdown', function (e) { start(e, 'move'); });
-    [].forEach.call(winEl.querySelectorAll('.hx-wrz'), function (h) { h.addEventListener('pointerdown', function (e) { start(e, h.getAttribute('data-d')); }); });
-    winEl.addEventListener('pointermove', move); winEl.addEventListener('pointerup', end); winEl.addEventListener('pointercancel', end);
-    /* the browser got smaller, or moved to another screen: a window that
-       no longer fits is centered again (and shrunk if it has to be) */
-    window.addEventListener('resize', function () {
-      if (!winEl.classList.contains('on') || winEl.classList.contains('max')) return;
-      var r = winEl.getBoundingClientRect(), b = { x: r.left, y: r.top, w: r.width, h: r.height };
-      if (!winFits(b)) winPlace(winClamp(winCenter(b)));
-    });
+    [].forEach.call(me.el.querySelectorAll('.hx-wrz'), function (h) { h.addEventListener('pointerdown', function (e) { start(e, h.getAttribute('data-d')); }); });
+    me.el.addEventListener('pointermove', move); me.el.addEventListener('pointerup', end); me.el.addEventListener('pointercancel', end);
+    return me;
   }
+  /* the browser got smaller, or moved to another screen: a window that
+     no longer fits is centered again (and shrunk if it has to be) */
+  window.addEventListener('resize', function () {
+    wins.forEach(function (w) {
+      if (w.min || w.el.classList.contains('max')) return;
+      withWin(w, function () { var r = winEl.getBoundingClientRect(), b = { x: r.left, y: r.top, w: r.width, h: r.height }; if (!winFits(b)) winPlace(winClamp(winCenter(b))); });
+    });
+  });
   /* the title bar shows the app bar of the page inside: its icon, its name
      (and a post's title), and its buttons (More, Full screen...), which
      click the real ones */
   function winSync() {
+    var me = curW;
     var d = null; try { d = winFr.contentDocument; } catch (e) {}
     var k = winApp; try { k = appForUrl(winFr.contentWindow.location.href); } catch (e) {}
     var bar = d && d.getElementById('hutch-bar'), a = APPS[k] || APPS.blog;
@@ -832,53 +912,89 @@
       p.innerHTML = b.innerHTML;
       if (b.getAttribute('aria-label')) p.setAttribute('aria-label', b.getAttribute('aria-label'));
       if (b.title) p.title = b.title;
-      p.addEventListener('click', function () { b.click(); setTimeout(winSync, 60); });
+      p.addEventListener('click', function () { b.click(); setTimeout(function () { withWin(me, winSync); }, 60); });
       acts.appendChild(p);
     });
     if (winObs) winObs.disconnect();
+    winObs = null;
     if (bar && window.MutationObserver) {
       var t0 = 0;
-      winObs = new MutationObserver(function () { clearTimeout(t0); t0 = setTimeout(winSync, 80); });
+      winObs = new MutationObserver(function () { clearTimeout(t0); t0 = setTimeout(function () { if (wins.indexOf(me) >= 0) withWin(me, winSync); }, 80); });
       winObs.observe(bar, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-label', 'title'] });
       winObs.observe(d.documentElement, { attributes: true, attributeFilter: ['class'] }); /* the app's layout changes with the window's size */
     }
   }
-  function openWin(u, xk) {
-    if (!winEl) winBuild();
-    xk = xk || extApp(u);
-    var k = xk || appForUrl(u), on = winEl.classList.contains('on');
-    if (on) { wsSave(); winCarry += winDepth(); } else winCarry = 0;
-    winApp = k; winExt = !!xk; winLoads = 0; winEl.classList.toggle('ext', winExt);
-    var fb = winFirstBox(k); winPlace(fb.b); winSetMax(fb.max);
-    /* a fresh frame each time: changing a frame's page adds a step to the
-       browser's back list (Nov 5); a frame created with its page doesn't */
-    var f = document.createElement('iframe'); f.className = 'hx-wf'; f.title = APPS[k] ? APPS[k][0] : 'App';
+  function sameUrl(a, b) {
+    try {
+      var x = new URL(a, location.href), y = new URL(b, location.href);
+      x.searchParams.delete('win'); y.searchParams.delete('win');
+      return x.href === y.href;
+    } catch (e) { return a === b; }
+  }
+  /* a page into the current window: a fresh frame each time (changing a
+     frame's page adds a step to the browser's back list, Nov 5; a frame
+     created with its page doesn't) */
+  function winLoad(u) {
+    var me = curW;
+    var f = document.createElement('iframe'); f.className = 'hx-wf'; f.title = APPS[winApp] ? APPS[winApp][0] : 'App';
     f.src = winExt ? u : winUrl(u);
-    var old = winEl.querySelector('.hx-wf'); old.parentNode.replaceChild(f, old); winFr = f;
+    var old = winEl.querySelector('.hx-wf'); old.parentNode.replaceChild(f, old); winFr = f; me.fr = f; me.url = u; winLoads = 0;
     /* a spinner until the page inside arrives, so it never sits blank (Dec 13) */
     winEl.classList.add('loading');
     /* our own pages show as soon as they're read, not after every picture
        and font has arrived (the frame's load waits for all of them) */
     var wEl = winEl, tries = 0, rd = setInterval(function () {
       var d = null; try { d = f.contentDocument; } catch (e) {}
-      if (++tries > 300 || !d || (d.URL !== 'about:blank' && d.readyState !== 'loading' && d.body && d.body.children.length)) { if (d || tries > 300) wEl.classList.remove('loading'); clearInterval(rd); }
+      if (++tries > 300 || !d || (d.URL !== 'about:blank' && d.readyState !== 'loading' && d.body && d.body.children.length)) {
+        if (d || tries > 300) wEl.classList.remove('loading');
+        if (d && wins.indexOf(me) >= 0) winBg(me, !me.el.classList.contains('front'));
+        clearInterval(rd);
+      }
     }, 50);
     f.addEventListener('load', function () {
-      winLoads++; winEl.classList.remove('loading');
-      winSync(); if (winExt) return; /* another site: nothing inside to read, and Esc stays with Hutch */
-      winFit(); setTimeout(winFit, 700); try { f.contentWindow.focus(); } catch (e) {}
+      if (wins.indexOf(me) < 0 || me.fr !== f) return;
+      wEl.classList.remove('loading');
+      withWin(me, function () {
+        winLoads++;
+        winSync(); if (winExt) return; /* another site: nothing inside to read, and Esc stays with Hutch */
+        winBg(me, !me.el.classList.contains('front'));
+        winFit(); setTimeout(function () { if (wins.indexOf(me) >= 0) withWin(me, winFit); }, 700);
+        if (me.el.classList.contains('front')) { try { f.contentWindow.focus(); } catch (e) {} }
+      });
     });
-    winEl.querySelector('.hx-wtile').innerHTML = art(k);
-    winEl.querySelector('.hx-wname').textContent = APPS[k] ? APPS[k][0] : '';
+    winEl.querySelector('.hx-wtile').innerHTML = art(winApp);
+    winEl.querySelector('.hx-wname').textContent = APPS[winApp] ? APPS[winApp][0] : '';
     var se = winEl.querySelector('.hx-wsub'); se.textContent = ''; se.hidden = true;
     winEl.querySelector('.hx-wacts').innerHTML = '';
-    if (!on) {
-      winEl.classList.add('on'); de.classList.add('hx-winning');
+  }
+  function openWin(u, xk) {
+    xk = xk || extApp(u);
+    var k = xk || appForUrl(u), had = wins.length > 0, w = winFor(k);
+    /* already open: to the front (back from the dock if minimized); a
+       different page of it opens in the same window */
+    if (w) {
+      focusWin(w);
+      if (!sameUrl(w.url, u)) withWin(w, function () { winCarry += winDepth(); winLoad(u); });
+      return true;
+    }
+    /* a fourth window: the one used longest ago closes to make room */
+    if (wins.length >= WIN_MAX) { var lru = wins.slice().sort(function (a, b) { return a.t - b.t; })[0]; closeW(lru, false, true); had = wins.length > 0; }
+    wSave();
+    w = winBuild(); wins.push(w); wLoad(w);
+    winApp = k; winExt = !!xk; winCarry = 0; winEl.classList.toggle('ext', winExt);
+    var fb = winFirstBox(k), b = fb.b;
+    /* a new window doesn't land exactly on top of another one */
+    for (var n = 0; n < 6 && wins.some(function (o) { return o !== w && !o.min && Math.abs(parseFloat(o.el.style.left) - b.x) < 24 && Math.abs(parseFloat(o.el.style.top) - b.y) < 24; }); n++) { b.x += 36; b.y += 36; }
+    if (!winFits(b)) winCenter(b);
+    winPlace(winClamp(b)); winSetMax(fb.max);
+    winLoad(u);
+    winEl.classList.add('on'); winFresh(w); w.t = Date.now(); wSave(); winOrder();
+    if (!had) {
       /* opened from a sheet (All apps, Search): the sheet closes, and the
-         window takes its step in the back list */
+         windows take its step in the back list */
       if (openSheetEl) { closeSheet(true); try { history.replaceState({ hutchWin: 1 }, ''); } catch (e) {} }
       else { try { history.pushState({ hutchWin: 1 }, ''); } catch (e) {} }
-    }
+    } else if (openSheetEl) closeSheet();
     return true;
   }
   /* how many steps the page inside added to the browser's back list
@@ -900,35 +1016,53 @@
     if (b.y + b.h > innerHeight - 8) b.y = Math.max(8, innerHeight - 8 - b.h);
     winPlace(b); wsSave();
   }
-  function closeWin(viaPop) {
-    if (!winEl || !winEl.classList.contains('on')) return;
-    wsSave();
-    var steps = 1 + winCarry + winDepth(); winCarry = 0;
-    winEl.classList.remove('on'); de.classList.remove('hx-winning');
-    if (winObs) { winObs.disconnect(); winObs = null; }
-    /* empty the frame, so the app stops (snow, timers, video) */
-    var f = document.createElement('iframe'); f.className = 'hx-wf'; f.title = 'App';
-    winFr.parentNode.replaceChild(f, winFr); winFr = f;
-    if (!viaPop && history.state && history.state.hutchWin) { try { history.go(-steps); } catch (e) {} }
+  /* close one window. The last one to close takes the windows' step (and
+     any steps their pages added) off the browser's back list */
+  function closeW(w, viaPop, room) {
+    if (!w || wins.indexOf(w) < 0) return;
+    var depth = withWin(w, function () { wsSave(); return winCarry + winDepth(); }) || 0;
+    if (w.obs) w.obs.disconnect();
+    if (w.el.parentNode) w.el.parentNode.removeChild(w.el); /* its page stops too (snow, timers, video) */
+    wins.splice(wins.indexOf(w), 1);
+    if (curW === w) wLoad(null);
+    var top = winTopShown(); if (top) wLoad(top);
+    winOrder();
+    if (wins.length) { winGone += depth; return; }
+    var steps = 1 + winGone + depth; winGone = 0;
+    if (!viaPop && !room && history.state && history.state.hutchWin) { try { history.go(-steps); } catch (e) {} }
   }
-  window.hutchWin = { open: openWin, close: function () { closeWin(); }, carry: function (n) { winCarry += n || 0; } };
-  window.addEventListener('popstate', function () { if (winEl && winEl.classList.contains('on') && !(history.state && history.state.hutchWin)) closeWin(true); });
-  /* Esc closes what is open inside the window first (a sheet opened with
-     a title bar button), then the window */
+  function closeWin(viaPop) { closeW(winTopShown() || curW, viaPop); }
+  window.hutchWin = {
+    open: openWin,
+    close: function (src) { closeW((src && winOf(src)) || winTopShown()); },
+    carry: function (n, src) { var w = (src && winOf(src)) || curW; if (w) { if (w === curW) winCarry += n || 0; else w.carry += n || 0; } },
+    focus: function (src) { var w = src && winOf(src); if (w) focusWin(w); }
+  };
+  /* the browser's Back: the window in front closes; with others still
+     open, Back is ready to close the next one */
+  window.addEventListener('popstate', function () {
+    if (!wins.length || (history.state && history.state.hutchWin)) return;
+    var top = winTopShown();
+    if (top) closeW(top, true); else while (wins.length) closeW(wins[0], true);
+    if (wins.length) { try { history.pushState({ hutchWin: 1 }, ''); } catch (e) {} }
+  });
+  /* Esc closes what is open inside the window in front first (a sheet
+     opened with a title bar button), then that window */
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape' || openSheetEl || !winEl || !winEl.classList.contains('on')) return;
+    if (e.key !== 'Escape' || openSheetEl) return;
+    var top = winTopShown(); if (!top) return;
     try {
-      var fd = winFr.contentDocument, fw = winFr.contentWindow;
+      var fd = top.fr.contentDocument, fw = top.fr.contentWindow;
       if (fd.querySelector('.hx-sheet.open') || fd.documentElement.classList.contains('hbl-viewing')) { fd.dispatchEvent(new fw.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); fw.focus(); return; }
     } catch (er) {}
-    closeWin();
+    closeW(top);
   });
   /* which clicks open a window: a link to a page of this site, on the home
      screen (its icons, dock, widgets, All apps, Hutch Search, Settings),
      with a mouse; not Home itself, the Classic switch, files or feeds */
   document.addEventListener('click', function (e) {
     if (!DESK.matches || !isHome || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
-    var t = e.target.closest('a[href]'); if (!t || t.hasAttribute('download') || t.closest('[data-sheet]') || (winEl && winEl.contains(t))) return;
+    var t = e.target.closest('a[href]'); if (!t || t.hasAttribute('download') || t.closest('[data-sheet]') || t.closest('.hx-win')) return;
     var h; try { h = new URL(t.href, location.href); } catch (er) { return; }
     var xk = h.origin !== location.origin ? extApp(h.href) : '';
     if (xk) { e.preventDefault(); e.stopPropagation(); openWin(h.href, xk); return; }
@@ -4422,15 +4556,15 @@
     var u; try { u = new URL(a.href, location.href); } catch (er) { return; }
     if (u.origin !== location.origin) { e.preventDefault(); window.open(u.href, '_blank', 'noopener'); return; }
     if (/[?&]hutch=/.test(u.search) || !winTop) { e.preventDefault(); try { window.top.location.href = u.href; } catch (er) { location.href = u.href; } return; }
-    if ((u.pathname === '/' || u.pathname === '/index.html') && !/[?&]app=/.test(u.search)) { e.preventDefault(); winTop.close(); return; }
+    if ((u.pathname === '/' || u.pathname === '/index.html') && !/[?&]app=/.test(u.search)) { e.preventDefault(); winTop.close(window); return; }
     if (u.pathname === location.pathname && u.search.replace(/[?&]win=1\b/, '') === location.search.replace(/[?&]win=1\b/, '') && u.hash) return;
-    e.preventDefault(); u.searchParams.set('win', '1'); winTop.carry(HD); location.replace(u.pathname + u.search + u.hash);
+    e.preventDefault(); u.searchParams.set('win', '1'); winTop.carry(HD, window); location.replace(u.pathname + u.search + u.hash);
   });
   if (isWin) {
     window.hutchDepth = function () { return HD; };
     var escOpen = false;
     window.addEventListener('keydown', function (e) { if (e.key === 'Escape') escOpen = !!(openSheetEl || de.classList.contains('hbl-viewing') || document.querySelector('.hx-sheet.open')); }, true);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !escOpen && winTop) winTop.close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !escOpen && winTop) winTop.close(window); });
   }
   /* a form sent from the window (the newsletter signup) answers in the full window too */
   if (isWin) document.addEventListener('submit', function (e) { if (e.target && e.target.tagName === 'FORM' && !e.target.target) e.target.target = '_top'; }, true);

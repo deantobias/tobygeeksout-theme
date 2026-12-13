@@ -3230,13 +3230,14 @@ html.hbl-three .hbl-side > :last-child{margin-bottom:0}
    behind, a little dimmed, and still works (tap another app to switch). */
 .hx-win,.hx-wdim{display:none}
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){
-  .hx-wdim{display:block;position:fixed;inset:0;z-index:9690;background:rgba(16,20,30,.22);pointer-events:none;opacity:0;transition:opacity .2s}
+  .hx-wdim{display:block;position:fixed;inset:0;z-index:9590;background:rgba(16,20,30,.22);pointer-events:none;opacity:0;transition:opacity .2s}
   html.hx-winning .hx-wdim{opacity:1}
   .hx-win{position:fixed;z-index:9695;flex-direction:column;border-radius:12px;overflow:hidden;background:#FBF8F4;color:#1E2D4A;font-family:var(--h-ui);
     box-shadow:0 24px 64px rgba(10,14,24,.42),0 0 0 1px rgba(30,45,74,.12)}
-  .hx-win.on{display:flex;animation:hxWinIn .18s ease-out}
+  .hx-win.on{display:flex}
+  .hx-win.on.fresh{animation:hxWinIn .18s ease-out}
   @keyframes hxWinIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){.hx-win.on{animation:none}}
+  @media (prefers-reduced-motion:reduce){.hx-win.on.fresh{animation:none}}
   .hx-win.max{left:0 !important;top:0 !important;width:100vw !important;height:100vh !important;border-radius:0;box-shadow:none}
   html.hx-dark .hx-win{background:#141A26;color:#F3EEE7;box-shadow:0 24px 64px rgba(0,0,0,.6),0 0 0 1px rgba(243,238,231,.14)}
   .hx-wbar{flex:none;display:flex;align-items:center;gap:10px;height:50px;padding:0 6px 0 12px;border-bottom:1px solid rgba(30,45,74,.12);user-select:none;-webkit-user-select:none;cursor:default}
@@ -3273,6 +3274,14 @@ html.hbl-three .hbl-side > :last-child{margin-bottom:0}
   .hx-wf{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;display:block}
   .hx-wshield{position:absolute;inset:0;display:none}
   .hx-win.busy .hx-wshield{display:block}
+  /* several windows (Dec 13): the ones behind have a lighter title bar,
+     and their first click only brings them to the front */
+  .hx-win:not(.front) .hx-wshield{display:block}
+  .hx-win.on:not(.front){box-shadow:0 10px 30px rgba(15,23,38,.22),0 0 0 1px rgba(30,45,74,.1)}
+  .hx-win:not(.front) .hx-wbar{background:#F1ECE5;color:#555B66}
+  .hx-win:not(.front) .hx-wtile{opacity:.75}
+  html.hx-dark .hx-win:not(.front) .hx-wbar{background:#1B2231;color:#B9C0CC}
+  html.hx-dark .hx-win.on:not(.front){box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(243,238,231,.1)}
   .hx-win.busy{user-select:none;-webkit-user-select:none}
   .hx-wrz{position:absolute;z-index:3}
   .hx-wrz-n,.hx-wrz-s{left:12px;right:12px;height:8px;cursor:ns-resize}
@@ -3317,4 +3326,17 @@ html.hutch-win,html.hutch-win body{min-height:100%}
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:reduce){
   #hutch-home .hh-dock .hh-ic>span:last-child{transition:none !important;transform:translate(-50%,0)}
+}
+
+/* Several windows (Dec 13): in a window behind the front one, snow and
+   other motion pause (the page sets html.hutch-bgwin) */
+html.hutch-bgwin snow-fall{display:none !important}
+html.hutch-bgwin *,html.hutch-bgwin *::before,html.hutch-bgwin *::after{animation-play-state:paused !important}
+/* the dock as the taskbar: a dot under an open app; apps that aren't in
+   the dock join it after a thin line while they're open */
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){
+  #hutch-home .hh-dock .hh-ic.hx-open{position:relative}
+  #hutch-home .hh-dock .hh-ic.hx-open::after{content:"";position:absolute;left:50%;bottom:-10px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(30,45,74,.55),0 1px 3px rgba(0,0,0,.3)}
+    #hutch-home .hh-dock .hx-dsep{flex:none;width:2px;height:34px;margin:0 8px;border-radius:1px;background:rgba(30,45,74,.42)}
+  #hutch-home[data-sky="night"] .hh-dock .hx-dsep,#hutch-home[data-sky="dusk"] .hh-dock .hx-dsep{background:rgba(243,238,231,.45)}
 }

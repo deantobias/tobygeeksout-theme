@@ -690,10 +690,11 @@
   var WIN_FIRST = { follow: [980, 560], contact: [740, 640] };
   var WS_KEY = 'hutch-wins2', winEl = null, winDim = null, winFr = null, winApp = '', winObs = null, winCarry = 0;
   function wsGet() { try { return JSON.parse(ls(WS_KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function wsSave() {
+  function wsSave(sized) {
     if (!winEl || !winApp) return;
     var m = wsGet(), r = winEl.getBoundingClientRect(), old = m[winApp] || {};
     m[winApp] = winEl.classList.contains('max') ? { x: old.x, y: old.y, w: old.w, h: old.h, max: 1 } : { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
+    if (sized || old.u) m[winApp].u = 1; /* sized by hand: keep it */
     ls(WS_KEY, JSON.stringify(m));
   }
   function winUrl(u) { var x = new URL(u, location.href); x.searchParams.set('win', '1'); return x.pathname + x.search + x.hash; }
@@ -766,7 +767,7 @@
       }
       winPlace(d === 'move' ? winClamp(b) : b);
     }
-    function end() { if (!drag) return; drag = null; winEl.classList.remove('busy'); wsSave(); }
+    function end() { if (!drag) return; var sized = drag.mode !== 'move'; drag = null; winEl.classList.remove('busy'); wsSave(sized); }
     bar.addEventListener('pointerdown', function (e) { start(e, 'move'); });
     [].forEach.call(winEl.querySelectorAll('.hx-wrz'), function (h) { h.addEventListener('pointerdown', function (e) { start(e, h.getAttribute('data-d')); }); });
     winEl.addEventListener('pointermove', move); winEl.addEventListener('pointerup', end); winEl.addEventListener('pointercancel', end);
@@ -812,7 +813,7 @@
     var f = document.createElement('iframe'); f.className = 'hx-wf'; f.title = APPS[k] ? APPS[k][0] : 'App';
     f.src = winUrl(u);
     var old = winEl.querySelector('.hx-wf'); old.parentNode.replaceChild(f, old); winFr = f;
-    f.addEventListener('load', function () { winSync(); try { f.contentWindow.focus(); } catch (e) {} });
+    f.addEventListener('load', function () { winSync(); winFit(); setTimeout(winFit, 700); try { f.contentWindow.focus(); } catch (e) {} });
     winEl.querySelector('.hx-wtile').innerHTML = art(k);
     winEl.querySelector('.hx-wname').textContent = APPS[k] ? APPS[k][0] : '';
     var se = winEl.querySelector('.hx-wsub'); se.textContent = ''; se.hidden = true;
@@ -829,6 +830,19 @@
   /* how many steps the page inside added to the browser's back list
      (a sheet, the photo viewer): they share the back list with this page */
   function winDepth() { try { return winFr.contentWindow.hutchDepth() || 0; } catch (e) { return 0; } }
+  /* Dec 13 (Toby: "Contact in a window ... no scrolling, it should be
+     shown fully"): Follow and Contact grow to fit what's inside, as far
+     as the screen allows, unless they were resized by hand */
+  function winFit() {
+    if (!WIN_FIRST[winApp] || !winEl.classList.contains('on') || winEl.classList.contains('max') || (wsGet()[winApp] || {}).u) return;
+    var d; try { d = winFr.contentDocument.documentElement; } catch (e) { return; }
+    if (!d) return;
+    var dh = d.scrollHeight - d.clientHeight, dw = d.scrollWidth - d.clientWidth;
+    if (dh <= 1 && dw <= 1) return;
+    var r = winEl.getBoundingClientRect(), b = winClamp({ x: r.left, y: r.top, w: r.width + Math.max(0, dw), h: r.height + Math.max(0, dh) + 2 });
+    if (b.y + b.h > innerHeight - 8) b.y = Math.max(8, innerHeight - 8 - b.h);
+    winPlace(b); wsSave();
+  }
   function closeWin(viaPop) {
     if (!winEl || !winEl.classList.contains('on')) return;
     wsSave();
@@ -2157,7 +2171,12 @@
        the cards were shrunk to fit (Nov 6, Toby: the dock looked bigger) */
     /* Dec 1 (Toby): on the laptop layout, the apps by Word Nerd */
     var appT = homeEl.querySelector(homeEl.classList.contains('dkden') ? '.hh-dkden .hh-tile' : '.hh-dkapps .hh-tile');
-    if (appT && appT.offsetParent) homeEl.style.setProperty('--dockt', appT.getBoundingClientRect().width.toFixed(1) + 'px');
+    /* Dec 13 (Toby, 27 inch: the dock icons were bigger): on a big screen
+       the dock is scaled up like the cards, so the size it's given is
+       divided by that scale, or it was scaled twice */
+    var dkz = 1, dkT = homeEl.querySelector('.hh-dock .hh-tile');
+    for (var zx = dkT; zx && zx !== document.documentElement; zx = zx.parentElement) dkz *= parseFloat(getComputedStyle(zx).zoom) || 1;
+    if (appT && appT.offsetParent) homeEl.style.setProperty('--dockt', (appT.getBoundingClientRect().width / dkz).toFixed(1) + 'px');
     else homeEl.style.removeProperty('--dockt');
     /* Top categories: as many chips as fit its card (Nov 3) */
     var cc = homeEl.querySelector('.hh-area .hh-cats');

@@ -367,8 +367,32 @@ html.hx-dark .hx-mem{
    one line. And the bar can wrap, so nothing is ever cut off. */
 .hxm-tb{flex-wrap:wrap;row-gap:6px}
 .hxm-nav{margin-left:auto}
-@media (max-width:440px){
+/* Dec 14 (Toby, Android: "fix the M (BonBon) closer to Readdown"): the
+   date, Readdown and BonBon sit together on the left; only Newer and
+   Older go to the right */
+.hx-mem .hxm-tb .hxm-perma,.hx-mem .hxm-tb .hxm-perma.hxm-md{margin-right:0}
+.hx-mem .hxm-tb .hxm-perma.hxm-md{margin-left:0}
+@media (max-width:560px){
   .hx-mem .hxm-nv,.hx-mem[data-mode="one"] .hxm-nv,.hx-mem[data-mode="one"] .hxm-nv.o{width:40px;padding:0;gap:0;justify-content:center}
   .hx-mem .hxm-nv span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .hx-mem .hxm-nv svg{width:18px;height:18px}
+}
+
+/* Dec 14 (Toby, iPhone in Brave: "the space taking so much ... the list is
+   narrow"): on a phone the Index is tighter, so more of the list shows.
+   A smaller heading, a smaller sticky note (smaller photo and writing,
+   less padding), and the year filters on one line that slides sideways. */
+@media (max-width:440px){
+  .hx-mem[data-mode="one"] .hxm-ih h2{font-size:32px}
+  .hx-mem[data-mode="one"] .hxm-note{gap:12px;margin:16px 4px 4px;padding:11px 12px 11px 11px}
+  .hx-mem[data-mode="one"] .hxm-nph{padding:4px 4px 11px}
+  .hx-mem[data-mode="one"] .hxm-nph img{width:72px;height:54px}
+  .hx-mem[data-mode="one"] .hxm-ny{font-size:22px}
+  .hx-mem[data-mode="one"] .hxm-note.none .hxm-ny{font-size:20px}
+  .hx-mem[data-mode="one"] .hxm-nl{font-size:13px;line-height:1.3}
+  .hx-mem[data-mode="one"] .hxm-nt{font-size:19px}
+  .hx-mem[data-mode="one"] .hxm-ngo{margin-top:6px;padding:6px 13px;font-size:13.5px}
+  .hx-mem[data-mode="one"] .hxm-filters{flex-wrap:nowrap;overflow-x:auto;margin:12px -4px 2px;padding:0 4px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .hx-mem[data-mode="one"] .hxm-filters::-webkit-scrollbar{display:none}
+  .hx-mem[data-mode="one"] .hxm-filters button{flex:none;white-space:nowrap;padding:6px 12px}
 }

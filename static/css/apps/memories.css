@@ -360,3 +360,15 @@ html.hx-dark .hx-mem{
 .hxm-nph::before,.hxm-nph::after{content:"";position:absolute;top:0;width:40px;height:13px;background:rgba(236,214,192,.82);z-index:1;pointer-events:none}
 .hxm-nph::before{left:-11px;transform:rotate(-36deg)}
 .hxm-nph::after{right:-11px;transform:rotate(36deg)}
+
+/* Dec 13 (Toby, iPhone: "next and older got cut off"): on a phone, Newer
+   and Older are just their arrows (round buttons; their names stay for
+   screen readers), so the date, Readdown, BonBon and both arrows fit on
+   one line. And the bar can wrap, so nothing is ever cut off. */
+.hxm-tb{flex-wrap:wrap;row-gap:6px}
+.hxm-nav{margin-left:auto}
+@media (max-width:440px){
+  .hx-mem .hxm-nv,.hx-mem[data-mode="one"] .hxm-nv,.hx-mem[data-mode="one"] .hxm-nv.o{width:40px;padding:0;gap:0;justify-content:center}
+  .hx-mem .hxm-nv span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hx-mem .hxm-nv svg{width:18px;height:18px}
+}

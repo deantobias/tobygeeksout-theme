@@ -272,8 +272,8 @@
       /* Nov 26 (Toby): "View on Instagram" goes in the bottom bar, not on its own
          lines, so a page only scrolls when there are more words to read */
       var w = ig(p), words = w.h ? '<div class="hxm-wd hxm-html">' + w.h + '</div>' : (p.x ? '<div class="hxm-wd"><p>' + esc(p.x.replace(/\s*▶?\s*view (this )?(post |photo )?on instagram\s*$/i, '')) + '</p></div>' : '<div class="hxm-wd"></div>');
-      var nav = '<button type="button" class="hxm-nv" data-go="-1" aria-label="Newer memory"' + (i === 0 ? ' disabled' : '') + '>' + ic('l') + 'Newer</button>' +
-        '<button type="button" class="hxm-nv o" data-go="1" aria-label="Older memory"' + (i === P.length - 1 ? ' disabled' : '') + '>Older' + ic('r') + '</button>';
+      var nav = '<button type="button" class="hxm-nv" data-go="-1" aria-label="Newer memory"' + (i === 0 ? ' disabled' : '') + '>' + ic('l') + '<span>Newer</span></button>' +
+        '<button type="button" class="hxm-nv o" data-go="1" aria-label="Older memory"' + (i === P.length - 1 ? ' disabled' : '') + '><span>Older</span>' + ic('r') + '</button>';
       return '<div class="hxm-in"><button type="button" class="hxm-back" data-a="index">' + ic('l') + 'Index</button>' +
         '<div class="hxm-shot' + (chip ? '' : ' solo') + (n > 1 ? ' multi' : '') + (ms && ms.length > 1 ? ' two' : '') + '"' + (arOf(ph[0]) ? ' style="--ar:' + arOf(ph[0]) + '"' : '') + '>' + s + chip + '</div>' +
         '<div class="hxm-ya">' + esc(years(p) || 'On this day') + '</div>' +

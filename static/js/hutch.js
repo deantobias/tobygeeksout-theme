@@ -1150,6 +1150,7 @@
     for (var k in p) o[k] = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p[k] + '</svg>';
     return o;
   })();
+  var meTaps = 0, meLast = 0;
   function openSettings() {
     if (!settings) {
       var m = skyMode();
@@ -1175,9 +1176,11 @@
         '<div class="hx-card hx-theme"><h3>Theme</h3><p>Hutch, or the ' + esc(ORIGINAL) + ' Toby Geeks Out! theme. You can come back to Hutch any time.</p>' +
         '<div class="hx-seg" role="group" aria-label="Theme"><button type="button" class="on" aria-pressed="true" data-theme-pick="hutch">Hutch</button><button type="button" aria-pressed="false" data-theme-pick="classic">' + esc(ORIGINAL) + '</button></div>' +
         '<div class="hx-classic" hidden><button type="button" class="hx-btn hx-go" data-classic>Switch to ' + esc(ORIGINAL) + '</button></div></div>' +
-        /* Dec 14 (Toby: "I want to add a link in Hutch Settings"): the
-           Micro.blog logs, for everyone (it asks for a Micro.blog sign-in) */
-        '<a class="hx-card hx-upd hx-me" href="https://micro.blog/account/logs" target="_blank" rel="noopener"><span class="hh-tile hx-full hx-melog">' + ic('wopen', 2) + '</span><span><h3>Micro.blog logs</h3><p>Site builds and errors, on Micro.blog (opens in a new tab).</p></span></a>' +
+        /* Dec 14 (Toby: "logs is for me"): the Micro.blog logs link shows
+           only in Toby's browsers. Five taps on "Hutch OS 0.1" at the
+           bottom turns it on (or off) in that browser, like Android's
+           developer options; visitors never see it */
+        '<a class="hx-card hx-upd hx-me" href="https://micro.blog/account/logs" target="_blank" rel="noopener"' + (ls('hutch-me') ? '' : ' hidden') + '><span class="hh-tile hx-full hx-melog">' + ic('wopen', 2) + '</span><span><h3>Micro.blog logs</h3><p>Just for you: site builds and errors, in a new tab.</p></span></a>' +
         '<a class="hx-card hx-upd" href="/changelog/">' + tile('tinkering') + '<span><h3>What\'s new</h3><p>The Tinkering Log: every change to this theme, day by day.</p></span></a>' +
         '<div class="hx-card"><h3>Boot screen</h3><p>Shows once a day when the home screen opens on a phone or tablet.</p><button type="button" class="hx-btn ghost" data-replay>Show it again</button></div>' +
         /* Nov 15 (Toby, v151): the devices and browsers Hutch is checked on,
@@ -1208,6 +1211,15 @@
         var lk = e.target.closest('[data-look]');
         if (lk) { var mod = lk.getAttribute('data-look') === 'modern'; ls('tgo-look', mod ? 'modern' : null); pick('[data-look]', lk); de.classList.toggle('fonts-70s', !mod); return; }
         if (e.target.closest('[data-classic]')) { location.href = location.pathname + '?hutch=off'; }
+        if (e.target.closest('.hx-about')) {
+          var now = Date.now(); meTaps = (now - meLast < 1500) ? meTaps + 1 : 1; meLast = now;
+          if (meTaps >= 5) {
+            meTaps = 0; var on = !ls('hutch-me'); ls('hutch-me', on ? '1' : null);
+            var mc = settings.querySelector('.hx-me'); if (mc) mc.hidden = !on;
+            var ab = settings.querySelector('.hx-about p'); if (ab) { ab.textContent = on ? 'Your tools are on in this browser.' : 'Your tools are off in this browser.'; }
+            if (on && mc) mc.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+        }
       });
     }
     openSheet(settings);

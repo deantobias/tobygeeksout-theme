@@ -720,10 +720,16 @@ a.hh-s:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   .hh-g{font-size:18px}
   .hh-s{font-size:26px;margin-top:3px}
   .hh-p{font-size:13.5px;margin-top:4px}
-  .hh-quad{grid-template-columns:repeat(2,62px);gap:4px 2px}
-  .hh-quad .hh-tile{width:46px;height:46px}
-  .hh-quad .hh-tile .hx-ic{width:22px;height:22px}
-  .hh-quad .hh-ic{font-size:11.5px;gap:3px}
+  /* Dec 13 (Toby, iPhone: "reduce the icons so the third row can get
+     taller"): the four apps at 44px (Apple's smallest comfortable tap
+     size), names closer, and the On This Day card next to them shrinks
+     with them; the photo and Word Nerd row gets the room */
+  .hh-quad{grid-template-columns:repeat(2,62px);gap:1px 2px}
+  .hh-quad .hh-tile{width:44px;height:44px}
+  .hh-quad .hh-tile .hx-ic{width:21px;height:21px}
+  .hh-quad .hh-ic{font-size:11.5px;gap:2px}
+  /* ...and the newest post's title keeps to one line ("…" when it's long) */
+  #hutch-home .hh-posts .hh-row.feat .t.t.t{-webkit-line-clamp:1}
   .hh-posts{padding:10px 14px 3px}
   .hh-row{padding:4px 0}
   .hh-row img{width:42px;height:42px;border-radius:11px}

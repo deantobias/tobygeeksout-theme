@@ -30,6 +30,14 @@
   function J(id) { try { var e = document.getElementById(id); return e ? JSON.parse(e.textContent) : null; } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  /* Dec 14 (Toby: "a logs link in Settings"): tools only for Toby. Open
+     any page once with ?hutch-me=on on each of his devices (?hutch-me=off
+     turns it off); visitors never see them */
+  (function () {
+    var m = /[?&]hutch-me=(on|off)\b/.exec(location.search); if (!m) return;
+    ls('hutch-me', m[1] === 'on' ? '1' : null);
+    try { var u = new URL(location.href); u.searchParams.delete('hutch-me'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {}
+  })();
   function el(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1175,6 +1183,7 @@
         '<div class="hx-card hx-theme"><h3>Theme</h3><p>Hutch, or the ' + esc(ORIGINAL) + ' Toby Geeks Out! theme. You can come back to Hutch any time.</p>' +
         '<div class="hx-seg" role="group" aria-label="Theme"><button type="button" class="on" aria-pressed="true" data-theme-pick="hutch">Hutch</button><button type="button" aria-pressed="false" data-theme-pick="classic">' + esc(ORIGINAL) + '</button></div>' +
         '<div class="hx-classic" hidden><button type="button" class="hx-btn hx-go" data-classic>Switch to ' + esc(ORIGINAL) + '</button></div></div>' +
+        (ls('hutch-me') ? '<a class="hx-card hx-upd hx-me" href="https://micro.blog/account/logs" target="_blank" rel="noopener"><span class="hh-tile hx-full hx-melog">' + ic('wopen', 2) + '</span><span><h3>Micro.blog logs</h3><p>Just for you: site builds and errors, in a new tab.</p></span></a>' : '') +
         '<a class="hx-card hx-upd" href="/changelog/">' + tile('tinkering') + '<span><h3>What\'s new</h3><p>The Tinkering Log: every change to this theme, day by day.</p></span></a>' +
         '<div class="hx-card"><h3>Boot screen</h3><p>Shows once a day when the home screen opens on a phone or tablet.</p><button type="button" class="hx-btn ghost" data-replay>Show it again</button></div>' +
         /* Nov 15 (Toby, v151): the devices and browsers Hutch is checked on,

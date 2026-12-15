@@ -19476,3 +19476,72 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
   .wf-perf { -webkit-mask: none; mask: none; padding: 0; }
 }
 /* end section 157 */
+
+
+/* ============================================================
+   158 · HOME: MICRO PHOTO AS A SMALL SQUARE   (Dec 15, 2026, Toby)
+   ============================================================
+   A photo in the newest micro filled the whole column. The size cap
+   in section 95 only worked inside .home-pair, and Micro left that
+   row on Oct 9. Now the photo is a 120px square on the right (about
+   three lines of text plus the date, the usual length of a micro).
+   A longer micro wraps around it. Clicking it opens the post, where
+   the photo is still full size. partials/micro-photo.html finds the
+   photo and takes it out of the text.
+   ============================================================ */
+.micro-section .micro-entry--photo .micro-entry-main { display: flow-root; }
+.micro-thumb {
+  position: relative;
+  float: right;
+  display: block;
+  width: 120px;
+  height: 120px;
+  margin: 0.25rem 0 0.5rem 1.5rem;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-border);
+}
+.micro-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+  border-radius: 0;
+  transition: transform 0.3s ease;
+}
+.micro-thumb:hover img { transform: scale(1.025); }
+.micro-thumb:focus-visible { outline: 2px solid var(--color-terra); outline-offset: 3px; }
+/* "+2" when the post has more photos */
+.micro-thumb-more {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #1E2D4A;
+  color: #FFFFFF;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+/* a quote box keeps its own edges instead of running under the photo */
+.micro-entry--photo .micro-entry-text blockquote { display: flow-root; }
+/* safety net: a photo the partial leaves in the text is still capped */
+.micro-section .micro-entry-text > :is(p, .center, figure) img,
+.micro-section .micro-entry-text > img:not(.microblog_book) {
+  max-width: 100%;
+  max-height: 18rem;
+  width: auto;
+  height: auto;
+}
+@media (max-width: 599px) {
+  .micro-thumb { width: 88px; height: 88px; margin-left: 0.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .micro-thumb img { transition: none; }
+  .micro-thumb:hover img { transform: none; }
+}
+/* end section 158 */

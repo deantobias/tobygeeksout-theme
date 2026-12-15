@@ -1,0 +1,42 @@
+{{- /*
+  partials/micro-photo.html (Dec 15, 2026, Toby)
+  A photo in the newest micro filled the whole home column. Now the
+  home page shows it as a small square beside the text, and the full
+  photo stays on the post.
+
+  Call:  {{ $mp := partial "micro-photo.html" (dict "html" $html) }}
+  Returns a dict:
+    html   the post's HTML with its own photos taken out
+    photo  the first photo's address ("" = nothing to show)
+    alt    that photo's description
+    more   how many other photos the post has
+
+  Only plain photos Toby uploaded count: alone in a paragraph, in a
+  <div class="center"> or <figure>, bare, or at the end of a text
+  paragraph. Link cards, reposts, book/movie cards, video embeds and
+  tables come back untouched (a check-in's map table is fine).
+*/ -}}
+{{- $html := string .html -}}
+{{- $noMap := replaceRE `(?is)<table[^>]*post-inline-map.*?</table>` "" $html -}}
+{{- $photo := "" -}}{{- $alt := "" -}}{{- $more := 0 -}}{{- $out := $html -}}
+{{- if not (findRE `(?i)social-embed|link-card|reblog|book-card|movie-card|review-card|watch-log|microblog_book|openstreetmap\.org|<table|<video|<iframe|<a[^>]*>\s*<img` $noMap 1) -}}
+  {{- range findRE `(?is)<img[^>]*>` $noMap -}}
+    {{- if findRE `(?i)src="[^"]*(cdn\.uploads\.micro\.blog|tobygeeksout\.micro\.blog/uploads)/` . 1 -}}
+      {{- if $photo -}}
+        {{- $more = add $more 1 -}}
+      {{- else -}}
+        {{- $photo = htmlUnescape (replaceRE `(?is)^.*?\ssrc="([^"]+)".*$` "$1" .) -}}
+        {{- if findRE `(?i)\salt="[^"]+"` . 1 -}}{{- $alt = htmlUnescape (replaceRE `(?is)^.*?\salt="([^"]+)".*$` "$1" .) -}}{{- end -}}
+      {{- end -}}
+      {{- $out = replace $out . "" -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $photo -}}
+    {{- /* tidy the empty wrappers the photo leaves behind */ -}}
+    {{- $out = replaceRE `(?is)<figure[^>]*>\s*(?:<p>\s*</p>\s*)?(?:<figcaption[^>]*>.*?</figcaption>\s*)?</figure>` "" $out -}}
+    {{- $out = replaceRE `(?is)(?:\s*<br\s*/?>)+\s*</p>` "</p>" $out -}}
+    {{- $out = replaceRE `(?is)<p[^>]*>\s*</p>` "" $out -}}
+    {{- $out = replaceRE `(?is)<div[^>]*>\s*</div>` "" $out -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "html" $out "photo" $photo "alt" $alt "more" $more) -}}

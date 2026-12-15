@@ -576,14 +576,19 @@
       <a class="feed-more" href="{{ "/categories/micro/" | absURL }}">More micros →</a>
     </div>
     {{ range $micros }}
-    <div class="micro-entry h-entry">
+    {{/* Dec 15, 2026 (Toby): the micro's photo is a small square beside the
+         text instead of filling the column (partials/micro-photo.html,
+         CSS section 158). Clicking it opens the post. */}}
+    {{ $mp := partial "micro-photo.html" (dict "html" (partial "loc-strip.html" (dict "page" . "html" .Content))) }}
+    <div class="micro-entry h-entry{{ if $mp.photo }} micro-entry--photo{{ end }}">
       <span class="journal-date" aria-hidden="true">
         <span class="journal-date-day">{{ .Date.Format "2" }}</span>
         <span class="journal-date-month">{{ .Date.Format "Jan" }}</span>
         <span class="journal-date-year">{{ .Date.Format "2006" }}</span>
       </span>
       <div class="micro-entry-main">
-        <div class="micro-entry-text e-content">{{ partial "loc-strip.html" (dict "page" . "html" .Content) | safeHTML }}</div>
+        {{ if $mp.photo }}<a class="micro-thumb" href="{{ .Permalink }}"><img class="u-photo" src="{{ $mp.photo | safeURL }}" alt="{{ $mp.alt | default "Photo from this post" }}" loading="lazy" decoding="async" width="120" height="120">{{ if $mp.more }}<span class="micro-thumb-more">+{{ $mp.more }}</span>{{ end }}</a>{{ end }}
+        <div class="micro-entry-text e-content">{{ $mp.html | safeHTML }}</div>
         <a href="{{ .Permalink }}" class="micro-entry-date u-url">{{ .Date.Format "January 2, 2006" }} ∞</a>
       </div>
     </div>

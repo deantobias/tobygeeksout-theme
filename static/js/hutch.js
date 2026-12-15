@@ -3574,8 +3574,9 @@
          bottom edge, and "Show more" under the note. */
       if (x.m) {
         var sn = microSnap(x), mst = '<span class="mst" aria-hidden="true">Micro</span>';
-        if (x.xh) return '<div class="hbl-tx hbl-mn"><div class="mnote">' + mst + '<div class="mbody"><div class="hbl-html mx fold">' + sn + x.xh + '</div></div></div><button type="button" class="hbl-rm" hidden>Show more</button>' + place(x, 'hbl-loc', true) + '</div>' + pics(x);
-        return '<div class="hbl-tx hbl-mn"><div class="mnote">' + mst + '<div class="mbody">' + sn + '<p class="mx">' + esc(x.x) + '</p></div></div>' + (x.xf ? '<button type="button" class="hbl-rm">Show more</button>' : '') + place(x, 'hbl-loc', true) + '</div>' + pics(x);
+        /* the snapshot first, then the stamp, so the photo's top lines up with the stamp's at the top right (Dec 15, Toby) */
+        if (x.xh) return '<div class="hbl-tx hbl-mn"><div class="mnote"><div class="mbody"><div class="hbl-html mx fold">' + sn + mst + x.xh + '</div></div></div><button type="button" class="hbl-rm" hidden>Show more</button>' + place(x, 'hbl-loc', true) + '</div>' + pics(x);
+        return '<div class="hbl-tx hbl-mn"><div class="mnote"><div class="mbody">' + sn + mst + '<p class="mx">' + esc(x.x) + '</p></div></div>' + (x.xf ? '<button type="button" class="hbl-rm">Show more</button>' : '') + place(x, 'hbl-loc', true) + '</div>' + pics(x);
       }
       /* Nov 22 (Toby, v199): a short post with a reblog box shows two lines,
          and Show more opens the rest here, box and all (like a micro). A

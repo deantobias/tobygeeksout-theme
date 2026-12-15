@@ -201,6 +201,7 @@ html.hx-dark .mnote{box-shadow:0 1px 2px rgba(0,0,0,.45),0 12px 20px -8px rgba(0
 .mnote .hbl-html,.mnote .hbl-html *,.mnote p.mx{font-family:'Hutch Typed','Courier Prime','Courier New',monospace !important;color:#22201C !important}
 .mnote .hbl-html,.mnote p.mx{font-size:16px;line-height:1.6}
 .mnote .hbl-html a{color:#8E3B12 !important}
+.mnote .hbl-html .mst{font-family:'Hutch Stamp','Courier New',monospace !important;color:#A8302A !important;font-size:22px;line-height:1.1}
 /* the note grows to hold its clipped photo, short micro or long (Dec 15, Toby: "photo is off") */
 .mnote .mbody,.mnote .hbl-html{display:flow-root}
 .mst{display:inline-block;font:400 22px/1.1 'Hutch Stamp','Courier New',monospace;letter-spacing:.16em;text-transform:uppercase;color:#A8302A;border:2.5px solid #A8302A;border-radius:4px;
@@ -209,7 +210,7 @@ html.hx-dark .mnote{box-shadow:0 1px 2px rgba(0,0,0,.45),0 12px 20px -8px rgba(0
 .mst-s{font-size:13px;letter-spacing:.14em;border-width:1.8px;padding:1px 6px 0 8px;margin:0 0 0 10px;transform:rotate(-3deg);vertical-align:middle}
 html.hx-dark .mst-s{color:#F2948A;border-color:#F2948A}
 /* a long micro: the words fade out, the paper keeps going (no bottom edge), and Show more sits under the note */
-.mnote .hbl-html.fold{max-height:13em}
+.mnote .hbl-html.fold{max-height:16em}
 .mnote .hbl-html.fold.cut{-webkit-mask-image:linear-gradient(#000 calc(100% - 2.6em),transparent);mask-image:linear-gradient(#000 calc(100% - 2.6em),transparent)}
 .mnote:has(.hbl-html.cut){border-bottom-color:transparent;border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0;box-shadow:0 1px 2px rgba(60,45,20,.10)}
 .hbl-mn>.hbl-rm{max-width:640px;margin:0 auto;width:100%;text-align:left;padding-top:10px}
@@ -221,7 +222,8 @@ html.hx-dark .mst-s{color:#F2948A;border-color:#F2948A}
   .mst-s{display:none}
   .hbl-it.mnsnap>.hbl-pics{display:none}
   /* the clip's top sits inside the words' box (Dec 15, Toby: "clip top is cut off") */
-  .mnote .mclip{display:block;float:right;position:relative;width:min(34%,180px);margin:24px 2px 12px 20px;padding:6px;border:0;border-radius:2px;background:#fff;cursor:zoom-in;
+  /* the clip may stick out past the photo's frame (Dec 15, Toby: "you did not fix the top of the clip") */
+  .mnote .mclip{overflow:visible;display:block;float:right;position:relative;width:min(34%,180px);margin:18px 2px 12px 20px;padding:6px;border:0;border-radius:2px;background:#fff;cursor:zoom-in;
     transform:rotate(2.5deg);box-shadow:0 1px 3px rgba(20,25,35,.25),0 10px 18px rgba(20,25,35,.16)}
   .mclip img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
   .mclip em{position:absolute;right:10px;bottom:10px;font:700 12px var(--h-ui);font-style:normal;color:#fff;background:rgba(15,20,30,.72);padding:2px 7px;border-radius:999px}

@@ -43,9 +43,13 @@
      photo captions); photos, buttons, dates and spacing stay the same
      (hutch.css, "Aa text size"). One size for the Blog app's timeline, the
      Den and Photos. Posts have their own (Toby: "timeline and single should
-     not share same zoom size"; a post's text already starts bigger): in the
-     Blog app the menu has two rows, Timeline and Posts; on a post by itself
-     only Posts. Memories keeps its own (100, 110, 120: its handwriting
+     not share same zoom size"; a post's text already starts bigger). Aa
+     changes what's on screen (Toby: "why would i ... check blog post to see
+     what it looks like ... go back to timeline to fix"): the timeline's size
+     while the feed shows, the posts' size while a post is open (in the Blog
+     app's reading pane, or by itself). The Den's shelves keep their size;
+     a movie, show or book open in it takes the posts' size, and its Aa
+     shows only then. Memories keeps its own (100, 110, 120: its handwriting
      already starts bigger and sits on the notebook's lines), in the same
      menu as its Handwriting / Typed switch. Kept in each reader's own
      browser; the menu stays open to try sizes, and closes on a tap
@@ -3110,14 +3114,26 @@
          lives on the home screen; Word Nerd and Archive have their own. */
       /* the rabbit is Home; a little house badge says so (Nov 3, Toby:
          "people don't know they can tap the logo to go home") */
-      /* Aa text size (Dec 15): the Blog app (Timeline and Posts), the Den
-         and Photos, and a post by itself (Posts). Memories adds its own
+      /* Aa text size (Dec 15): the Blog app (the feed's size, or the posts'
+         while one is open), the Den and Photos, and a post by itself. Memories adds its own
          (memories.js) */
       (isPost || isBlogApp || { den: 1, photos: 1 }[k] === 1 ? '<button type="button" class="hb-btn hb-ts" aria-label="Text size" title="Text size" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">Aa</span></button>' : '') +
       '<a class="hb-btn hb-home" href="/" aria-label="Home" title="Home"><span class="hx-rab">' + RABBIT + '</span><span class="hb-hbadge" aria-hidden="true">' + ic('house', 2.4) + '</span></a>' +
       (hasTitle ? '<span class="hb-prog"></span>' : '') + '</header>');
     document.body.insertBefore(bar, document.body.firstChild);
-    var tsB = bar.querySelector('.hb-ts'); if (tsB) tsB.addEventListener('click', function () { tsMenu(tsB, { rows: isBlogApp ? ['tl', 'post'] : isPost ? ['post'] : ['tl'] }); });
+    var tsB = bar.querySelector('.hb-ts'); if (tsB) tsB.addEventListener('click', function () { tsMenu(tsB, { rows: isPost || k === 'den' || (isBlogApp && de.classList.contains('hbl-reading')) ? ['post'] : ['tl'] }); });
+    /* Dec 15 (Toby: "den home page i think it should not change at all, only
+       den posts itself"): the Den's shelves keep their size, so its Aa shows
+       only while a movie, show or book is open, and sets the posts' size */
+    if (tsB && k === 'den' && window.MutationObserver) {
+      var denT = 0, denAa = function () {
+        var v = document.querySelector('.hx-den .hxd-detail:not(.off) .dx') || document.querySelector('.hx-den .hxd-list:not(.off) .rdet .dx');
+        var on = !!(v && v.offsetHeight);
+        if (tsB.classList.contains('off') === on) { tsB.classList.toggle('off', !on); if (!on && tsBtn === tsB) tsClose(); }
+      };
+      tsB.classList.add('off');
+      new MutationObserver(function () { clearTimeout(denT); denT = setTimeout(denAa, 150); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    }
     var appLink = bar.querySelector('a.hb-app');
     if (appLink) appLink.addEventListener('click', function (e) {
       var u = new URL(appLink.href);

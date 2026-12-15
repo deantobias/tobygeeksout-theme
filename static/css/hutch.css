@@ -3431,8 +3431,9 @@ html.hbl-three #hutch-blog .hbl-pics.one:not(.hbl-wifp):not(.hbl-otdp) .hbl-pc{m
 html.hbl-three #hutch-blog .hbl-pics.many{max-height:clamp(240px,calc(100vh - 430px),560px)}
 
 /* ---------- Aa text size (Dec 15, Toby, mockup v337) ----------
-   hutch.js sets html[data-ts] (115, 125, 150) for the Blog app's timeline,
-   the Den and Photos, html[data-pts] for posts (their own size), and html[data-mts] (110, 120) for Memories (apps/memories.css).
+   hutch.js sets html[data-ts] (115, 125, 150) for the Blog app's timeline
+   and Photos, html[data-pts] for posts and a title open in the Den (their
+   own size; the Den's shelves never change), and html[data-mts] (110, 120) for Memories (apps/memories.css).
    Only the words grow: zoom on the blocks of text themselves (a paragraph,
    a title, a list item, a caption), never on a card, so photos, buttons,
    dates and spacing keep their size. A picture inside a paragraph is
@@ -3460,15 +3461,17 @@ html.hx-dark .hx-tsr button.on{background:#F3EEE7;color:#1E2D4A}
 html.hx-dark .hx-tsp p{color:#C9D2E0}
 /* the Blog app's timeline: titles, previews and micro notes */
 html.hutch[data-ts] #hutch-blog .hbl-it :is(h1,h2,h3,h4,p,li,blockquote,figcaption,pre):not(:is(li,blockquote,figcaption,pre) *),
-/* the Den: shelf and list titles, a title's summary, facts and episodes */
-html.hutch[data-ts] .hx-den :is(.shead h2,.cap .tt,.cap .tm,.li .tt,.li .tm,.dtop h2,.dhero h2,.sub2,.summary,.tagline,.facts,.ep .en,.ep .es,.hd-wcard .nm,.hd-wcard .en),
 /* Photos: titles and captions, in the grid and the viewer */
 html.hutch[data-ts] :is(.hxp-title,.hxp-cap,.hxp-bio,.hxv-cap b,.hxv-cap p){zoom:var(--hx-ts)}
 html.hutch[data-ts] #hutch-blog .hbl-it :is(h2,h3,p,li,blockquote,figcaption,pre) :is(img,video,iframe,picture,canvas){zoom:calc(1 / var(--hx-ts))}
 /* a post, with its own size (html[data-pts]): its words; its big title,
    date line and buttons keep their size */
-html.hutch[data-pts] body.section-post .post-body :is(h2,h3,h4,h5,p,li,blockquote,figcaption,pre,table,dl):not(:is(li,blockquote,figcaption,pre,table,dl) *){zoom:var(--hxp-ts)}
-html.hutch[data-pts] body.section-post .post-body :is(h2,h3,p,li,blockquote,figcaption,pre,table) :is(img,video,iframe,picture,canvas){zoom:calc(1 / var(--hxp-ts))}
+html.hutch[data-pts] body.type-post:not(.type-page) .post-body :is(h2,h3,h4,h5,p,li,blockquote,figcaption,pre,table,dl):not(:is(li,blockquote,figcaption,pre,table,dl) *),
+/* a movie, show or book open in the Den (its shelves keep their size): its
+   title, tagline, summary, facts, his thoughts and the episodes */
+html.hutch[data-pts] .hx-den .dx :is(.dxhead h2,.sub2,.tagline,.summary,.facts,.thoughts,.en,.es){zoom:var(--hxp-ts)}
+#hutch-bar .hb-ts.off{display:none}
+html.hutch[data-pts] body.type-post:not(.type-page) .post-body :is(h2,h3,p,li,blockquote,figcaption,pre,table) :is(img,video,iframe,picture,canvas){zoom:calc(1 / var(--hxp-ts))}
 /* the previews and long micros stop at the same number of lines as before */
 html.hutch[data-ts] #hutch-blog .hbl-html.ex{max-height:calc((6.2em + .6em) * var(--hx-ts))}
 html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var(--hx-ts))}

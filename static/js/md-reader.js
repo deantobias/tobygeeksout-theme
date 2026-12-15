@@ -711,26 +711,54 @@
   });
   urlBox.addEventListener('focus', function () { urlBox.select(); });
 
-  /* ---------- Fonts ----------
-     Aa is a quick toggle (Toby, Dec 6): each tap moves to the next set,
-     70s -> Modern -> Typewriter -> 70s, and a small note says which. */
+  /* ---------- Fonts and text size ----------
+     Dec 6 (Toby): Aa moved through the fonts, 70s -> Modern -> Typewriter.
+     Dec 15 (Toby, Hutch's Aa menu): Aa opens a small menu with both, Font
+     (70s, Modern, Typewriter) and Text size (100, 115, 125, 150%, only the
+     words grow). Readdown keeps its own size, apart from Hutch's. The menu
+     stays open to try them, and closes on a tap outside, Aa again, or Esc. */
   var FONTS = ['70s', 'modern', 'plain'];
   var FONT_NAMES = { '70s': '70s', 'modern': 'Modern', 'plain': 'Typewriter' };
+  var SIZES = [100, 115, 125, 150];
   var fontBtn = document.getElementById('fontbtn');
-  var toast = document.getElementById('toast');
-  var toastTimer = null;
-  function labelFont(name) { fontBtn.setAttribute('aria-label', 'Font: ' + FONT_NAMES[name] + '. Tap to change.'); }
-  labelFont(document.documentElement.getAttribute('data-font'));
-  fontBtn.addEventListener('click', function () {
-    var cur = document.documentElement.getAttribute('data-font');
-    var next = FONTS[(FONTS.indexOf(cur) + 1) % FONTS.length];
-    window.tgoReaderFont(next, true);
-    labelFont(next);
-    toast.textContent = FONT_NAMES[next];
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1400);
-  });
+  var aaPop = null;
+  fontBtn.setAttribute('aria-label', 'Font and text size');
+  fontBtn.setAttribute('aria-haspopup', 'dialog');
+  fontBtn.setAttribute('aria-expanded', 'false');
+  function aaClose() {
+    if (!aaPop) return;
+    aaPop.remove(); aaPop = null; fontBtn.setAttribute('aria-expanded', 'false');
+  }
+  function aaRow(label, items, cur, attr) {
+    return '<div class="aa-k">' + label + '</div><div class="aa-row" role="group" aria-label="' + label + '">' +
+      items.map(function (it) { var on = String(it[0]) === String(cur);
+        return '<button type="button" ' + attr + '="' + it[0] + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + it[1] + '</button>'; }).join('') + '</div>';
+  }
+  function aaOpen() {
+    var curF = document.documentElement.getAttribute('data-font') || '70s';
+    var curS = +(document.documentElement.getAttribute('data-rts') || 100);
+    var p = document.createElement('div');
+    p.className = 'aa-pop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Font and text size');
+    p.innerHTML = aaRow('Font', FONTS.map(function (f) { return [f, FONT_NAMES[f]]; }), curF, 'data-font') +
+      aaRow('Text size', SIZES.map(function (v) { return [v, v + '%']; }), curS, 'data-size') +
+      '<p>Only the words get bigger.</p>';
+    p.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      [].forEach.call(b.parentNode.querySelectorAll('button'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+      if (b.hasAttribute('data-font')) window.tgoReaderFont(b.getAttribute('data-font'), true);
+      else window.tgoReaderSize(b.getAttribute('data-size'), true);
+    });
+    document.body.appendChild(p);
+    var r = fontBtn.getBoundingClientRect(), w = p.offsetWidth;
+    p.style.top = Math.round(r.bottom + 6) + 'px';
+    p.style.left = Math.round(Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))) + 'px';
+    aaPop = p; fontBtn.setAttribute('aria-expanded', 'true');
+    var f = p.querySelector('button.on'); if (f) try { f.focus({ preventScroll: true, focusVisible: false }); } catch (er) {}
+  }
+  fontBtn.addEventListener('click', function () { if (aaPop) aaClose(); else aaOpen(); });
+  document.addEventListener('pointerdown', function (e) { if (aaPop && !aaPop.contains(e.target) && !fontBtn.contains(e.target)) aaClose(); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && aaPop) { aaClose(); fontBtn.focus(); } });
+  window.addEventListener('resize', aaClose);
 
   /* ---------- Welcome / About (Dec 6) ----------
      Opens by itself on a reader's first visit, until they tick "Don't

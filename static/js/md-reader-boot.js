@@ -46,6 +46,20 @@
   } catch (e) {}
   window.tgoReaderFont(font, false);
 
+  /* Text size (Dec 15, Toby): 100, 115, 125 or 150%, Readdown's own
+     (tgo-reader-ts), set before first paint. Only the words grow
+     (md-reader.css, "Text size"); md-reader.js has the Aa menu. */
+  window.tgoReaderSize = function (v, save) {
+    v = +v; if ([100, 115, 125, 150].indexOf(v) < 0) v = 100;
+    if (v === 100) de.removeAttribute('data-rts'); else de.setAttribute('data-rts', String(v));
+    de.style.setProperty('--rts', String(v / 100));
+    if (save) { try { if (v === 100) localStorage.removeItem('tgo-reader-ts'); else localStorage.setItem('tgo-reader-ts', String(v)); } catch (e) {} }
+    return v;
+  };
+  var rts = 100;
+  try { rts = +localStorage.getItem('tgo-reader-ts') || 100; } catch (e) {}
+  window.tgoReaderSize(rts, false);
+
   var dark = false;
   try {
     var mode = localStorage.getItem('tgo-sky');

@@ -56,7 +56,10 @@
      outside, Aa again, or Esc. Hutch only: Classic never sets it. */
   var TS_ALL = [100, 115, 125, 150], TS_MEM = [100, 110, 120];
   /* hx-ts: the timeline, the Den, Photos; hxp-ts: posts; hxm-ts: Memories */
-  var TS_ROWS = { tl: ['hx-ts', 'Timeline', TS_ALL], post: ['hxp-ts', 'Posts', TS_ALL], mem: ['hxm-ts', 'Text size', TS_MEM] };
+  /* each row says where its size applies (Dec 15, Toby: "they would assume
+     that they are done single but it is universal"): the same sizes also
+     sit in Settings > Text size */
+  var TS_ROWS = { tl: ['hx-ts', 'Timeline size', TS_ALL, 'Blog timeline, Photos and Word Nerd'], post: ['hxp-ts', 'Post size', TS_ALL, 'All posts and Den titles'], mem: ['hxm-ts', 'Text size', TS_MEM, 'Memories only'] };
   function tsGet(k, list) { var v = +ls(k); return list.indexOf(v) >= 0 ? v : 100; }
   function tsApply() {
     [['hx-ts', 'data-ts', '--hx-ts', TS_ALL], ['hxp-ts', 'data-pts', '--hxp-ts', TS_ALL], ['hxm-ts', 'data-mts', '--hxm-ts', TS_MEM]].forEach(function (t) {
@@ -86,8 +89,8 @@
     var rows = (opts.rows || ['tl']).map(function (r) { return TS_ROWS[r]; });
     var p = el('<div class="hx-tsp" role="dialog" aria-label="' + (opts.mem ? 'Text size and writing' : 'Text size') + '">' +
       rows.map(function (r) {
-        var cur = tsGet(r[0], r[2]), nm = rows.length > 1 ? r[1] : 'Text size';
-        return '<div class="hx-tsk">' + nm + '</div><div class="hx-tsr" role="group" aria-label="' + nm + ' text size" data-k="' + r[0] + '">' +
+        var cur = tsGet(r[0], r[2]), nm = r[1];
+        return '<div class="hx-tsk">' + nm + '<small>' + r[3] + '</small></div><div class="hx-tsr" role="group" aria-label="' + nm + ': ' + r[3] + '" data-k="' + r[0] + '">' +
           r[2].map(function (v) { return '<button type="button" data-v="' + v + '" aria-pressed="' + (v === cur) + '"' + (v === cur ? ' class="on"' : '') + '>' + v + '%</button>'; }).join('') + '</div>';
       }).join('') +
       (opts.mem ? '<div class="hx-tsk">Writing</div><div class="hx-tsr two" role="group" aria-label="Writing">' +
@@ -115,6 +118,22 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tsPop) { var b = tsBtn; tsClose(); if (b) try { b.focus(); } catch (er) {} } }, true);
   window.addEventListener('blur', function () { if (tsPop) { tsClose(); tsShut = Date.now(); } });
   window.hutchTS = { menu: tsMenu, mem: function () { return tsGet('hxm-ts', TS_MEM) / 100; } };
+  /* Settings > Text size: all three sizes in one place */
+  function tsCard() {
+    return '<div class="hx-card hx-tscard"><h3>Text size</h3><p>Make the words bigger. Photos, buttons and dates stay the same. The Aa button in each app changes these too.</p>' +
+      ['tl', 'post', 'mem'].map(function (k) {
+        var r = TS_ROWS[k], cur = tsGet(r[0], r[2]);
+        return '<div class="hx-tsl">' + (k === 'mem' ? 'Memories' : r[1]) + '<small>' + (k === 'mem' ? 'Its own size, for the journal pages' : r[3]) + '</small></div>' +
+          '<div class="hx-seg" role="group" aria-label="' + r[1] + ': ' + r[3] + '">' + r[2].map(function (v) {
+            return '<button type="button" data-tsk="' + r[0] + '" data-tsv="' + v + '"' + (v === cur ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + v + '%</button>'; }).join('') + '</div>';
+      }).join('') + '</div>';
+  }
+  function tsCardSync(root) {
+    [].forEach.call(root.querySelectorAll('[data-tsk]'), function (b) {
+      var k = b.getAttribute('data-tsk'), on = +b.getAttribute('data-tsv') === tsGet(k, k === 'hxm-ts' ? TS_MEM : TS_ALL);
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
 
   /* ---------- "This post" and its replies inside the apps (Nov 22, Toby, mockups v184-v189) ----------
      The Den and Word Nerd end a post's screen with one bar: Reply by
@@ -1289,6 +1308,9 @@
         '<div class="hx-seg" role="group" aria-label="Post fonts">' + [['70s', '70s'], ['modern', 'Modern']].map(function (o) {
           var on = (o[0] === 'modern') === (ls('tgo-look') === 'modern');
           return '<button type="button" data-look="' + o[0] + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + o[1] + '</button>'; }).join('') + '</div></div>' +
+        /* Text size (Dec 15, Toby: "should it be saved in settings"): the Aa
+           sizes, all in one place */
+        tsCard() +
         /* Snow (Dec 2, Toby): while the Snow fall plugin is on. Same setting
            as Classic's Snow pill (tgo-snow, tgo-flakes.js) */
         (document.querySelector('script[src*="tgo-flakes"]') && !calm ? '<div class="hx-card"><h3>Snow</h3><p>Falling snow for the season. On posts and pages it stays up top, above the words. Works in Hutch and ' + esc(ORIGINAL) + ' alike.</p>' +
@@ -1321,6 +1343,7 @@
         vb.textContent = innerWidth + ' × ' + innerHeight; vo.textContent = !(window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'browser window' : innerWidth > innerHeight ? 'sideways' : 'upright';
       };
       vpShow(); window.addEventListener('resize', vpShow);
+      tsCardSync(settings); window.addEventListener('hx-ts', function () { tsCardSync(settings); });
       settings.addEventListener('click', function (e) {
         var b = e.target.closest('[data-sky]');
         if (b) { ls('tgo-sky', b.getAttribute('data-sky')); location.reload(); return; }
@@ -1328,6 +1351,8 @@
         var pick = function (sel, b) { [].forEach.call(settings.querySelectorAll(sel), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
         var tp = e.target.closest('[data-theme-pick]');
         if (tp) { pick('[data-theme-pick]', tp); settings.querySelector('.hx-classic').hidden = tp.getAttribute('data-theme-pick') !== 'classic'; return; }
+        var tz = e.target.closest('[data-tsk]');
+        if (tz) { var tv = +tz.getAttribute('data-tsv'); ls(tz.getAttribute('data-tsk'), tv === 100 ? null : String(tv)); tsApply(); return; }
         var sn = e.target.closest('[data-snow]');
         if (sn) { var son = sn.getAttribute('data-snow') === 'on'; if (window.tgoSnow) window.tgoSnow.set(son); else ls('tgo-snow', son ? null : 'off'); pick('[data-snow]', sn); snowCaps(); return; }
         var lk = e.target.closest('[data-look]');
@@ -3115,9 +3140,9 @@
       /* the rabbit is Home; a little house badge says so (Nov 3, Toby:
          "people don't know they can tap the logo to go home") */
       /* Aa text size (Dec 15): the Blog app (the feed's size, or the posts'
-         while one is open), the Den and Photos, and a post by itself. Memories adds its own
+         while one is open), the Den, Photos, Word Nerd and a post by itself. Memories adds its own
          (memories.js) */
-      (isPost || isBlogApp || { den: 1, photos: 1 }[k] === 1 ? '<button type="button" class="hb-btn hb-ts" aria-label="Text size" title="Text size" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">Aa</span></button>' : '') +
+      (isPost || isBlogApp || { den: 1, photos: 1, words: 1 }[k] === 1 ? '<button type="button" class="hb-btn hb-ts" aria-label="Text size" title="Text size" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">Aa</span></button>' : '') +
       '<a class="hb-btn hb-home" href="/" aria-label="Home" title="Home"><span class="hx-rab">' + RABBIT + '</span><span class="hb-hbadge" aria-hidden="true">' + ic('house', 2.4) + '</span></a>' +
       (hasTitle ? '<span class="hb-prog"></span>' : '') + '</header>');
     document.body.insertBefore(bar, document.body.firstChild);

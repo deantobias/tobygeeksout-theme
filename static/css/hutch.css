@@ -3431,8 +3431,8 @@ html.hbl-three #hutch-blog .hbl-pics.one:not(.hbl-wifp):not(.hbl-otdp) .hbl-pc{m
 html.hbl-three #hutch-blog .hbl-pics.many{max-height:clamp(240px,calc(100vh - 430px),560px)}
 
 /* ---------- Aa text size (Dec 15, Toby, mockup v337) ----------
-   hutch.js sets html[data-ts] (115, 125, 150) for the Blog app's timeline
-   and Photos, html[data-pts] for posts and a title open in the Den (their
+   hutch.js sets html[data-ts] (115, 125, 150) for the Blog app's timeline,
+   Photos and Word Nerd, html[data-pts] for posts and a title open in the Den (their
    own size; the Den's shelves never change), and html[data-mts] (110, 120) for Memories (apps/memories.css).
    Only the words grow: zoom on the blocks of text themselves (a paragraph,
    a title, a list item, a caption), never on a card, so photos, buttons,
@@ -3442,9 +3442,13 @@ html.hbl-three #hutch-blog .hbl-pics.many{max-height:clamp(240px,calc(100vh - 43
 #hutch-bar .hb-ts span{font:600 16px/1 var(--h-ui);letter-spacing:.01em}
 #hutch-bar .hb-ts.on-menu{background:rgba(30,45,74,.10)}
 html.hx-dark #hutch-bar .hb-ts.on-menu{background:rgba(243,238,231,.14)}
-.hx-tsp{position:fixed;z-index:9990;width:236px;box-sizing:border-box;background:#FFFDF9;color:#1E2D4A;border:1px solid #E2D8C8;border-radius:12px;
+.hx-tsp{position:fixed;z-index:9990;width:252px;box-sizing:border-box;background:#FFFDF9;color:#1E2D4A;border:1px solid #E2D8C8;border-radius:12px;
   box-shadow:0 10px 26px rgba(20,25,35,.2),0 2px 5px rgba(20,25,35,.1);padding:10px 10px 9px;font-family:var(--h-ui)}
 .hx-tsk{margin:0 2px 7px;font:700 13px/1.2 var(--h-ui)}
+.hx-tsk small,.hx-tsl small{display:block;margin-top:2px;font:400 12px/1.3 var(--h-ui);color:#4A5568}
+html.hx-dark .hx-tsk small{color:#C9D2E0}
+.hx-tscard .hx-tsl{margin:14px 0 7px;font:600 14px/1.25 var(--h-ui)}
+.hx-tscard .hx-tsl small{color:inherit;opacity:.78}
 .hx-tsr + .hx-tsk{margin-top:10px}
 .hx-tsr{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #D9CFBF;border-radius:8px;overflow:hidden;background:#fff}
 .hx-tsr.two{grid-template-columns:1fr 1fr}
@@ -3461,6 +3465,9 @@ html.hx-dark .hx-tsr button.on{background:#F3EEE7;color:#1E2D4A}
 html.hx-dark .hx-tsp p{color:#C9D2E0}
 /* the Blog app's timeline: titles, previews and micro notes */
 html.hutch[data-ts] #hutch-blog .hbl-it :is(h1,h2,h3,h4,p,li,blockquote,figcaption,pre):not(:is(li,blockquote,figcaption,pre) *),
+/* Word Nerd: the list's words and short meanings, and a word's
+   pronunciation, meanings, example and extras (the big word keeps its size) */
+html.hutch[data-ts] .hx-words :is(.hxw-it .w,.hxw-it .d,.hxw-syl,.hxw-means li,.hxw-ex,.hxw-extra dd),
 /* Photos: titles and captions, in the grid and the viewer */
 html.hutch[data-ts] :is(.hxp-title,.hxp-cap,.hxp-bio,.hxv-cap b,.hxv-cap p){zoom:var(--hx-ts)}
 html.hutch[data-ts] #hutch-blog .hbl-it :is(h2,h3,p,li,blockquote,figcaption,pre) :is(img,video,iframe,picture,canvas){zoom:calc(1 / var(--hx-ts))}

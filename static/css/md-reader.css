@@ -258,3 +258,25 @@ article figure.photo { margin: 1.2em 0; }
 article img.tall { max-height: 62vh; } /* Dec 7 (Toby): halfway between BonBon (no limit) and the first try (45vh) */
 article p.solo { text-align: center; }
 article p.solo img { margin: 0 auto; }
+
+/* ---------- Font and text size (Dec 15, Toby) ----------
+   Aa opens this menu (md-reader.js). Text size: html[data-rts] (115, 125,
+   150, from md-reader-boot.js) grows only the words: each block of text in
+   a post and each post in the list, never the photos, buttons or dates (a
+   picture inside a paragraph is zoomed back out). */
+.aa-pop { position: fixed; z-index: 30; width: 260px; box-sizing: border-box; background: var(--bg); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 9px; font-family: var(--ui);
+  box-shadow: 0 10px 26px rgba(20,25,35,.2), 0 2px 5px rgba(20,25,35,.1); }
+.aa-k { margin: 0 2px 7px; font: 700 13px/1.2 var(--ui); }
+.aa-row + .aa-k { margin-top: 10px; }
+.aa-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--field); }
+.aa-row button { height: 32px; margin: 0; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--ink);
+  font: 600 13px/1 var(--ui); cursor: pointer; padding: 0; }
+.aa-row button:first-child { border-left: 0; }
+.aa-row button.on { background: var(--ink); color: var(--bg); }
+.aa-row button:focus-visible { outline: 2px solid var(--quote); outline-offset: -3px; }
+.aa-pop p { margin: 7px 2px 0; font: 400 12.5px/1.35 var(--ui); color: var(--muted); }
+html[data-rts] #view article :is(h1,h2,h3,h4,p,li,blockquote,pre,table,dl,figcaption):not(:is(li,blockquote,pre,table,dl,figcaption) *),
+html[data-rts] #view .index li { zoom: var(--rts); }
+html[data-rts] #view article :is(h1,h2,h3,p,li,blockquote,figcaption,pre,table) :is(img,video,iframe,picture,canvas) { zoom: calc(1 / var(--rts)); }
+

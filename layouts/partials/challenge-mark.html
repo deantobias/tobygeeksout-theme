@@ -5,6 +5,7 @@
 
        category "Blaugust <year>"   → printed ticket, out of 31
        category "100DaysToOffload"  → pressed round stamp, out of 100
+         or hashtag "tag-100daystooffload" (Dec 15, 2026)
        hashtag  "tag-blogvent"      → snow globe, post N on the base (Dec 3, 2026)
 
      Renders nothing at all if the post carries neither, so it is safe
@@ -31,7 +32,7 @@
 {{- $blogvent := "" -}}
 {{- range .Params.categories -}}
   {{- if hasPrefix (lower .) "blaugust" -}}{{- $blaugust = . -}}{{- end -}}
-  {{- if hasPrefix (lower .) "100days" -}}{{- $hundred = . -}}{{- end -}}
+  {{- if and (not $hundred) (or (hasPrefix (lower .) "100days") (hasPrefix (lower .) "tag-100days")) -}}{{- $hundred = . -}}{{- end -}}
   {{- if or (eq (lower .) "tag-blogvent") (hasPrefix (lower .) "blogvent") -}}{{- $blogvent = . -}}{{- end -}}
 {{- end -}}
 

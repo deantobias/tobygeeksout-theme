@@ -36,8 +36,14 @@
      page list comes from challenge-pages.html, cached once per build.
      #100DaysToOffload has no page yet, so it keeps its category until
      a /100daystooffload/ or /100days/ page shows up.
+
+     100 Days (Dec 15, 2026, Toby): tagged with the hashtag category
+     tag-100daystooffload, like Blogvent. A plain "100DaysToOffload"
+     category still works; a post with both shows the line once. Not
+     counted by year: the run can cross New Year.
      ------------------------------------------------------------------ */ -}}
 {{- $cpages := partialCached "challenge-pages.html" . "challenge-pages" -}}
+{{- $did100 := false -}}
 {{- range .Params.categories -}}
   {{- $lc := lower . -}}
   {{- $goal := 0 -}}
@@ -48,7 +54,8 @@
   {{- if hasPrefix $lc "blaugust" -}}
     {{- $goal = 31 -}}{{- $word = "day" -}}
     {{- $try = slice (printf "/blaugust-%d" $.Date.Year) "/blaugust" -}}
-  {{- else if hasPrefix $lc "100days" -}}
+  {{- else if and (not $did100) (or (hasPrefix $lc "100days") (hasPrefix $lc "tag-100days")) -}}
+    {{- $did100 = true -}}
     {{- $goal = 100 -}}{{- $word = "post" -}}{{- $label = "#100DaysToOffload" -}}
     {{- $try = slice "/100daystooffload" "/100days" -}}
   {{- else if or (eq $lc "tag-blogvent") (hasPrefix $lc "blogvent") -}}

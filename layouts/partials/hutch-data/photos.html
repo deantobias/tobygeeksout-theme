@@ -43,7 +43,9 @@
       {{- end -}}
     {{- end -}}
     {{- if gt (len $ph) 0 -}}
-      {{- $title := trim $p.Title " \n\t" -}}
+      {{/* Dec 15 (Toby): emoji in titles (there for Micro.blog's Discover)
+           stay out of the Photos app; the post and the Blog app keep them */}}
+      {{- $title := trim (replaceRE `\s+` " " (replaceRE `[\p{So}\p{Sk}\x{FE0F}\x{200D}\x{20E3}\x{E0020}-\x{E007F}]` "" $p.Title)) " \n\t" -}}
       {{- $cap := partial "clean-summary.html" (dict "page" $p) | plainify | htmlUnescape -}}
       {{- $cap = trim (replaceRE `\s+` " " $cap) " " -}}
       {{- $total = add $total (len $ph) -}}
@@ -74,5 +76,9 @@
 {{- end -}}
 {{- if gt (len $out) 0 -}}
 {{- $d := dict "posts" $out "photos" $total "bio" "Life in the holler, one photo at a time." -}}
+{{/* Dec 15 (Toby: "if it is added on the page i wonder why did we not add
+     to app"): the Memories link under the photos, like the Classic page,
+     only when a Memories page exists */}}
+{{- with site.GetPage "/memories" -}}{{- $d = merge $d (dict "mem" .RelPermalink) -}}{{- end -}}
 <script type="application/json" id="hutch-app-data">{{ $d | jsonify | safeJS }}</script>
 {{- end -}}

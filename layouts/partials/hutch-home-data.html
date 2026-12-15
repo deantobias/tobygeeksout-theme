@@ -114,6 +114,7 @@
   {{- if lt (len $photos6) 10 -}}{{/* up to 10: a shorter strip fits more, each kept near 4:3 (Nov 3) */}}
   {{- $p := . -}}
   {{/* Nov 25 (Toby): Latest photos is his new photos; On This Day has its own card */}}
+  {{/* Dec 15 (Toby): the Photo widget's titles leave out emoji (the post and the Blog app keep them) */}}
   {{- if and (not (in (lower $p.Content) "credit:")) (not (findRE "^[^A-Za-z0-9]*On This Day" (trim $p.Title " ") 1)) -}}
     {{- $posters := slice -}}
     {{- range findRE `(?s)(?:book|movie)-card-poster[^>]*>\s*<img[^>]+src="[^"]+"` $p.Content -}}
@@ -125,7 +126,7 @@
       {{- if and (or (in $u "cdn.uploads.micro.blog") (in $u "/uploads/")) (not (in $posters $u)) -}}{{- $srcs = $srcs | append $u -}}{{- end -}}
     {{- end -}}
     {{- if gt (len $srcs) 0 -}}
-      {{- $one := dict "src" (index $srcs 0) "t" (trim $p.Title " \n\t") "u" $p.RelPermalink "d" ($p.Date.Format "Jan 2") "n" (len $srcs) -}}
+      {{- $one := dict "src" (index $srcs 0) "t" (trim (replaceRE `\s+` " " (replaceRE `[\p{So}\p{Sk}\x{FE0F}\x{200D}\x{20E3}\x{E0020}-\x{E007F}]` "" $p.Title)) " \n\t") "u" $p.RelPermalink "d" ($p.Date.Format "Jan 2") "n" (len $srcs) -}}
       {{- if not $photo -}}{{- $photo = $one -}}{{- end -}}
       {{- $photos6 = $photos6 | append $one -}}
     {{- end -}}

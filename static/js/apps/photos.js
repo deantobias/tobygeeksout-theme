@@ -31,6 +31,7 @@
       link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
       markdown: '<g transform="translate(0 4.62) scale(.11538)"><path d="M15 0h178a15 15 0 0 1 15 15v98a15 15 0 0 1-15 15H15A15 15 0 0 1 0 113V15A15 15 0 0 1 15 0zM30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0l-30-33h20V30h20v35h20z" style="fill:currentColor;fill-rule:evenodd;stroke:none"/></g>',
       big: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
+      arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
       pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'
     };
     function ic(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>'; }
@@ -121,6 +122,8 @@
       '<main class="hxp-home" aria-label="Photos">' +
         '<header class="hxp-prof"><div class="hxp-face">' + face + '</div><div class="hxp-info"><h1 class="hxp-logo"><img src="' + esc(LOGO) + '" alt="' + esc((ctx.page && ctx.page.site) || 'Toby Geeks Out!') + '" width="1500" height="600" decoding="async"></h1><p class="hxp-bio">' + esc(D.bio || '') + '</p></div>' + counts + '</header>' +
         newest + moreHead + (older.length ? '<div class="hxp-grid">' + tiles + '</div>' : '') +
+        /* Dec 15 (Toby): the old ones live in Memories, said the same way as the Classic page */
+        (D.mem ? '<p class="hxp-mem"><a class="hxp-memlink" href="' + esc(D.mem) + '">Looking for the old ones? Memories' + ic('arrow') + '</a></p>' : '') +
       '</main>' +
       '<section class="hxp-det" aria-label="Photo post" aria-hidden="true"></section></div>');
     var det = root.querySelector('.hxp-det');

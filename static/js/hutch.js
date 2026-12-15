@@ -761,7 +761,9 @@
     /* Dec 15 (Toby: "when I scroll at one post I want to see everything
        within the window"): the Blog window opens nearly as tall as the
        screen, so a whole post fits; a size he set by hand stays */
-    var tallBlog = !WIN_FIRST[k] && k === 'blog';
+    /* (and Photos, Memories and the Den too, Dec 15, Toby: the four true
+       apps open the same height; pop-ups keep their own sizes) */
+    var tallBlog = !WIN_FIRST[k] && { blog: 1, photos: 1, memories: 1, den: 1 }[k] === 1;
     if (tallBlog) f = [f[0], Math.max(360, innerHeight - 32)];
     if (tallBlog && !s.u) { s = { w: s.w, x: s.x, max: s.max }; }
     /* About, Now and Directory (Dec 13, Toby: "vertical and narrow ... but

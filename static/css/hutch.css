@@ -186,6 +186,45 @@ html.hutch-blog #main-content,html.hutch-own #main-content{display:none !importa
 .hbl-tx p.mx{white-space:pre-line}
 .hbl-kr{display:inline-block;margin-top:8px;font:600 14.5px var(--h-ui);color:var(--acct)}
 .hbl-rm{display:block;border:0;background:none;padding:8px 0 2px;font:600 14.5px var(--h-ui);color:var(--acct);cursor:pointer}
+/* Dec 15 (Toby, mockups v325-v335): micros are typed notes. Courier Prime
+   for the words (a typewriter face made for reading) and Special Elite for
+   the inky MICRO stamp, both on this site (SIL Open Font License). The note
+   stays cream with dark ink day and night (ink 15.3:1, stamp 6.3:1, links
+   7.1:1); the small stamp in the top row is coral at night (6.3:1 and up) */
+@font-face{font-family:'Hutch Typed';font-weight:400;font-display:swap;src:url(../fonts/courier-prime-400.woff2) format('woff2')}
+@font-face{font-family:'Hutch Typed';font-weight:700;font-display:swap;src:url(../fonts/courier-prime-700.woff2) format('woff2')}
+@font-face{font-family:'Hutch Stamp';font-display:swap;src:url(../fonts/special-elite-400.woff2) format('woff2')}
+.hbl-it.k-m{container-type:inline-size}
+.mnote{position:relative;max-width:640px;margin:4px auto 2px;padding:16px 18px 12px;background:#FBF8F1;border:1px solid #E6DED0;border-radius:3px;
+  box-shadow:0 1px 2px rgba(60,45,20,.10),0 8px 16px -8px rgba(60,45,20,.30)}
+html.hx-dark .mnote{box-shadow:0 1px 2px rgba(0,0,0,.45),0 12px 20px -8px rgba(0,0,0,.6)}
+.mnote .hbl-html,.mnote .hbl-html *,.mnote p.mx{font-family:'Hutch Typed','Courier Prime','Courier New',monospace !important;color:#22201C !important}
+.mnote .hbl-html,.mnote p.mx{font-size:16px;line-height:1.6}
+.mnote .hbl-html a{color:#8E3B12 !important}
+.mst{display:inline-block;font:400 22px/1.1 'Hutch Stamp','Courier New',monospace;letter-spacing:.16em;text-transform:uppercase;color:#A8302A;border:2.5px solid #A8302A;border-radius:4px;
+  padding:3px 10px 1px 13px;margin:2px 0 12px -2px;transform:rotate(-4deg);opacity:.92}
+.mnote .mst{display:none}
+.mst-s{font-size:13px;letter-spacing:.14em;border-width:1.8px;padding:1px 6px 0 8px;margin:0 0 0 10px;transform:rotate(-3deg);vertical-align:middle}
+html.hx-dark .mst-s{color:#F2948A;border-color:#F2948A}
+/* a long micro: the words fade out, the paper keeps going (no bottom edge), and Show more sits under the note */
+.mnote .hbl-html.fold{max-height:13em}
+.mnote .hbl-html.fold.cut{-webkit-mask-image:linear-gradient(#000 calc(100% - 2.6em),transparent);mask-image:linear-gradient(#000 calc(100% - 2.6em),transparent)}
+.mnote:has(.hbl-html.cut){border-bottom-color:transparent;border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0;box-shadow:0 1px 2px rgba(60,45,20,.10)}
+.hbl-mn>.hbl-rm{max-width:640px;margin:0 auto;width:100%;text-align:left;padding-top:10px}
+.mnote .mclip{display:none}
+/* wide cards: the big stamp on the note, the photo clipped to the note's top right */
+@container (min-width:520px){
+  .mnote{padding:18px 22px 14px}
+  .mnote .mst{display:inline-block}
+  .mst-s{display:none}
+  .hbl-it.mnsnap>.hbl-pics{display:none}
+  .mnote .mclip{display:block;float:right;position:relative;width:min(34%,180px);margin:14px 2px 12px 20px;padding:6px;border:0;border-radius:2px;background:#fff;cursor:zoom-in;
+    transform:rotate(2.5deg);box-shadow:0 1px 3px rgba(20,25,35,.25),0 10px 18px rgba(20,25,35,.16)}
+  .mclip img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+  .mclip em{position:absolute;right:10px;bottom:10px;font:700 12px var(--h-ui);font-style:normal;color:#fff;background:rgba(15,20,30,.72);padding:2px 7px;border-radius:999px}
+  .mclip .mclp{position:absolute;left:16px;top:-14px;width:22px;height:60px;transform:rotate(-7deg);filter:drop-shadow(1px 2px 1.5px rgba(0,0,0,.3));pointer-events:none}
+  .mclip:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+}
 /* photos: 1 wide, 2 side by side, 3+ big one and two small ("+N") */
 .hbl-pics{display:grid;gap:3px}
 .hbl-pc{position:relative;display:block;width:100%;padding:0;border:0;background:var(--ln);cursor:zoom-in;overflow:hidden;line-height:0}

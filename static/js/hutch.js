@@ -758,6 +758,12 @@
        monitor and 15 and 16 inch laptops its window opens wide enough;
        a 13 inch laptop keeps two (Maximize gives three there) */
     if (!WIN_FIRST[k] && k === 'blog' && innerWidth >= 1600) f = [Math.min(1320, innerWidth - 120), Math.min(900, Math.round(innerHeight * 0.86))];
+    /* Dec 15 (Toby: "when I scroll at one post I want to see everything
+       within the window"): the Blog window opens nearly as tall as the
+       screen, so a whole post fits; a size he set by hand stays */
+    var tallBlog = !WIN_FIRST[k] && k === 'blog';
+    if (tallBlog) f = [f[0], Math.max(360, innerHeight - 32)];
+    if (tallBlog && !s.u) { s = { w: s.w, x: s.x, max: s.max }; }
     /* About, Now and Directory (Dec 13, Toby: "vertical and narrow ... but
        they can expand if they want to"; "directory, now, and about same
        window size"): one narrow, tall size for all three; Maximize or the
@@ -3414,6 +3420,16 @@
       var inner = sv('pin', 2) + '<span>' + esc(x.ln) + '</span>' + (ext && x.lu ? sv('open', 2) : '');
       return x.lu ? '<a class="' + cls + '" href="' + esc(x.lu) + '" target="_blank" rel="noopener" aria-label="' + esc(x.ln + ', open the map') + '">' + inner + '</a>' : '<span class="' + cls + '">' + inner + '</span>';
     }
+    /* the micro's first photo as a small snapshot with a paper clip (wide
+       cards only, by CSS). Only his own uploads: not a video's picture,
+       On This Day prints or Winter in Focus stamps */
+    var MCLIP = '<svg class="mclp" viewBox="0 0 28 76" aria-hidden="true"><path d="M12 22V58a5 5 0 0 0 10 0V14a8 8 0 0 0-16 0V66" fill="none" stroke="#5F6570" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 22V58a5 5 0 0 0 10 0V14a8 8 0 0 0-16 0V66" fill="none" stroke="#C9CED6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 15.5a6.6 6.6 0 0 1 4.2-6" fill="none" stroke="#F4F6F8" stroke-width="1" stroke-linecap="round"/></svg>';
+    function microSnap(x) {
+      var im = x.imgs || [], u = im[0];
+      if (!u || isOtd(x) || isWif(x) || !/cdn\.uploads\.micro\.blog|\/uploads\//.test(u) || (x.em || []).some(function (e) { return e.i === u; })) return '';
+      var n = x.ni || im.length;
+      return '<button type="button" class="hbl-pc mclip" data-pi="0" aria-label="' + (n > 1 ? 'Photo 1 of ' + n : 'Open the photo') + '"><img src="' + esc(hsz(u, 600)) + '" alt="" loading="lazy" decoding="async">' + (n > 1 ? '<em>+' + (n - 1) + '</em>' : '') + MCLIP + '</button>';
+    }
     function pics(x) {
       var im = x.imgs || [], n = x.ni || im.length;
       if (!im.length) return '';
@@ -3548,9 +3564,16 @@
       /* Nov 14 (Toby): micros and titled posts keep their own formatting
          (bold, italics, links, lists, quotes); a long micro folds at
          "Read more" */
+      /* Dec 15 (Toby, mockups v325-v335): a micro is a typed note on
+         paper inside its card, with a red MICRO stamp. On a wide card its
+         photo is a small snapshot paper-clipped to the note's top right and
+         the words wrap beside it; on a phone the note has no clip and the
+         photo sits full width under it. A long one closes with a fade, no
+         bottom edge, and "Show more" under the note. */
       if (x.m) {
-        if (x.xh) return '<div class="hbl-tx"><div class="hbl-html mx fold">' + x.xh + '</div><button type="button" class="hbl-rm" hidden>Show more</button>' + place(x, 'hbl-loc', true) + '</div>' + pics(x);
-        return '<div class="hbl-tx"><p class="mx">' + esc(x.x) + '</p>' + (x.xf ? '<button type="button" class="hbl-rm">Show more</button>' : '') + place(x, 'hbl-loc', true) + '</div>' + pics(x);
+        var sn = microSnap(x), mst = '<span class="mst" aria-hidden="true">Micro</span>';
+        if (x.xh) return '<div class="hbl-tx hbl-mn"><div class="mnote">' + mst + '<div class="mbody"><div class="hbl-html mx fold">' + sn + x.xh + '</div></div></div><button type="button" class="hbl-rm" hidden>Show more</button>' + place(x, 'hbl-loc', true) + '</div>' + pics(x);
+        return '<div class="hbl-tx hbl-mn"><div class="mnote">' + mst + '<div class="mbody">' + sn + '<p class="mx">' + esc(x.x) + '</p></div></div>' + (x.xf ? '<button type="button" class="hbl-rm">Show more</button>' : '') + place(x, 'hbl-loc', true) + '</div>' + pics(x);
       }
       /* Nov 22 (Toby, v199): a short post with a reblog box shows two lines,
          and Show more opens the rest here, box and all (like a micro). A
@@ -3614,8 +3637,13 @@
       /* Nov 22 (Toby, mockup v191 B): the category wears a tag in a soft box, so it
          reads as a category (it shows that category's posts), not as the app */
       var c = x.c ? '<span class="hbl-dot" aria-hidden="true"> · </span><button type="button" class="hbl-cat" data-cat="' + esc(x.c) + '" aria-label="Show only ' + esc(x.c) + ' posts">' + sv('tag', 2) + '<span>' + esc(x.c) + '</span></button>' : '';
-      var app = appOf(x);
-      return '<article tabindex="0" class="hbl-it k-' + (x.k || (x.m ? 'm' : 'p')) + (app ? ' app' : '') + (x.u === sel ? ' sel' : '') + (heroSrc(x) ? ' hero' : '') + '" data-i="' + i + '" data-u="' + esc(x.u) + '">' + hero(x) +
+      var app = appOf(x), km = (x.k || (x.m ? 'm' : 'p')) === 'm';
+      /* Dec 15 (Toby, mockups v331-v335: "if it is micro clearly we do not
+         need a category to show that"): a micro's top row has a small red
+         MICRO stamp instead of the category pill (it shows on phones; on
+         wider cards the big stamp sits on the note) */
+      if (km) c = '<span class="mst mst-s" aria-hidden="true">Micro</span>';
+      return '<article tabindex="0" class="hbl-it k-' + (x.k || (x.m ? 'm' : 'p')) + (km && microSnap(x) ? ' mnsnap' : '') + (app ? ' app' : '') + (x.u === sel ? ' sel' : '') + (heroSrc(x) ? ' hero' : '') + '" data-i="' + i + '" data-u="' + esc(x.u) + '">' + hero(x) +
         '<div class="hbl-k"><span class="hbl-kl"><a class="hbl-dt" href="' + esc(x.u) + '" data-op="1" title="Open the post">' + sv('link', 2.2) + '<span>' + esc(when(x)) + '</span></a>' + c + '</span>' +
         (app ? '<span class="hbl-app">' + sv(app === 'den' ? 'den' : app === 'memories' ? 'mem' : 'word', 2.2) + '<span>' + (app === 'den' ? 'Den' : app === 'memories' ? 'Memories' : 'Word Nerd') + '</span></span>' : '') + '</div>' + body(x) + tagLine(x) + actions(x) + '</article>';
     }
@@ -3674,7 +3702,7 @@
         f.classList.remove('fold'); var b = f.parentNode.querySelector('.hbl-rm'); if (b) b.remove();
       });
       [].forEach.call(list.querySelectorAll('.hbl-html.fold'), function (f) {
-        var b = f.parentNode.querySelector('.hbl-rm'), over = f.scrollHeight - f.clientHeight;
+        var b = (f.closest('.hbl-tx') || f.parentNode).querySelector('.hbl-rm'), over = f.scrollHeight - f.clientHeight;
         /* a two-line fold (short titled posts) shows Show more as soon as there's a third line */
         if (over <= (f.classList.contains('two') ? 2 : 48)) { f.classList.remove('fold', 'cut'); if (b) b.hidden = true; return; }
         f.classList.add('cut'); if (b) b.hidden = false;
@@ -3855,6 +3883,30 @@
     list.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' || !e.target.classList || !e.target.classList.contains('hbl-it')) return;
       e.target.click();
+    });
+    /* Dec 15 (Toby: "j and k shortcuts for blog app timeline"), like Photos:
+       J is the next (older) post, K the one before (newer). With a post open
+       in the middle column they step through posts there (Older / Newer);
+       otherwise the feed moves so that card's top sits just under the bar */
+    document.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'j' && e.key !== 'k')) return;
+      var tg = e.target; if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName || ''))) return;
+      if (de.classList.contains('hbl-viewing') || document.querySelector('.hx-sheet.open')) return;
+      e.preventDefault();
+      var d = e.key === 'j' ? 1 : -1;
+      if (three() && de.classList.contains('hbl-reading')) { var nx = nb(-d); if (nx) { openInPane(nx); var sc0 = list.querySelector('.hbl-it.sel'); if (sc0) sc0.scrollIntoView({ block: 'nearest' }); } return; }
+      var cards = [].filter.call(list.querySelectorAll('.hbl-it'), function (c) { return c.offsetParent; }); if (!cards.length) return;
+      var sc = paned() ? left : null, top = sc ? sc.getBoundingClientRect().top : 0;
+      [bar, wrap.querySelector('.hbl-tabs')].forEach(function (b) { if (b && b.offsetParent !== null && /sticky|fixed/.test(getComputedStyle(b).position)) top = Math.max(top, b.getBoundingClientRect().bottom); });
+      /* the card at the top now: the last one whose top is at or above the spot cards stop at */
+      var A = top + 10, cur = -1;
+      for (var k = 0; k < cards.length; k++) if (cards[k].getBoundingClientRect().top <= A + 2) cur = k;
+      /* K on a card that's partly scrolled past brings its own top back first */
+      var to = d > 0 ? cur + 1 : (cur >= 0 && cards[cur].getBoundingClientRect().top < A - 2 ? cur : cur - 1);
+      to = Math.max(0, Math.min(cards.length - 1, to));
+      var c = cards[to], dy = c.getBoundingClientRect().top - A, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (sc) sc.scrollBy({ top: dy, behavior: calm ? 'auto' : 'smooth' }); else window.scrollBy({ top: dy, behavior: calm ? 'auto' : 'smooth' });
+      try { c.focus({ preventScroll: true }); } catch (er) {}
     });
     moreSheet.addEventListener('click', function (e) {
       var b = e.target.closest('[data-cat]'); if (!b) return;

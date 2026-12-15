@@ -526,6 +526,25 @@ blockquote.card-wrap p {
   font-family: var(--font-body) !important;
 }
 
+/* Plain blockquote (Dec 15, 2026, Toby): for facts and notes in a
+   Markdown post that aren't a quote. Keeps the terracotta bar; no quote
+   mark, upright text. In the post (the blank lines matter):
+     <div class="plain">
+
+     > Your text
+
+     </div>
+   #plain is never used as an id. It is only there to outrank the italic
+   !important rules on pages (section 52) and the 70s look (104-G). */
+.plain blockquote::before {
+  content: none !important;
+  display: none !important;
+}
+:is(.plain, #plain) blockquote p {
+  font-style: normal !important;
+  font-variation-settings: inherit;
+}
+
 figure {
   text-align: center;
   display: block;

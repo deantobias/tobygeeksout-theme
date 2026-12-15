@@ -582,6 +582,14 @@ a.hh-s:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   box-shadow:0 8px 24px rgba(15,23,38,.12);color:#1E2D4A;overflow:hidden;min-height:0;display:block}
 .hh-wtag{display:flex;justify-content:space-between;align-items:center;font:700 11px var(--h-ui);letter-spacing:.1em;text-transform:uppercase;color:#555B66}
 .hh-wtag a{color:#984A20;letter-spacing:.04em;padding:4px 0 4px 10px}
+/* Dec 15 (Toby, mockup v321): "3 new micros this week" at the bottom of Recent Geekouts (#984A20 on the card 6.3:1, #555B66 7:1) */
+.hh-mfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(30,45,74,.12);font:500 13px var(--h-ui);color:#555B66;text-decoration:none}
+.hh-mfoot .l{display:flex;align-items:center;gap:8px;min-width:0;color:#984A20}
+.hh-mfoot .l > span{color:#555B66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hh-mfoot svg{width:18px;height:18px;flex:none;display:block}
+.hh-mfoot b{font-weight:700;color:#1E2D4A}
+.hh-mfoot .r{font-weight:600;color:#984A20;white-space:nowrap}
+.hh-mfoot:focus-visible{outline:2px solid #984A20;outline-offset:3px;border-radius:6px}
 .hh-posts{padding:14px 16px 6px}
 .hh-row{display:flex;gap:12px;align-items:center;padding:7px 0;border-top:1px solid #E7E1D8}
 .hh-row:first-of-type{border-top:0}

@@ -1483,6 +1483,21 @@
     var t = e.target;
     if (t && t.tagName === 'IMG' && /i\.ytimg\.com\/vi\/[^/]+\/(hq720|oardefault)\.jpg/.test(t.src)) t.src = t.src.replace(/(hq720|oardefault)\.jpg/, 'hqdefault.jpg');
   }, true);
+  /* Dec 15 (Toby, mockup v321: "how do they know that i have new micro
+     posts, it won't show in recent geekouts"): one quiet line at the bottom
+     of Recent Geekouts, "3 new micros this week", only in a week with
+     micros (the last 7 days, today included). It opens the Blog app with
+     Micros on. Hutch only: Classic has its own micro section */
+  function microLine() {
+    var tl = (HOME && HOME.tl) || [], d = new Date(); d.setDate(d.getDate() - 6);
+    var from = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var n = tl.filter(function (x) { return x.iso >= from && x.k !== 'wl' && (x.cs || [x.c]).some(function (c) { return /^micro$/i.test(c || ''); }); }).length;
+    if (!n) return '';
+    var w = n + ' new micro' + (n === 1 ? '' : 's');
+    return '<a class="hh-mfoot" href="/?app=blog&amp;show=micro" aria-label="' + w + ' this week: open them in the Blog app">' +
+      '<span class="l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>' +
+      '<span><b>' + w + '</b> this week</span></span><span class="r">Micros ›</span></a>';
+  }
   function otdCard() {
     var o = HOME.otd; if (!o || !o.u) return '';
     var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
@@ -1944,7 +1959,7 @@
            rows of five: .hh-dkq = the first row (the unfolded Fold's five),
            .hh-dkx = the ones that step aside into All apps */
         '<div class="hh-dkapps">' + DKAPPS.map(function (k) { return '<span class="' + (TQUAD.indexOf(k) > -1 ? 'hh-dkq' : DK10.indexOf(k) > -1 ? 'hh-dk2' : 'hh-dkx') + '">' + appIcon(k) + '</span>'; }).join('') + '</div></div>' +
-        '<section class="hh-wg hh-posts" aria-label="Recent Geekouts"><div class="hh-wtag">Recent Geekouts<a href="/?app=blog">See all ›</a></div>' + rows + '</section>' +
+        '<section class="hh-wg hh-posts" aria-label="Recent Geekouts"><div class="hh-wtag">Recent Geekouts<a href="/?app=blog">See all ›</a></div>' + rows + microLine() + '</section>' +
         photo + photos + word + bigDesk() +
       '</div>' +
       '<button type="button" class="hh-handle" data-sheet="apps" aria-label="All apps">' + ic('up', 2.4) + '<span>All apps</span></button>' +
@@ -3218,6 +3233,8 @@
     var TL = HOME.tl || [], ME = HOME.me || {}, CATS = HOME.cats || [], ARCH = HOME.arch || [];
     de.classList.add('hutch-blog');
     var tab = 'all', cat = null, sel = null, full = false, conv = {};
+    /* Dec 15: ?show=micro (the Home screen's "new micros" line) opens on that tab */
+    (function () { var m = location.search.match(/[?&]show=(posts|micro|photos|reel)\b/); if (m) tab = m[1]; })();
     /* Dec 12 (Toby: "when Winter in Focus is over on the 19th remove it from
        that list, it is already under Prompts I joined"): a challenge with an
        end date leaves the list the day after it ends (the reader's own

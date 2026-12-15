@@ -162,8 +162,10 @@
     root.classList.toggle('typed', typed);
     /* it lives in the app bar, beside the bunny, while a memory is open
        (the polaroid and maps fill the page's corners) */
-    var aaB = ctx.el('<button type="button" class="hb-btn hb-aa" aria-label="Typed text" hidden><span aria-hidden="true">Aa</span></button>');
-    function aaSync() { aaB.setAttribute('aria-pressed', String(typed)); aaB.title = typed ? 'Back to handwriting' : 'Typed text'; aaB.classList.toggle('on', typed); }
+    /* Dec 15 (Toby, mockup v337): the same Aa now opens a small menu with
+       Memories' own text size (100, 110, 120) above Handwriting / Typed */
+    var aaB = ctx.el('<button type="button" class="hb-btn hb-aa" aria-label="Text size and writing" title="Text size and writing" aria-haspopup="dialog" aria-expanded="false" hidden><span aria-hidden="true">Aa</span></button>');
+    function aaSync() { aaB.classList.toggle('on', typed); }
     aaSync();
     ctx.bar.insertBefore(aaB, ctx.bar.querySelector('.hb-home'));
     function setTyped(v) {
@@ -172,7 +174,11 @@
       aaSync();
       if (cur >= 0) { sizes(); snap(); fitShot(); }
     }
-    aaB.addEventListener('click', function () { setTyped(!typed); });
+    aaB.addEventListener('click', function () {
+      if (window.hutchTS) window.hutchTS.menu(aaB, { rows: ['mem'], mem: true, typed: typed, onTyped: setTyped }); else setTyped(!typed);
+    });
+    /* a new text size: the ruled lines spread to fit the bigger words */
+    window.addEventListener('hx-ts', function () { if (cur >= 0) { sizes(); snap(); fitShot(); } });
     var desk = root.querySelector('.hxm-desk'), book = root.querySelector('.hxm-book'), pg = root.querySelector('.hxm-pg'),
       ixp = root.querySelector('.hxm-ixp'), cover = root.querySelector('.hxm-cover'), ribbon = root.querySelector('.hxm-ribbon'), lb = root.querySelector('.hxm-lb');
     document.body.appendChild(root);
@@ -293,6 +299,8 @@
     function sizes() {
       var h = pg.clientHeight || 600, one = mode === 'one', short = root.classList.contains('short');
       lh = short ? 26 : Math.max(one ? 28 : 30, Math.min(40, Math.round(h / (one ? 24 : 21))));
+      /* Aa text size (Dec 15): wider lines for bigger words */
+      var mts = window.hutchTS ? window.hutchTS.mem() : 1; if (mts > 1) lh = Math.round(lh * mts);
       pg.style.setProperty('--lh', lh + 'px');
       var L = h / lh, phl;
       if (short) {

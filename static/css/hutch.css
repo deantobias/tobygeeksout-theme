@@ -3429,3 +3429,47 @@ html.hbl-three #hutch-blog .hbl-wifp .hbl-pc img,html.hbl-three #hutch-blog .hbl
 html.hbl-three #hutch-blog .hbl-pics.hbl-wifp{padding:34px 48px 28px}
 html.hbl-three #hutch-blog .hbl-pics.one:not(.hbl-wifp):not(.hbl-otdp) .hbl-pc{max-height:clamp(220px,calc(100vh - 430px),640px)}
 html.hbl-three #hutch-blog .hbl-pics.many{max-height:clamp(240px,calc(100vh - 430px),560px)}
+
+/* ---------- Aa text size (Dec 15, Toby, mockup v337) ----------
+   hutch.js sets html[data-ts] (115, 125, 150) for the Blog app's timeline,
+   the Den and Photos, html[data-pts] for posts (their own size), and html[data-mts] (110, 120) for Memories (apps/memories.css).
+   Only the words grow: zoom on the blocks of text themselves (a paragraph,
+   a title, a list item, a caption), never on a card, so photos, buttons,
+   dates and spacing keep their size. A picture inside a paragraph is
+   zoomed back out. Blocks inside a list item, quote or caption are left
+   alone (the outer one already grew; zoom adds up). */
+#hutch-bar .hb-ts span{font:600 16px/1 var(--h-ui);letter-spacing:.01em}
+#hutch-bar .hb-ts.on-menu{background:rgba(30,45,74,.10)}
+html.hx-dark #hutch-bar .hb-ts.on-menu{background:rgba(243,238,231,.14)}
+.hx-tsp{position:fixed;z-index:9990;width:236px;box-sizing:border-box;background:#FFFDF9;color:#1E2D4A;border:1px solid #E2D8C8;border-radius:12px;
+  box-shadow:0 10px 26px rgba(20,25,35,.2),0 2px 5px rgba(20,25,35,.1);padding:10px 10px 9px;font-family:var(--h-ui)}
+.hx-tsk{margin:0 2px 7px;font:700 13px/1.2 var(--h-ui)}
+.hx-tsr + .hx-tsk{margin-top:10px}
+.hx-tsr{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #D9CFBF;border-radius:8px;overflow:hidden;background:#fff}
+.hx-tsr.two{grid-template-columns:1fr 1fr}
+.hx-tsr:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+.hx-tsr button{height:32px;margin:0;border:0;border-left:1px solid #D9CFBF;border-radius:0;background:transparent;color:#1E2D4A;font:600 13px/1 var(--h-ui);cursor:pointer;padding:0}
+.hx-tsr button:first-child{border-left:0}
+.hx-tsr button.on{background:#1E2D4A;color:#fff}
+.hx-tsr button:focus-visible{outline:2px solid #C4622D;outline-offset:-3px}
+.hx-tsp p{margin:7px 2px 0;font:400 12.5px/1.35 var(--h-ui);color:#4A5568}
+html.hx-dark .hx-tsp{background:#1B2436;color:#F3EEE7;border-color:#3A4763}
+html.hx-dark .hx-tsr{background:#243049;border-color:#3A4763}
+html.hx-dark .hx-tsr button{border-color:#3A4763;color:#F3EEE7}
+html.hx-dark .hx-tsr button.on{background:#F3EEE7;color:#1E2D4A}
+html.hx-dark .hx-tsp p{color:#C9D2E0}
+/* the Blog app's timeline: titles, previews and micro notes */
+html.hutch[data-ts] #hutch-blog .hbl-it :is(h1,h2,h3,h4,p,li,blockquote,figcaption,pre):not(:is(li,blockquote,figcaption,pre) *),
+/* the Den: shelf and list titles, a title's summary, facts and episodes */
+html.hutch[data-ts] .hx-den :is(.shead h2,.cap .tt,.cap .tm,.li .tt,.li .tm,.dtop h2,.dhero h2,.sub2,.summary,.tagline,.facts,.ep .en,.ep .es,.hd-wcard .nm,.hd-wcard .en),
+/* Photos: titles and captions, in the grid and the viewer */
+html.hutch[data-ts] :is(.hxp-title,.hxp-cap,.hxp-bio,.hxv-cap b,.hxv-cap p){zoom:var(--hx-ts)}
+html.hutch[data-ts] #hutch-blog .hbl-it :is(h2,h3,p,li,blockquote,figcaption,pre) :is(img,video,iframe,picture,canvas){zoom:calc(1 / var(--hx-ts))}
+/* a post, with its own size (html[data-pts]): its words; its big title,
+   date line and buttons keep their size */
+html.hutch[data-pts] body.section-post .post-body :is(h2,h3,h4,h5,p,li,blockquote,figcaption,pre,table,dl):not(:is(li,blockquote,figcaption,pre,table,dl) *){zoom:var(--hxp-ts)}
+html.hutch[data-pts] body.section-post .post-body :is(h2,h3,p,li,blockquote,figcaption,pre,table) :is(img,video,iframe,picture,canvas){zoom:calc(1 / var(--hxp-ts))}
+/* the previews and long micros stop at the same number of lines as before */
+html.hutch[data-ts] #hutch-blog .hbl-html.ex{max-height:calc((6.2em + .6em) * var(--hx-ts))}
+html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var(--hx-ts))}
+

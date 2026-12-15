@@ -33,6 +33,85 @@
   function el(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- Aa text size (Dec 15, Toby, mockup v337) ----------
+     "can we have Aa text zoom ... for blog timeline and single post, den,
+     photo and memories"; "I don't want to enlarge photo just texts
+     itself"; "All include phone". A small Aa button in the app bar (the
+     window's title bar on a computer) opens a slim menu: 100, 115, 125 or
+     150%, the steps Safari's own Aa menu uses. Only the words grow (the
+     timeline's titles, previews and micro notes, Den titles and notes,
+     photo captions); photos, buttons, dates and spacing stay the same
+     (hutch.css, "Aa text size"). One size for the Blog app's timeline, the
+     Den and Photos. Posts have their own (Toby: "timeline and single should
+     not share same zoom size"; a post's text already starts bigger): in the
+     Blog app the menu has two rows, Timeline and Posts; on a post by itself
+     only Posts. Memories keeps its own (100, 110, 120: its handwriting
+     already starts bigger and sits on the notebook's lines), in the same
+     menu as its Handwriting / Typed switch. Kept in each reader's own
+     browser; the menu stays open to try sizes, and closes on a tap
+     outside, Aa again, or Esc. Hutch only: Classic never sets it. */
+  var TS_ALL = [100, 115, 125, 150], TS_MEM = [100, 110, 120];
+  /* hx-ts: the timeline, the Den, Photos; hxp-ts: posts; hxm-ts: Memories */
+  var TS_ROWS = { tl: ['hx-ts', 'Timeline', TS_ALL], post: ['hxp-ts', 'Posts', TS_ALL], mem: ['hxm-ts', 'Text size', TS_MEM] };
+  function tsGet(k, list) { var v = +ls(k); return list.indexOf(v) >= 0 ? v : 100; }
+  function tsApply() {
+    [['hx-ts', 'data-ts', '--hx-ts', TS_ALL], ['hxp-ts', 'data-pts', '--hxp-ts', TS_ALL], ['hxm-ts', 'data-mts', '--hxm-ts', TS_MEM]].forEach(function (t) {
+      var v = tsGet(t[0], t[3]);
+      if (v === 100) de.removeAttribute(t[1]); else de.setAttribute(t[1], String(v));
+      de.style.setProperty(t[2], String(v / 100));
+    });
+    try { window.dispatchEvent(new CustomEvent('hx-ts')); } catch (e) {}
+  }
+  tsApply();
+  /* another window, the Blog app's reading pane or another tab changed it */
+  window.addEventListener('storage', function (e) { if (/^hx[pm]?-ts$/.test(e.key || '')) tsApply(); });
+  var tsPop = null, tsBtn = null, tsShut = 0;
+  function tsClose() {
+    if (tsPop) { tsPop.remove(); tsPop = null; }
+    if (tsBtn) { tsBtn.setAttribute('aria-expanded', 'false'); tsBtn.classList.remove('on-menu'); tsBtn = null; }
+  }
+  /* opts.rows: which sizes the menu shows ('tl', 'post', 'mem'; one row is
+     called "Text size"). opts.mem adds Memories' Handwriting / Typed:
+     opts.typed is the current choice, opts.onTyped(true/false) switches */
+  function tsMenu(btn, opts) {
+    opts = opts || {};
+    if (tsPop) { var same = tsBtn === btn; tsClose(); if (same) return; }
+    /* a click in the window's title bar first takes the focus away from the
+       page inside (which closed the menu): that same click must not open it again */
+    if (Date.now() - tsShut < 400) return;
+    var rows = (opts.rows || ['tl']).map(function (r) { return TS_ROWS[r]; });
+    var p = el('<div class="hx-tsp" role="dialog" aria-label="' + (opts.mem ? 'Text size and writing' : 'Text size') + '">' +
+      rows.map(function (r) {
+        var cur = tsGet(r[0], r[2]), nm = rows.length > 1 ? r[1] : 'Text size';
+        return '<div class="hx-tsk">' + nm + '</div><div class="hx-tsr" role="group" aria-label="' + nm + ' text size" data-k="' + r[0] + '">' +
+          r[2].map(function (v) { return '<button type="button" data-v="' + v + '" aria-pressed="' + (v === cur) + '"' + (v === cur ? ' class="on"' : '') + '>' + v + '%</button>'; }).join('') + '</div>';
+      }).join('') +
+      (opts.mem ? '<div class="hx-tsk">Writing</div><div class="hx-tsr two" role="group" aria-label="Writing">' +
+        '<button type="button" data-w="hand" aria-pressed="' + !opts.typed + '"' + (opts.typed ? '' : ' class="on"') + '>Handwriting</button>' +
+        '<button type="button" data-w="typed" aria-pressed="' + !!opts.typed + '"' + (opts.typed ? ' class="on"' : '') + '>Typed</button></div>' : '') +
+      '<p>Only the words get bigger.</p></div>');
+    p.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var row = b.parentNode;
+      [].forEach.call(row.querySelectorAll('button'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+      if (b.hasAttribute('data-v')) { var v = +b.getAttribute('data-v'); ls(row.getAttribute('data-k'), v === 100 ? null : String(v)); tsApply(); }
+      else if (opts.onTyped) opts.onTyped(b.getAttribute('data-w') === 'typed');
+    });
+    document.body.appendChild(p);
+    /* under the button, lined up with its right edge; in a Hutch window the
+       app bar is hidden (its buttons are in the window's title bar), so the
+       menu opens at the top right of the window */
+    var r = btn.getBoundingClientRect(), w = p.offsetWidth;
+    if (r.width && r.bottom > 0) { p.style.top = Math.round(r.bottom + 8) + 'px'; p.style.left = Math.round(Math.max(8, Math.min(r.right - w, innerWidth - w - 8))) + 'px'; }
+    else { p.style.top = '8px'; p.style.right = '12px'; }
+    tsPop = p; tsBtn = btn; btn.setAttribute('aria-expanded', 'true'); btn.classList.add('on-menu');
+    var f = p.querySelector('button.on'); if (f) try { f.focus({ preventScroll: true, focusVisible: false }); } catch (e) {}
+  }
+  document.addEventListener('pointerdown', function (e) { if (tsPop && !tsPop.contains(e.target) && !(tsBtn && tsBtn.contains(e.target))) tsClose(); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tsPop) { var b = tsBtn; tsClose(); if (b) try { b.focus(); } catch (er) {} } }, true);
+  window.addEventListener('blur', function () { if (tsPop) { tsClose(); tsShut = Date.now(); } });
+  window.hutchTS = { menu: tsMenu, mem: function () { return tsGet('hxm-ts', TS_MEM) / 100; } };
+
   /* ---------- "This post" and its replies inside the apps (Nov 22, Toby, mockups v184-v189) ----------
      The Den and Word Nerd end a post's screen with one bar: Reply by
      email, Copy link, and Reply (or "2 replies" once someone has
@@ -3031,9 +3110,14 @@
          lives on the home screen; Word Nerd and Archive have their own. */
       /* the rabbit is Home; a little house badge says so (Nov 3, Toby:
          "people don't know they can tap the logo to go home") */
+      /* Aa text size (Dec 15): the Blog app (Timeline and Posts), the Den
+         and Photos, and a post by itself (Posts). Memories adds its own
+         (memories.js) */
+      (isPost || isBlogApp || { den: 1, photos: 1 }[k] === 1 ? '<button type="button" class="hb-btn hb-ts" aria-label="Text size" title="Text size" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">Aa</span></button>' : '') +
       '<a class="hb-btn hb-home" href="/" aria-label="Home" title="Home"><span class="hx-rab">' + RABBIT + '</span><span class="hb-hbadge" aria-hidden="true">' + ic('house', 2.4) + '</span></a>' +
       (hasTitle ? '<span class="hb-prog"></span>' : '') + '</header>');
     document.body.insertBefore(bar, document.body.firstChild);
+    var tsB = bar.querySelector('.hb-ts'); if (tsB) tsB.addEventListener('click', function () { tsMenu(tsB, { rows: isBlogApp ? ['tl', 'post'] : isPost ? ['post'] : ['tl'] }); });
     var appLink = bar.querySelector('a.hb-app');
     if (appLink) appLink.addEventListener('click', function (e) {
       var u = new URL(appLink.href);
@@ -3704,6 +3788,8 @@
        fit, with no Read more. Now a micro is faded and gets Read more only
        when it is really cut; one that runs just a line or two over shows
        whole. Checked again once fonts and pictures have loaded. */
+    /* Aa text size changed (Dec 15): measure the folds again */
+    window.addEventListener('hx-ts', function () { setTimeout(folds, 60); });
     function folds() {
       [].forEach.call(list.querySelectorAll('.hbl-arch p.mx.fold'), function (f) {
         if (f.scrollHeight > f.clientHeight + 2) return;
@@ -4735,7 +4821,7 @@
   if (isWin) {
     window.hutchDepth = function () { return HD; };
     var escOpen = false;
-    window.addEventListener('keydown', function (e) { if (e.key === 'Escape') escOpen = !!(openSheetEl || de.classList.contains('hbl-viewing') || document.querySelector('.hx-sheet.open')); }, true);
+    window.addEventListener('keydown', function (e) { if (e.key === 'Escape') escOpen = !!(openSheetEl || de.classList.contains('hbl-viewing') || document.querySelector('.hx-sheet.open') || tsPop); }, true);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !escOpen && winTop) winTop.close(window); });
   }
   /* a form sent from the window (the newsletter signup) answers in the full window too */

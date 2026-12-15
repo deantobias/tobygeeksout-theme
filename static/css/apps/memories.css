@@ -396,3 +396,13 @@ html.hx-dark .hx-mem{
   .hx-mem[data-mode="one"] .hxm-filters::-webkit-scrollbar{display:none}
   .hx-mem[data-mode="one"] .hxm-filters button{flex:none;white-space:nowrap;padding:6px 12px}
 }
+/* Dec 15 (Toby, mockup v337): Memories' own Aa text size (html[data-mts],
+   110 or 120). memories.js spreads the ruled lines by the same amount; the
+   title and the words may then grow past their usual top size */
+html.hutch[data-mts] .hx-mem .hxm-tt{font-size:min(calc(var(--lh) * .86),calc(30px * var(--hxm-ts)))}
+html.hutch[data-mts] .hx-mem .hxm-wd{font-size:min(calc(var(--lh) * .68),calc(23px * var(--hxm-ts)))}
+html.hutch[data-mts] .hx-mem[data-mode="one"]:not(.tab) .hxm-wd{font-size:min(calc(var(--lh) * .78),calc(24px * var(--hxm-ts)))}
+html.hutch[data-mts] .hx-mem.typed .hxm-pg .hxm-wd{font-size:min(calc(var(--lh) * .56),calc(18px * var(--hxm-ts)))}
+html.hutch[data-mts] .hx-mem.typed .hxm-pg .hxm-tt{font-size:min(calc(var(--lh) * .74),calc(25px * var(--hxm-ts)))}
+#hutch-bar .hb-aa.on-menu{background:rgba(30,45,74,.10)}
+

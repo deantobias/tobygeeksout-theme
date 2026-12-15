@@ -164,6 +164,10 @@ html.hutch-blog #main-content,html.hutch-own #main-content{display:none !importa
 .hbl-filt b{font-weight:700}
 .hbl-fx{margin-left:auto;width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;color:var(--ink);border-radius:10px;cursor:pointer}
 .hbl-fx svg{width:20px;height:20px}
+/* Dec 15: opened from the Home screen's "new micros" line, the bar spells out "Show everything" */
+.hbl-fxt{display:none}
+.hbl-ftab .hbl-fx{width:auto;gap:6px;padding:0 12px;display:flex;align-items:center;color:var(--ink);font:700 14.5px var(--h-ui)}
+.hbl-ftab .hbl-fxt{display:inline;text-decoration:underline;text-underline-offset:3px}
 /* cards */
 .hbl-tl{padding:0 12px}
 @media (min-width:520px){.hbl-tl{padding:0 24px}.hbl-head{padding:12px 24px 14px}.hbl-filt{margin:0 24px 10px}.hbl-logo{height:58px}.hbl-av{width:56px;height:56px}}

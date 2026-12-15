@@ -3234,7 +3234,11 @@
     de.classList.add('hutch-blog');
     var tab = 'all', cat = null, sel = null, full = false, conv = {};
     /* Dec 15: ?show=micro (the Home screen's "new micros" line) opens on that tab */
-    (function () { var m = location.search.match(/[?&]show=(posts|micro|photos|reel)\b/); if (m) tab = m[1]; })();
+    /* and the "Showing: Micros" bar says how to get back to everything (Dec 15,
+       Toby: "how do they know to go back to the full timeline?"), until
+       another tab is picked */
+    var fromShow = false;
+    (function () { var m = location.search.match(/[?&]show=(posts|micro|photos|reel)\b/); if (m) { tab = m[1]; fromShow = true; } })();
     /* Dec 12 (Toby: "when Winter in Focus is over on the 19th remove it from
        that list, it is already under Prompts I joined"): a challenge with an
        end date leaves the list the day after it ends (the reader's own
@@ -3306,7 +3310,7 @@
           '<div class="hbl-who">' + logoImg + '<p class="hbl-tg tgo-tagline-cycle" aria-live="polite">' + esc(tg) + '</p></div>' +
           '<a class="hbl-lnk" href="' + esc(aboutU) + '">About me' + sv('chev', 2.4) + '</a></div></div>' +
         '<div class="hbl-tabs" role="tablist" aria-label="Show">' + TABS.map(function (t) { return '<button type="button" role="tab" data-f="' + t[0] + '">' + (t[3] || t[1]) + '</button>'; }).join('') + '</div>' +
-        '<div class="hbl-filt" hidden><span>Showing: <b></b></span><button type="button" class="hbl-fx" aria-label="Show everything again" title="Show everything again">' + sv('x', 2.2) + '</button></div>' +
+        '<div class="hbl-filt" hidden><span>Showing: <b></b></span><button type="button" class="hbl-fx" aria-label="Show everything again" title="Show everything again"><span class="hbl-fxt">Show everything</span>' + sv('x', 2.2) + '</button></div>' +
         ''+'<a class="hbl-pin" href="/reader/"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8"/></svg></span><span class="t"><small>Pinned</small><span>Prefer plain reading? The last two weeks, clean, in <b>Readdown</b></span></span>'+sv('chev', 2.4)+'</a>'+'<div class="hbl-tl"></div></div>' +
       '<div class="hbl-right"><div class="hbl-pbar"><button type="button" class="hbl-pback">' + ic('back') + '<span>Back to the feed</span></button>' +
         '<span class="hbl-pnav"><button type="button" data-d="1">' + ic('back', 2.4) + '<span>Newer</span></button><button type="button" data-d="-1"><span>Older</span>' + ic('fwd', 2.4) + '</button></span></div></div>' +
@@ -3705,7 +3709,9 @@
         '<div class="hbl-more"><p>That’s everything ' + (cat ? 'in ' + esc(cat) + ' ' : '') + 'from the last 30 days.</p><a href="' + esc(cu || APPS.archive[2] || '/archive/') + '">' + (cat ? 'See every ' + esc(cat) + ' post in Archive' : 'Everything older is in Archive') + ' ›</a></div>';
       [].forEach.call(wrap.querySelectorAll('[data-f]'), function (b) { var on = b.getAttribute('data-f') === tab; b.classList.toggle('on', on); b.setAttribute(b.getAttribute('role') === 'tab' ? 'aria-selected' : 'aria-pressed', on ? 'true' : 'false'); });
       [].forEach.call(wrap.querySelectorAll('.hbl-side [data-cat]'), function (b) { var on = b.getAttribute('data-cat') === cat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      filt.hidden = !cat; if (cat) filt.querySelector('b').textContent = cat;
+      var tb = fromShow && tab !== 'all' && !cat, tn = TABS.filter(function (t) { return t[0] === tab; })[0];
+      filt.hidden = !cat && !tb; filt.classList.toggle('hbl-ftab', tb);
+      if (cat || tb) filt.querySelector('b').textContent = cat || (tn ? tn[1] : tab);
       requestAnimationFrame(folds);
       if (paneArrows) paneArrows.refresh();
       archConv();
@@ -3795,14 +3801,14 @@
     }
 
     /* ---- taps ---- */
-    function setTab(f) { tab = f; render(); left.scrollTop = 0; if (!paned()) window.scrollTo(0, 0); if (three()) backToFeed(); }
+    function setTab(f) { tab = f; fromShow = false; render(); left.scrollTop = 0; if (!paned()) window.scrollTo(0, 0); if (three()) backToFeed(); }
     function setCat(c) { cat = c; render(); left.scrollTop = 0; window.scrollTo(0, 0); if (three()) backToFeed(); }
     wrap.addEventListener('click', function (e) {
       var t = e.target;
       var f = t.closest('[data-f]'); if (f) { setTab(f.getAttribute('data-f')); return; }
       var tm = t.closest('.hbl-tmore'); if (tm) { e.preventDefault(); var tl = tm.parentNode; tl.classList.add('all'); tm.nextElementSibling.hidden = false; tm.remove(); return; }
       var cb = t.closest('[data-cat]'); if (cb) { e.preventDefault(); setCat(cb.getAttribute('data-cat') === cat && cb.closest('.hbl-side') ? null : cb.getAttribute('data-cat')); return; }
-      if (t.closest('.hbl-fx')) { setCat(null); return; }
+      if (t.closest('.hbl-fx')) { if (cat) setCat(null); else setTab('all'); return; }
       var rm = t.closest('.hbl-rm');
       if (rm) {
         var cr = rm.closest('.hbl-it'), it0 = cr.hasAttribute('data-i') ? TL[+cr.getAttribute('data-i')] : picks.filter(function (q) { return q.u === cr.getAttribute('data-u'); })[0], mx = rm.parentNode.querySelector('.mx');

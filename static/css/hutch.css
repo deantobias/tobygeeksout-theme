@@ -223,11 +223,17 @@ html.hx-dark .mst-s{color:#F2948A;border-color:#F2948A}
   .hbl-it.mnsnap>.hbl-pics{display:none}
   /* the clip's top sits inside the words' box (Dec 15, Toby: "clip top is cut off") */
   /* the clip may stick out past the photo's frame (Dec 15, Toby: "you did not fix the top of the clip") */
-  .mnote .mclip{overflow:visible;display:block;float:right;position:relative;width:min(34%,180px);margin:18px 2px 12px 20px;padding:6px;border:0;border-radius:2px;background:#fff;cursor:zoom-in;
-    transform:rotate(2.5deg);box-shadow:0 1px 3px rgba(20,25,35,.25),0 10px 18px rgba(20,25,35,.16)}
+  .mnote .mclip{overflow:visible;display:block;float:right;position:relative;width:min(34%,180px);margin:18px 2px 12px 20px;padding:6px;border:0;border-radius:2px;background:transparent;cursor:zoom-in;
+    transform:rotate(2.5deg)}
+  /* Dec 15 (Toby, mockup v336): the white frame is its own layer, so the clip's back wire can go behind the photo */
+  .mnote .mclip::before{content:'';position:absolute;inset:0;background:#fff;border-radius:2px;box-shadow:0 1px 3px rgba(20,25,35,.25),0 10px 18px rgba(20,25,35,.16);z-index:0}
+  .mnote .mclip img{position:relative;z-index:1}
+  .mnote .mclip em{z-index:2}
   .mclip img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
   .mclip em{position:absolute;right:10px;bottom:10px;font:700 12px var(--h-ui);font-style:normal;color:#fff;background:rgba(15,20,30,.72);padding:2px 7px;border-radius:999px}
-  .mclip .mclp{position:absolute;left:16px;top:-14px;width:22px;height:60px;transform:rotate(-7deg);filter:drop-shadow(1px 2px 1.5px rgba(0,0,0,.3));pointer-events:none}
+  .mclip .mclp,.mclip .mclp-b{position:absolute;left:16px;top:-18px;width:22px;height:60px;transform:rotate(-7deg);pointer-events:none}
+  .mclip .mclp{z-index:3;filter:drop-shadow(1.5px 2.5px 1.2px rgba(0,0,0,.34))}
+  .mclip .mclp-b{z-index:-1}
   .mclip:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 }
 /* photos: 1 wide, 2 side by side, 3+ big one and two small ("+N") */

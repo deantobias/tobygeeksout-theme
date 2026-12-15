@@ -3425,7 +3425,12 @@
     /* the micro's first photo as a small snapshot with a paper clip (wide
        cards only, by CSS). Only his own uploads: not a video's picture,
        On This Day prints or Winter in Focus stamps */
-    var MCLIP = '<svg class="mclp" viewBox="0 0 28 76" aria-hidden="true"><path d="M12 22V58a5 5 0 0 0 10 0V14a8 8 0 0 0-16 0V66" fill="none" stroke="#5F6570" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 22V58a5 5 0 0 0 10 0V14a8 8 0 0 0-16 0V66" fill="none" stroke="#C9CED6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 15.5a6.6 6.6 0 0 1 4.2-6" fill="none" stroke="#F4F6F8" stroke-width="1" stroke-linecap="round"/></svg>';
+    /* Dec 15 (Toby: "the clip does not look like it is clipped"; mockup
+       v336, "YES!"): the clip grips the photo's top edge. The front loop
+       and the rounded end are on top; the back wire (.mclp-b) sits behind
+       the photo, so it only shows above the white edge */
+    var MCLIP = '<svg class="mclp-b" viewBox="0 0 28 76" aria-hidden="true"><path d="M6 14V66" fill="none" stroke="#4E535C" stroke-width="3.8" stroke-linecap="round"/><path d="M6 14V66" fill="none" stroke="#A9AEB6" stroke-width="2.2" stroke-linecap="round"/></svg>' +
+      '<svg class="mclp" viewBox="0 0 28 76" aria-hidden="true"><path d="M12 22V58a5 5 0 0 0 10 0V14a8 8 0 0 0-16 0" fill="none" stroke="#5F6570" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 22V58a5 5 0 0 0 10 0V14a8 8 0 0 0-16 0" fill="none" stroke="#C9CED6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 15.5a6.6 6.6 0 0 1 4.2-6" fill="none" stroke="#F4F6F8" stroke-width="1" stroke-linecap="round"/></svg>';
     function microSnap(x) {
       var im = x.imgs || [], u = im[0];
       if (!u || isOtd(x) || isWif(x) || !/cdn\.uploads\.micro\.blog|\/uploads\//.test(u) || (x.em || []).some(function (e) { return e.i === u; })) return '';

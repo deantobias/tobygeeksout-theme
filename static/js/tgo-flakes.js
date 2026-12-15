@@ -103,10 +103,38 @@
        shown inside Hutch (the Blog app's post pane) gets no snow of its own.
        The app around it already snows, behind the columns and at the top,
        so the pane made a third layer of about 120 flakes on top of the two */
+    /* Dec 15 (Toby: "inside if it is in a blog post, it should show snow on
+       the top through to the body, like it does classic"; "home apps, like
+       blog, den should not have snow, only on posts itself"; "like in den no
+       snow, but den posts show on the top ... but not body itself"; "photos
+       ... no snow"; "for pages only on the top in a window"): in a Hutch
+       desktop window the true apps get no snow on their own screens: the
+       Blog app's timeline, the Den's shelves, Photos (and Memories, above).
+       A post gets the band at the top, down to its date line, also when it
+       opens in the Blog app's reading pane. A title open in the Den gets
+       the band down to its title. Pages (About, Now, Archive, Word Nerd...)
+       get the band at the top. The home screen's own snow goes behind the
+       windows (custom.css section 142) */
+    if (inWin()) {
+      if (/^\/(watching|watched|the-queue)\/?$/.test(p)) return denDx() ? 'top' : 'none';
+      if (p === '/' || p === '/index.html' || /^\/photo\//.test(p)) return 'none';
+      return 'top';
+    }
     if (de.classList.contains('hutch-embed')) return 'none';
     if (/^\/(watching|watched|the-queue)\/?$/.test(p)) return denDx() ? 'top' : 'full';
     if ((p === '/' || p === '/index.html') && !/[?&]app=/.test(location.search)) return 'full';
     return 'top';
+  }
+  /* a page shown in one of Hutch's desktop windows (not the Blog app's
+     post pane, which is also marked hutch-embed) */
+  function inWin() {
+    try {
+      var f = window.frameElement;
+      if (f && f.closest && f.closest('.hx-win')) return true;
+      /* the Blog app's reading pane inside a window */
+      var g = f && window.parent.frameElement;
+      return !!(g && g.closest && g.closest('.hx-win'));
+    } catch (e) { return false; }
   }
   /* Dec 9 (Toby): the single title open in the Den, if any: the detail view
      (phones, tablets upright) or the right-hand pane beside the list (wide
@@ -184,9 +212,11 @@
     return { fixed: false, h: Math.round(Math.max(24, Math.min(t - 6, 240))) };
   }
   /* Dec 6 (Toby): the Blog app with its columns showing */
+  /* Dec 15 (Toby: "inside window should show snow on the top only"): not
+     when the Blog app is open in a Hutch window, which keeps just the band */
   function behindOn() {
     var de = document.documentElement;
-    return de.classList.contains('hutch-blog') && de.classList.contains('hbl-three') && !!document.getElementById('hutch-blog');
+    return de.classList.contains('hutch-blog') && de.classList.contains('hbl-three') && !inWin() && !!document.getElementById('hutch-blog');
   }
   var unScroll = null;
   function clear() {

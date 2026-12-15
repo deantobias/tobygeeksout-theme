@@ -17334,6 +17334,13 @@ html.hutch .otp { right: 16px; bottom: calc(82px + env(safe-area-inset-bottom));
    ============================================================ */
 snow-fall { z-index: 990; }
 html.hutch snow-fall { z-index: 9850; }
+/* Dec 15, 2026 (Toby: "inside window should show snow on the top only
+   but the rest should not overlay snowed like it does on home screen"):
+   while a window is open, the home screen's full snow goes behind the
+   windows (they sit at 9600 and up, the dimmer at 9590), so it keeps
+   falling on the desktop around them. The page inside each window has its
+   own band of snow at the top. */
+html.hutch.hx-winning snow-fall[data-tgo="full"] { z-index: 9585; }
 /* Dec 8, 2026 (Toby): Classic's full snow (home page, and the Watching,
    Watched and Queue pages) fell behind the phone header, so the header's
    cream background hid it over his photo and logo. It now sits level with

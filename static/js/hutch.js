@@ -3730,6 +3730,10 @@
       var pg = bar.querySelector('.hb-prog'); if (pg) pg.style.width = '0';
       de.classList.add('hbl-reading');
       if (paneArrows) paneArrows.refresh();
+      /* Dec 15 (Toby: "i go on two more posts, and it does not have a
+         newer why?"): Newer and Older at the top of the post update with
+         every post, from those buttons too (they kept the first post's state) */
+      navState();
     }
     function backToFeed() {
       de.classList.remove('hbl-reading');

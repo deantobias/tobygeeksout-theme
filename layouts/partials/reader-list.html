@@ -35,7 +35,7 @@
     {{- $cats := slice -}}{{- range .Params.categories -}}{{- $cats = $cats | append (lower .) -}}{{- end -}}
     {{- $app := "" -}}
     {{- if or (in $cats "word of the day") (hasPrefix .Title "Word Nerd Alert") -}}{{- $app = "words" -}}
-    {{- else if or (in $cats "on this day") (hasPrefix .Title "On This Day") -}}{{- $app = "memories" -}}
+    {{- else if or (in $cats "on this day") (findRE "^[^A-Za-z0-9]*On This Day" .Title 1) -}}{{- $app = "memories" -}}
     {{- else if or (in $cats "movie reviews") (in $cats "tv reviews") (in $cats "book reviews") (findRE `\b(review-card|movie-card|book-card|review-md)\b` .RawContent 1) (in .Title "Currently Reading") -}}{{- $app = "den" -}}
     {{- end -}}
     {{- $recent = $recent | append (dict "p" (replaceRE `\.html$` ".md" .RelPermalink) "t" .Title "d" (.Date.Format "2006-01-02") "a" $app) -}}

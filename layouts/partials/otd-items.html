@@ -28,7 +28,7 @@
 {{- $items := slice -}}
 {{- range (where site.RegularPages "Type" "post").ByDate.Reverse -}}
   {{- $title := trim .Title " \n\t" -}}
-  {{- if or (in (lower (delimit (.Params.categories | default (slice)) "|")) "on this day") (hasPrefix $title "On This Day") -}}
+  {{- if or (in (lower (delimit (.Params.categories | default (slice)) "|")) "on this day") (findRE "^[^A-Za-z0-9]*On This Day" $title 1) -}}
     {{- $img := "" -}}{{- $alt := "" -}}
     {{- range findRE `<img[^>]+>` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` "" .Content) -}}
       {{- $tag := . -}}
@@ -42,7 +42,7 @@
       {{- end -}}
     {{- end -}}
     {{- if $img -}}
-      {{- $t := trim (replaceRE `^On This Day\s*[:\-–—]?\s*` "" $title) " " -}}
+      {{- $t := trim (replaceRE `^[^A-Za-z0-9]*On This Day\s*[:\-–—]?\s*` "" $title) " " -}}
       {{- if not $t -}}{{- $t = .Date.Format "January 2" -}}{{- end -}}
       {{- if not $alt -}}{{- $alt = $t -}}{{- end -}}
       {{- $plain := trim (replaceRE `\s+` " " (partial "loc-strip.html" (dict "page" . "html" .Content) | plainify | htmlUnescape)) " " -}}

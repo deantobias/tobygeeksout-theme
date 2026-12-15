@@ -23,7 +23,7 @@
      order and rules as Recent Geekouts. */}}
 {{/* Nov 25 (Toby, mockup v219): On This Day posts have their own card
      now ($otd below), so Recent Geekouts skips them */}}
-{{- range first 30 .pool -}}{{- if and (lt (len $recent) 8) (not (hasPrefix (trim .Title " ") "On This Day")) -}}
+{{- range first 30 .pool -}}{{- if and (lt (len $recent) 8) (not (findRE "^[^A-Za-z0-9]*On This Day" (trim .Title " ") 1)) -}}
   {{- $posters := slice -}}
   {{- range findRE `(?s)(?:(?:book|movie)-card-poster|review-top-poster|watch-log-poster)[^>]*>\s*<img[^>]+src="[^"]+"` .Content -}}
     {{- $posters = $posters | append (htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" .)) -}}
@@ -114,7 +114,7 @@
   {{- if lt (len $photos6) 10 -}}{{/* up to 10: a shorter strip fits more, each kept near 4:3 (Nov 3) */}}
   {{- $p := . -}}
   {{/* Nov 25 (Toby): Latest photos is his new photos; On This Day has its own card */}}
-  {{- if and (not (in (lower $p.Content) "credit:")) (not (hasPrefix (trim $p.Title " ") "On This Day")) -}}
+  {{- if and (not (in (lower $p.Content) "credit:")) (not (findRE "^[^A-Za-z0-9]*On This Day" (trim $p.Title " ") 1)) -}}
     {{- $posters := slice -}}
     {{- range findRE `(?s)(?:book|movie)-card-poster[^>]*>\s*<img[^>]+src="[^"]+"` $p.Content -}}
       {{- $posters = $posters | append (htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" .)) -}}
@@ -142,9 +142,12 @@
        img  his first upload    ln  the check-in place, else the
           place in "... today in Albuquerque, New Mexico."
        x  the post's first lines */}}
+{{/* Dec 15 (Toby: "why is memories widget disappear"): his titles now
+     start with a camera ("📸 On This Day: ..."), so anything before
+     "On This Day" is allowed here and everywhere else that checks it */}}
 {{- $otd := dict -}}
 {{- range (where $site.RegularPages "Type" "post").ByDate.Reverse -}}
-  {{- if and (not $otd) (hasPrefix (trim .Title " ") "On This Day") -}}
+  {{- if and (not $otd) (findRE "^[^A-Za-z0-9]*On This Day" (trim .Title " ") 1) -}}
     {{- $img := "" -}}
     {{- range findRE `<img[^>]+src="[^"]+"` (replaceRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` "" .Content) -}}
       {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) -}}
@@ -157,7 +160,7 @@
     {{- with .Params.location -}}{{- if reflect.IsMap . -}}{{- $ln = trim (string (.name | default "")) " '\"" -}}{{- end -}}{{- end -}}
     {{- if not $ln -}}{{- with findRE `(?i)\bago today in ([^.!?]+)` $plain 1 -}}{{- $ln = trim (replaceRE `(?i)^ago today in ` "" (index . 0)) " ," -}}{{- end -}}{{- end -}}
     {{- $x := partial "clean-summary.html" (dict "page" .) | plainify | htmlUnescape | replaceRE `\s+` " " | truncate 180 | htmlUnescape -}}
-    {{- $otd = dict "t" (trim (replaceRE `^On This Day\s*[:\-–—]?\s*` "" (trim .Title " ")) " ") "u" .RelPermalink "d" (.Date.Format "Jan 2") "iso" (.Date.Format "2006-01-02") "y" $y "img" $img "ln" $ln "x" (trim $x " ") -}}
+    {{- $otd = dict "t" (trim (replaceRE `^[^A-Za-z0-9]*On This Day\s*[:\-–—]?\s*` "" (trim .Title " ")) " ") "u" .RelPermalink "d" (.Date.Format "Jan 2") "iso" (.Date.Format "2006-01-02") "y" $y "img" $img "ln" $ln "x" (trim $x " ") -}}
   {{- end -}}
 {{- end -}}
 

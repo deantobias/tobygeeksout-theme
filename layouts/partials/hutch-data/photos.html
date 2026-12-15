@@ -21,7 +21,7 @@
   {{- $p := . -}}
   {{/* Nov 25 (Toby): On This Day posts live in the Memories app now,
        even when they're also in the Photos category */}}
-  {{- $otdPost := hasPrefix (trim $p.Title " ") "On This Day" -}}
+  {{- $otdPost := findRE "^[^A-Za-z0-9]*On This Day" (trim $p.Title " ") 1 -}}
   {{- range $p.Params.categories -}}{{- if eq (lower (string .)) "on this day" -}}{{- $otdPost = true -}}{{- end -}}{{- end -}}
   {{- if and (not $otdPost) (not (in (lower $p.Content) "credit:")) -}}
     {{- $posters := slice -}}

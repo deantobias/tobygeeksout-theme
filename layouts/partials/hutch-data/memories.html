@@ -33,7 +33,7 @@
   {{- $inCat := false -}}
   {{- $cnt := string $p.Content -}}
   {{- range $p.Params.categories -}}{{- if eq (lower (string .)) "on this day" -}}{{- $inCat = true -}}{{- end -}}{{- end -}}
-  {{- if or $inCat (hasPrefix (trim $p.Title " ") "On This Day") -}}
+  {{- if or $inCat (findRE "^[^A-Za-z0-9]*On This Day" (trim $p.Title " ") 1) -}}
     {{- $mp := slice -}}
     {{- range findRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` $cnt -}}
       {{- $tb := . -}}
@@ -107,7 +107,7 @@
     {{- $h = replaceRE `(?i)<p>(\s|&nbsp;|<br/?>)*</p>` "" $h -}}
     {{- $h = trim $h " \n\t" -}}
     {{- $item := dict
-          "t" (trim (replaceRE `^On This Day\s*[:\-–—]?\s*` "" (trim $p.Title " ")) " ")
+          "t" (trim (replaceRE `^[^A-Za-z0-9]*On This Day\s*[:\-–—]?\s*` "" (trim $p.Title " ")) " ")
           "u" $p.RelPermalink
           "d" ($p.Date.Format "2006-01-02")
           "dl" ($p.Date.Format "Jan 2, 2006")

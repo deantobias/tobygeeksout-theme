@@ -40,7 +40,7 @@
   {{- /* Nov 25, 2026 (Toby): On This Day posts keep the Photos category
          but stay off this page; they live on Memories. Matched by the
          "On This Day" category, or the title for any post missing it. */ -}}
-  {{- $otd := or (in (lower (delimit ($p.Params.categories | default (slice)) "|")) "on this day") (hasPrefix (trim $p.Title " \n\t") "On This Day") -}}
+  {{- $otd := or (in (lower (delimit ($p.Params.categories | default (slice)) "|")) "on this day") (findRE "^[^A-Za-z0-9]*On This Day" (trim $p.Title " \n\t") 1) -}}
   {{- if and (not (in (lower $p.Content) "credit:")) (not $otd) -}}
     {{- $posters := slice -}}
     {{- range findRE `(?s)(?:book|movie)-card-poster[^>]*>\s*<img[^>]+src="[^"]+"` $p.Content -}}

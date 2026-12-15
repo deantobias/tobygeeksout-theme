@@ -106,7 +106,7 @@
   {{ if not .Title }}{{ $skip = true }}{{ end }}
   {{ if findRE `(?i)^\W*(now watching|watchlist|currently reading|want to read)\b` .Title 1 }}{{ $skip = true }}{{ end }}
   {{ if or (in .Content "watch-log-head") (in .Content "watch-log-md-head") }}{{ $skip = false }}{{ end }}
-  {{ if or (in (lower (delimit (.Params.categories | default (slice)) "|")) "on this day") (hasPrefix (trim .Title " ") "On This Day") }}{{ $skip = true }}{{ end }}
+  {{ if or (in (lower (delimit (.Params.categories | default (slice)) "|")) "on this day") (findRE "^[^A-Za-z0-9]*On This Day" (trim .Title " ") 1) }}{{ $skip = true }}{{ end }}
   {{ if not $skip }}{{ $recentPool = $recentPool | append . }}{{ end }}
 {{ end }}
 {{/* PINNED SPOTLIGHT (Sept 30, 2026, Toby picked "top of Recent

@@ -1333,7 +1333,7 @@
       pbox.innerHTML = '<ul class="hx-res">' + hits.slice(0, 25).map(function (h) {
         var p = h[1], title = p.t || snippet(p.x, '').slice(0, 70);
         /* Nov 27 (Toby): an On This Day post opens on its Memories page */
-        var pu = /^\s*On This Day\b/i.test(p.t || '') ? ((APPS.memories && APPS.memories[2]) || '/memories/') + '#post=' + encodeURIComponent(p.u) : p.u;
+        var pu = /^[^A-Za-z0-9]*On This Day\b/i.test(p.t || '') ? ((APPS.memories && APPS.memories[2]) || '/memories/') + '#post=' + encodeURIComponent(p.u) : p.u;
         return '<li><a href="' + esc(pu) + '"><span><span class="hx-t">' + hi(title, terms) + '</span><span class="hx-sn">' + hi(snippet(p.x, terms[0]), terms) + '</span></span><span class="hx-d">' + esc(fmtDate(p.d)) + '</span></a></li>';
       }).join('') + '</ul>';
     });
@@ -3370,7 +3370,7 @@
        Den and Word Nerd posts open in their apps (Memories finds it by its
        address; one Memories doesn't have, with no photo, opens the post) */
     var memU = (APPS.memories && APPS.memories[2]) || '/memories/';
-    function isOtd(x) { return /^\s*On This Day\b/i.test(x.t || '') || (x.cs || [x.c]).some(function (c) { return /^on this day$/i.test(c || ''); }); }
+    function isOtd(x) { return /^[^A-Za-z0-9]*On This Day\b/i.test(x.t || '') || (x.cs || [x.c]).some(function (c) { return /^on this day$/i.test(c || ''); }); }
     function appOf(x) { return x.k === 'wd' ? 'words' : x.k === 'rv' || (x.k === 'rd' && x.dn && x.dn.kind === 'Book') ? 'den' : isOtd(x) ? 'memories' : ''; }
     function appLink(x) { var a = appOf(x); return a === 'den' ? denLink(x) : a === 'words' ? wordLink(x) : a === 'memories' ? memU + '#post=' + encodeURIComponent(x.u) : ''; }
     /* a word whose post has more than its card (v179 B+A): the chips */

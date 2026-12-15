@@ -25,8 +25,8 @@
      carry their year in the name — "Blaugust 2026", "100DaysToOffload
      2026" — so a new year is a new category: a fresh count starting at
      1 and the right year on the mark, with no edits in here.
-     A bare "100DaysToOffload" with no year still works; the year then
-     comes from the first post of the run. */}}
+     A bare "100DaysToOffload" (or the hashtag) with no year works too:
+     the year and the count then come from the post's own year. */}}
 {{- $blaugust := "" -}}
 {{- $hundred := "" -}}
 {{- $blogvent := "" -}}
@@ -137,16 +137,19 @@
 {{/* =================== 100 DAYS TO OFFLOAD =================== */}}
 {{- with $hundred -}}
   {{- $all := where site.RegularPages "Params.categories" "intersect" (slice .) -}}
-  {{- $day := len (where $all "Date" "le" $.Date) -}}
+  {{/* Dec 15, 2026 (Toby: he does it every year with the same tag): the
+       number counts only posts from this post's own year, like Blogvent,
+       so it starts over at 1 every January. */}}
+  {{- $day := 0 -}}
+  {{- range $all -}}{{- if and (eq .Date.Year $.Date.Year) (le .Date.Unix $.Date.Unix) -}}{{- $day = add $day 1 -}}{{- end -}}{{- end -}}
   {{/* Year from the category name when it carries one ("100DaysToOffload
-       2027"); otherwise from the FIRST post in the run, so a challenge
-       crossing New Year keeps one year on every mark. */}}
+       2027"); otherwise this post's own year. */}}
   {{- $year := "" -}}
   {{- $tail := index (last 1 (split . " ")) 0 -}}
   {{- if findRE "^[0-9]{4}$" $tail -}}
     {{- $year = $tail -}}
   {{- else -}}
-    {{- $year = (index (sort $all "Date" "asc") 0).Date.Format "2006" -}}
+    {{- $year = $.Date.Format "2006" -}}
   {{- end -}}
 
   <span class="tg-mark tg-mark--stamp" aria-hidden="true">

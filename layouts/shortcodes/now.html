@@ -133,14 +133,14 @@
 {{- end -}}
 {{- with $shot.page -}}{{- if gt .Date.Unix $latest -}}{{- $latest = .Date.Unix -}}{{- $latestT = .Date -}}{{- end -}}{{- end -}}
 
-{{/* ---- WRITING: #100DaysToOffload, only once the first post exists */}}
+{{/* ---- WRITING: #100DaysToOffload, only once the first post of THIS year exists (Dec 15, 2026: yearly, starts over every January) */}}
 {{- $offN := 0 -}}{{- $offCat := "" -}}{{- $offLast := false -}}
 {{- range (where site.RegularPages "Type" "post").ByDate.Reverse -}}
   {{- $hit := "" -}}
   {{- range .Params.categories -}}
     {{- if hasPrefix (replaceRE `^tag-|[^a-z0-9]` "" (lower .)) "100days" -}}{{- $hit = . -}}{{- end -}}
   {{- end -}}
-  {{- if $hit -}}
+  {{- if and $hit (eq .Date.Year now.Year) -}}
     {{- $offN = add $offN 1 -}}
     {{- if not $offLast -}}{{- $offLast = . -}}{{- $offCat = $hit -}}{{- end -}}
   {{- end -}}

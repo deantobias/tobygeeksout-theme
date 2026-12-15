@@ -39,8 +39,9 @@
 
      100 Days (Dec 15, 2026, Toby): tagged with the hashtag category
      tag-100daystooffload, like Blogvent. A plain "100DaysToOffload"
-     category still works; a post with both shows the line once. Not
-     counted by year: the run can cross New Year.
+     category still works; a post with both shows the line once. Toby
+     does it every year with the same tag, so it counts within the
+     year like Blogvent: back to post 1 every January.
      ------------------------------------------------------------------ */ -}}
 {{- $cpages := partialCached "challenge-pages.html" . "challenge-pages" -}}
 {{- $did100 := false -}}
@@ -56,7 +57,7 @@
     {{- $try = slice (printf "/blaugust-%d" $.Date.Year) "/blaugust" -}}
   {{- else if and (not $did100) (or (hasPrefix $lc "100days") (hasPrefix $lc "tag-100days")) -}}
     {{- $did100 = true -}}
-    {{- $goal = 100 -}}{{- $word = "post" -}}{{- $label = "#100DaysToOffload" -}}
+    {{- $goal = 100 -}}{{- $word = "post" -}}{{- $label = "#100DaysToOffload" -}}{{- $byYear = true -}}
     {{- $try = slice "/100daystooffload" "/100days" -}}
   {{- else if or (eq $lc "tag-blogvent") (hasPrefix $lc "blogvent") -}}
     {{- $goal = 25 -}}{{- $word = "post" -}}{{- $label = printf "Blogvent %d" $.Date.Year -}}{{- $byYear = true -}}

@@ -3701,6 +3701,8 @@
         if (f.scrollHeight > f.clientHeight + 2) return;
         f.classList.remove('fold'); var b = f.parentNode.querySelector('.hbl-rm'); if (b) b.remove();
       });
+      /* a post's preview fades only when there's more than it shows (Dec 15) */
+      [].forEach.call(list.querySelectorAll('.hbl-html.ex'), function (f) { f.classList.toggle('cut', f.scrollHeight > f.clientHeight + 2); });
       [].forEach.call(list.querySelectorAll('.hbl-html.fold'), function (f) {
         var b = (f.closest('.hbl-tx') || f.parentNode).querySelector('.hbl-rm'), over = f.scrollHeight - f.clientHeight;
         /* a two-line fold (short titled posts) shows Show more as soon as there's a third line */

@@ -269,6 +269,12 @@ html.hbl-three .hbl-pics.one .hbl-pc{aspect-ratio:16/9}
 .hbl-html h2,.hbl-html h3,.hbl-html h4{font:700 17px/1.3 var(--h-ui) !important;margin:.6em 0 .3em}
 .hbl-html code{font:14px ui-monospace,Menlo,monospace;background:color-mix(in srgb,var(--ln) 60%,transparent);padding:1px 4px;border-radius:4px}
 .hbl-html.ex{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+/* Dec 15 (Toby: "why this one shows longer text than others?"): the 4-line
+   clamp counted each paragraph's lines on its own, so a post with two long
+   paragraphs showed six. Every preview now stops after about 4 lines, with
+   a soft fade when there's more */
+.hbl-html.ex{display:block;-webkit-line-clamp:unset;max-height:calc(6.2em + .6em);overflow:hidden}
+.hbl-html.ex.cut{-webkit-mask-image:linear-gradient(#000 calc(100% - 1.7em),transparent);mask-image:linear-gradient(#000 calc(100% - 1.7em),transparent)}
 .hbl-html.fold{max-height:11.6em;overflow:hidden}
 .hbl-html.fold.cut{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 /* a short titled post shown whole (Nov 22, v199): two lines, then Show more */
@@ -3407,3 +3413,11 @@ html.hutch-bgwin *,html.hutch-bgwin *::before,html.hutch-bgwin *::after{animatio
     #hutch-home .hh-dock .hx-dsep{flex:none;width:2px;height:34px;margin:0 8px;border-radius:1px;background:rgba(30,45,74,.42)}
   #hutch-home[data-sky="night"] .hh-dock .hx-dsep,#hutch-home[data-sky="dusk"] .hh-dock .hx-dsep{background:rgba(243,238,231,.45)}
 }
+/* Dec 15 (Toby: "either make window tall or make photo slightly smaller"):
+   in the Blog app's columns (computers, tablets held sideways) a card's
+   picture is sized to the window, so a whole post fits on one screen;
+   tapping it still shows it full size */
+html.hbl-three #hutch-blog .hbl-wifp .hbl-pc img,html.hbl-three #hutch-blog .hbl-otdp .hbl-pc img{max-height:clamp(200px,calc(100vh - 480px),420px)}
+html.hbl-three #hutch-blog .hbl-pics.hbl-wifp{padding:34px 48px 28px}
+html.hbl-three #hutch-blog .hbl-pics.one:not(.hbl-wifp):not(.hbl-otdp) .hbl-pc{max-height:clamp(220px,calc(100vh - 430px),640px)}
+html.hbl-three #hutch-blog .hbl-pics.many{max-height:clamp(240px,calc(100vh - 430px),560px)}

@@ -32,6 +32,8 @@
       markdown: '<g transform="translate(0 4.62) scale(.11538)"><path d="M15 0h178a15 15 0 0 1 15 15v98a15 15 0 0 1-15 15H15A15 15 0 0 1 0 113V15A15 15 0 0 1 15 0zM30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0l-30-33h20V30h20v35h20z" style="fill:currentColor;fill-rule:evenodd;stroke:none"/></g>',
       big: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
       arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+      zin: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/>',
+      zout: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6"/>',
       pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'
     };
     function ic(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>'; }
@@ -248,7 +250,9 @@
       var stage = p.ph.map(function (ph, j) { return '<figure>' + img(ph, VW, alt(p, j), Math.abs(j - stepK) > 1) + '</figure>'; }).join('');
       det.className = 'hxp-det hxp-view' + (open ? ' on' : '');
       det.innerHTML = '<div class="hxv-top"><button type="button" class="hxv-x" data-close aria-label="Close">' + ic('x') + '</button><span class="hxv-n" aria-live="polite"></span>' +
-          '<button type="button" class="hxv-all" data-gallery aria-label="All photos" title="All photos">' + ic('grid') + '</button></div>' +
+          '<span class="hxv-tr"><span class="hxv-zgrp"><button type="button" class="hxv-zo" data-zoom="-1" aria-label="Zoom out" title="Zoom out (−)" disabled>' + ic('zout') + '</button>' +
+          '<button type="button" class="hxv-zi" data-zoom="1" aria-label="Zoom in" title="Zoom in (+)">' + ic('zin') + '</button></span>' +
+          '<button type="button" class="hxv-all" data-gallery aria-label="All photos" title="All photos">' + ic('grid') + '</button></span></div>' +
         '<div class="hxv-stage"><div class="hxp-car">' + stage + '</div>' +
           '<button type="button" class="hxp-arrow l" data-step="-1" aria-label="Previous">' + ic('l') + '</button>' +
           '<button type="button" class="hxp-arrow r" data-step="1" aria-label="Next">' + ic('r') + '</button></div>' +
@@ -270,6 +274,7 @@
         var cims = det.querySelectorAll('.hxv-stage img'); [kk - 1, kk + 1].forEach(function (m) { if (cims[m]) cims[m].removeAttribute('loading'); });
       };
       var car = wire(det.querySelector('.hxv-stage'), p, sync);
+      zWire();
       sync(stepK);
       if (car && stepK) requestAnimationFrame(function () { goPhoto(car, stepK, false); });
       /* a short caption the two lines still cut: offer the post after all */
@@ -282,7 +287,132 @@
       built = 'view';
       if (open) try { history.replaceState({ hxp: 1, i: i, deep: deep ? 1 : 0 }, ''); } catch (e) {}
     }
+    /* ---------- zoom (Dec 15, Toby, mockup v323) ----------
+       Every photo in the viewer zooms: − and + at the top on computers
+       (up to 4 times), scrolling or a trackpad pinch over the photo, and
+       on touch screens a pinch or a double-tap. Zoomed in, the photo sits
+       on its own layer over the carousel: dragging moves around it (not to
+       the next photo), it switches to the full-size original so details
+       stay sharp, and a small label says how far in it is. Esc, the −
+       button back to 100%, or Next/Previous zoom back out. */
+    var Z = null, ZSTEPS = [1, 1.5, 2, 3, 4];
+    function zFig() { var c = det.querySelector('.hxv-stage .hxp-car'); if (!c) return null; var f = c.querySelectorAll('figure'); return f[Math.max(0, Math.min(f.length - 1, at(c)))] || null; }
+    function zBox() { var st = det.querySelector('.hxv-stage'); return st ? st.getBoundingClientRect() : null; }
+    function zFit() { var b = zBox(), im = Z && Z.img; if (!b || !im) return { w: 0, h: 0, W: 0, H: 0 }; var nw = im.naturalWidth || b.width, nh = im.naturalHeight || b.height, r = Math.min(b.width / nw, b.height / nh); return { w: nw * r, h: nh * r, W: b.width, H: b.height }; }
+    function zClamp() { var f = zFit(), mx = Math.max(0, (f.w * Z.s - f.W) / 2), my = Math.max(0, (f.h * Z.s - f.H) / 2); Z.x = Math.max(-mx, Math.min(mx, Z.x)); Z.y = Math.max(-my, Math.min(my, Z.y)); }
+    function zDraw() { if (!Z) return; zClamp(); Z.img.style.transform = 'translate(' + Z.x + 'px,' + Z.y + 'px) scale(' + Z.s + ')'; }
+    function zHint() {
+      var h = det.querySelector('.hxv-zhint'); if (!h) return;
+      h.textContent = Math.round(Z ? Z.s * 100 : 100) + '%  ·  Drag to look around'; h.classList.add('on');
+      clearTimeout(h.__t); h.__t = setTimeout(function () { h.classList.remove('on'); }, 2200);
+    }
+    function zButtons() {
+      var s = Z ? Z.s : 1, o = det.querySelector('.hxv-zo'), i = det.querySelector('.hxv-zi');
+      if (o) o.disabled = s <= 1.001; if (i) i.disabled = s >= 3.999;
+    }
+    function zStart() {
+      if (Z) return true;
+      var fig = zFig(), st = det.querySelector('.hxv-stage'), src = fig && fig.querySelector('img'); if (!src || !st) return false;
+      var lay = ctx.el('<div class="hxv-zl"><img alt="" draggable="false"></div>'), im = lay.querySelector('img');
+      im.alt = src.alt; im.src = src.currentSrc || src.src;
+      st.appendChild(lay); det.classList.add('hxv-zoomed');
+      Z = { s: 1, x: 0, y: 0, img: im, lay: lay };
+      /* the full-size original, swapped in once it has loaded */
+      var o = src.getAttribute('data-o');
+      if (o && o !== im.src) { var big = new Image(); big.decoding = 'async'; big.onload = function () { if (Z && Z.img === im) { im.src = o; zDraw(); } }; big.src = o; }
+      zWireLayer(lay);
+      return true;
+    }
+    function zEnd() {
+      if (!Z) return;
+      if (Z.lay.parentNode) Z.lay.parentNode.removeChild(Z.lay);
+      Z = null; det.classList.remove('hxv-zoomed'); zButtons();
+      var h = det.querySelector('.hxv-zhint'); if (h) h.classList.remove('on');
+    }
+    /* zoom to s around a point (px, py from the stage's middle) */
+    function zTo(s, px, py) {
+      s = Math.max(1, Math.min(4, s));
+      if (s <= 1.001) { zEnd(); return; }
+      if (!zStart()) return;
+      var k = s / Z.s; px = px || 0; py = py || 0;
+      Z.x = px - (px - Z.x) * k; Z.y = py - (py - Z.y) * k; Z.s = s;
+      zDraw(); zButtons(); zHint();
+    }
+    function zMid(e) { var b = zBox(); return { x: e.clientX - b.left - b.width / 2, y: e.clientY - b.top - b.height / 2 }; }
+    function zStep(d) {
+      var s = Z ? Z.s : 1, n = s;
+      if (d > 0) { for (var i = 0; i < ZSTEPS.length; i++) if (ZSTEPS[i] > s + 0.01) { n = ZSTEPS[i]; break; } }
+      else { for (var j = ZSTEPS.length - 1; j >= 0; j--) if (ZSTEPS[j] < s - 0.01) { n = ZSTEPS[j]; break; } }
+      if (Z) Z.img.style.transition = 'transform .18s ease'; zTo(n, 0, 0);
+      if (Z) setTimeout(function () { if (Z) Z.img.style.transition = ''; }, 200);
+    }
+    /* dragging and pinching on the zoomed layer */
+    function zWireLayer(lay) {
+      var pts = {}, last = null;
+      function list() { return Object.keys(pts).map(function (k) { return pts[k]; }); }
+      lay.addEventListener('pointerdown', function (e) { pts[e.pointerId] = { x: e.clientX, y: e.clientY }; try { lay.setPointerCapture(e.pointerId); } catch (er) {} last = { x: e.clientX, y: e.clientY }; lay.classList.add('drag'); e.preventDefault(); });
+      lay.addEventListener('pointermove', function (e) {
+        if (!pts[e.pointerId] || !Z) return;
+        pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        /* two fingers: the stage's pinch handles it */
+        if (list().length >= 2) { last = null; return; }
+        if (last) { Z.x += e.clientX - last.x; Z.y += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; zDraw(); }
+      });
+      function up(e) { delete pts[e.pointerId]; var L = list(); last = L.length === 1 ? L[0] : null; if (!L.length) lay.classList.remove('drag'); }
+      lay.addEventListener('pointerup', up); lay.addEventListener('pointercancel', up);
+      /* a double-tap or double-click on a zoomed photo zooms back out */
+      lay.addEventListener('dblclick', function () { if (Z) { Z.img.style.transition = 'transform .18s ease'; } zEnd(); });
+    }
+    /* the carousel: a pinch or a double-tap starts zooming; the scroll
+       wheel (or a trackpad pinch) zooms on computers */
+    function zWire() {
+      Z = null; zButtons();
+      var st = det.querySelector('.hxv-stage'); if (!st) return;
+      st.appendChild(ctx.el('<div class="hxv-zhint" aria-live="polite"></div>'));
+      st.addEventListener('wheel', function (e) {
+        if (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; /* a sideways swipe on the trackpad still changes photos */
+        e.preventDefault();
+        var m = zMid(e), s = Z ? Z.s : 1;
+        zTo(s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), m.x, m.y);
+      }, { passive: false });
+      var t0 = 0, tp = null, pin = null, waiting = 0;
+      /* a pinch, on the photo or already zoomed in */
+      st.addEventListener('touchstart', function (e) {
+        if (e.target.closest('button,a')) return;
+        if (e.touches.length === 2) { var a = e.touches[0], b = e.touches[1]; pin = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, s: Z ? Z.s : 1 }; clearTimeout(waiting); waiting = 0; }
+      }, { passive: true });
+      st.addEventListener('touchmove', function (e) {
+        if (!pin || e.touches.length !== 2) return;
+        e.preventDefault();
+        var a = e.touches[0], b = e.touches[1], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), s = pin.s * d / pin.d;
+        if (!Z && s < 1.04) return;
+        var m = zMid({ clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 });
+        zTo(s, m.x, m.y);
+        if (!Z) pin = null;
+      }, { passive: false });
+      st.addEventListener('touchend', function (e) {
+        if (e.touches.length < 2) pin = null;
+        if (Z || e.changedTouches.length !== 1 || e.target.closest('button,a')) return;
+        var t = e.changedTouches[0], now = Date.now();
+        if (tp && now - t0 < 300 && Math.hypot(t.clientX - tp.x, t.clientY - tp.y) < 30) {
+          clearTimeout(waiting); waiting = 0; tp = null; e.preventDefault();
+          var m = zMid(t); zTo(2.5, m.x, m.y); return;
+        }
+        t0 = now; tp = { x: t.clientX, y: t.clientY };
+      });
+      /* on a touch screen a single tap waits a moment, in case it's a double-tap */
+      var car = st.querySelector('.hxp-car');
+      if (car) car.addEventListener('click', function (e) {
+        if (Z) { e.stopImmediatePropagation(); return; }
+        if (!(window.matchMedia && matchMedia('(hover: none)').matches)) return;
+        e.stopImmediatePropagation();
+        if (waiting) return;
+        var n = car.querySelectorAll('figure').length;
+        waiting = setTimeout(function () { waiting = 0; if (!Z && n > 1) goPhoto(car, (at(car) + 1) % n, true); }, 300);
+      }, true);
+    }
     function step(d) {
+      if (Z) zEnd();
       var p = P[cur], car = det.querySelector('.hxp-car'), k = car ? at(car) : 0;
       if (d > 0 && k < p.ph.length - 1) return goPhoto(car, k + 1, true);
       if (d < 0 && k > 0) return goPhoto(car, k - 1, true);
@@ -364,12 +494,17 @@
       if (e.target.closest('[data-gallery]')) { toGallery(); return; }
       var g = e.target.closest('[data-go]'); if (g) { var j = cur + +g.getAttribute('data-go'); if (j >= 0 && j < P.length) showSplit(j, 0); return; }
       var k = e.target.closest('[data-k]'); if (k) { var car = det.querySelector('.hxp-car'); if (car) goPhoto(car, +k.getAttribute('data-k'), true); }
+      var zb = e.target.closest('[data-zoom]'); if (zb) { zStep(+zb.getAttribute('data-zoom')); return; }
     });
     root.addEventListener('keydown', function (e) {
       if (e.target.classList && (e.target.classList.contains('hxp-car') || e.target.classList.contains('hxp-nshot')) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.target.click(); }
     });
     document.addEventListener('keydown', function (e) {
       if (!open || document.querySelector('.hx-sheet.open')) return;
+      /* zoomed in: Esc zooms back out first; + and − zoom (Dec 15) */
+      if (built === 'view' && !(e.altKey || e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_')) { e.preventDefault(); zStep(e.key === '+' || e.key === '=' ? 1 : -1); return; }
+      if (e.key === 'Escape' && Z) { zEnd(); return; }
+      if (Z && /^(ArrowRight|ArrowLeft|j|k)$/.test(e.key)) return;
       if (e.key === 'Escape') back();
       /* J = next, K = previous, like the arrow keys (Nov 3) */
       else if ((built === 'split' || built === 'view') && !(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) && /^(ArrowRight|ArrowLeft|j|k)$/.test(e.key)) { e.preventDefault(); step(e.key === 'ArrowRight' || e.key === 'j' ? 1 : -1); }
@@ -393,6 +528,7 @@
     var rz = 0;
     window.addEventListener('resize', function () {
       clearTimeout(rz);
+      if (Z) zDraw();
       rz = setTimeout(function () {
         var m = mode(); if (m === M) return;
         var wasFeed = built === 'feed';

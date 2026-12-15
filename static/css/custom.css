@@ -19483,20 +19483,23 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
    ============================================================
    A photo in the newest micro filled the whole column. The size cap
    in section 95 only worked inside .home-pair, and Micro left that
-   row on Oct 9. Now the photo is a 120px square on the right (about
-   three lines of text plus the date, the usual length of a micro).
-   A longer micro wraps around it. Clicking it opens the post, where
-   the photo is still full size. partials/micro-photo.html finds the
-   photo and takes it out of the text.
+   row on Oct 9. Now the photo is a 168px square on the left, the same
+   width as the Recent Geekouts photos, whatever the micro's length
+   (date, photo, text). A longer micro wraps around it. It started at
+   120px on the right, but the wrap was hard to see there with short
+   paragraphs. On phones it sits on top of the text instead, as wide
+   as the text. Clicking it opens the post, where the photo is still
+   full size. partials/micro-photo.html finds the photo and takes it
+   out of the text.
    ============================================================ */
 .micro-section .micro-entry--photo .micro-entry-main { display: flow-root; }
 .micro-thumb {
   position: relative;
-  float: right;
+  float: left;
   display: block;
-  width: 120px;
-  height: 120px;
-  margin: 0.25rem 0 0.5rem 1.5rem;
+  width: 168px;
+  height: 168px;
+  margin: 0.35rem 1.5rem 0.5rem 0;
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--color-border);
@@ -19538,7 +19541,8 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
   height: auto;
 }
 @media (max-width: 599px) {
-  .micro-thumb { width: 88px; height: 88px; margin-left: 0.9rem; }
+  /* phones: on top, full width of the text, like Recent Geekouts */
+  .micro-thumb { float: none; width: 100%; height: auto; aspect-ratio: 1 / 1; margin: 0.35rem 0 0.9rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .micro-thumb img { transition: none; }

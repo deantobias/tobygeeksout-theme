@@ -277,3 +277,17 @@ a.hxv-loc:focus-visible{outline:3px solid #F2B58F;outline-offset:2px;border-radi
   color:var(--acct);font:600 15px/1.3 var(--h-ui);text-decoration:none;background:var(--bg)}
 .hxp-memlink:hover{border-color:var(--acc)}
 .hxp-memlink:focus-visible{outline:2px solid var(--acct);outline-offset:2px}
+
+/* Dec 15 (Toby, mockup v323): zoom in the viewer. − and + at the top on computers (phones pinch or double-tap) */
+.hxv-tr{display:flex;align-items:center;gap:2px}
+.hxv-zgrp{display:flex;align-items:center;margin-right:6px;border-radius:999px;background:rgba(255,255,255,.08)}
+.hxv-top .hxv-zgrp button:disabled{opacity:.35;cursor:default}
+@media (hover:none){.hxv-zgrp{display:none}}
+.hxv-stage .hxp-car{touch-action:pan-x}
+.hxv-zl{position:absolute;inset:0;z-index:4;overflow:hidden;cursor:grab;touch-action:none;background:#0D0C10;display:flex;align-items:center;justify-content:center}
+.hxv-zl.drag{cursor:grabbing}
+.hxv-zl img{width:100%;height:100%;object-fit:contain;transform-origin:center;will-change:transform;user-select:none;-webkit-user-select:none}
+.hxp-view.hxv-zoomed .hxp-arrow,.hxp-view.hxv-zoomed .hxv-dots{visibility:hidden}
+.hxv-zhint{position:absolute;left:50%;bottom:16px;z-index:5;transform:translateX(-50%);background:rgba(20,26,38,.85);color:#fff;font:600 14px var(--h-ui);padding:9px 16px;border-radius:999px;white-space:pre;pointer-events:none;opacity:0;transition:opacity .25s}
+.hxv-zhint.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.hxv-zhint{transition:none}}

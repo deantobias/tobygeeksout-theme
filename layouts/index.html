@@ -587,7 +587,7 @@
         <span class="journal-date-year">{{ .Date.Format "2006" }}</span>
       </span>
       <div class="micro-entry-main">
-        {{ if $mp.photo }}<a class="micro-thumb" href="{{ .Permalink }}"><img class="u-photo" src="{{ $mp.photo | safeURL }}" alt="{{ $mp.alt | default "Photo from this post" }}" loading="lazy" decoding="async" width="120" height="120">{{ if $mp.more }}<span class="micro-thumb-more">+{{ $mp.more }}</span>{{ end }}</a>{{ end }}
+        {{ if $mp.photo }}<a class="micro-thumb" href="{{ .Permalink }}"><img class="u-photo" src="{{ $mp.photo | safeURL }}" alt="{{ $mp.alt | default "Photo from this post" }}" loading="lazy" decoding="async" width="168" height="168">{{ if $mp.more }}<span class="micro-thumb-more">+{{ $mp.more }}</span>{{ end }}</a>{{ end }}
         <div class="micro-entry-text e-content">{{ $mp.html | safeHTML }}</div>
         <a href="{{ .Permalink }}" class="micro-entry-date u-url">{{ .Date.Format "January 2, 2006" }} ∞</a>
       </div>

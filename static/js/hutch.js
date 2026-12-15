@@ -721,6 +721,15 @@
     ls(WS_KEY, JSON.stringify(m));
   }
   function winUrl(u) { var x = new URL(u, location.href); x.searchParams.set('win', '1'); return x.pathname + x.search + x.hash; }
+  /* the address is an app's own (its icon's link), not just a page of it */
+  function appAddr(x) {
+    for (var k in APPS) {
+      var a = APPS[k][2]; if (!a || /^https?:/i.test(a)) continue;
+      var y = new URL(a, location.href);
+      if (y.pathname === x.pathname && (!/[?&]app=/.test(y.search) || y.search.replace(/[?&]win=1\b/, '') === x.search.replace(/[?&]win=1\b/, ''))) return true;
+    }
+    return false;
+  }
   function appForUrl(u) {
     var x = new URL(u, location.href);
     if (x.pathname === '/' || x.pathname === '/index.html') return 'blog';
@@ -778,7 +787,17 @@
      an app"; "yes and About too"): small pop-up windows. They don't count
      toward the three, have no − button and no dock dot, and always sit
      above the other windows while they're open */
-  var WIN_PANEL = { follow: 1, contact: 1, about: 1, now: 1, directory: 1, colophon: 1, uses: 1, tinkering: 1, chipotle: 1, knowember: 1, longroad: 1, mb: 1 };
+  var WIN_PANEL = { follow: 1, contact: 1, about: 1, now: 1, directory: 1, colophon: 1, uses: 1, tinkering: 1, chipotle: 1, knowember: 1, longroad: 1, mb: 1, page: 1,
+    /* Dec 15 (Toby: "den, memories, photo and blog are true apps, but rest
+       are just pages"): the rest open as pop-ups too */
+    archive: 1, reading: 1, calendar: 1, pulse: 1, blaugust: 1, blogvent: 1, words: 1, winterinfocus: 1, surprise: 1 };
+  /* Dec 15 (Toby: "i open winter in focus tag in blog app ... but did not
+     have a back to blog app"; "if it is app, of course keep it to three
+     multi but all others are just like pop up ... for pages"): a page that
+     leaves an app (a tag, a category, a post linked from another app) opens
+     in one pop-up on top ("page"), so the app's window stays where it was.
+     Close the pop-up and you're back. A link to another app opens that
+     app's own window, as before */
   /* (Now and Directory too; then Under the Hood, Uses, the Tinkering Log,
      Chipotle, Knowember, and The Long Road Here at its bigger size; and his
      Micro.blog profile: "it is a profile", Dec 13, Toby) */
@@ -861,7 +880,7 @@
     me.el.addEventListener('focusin', function () { if (curW !== me) focusWin(me); });
     me.el.querySelector('.hx-wx').addEventListener('click', function () { closeW(me); });
     me.el.querySelector('.hx-wmin').addEventListener('click', function () { minWin(me); });
-    me.el.querySelector('.hx-wext').addEventListener('click', function () { var a = APPS[me.app]; if (a && a[2]) window.open(a[2], '_blank', 'noopener'); });
+    me.el.querySelector('.hx-wext').addEventListener('click', function () { var a = APPS[me.app], t = a && a[2] ? a[2] : me.url; if (t) window.open(t, '_blank', 'noopener'); });
     /* refresh only the page inside (the browser's own refresh reloads all of Hutch) */
     me.el.querySelector('.hx-wre').addEventListener('click', function () {
       var b = this; b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
@@ -986,9 +1005,9 @@
     var se = winEl.querySelector('.hx-wsub'); se.textContent = ''; se.hidden = true;
     winEl.querySelector('.hx-wacts').innerHTML = '';
   }
-  function openWin(u, xk) {
-    xk = xk || extApp(u);
-    var k = xk || appForUrl(u), had = wins.length > 0, w = winFor(k);
+  function openWin(u, xk, pg) {
+    xk = pg ? '' : (xk || extApp(u));
+    var k = pg ? 'page' : (xk || appForUrl(u)), had = wins.length > 0, w = winFor(k);
     /* already open: to the front (back from the dock if minimized); a
        different page of it opens in the same window */
     if (w) {
@@ -1057,7 +1076,19 @@
     open: openWin,
     close: function (src) { closeW((src && winOf(src)) || winToClose()); },
     carry: function (n, src) { var w = (src && winOf(src)) || curW; if (w) { if (w === curW) winCarry += n || 0; else w.carry += n || 0; } },
-    focus: function (src) { var w = src && winOf(src); if (w) focusWin(w); }
+    focus: function (src) { var w = src && winOf(src); if (w) focusWin(w); },
+    /* which window a page is in, and a page into the pop-up (Dec 15) */
+    kind: function (src) { var w = src && winOf(src); return w ? { app: w.app, panel: !!w.panel } : null; },
+    page: function (u) { return openWin(u, '', true); },
+    /* another app, from a link inside a window (Dec 15, Toby: "if yes i
+       guess it will open a new window as app") */
+    app: function (u, src) {
+      var k = appForUrl(u);
+      openWin(u);
+      /* pop-ups sit above app windows, so a true app opened from a link
+         would land behind them: they close (the one the link was in too) */
+      if (!WIN_PANEL[k]) wins.filter(function (w) { return w.panel; }).forEach(function (w) { closeW(w); });
+    }
   };
   /* the browser's Back: the window in front closes; with others still
      open, Back is ready to close the next one */
@@ -4598,6 +4629,18 @@
     if (/[?&]hutch=/.test(u.search) || !winTop) { e.preventDefault(); try { window.top.location.href = u.href; } catch (er) { location.href = u.href; } return; }
     if ((u.pathname === '/' || u.pathname === '/index.html') && !/[?&]app=/.test(u.search)) { e.preventDefault(); winTop.close(window); return; }
     if (u.pathname === location.pathname && u.search.replace(/[?&]win=1\b/, '') === location.search.replace(/[?&]win=1\b/, '') && u.hash) return;
+    /* Dec 15: another app opens its own window; a page that leaves this
+       app opens in the pop-up on top, so this window stays put (from the
+       Directory too: "it has a lot of pages in it"). Pages of the same app
+       (a year in Memories, a category in the Archive) and links inside the
+       page pop-up stay in place */
+    var wk = winTop.kind ? winTop.kind(window) : null;
+    if (wk) {
+      u.searchParams.delete('win');
+      var tk = appForUrl(u.href), isApp = appAddr(u), go = u.pathname + u.search + u.hash;
+      if (isApp && tk !== wk.app) { e.preventDefault(); winTop.app(go, window); return; }
+      if (wk.app !== 'page' && !(tk === wk.app && (isApp || !isBlogApp))) { e.preventDefault(); winTop.page(go); return; }
+    }
     e.preventDefault(); u.searchParams.set('win', '1'); winTop.carry(HD, window); location.replace(u.pathname + u.search + u.hash);
   });
   if (isWin) {

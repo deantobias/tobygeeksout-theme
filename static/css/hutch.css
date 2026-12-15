@@ -3478,6 +3478,10 @@ html.hutch[data-pts] body.type-post:not(.type-page) .post-body :is(h2,h3,h4,h5,p
    title, tagline, summary, facts, his thoughts and the episodes */
 html.hutch[data-pts] .hx-den .dx :is(.dxhead h2,.sub2,.tagline,.summary,.facts,.thoughts,.en,.es){zoom:var(--hxp-ts)}
 #hutch-bar .hb-ts.off{display:none}
+/* two windows on screen (an app and a post in its pop-up): only the window
+   in front shows Aa, so there's one Aa and it changes what's in front
+   (Dec 15, Toby: "photo app show two Aa ... it will confuse people") */
+.hx-win:not(.front) .hx-wact[aria-label^="Text size"]{display:none}
 html.hutch[data-pts] body.type-post:not(.type-page) .post-body :is(h2,h3,p,li,blockquote,figcaption,pre,table) :is(img,video,iframe,picture,canvas){zoom:calc(1 / var(--hxp-ts))}
 /* the previews and long micros stop at the same number of lines as before */
 html.hutch[data-ts] #hutch-blog .hbl-html.ex{max-height:calc((6.2em + .6em) * var(--hx-ts))}

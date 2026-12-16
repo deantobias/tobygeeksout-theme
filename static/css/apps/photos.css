@@ -291,3 +291,8 @@ a.hxv-loc:focus-visible{outline:3px solid #F2B58F;outline-offset:2px;border-radi
 .hxv-zhint{position:absolute;left:50%;bottom:16px;z-index:5;transform:translateX(-50%);background:rgba(20,26,38,.85);color:#fff;font:600 14px var(--h-ui);padding:9px 16px;border-radius:999px;white-space:pre;pointer-events:none;opacity:0;transition:opacity .25s}
 .hxv-zhint.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.hxv-zhint{transition:none}}
+/* Dec 15 (Toby): "Read more" under a photo's caption when the post says more */
+.hxv-more{display:inline-block;margin-top:5px;color:#F2B58F;font:600 15px/1.3 var(--h-ui);text-decoration:underline;text-underline-offset:3px}
+.hxv-more:hover{color:#F8CBAE}
+.hxv-more:focus-visible{outline:3px solid #F2B58F;outline-offset:3px;border-radius:4px}
+

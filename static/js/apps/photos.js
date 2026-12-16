@@ -257,11 +257,16 @@
           '<button type="button" class="hxp-arrow l" data-step="-1" aria-label="Previous">' + ic('l') + '</button>' +
           '<button type="button" class="hxp-arrow r" data-step="1" aria-label="Next">' + ic('r') + '</button></div>' +
         '<div class="hxv-dots">' + dots(n) + '</div>' +
-        '<div class="hxv-bot"><div class="hxv-cap"><b>' + esc(p.t || p.l) + '</b><small><span>' + esc(p.dl) + '</span>' + (p.ln ? '<span class="hxv-sep" aria-hidden="true">·</span>' + place(p, 'hxv-loc') : '') + '</small>' + (p.c ? '<p>' + esc(p.c) + '</p>' : '') + '</div>' +
-          /* Dec 8 (Toby): Readdown, then BonBon, then View the post */
+        '<div class="hxv-bot"><div class="hxv-cap"><b>' + esc(p.t || p.l) + '</b><small><span>' + esc(p.dl) + '</span>' + (p.ln ? '<span class="hxv-sep" aria-hidden="true">·</span>' + place(p, 'hxv-loc') : '') + '</small>' + (p.c ? '<p>' + esc(p.c) + '</p>' : '') +
+          /* Dec 15 (Toby: "view the post does not mean it has more to say"):
+             when the post says more than this caption, "Read more" right
+             under it opens the whole post (in a Hutch window, beside Photos) */
+          (p.m ? '<a class="hxv-more" href="' + esc(p.u) + '">Read more<span class="hxp-sr"> of ' + esc(p.t || p.l) + '</span></a>' : '') + '</div>' +
+          /* Dec 8 (Toby): Readdown, then BonBon, then the post's Permalink
+             (Dec 15: always "Permalink", the Den's word; Read more says there's more) */
           '<span class="hxv-acts">' + (window.tgoRdLink && tgoRdLink(p.u) ? '<a class="hxv-act hxv-rd" href="' + esc(tgoRdLink(p.u)) + '" aria-label="Read this post in Readdown, the clean reader">' + RD + 'Readdown</a>' : '') +
           (ctx.md && ctx.md(p.u) ? '<a class="hxv-act hxv-md" href="' + esc(ctx.md(p.u)) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)">' + ic('markdown') + 'BonBon</a>' : '') +
-          '<a class="hxv-act" href="' + esc(p.u) + '"' + (p.m ? '>View the post' + ic('open') : ' data-pl>' + ic('link') + 'Permalink') + '</a></span></div>';
+          '<a class="hxv-act" href="' + esc(p.u) + '" data-pl>' + ic('link') + 'Permalink</a></span></div>';
       var sync = function (kk) {
         stepK = kk;
         det.querySelector('.hxv-n').textContent = n > 1 ? (kk + 1) + ' of ' + n : '';
@@ -277,12 +282,12 @@
       zWire();
       sync(stepK);
       if (car && stepK) requestAnimationFrame(function () { goPhoto(car, stepK, false); });
-      /* a short caption the two lines still cut: offer the post after all */
+      /* a short caption the two lines still cut: Read more after all */
       requestAnimationFrame(function () {
-        var c = det.querySelector('.hxv-cap p'), a = det.querySelector('.hxv-act[data-pl]');
-        if (!c || !a) return;
+        var c = det.querySelector('.hxv-cap p');
+        if (!c || det.querySelector('.hxv-more')) return;
         var h0 = c.clientHeight; c.style.webkitLineClamp = 'unset'; c.style.display = 'block'; var h1 = c.clientHeight; c.style.webkitLineClamp = ''; c.style.display = '';
-        if (h1 > h0 + 2) { a.removeAttribute('data-pl'); a.innerHTML = 'View the post' + ic('open'); }
+        if (h1 > h0 + 2) c.insertAdjacentHTML('afterend', '<a class="hxv-more" href="' + esc(p.u) + '">Read more<span class="hxp-sr"> of ' + esc(p.t || p.l) + '</span></a>');
       });
       built = 'view';
       if (open) try { history.replaceState({ hxp: 1, i: i, deep: deep ? 1 : 0 }, ''); } catch (e) {}

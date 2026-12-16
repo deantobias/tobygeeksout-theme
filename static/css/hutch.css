@@ -3322,6 +3322,8 @@ html.hbl-three .hbl-side > :last-child{margin-bottom:0}
   .hx-wbar{flex:none;display:flex;align-items:center;gap:10px;height:50px;padding:0 6px 0 12px;border-bottom:1px solid rgba(30,45,74,.12);user-select:none;-webkit-user-select:none;cursor:default}
   html.hx-dark .hx-wbar{border-bottom-color:rgba(243,238,231,.12)}
   .hx-win:not(.max) .hx-wbar{cursor:grab}
+  /* Back in the title bar while an app shows a list or title inside it (Dec 15) */
+  .hx-wbar .hx-wback{margin:0 -4px 0 -6px}
   .hx-win.busy .hx-wbar{cursor:grabbing}
   .hx-wtile{flex:none;width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.16)}
   .hx-wtile svg{width:86%;height:86%}

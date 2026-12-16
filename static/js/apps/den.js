@@ -1011,6 +1011,10 @@
     }
     function render() {
       renderView(); syncBlog();
+      /* Dec 15 (Toby: "i open in den then open the book post, and i dont see
+         go back to den anywhere"): a list or a title is open, so a Hutch
+         window shows a Back arrow in its title bar (hutch.js, winSync) */
+      ctx.bar.classList.toggle('hb-sub', state.view !== 'home' || !!state.browse);
     }
     function renderView() {
       var s = state;

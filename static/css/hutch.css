@@ -2698,6 +2698,11 @@ html.hx-dark .hx-gd-t span{color:#C3CAD7}
 /* a small tag on a Blog card picture that isn't his own photo (Nov 29, Toby) */
 .hbl-src{position:absolute;right:8px;bottom:8px;z-index:1;padding:3px 8px;border-radius:999px;background:rgba(20,22,28,.74);color:#fff;font:600 12px/1.25 var(--h-ui);letter-spacing:.01em;pointer-events:none}
 
+/* Dec 16 (Toby: "memories should be with home apps, while define should
+   be with photos"): laptops now use the same arrangement as the smaller
+   window, the Fold and tablets sideways, and the 27-inch screen: On This
+   Day (compact) above the apps, Word Nerd above the photo. The two blocks
+   further down that set it up now include mouse windows up to 2199 wide. */
 /* ---------- Laptop home screen (Dec 1, 2026, Toby, mockups v327-v332) ----------
    A mouse or trackpad on a wide window (#hutch-home.dkden, hutch.js LAPMQ):
      Word Nerd          | Recent Geekouts | On This Day (big)
@@ -2959,7 +2964,7 @@ html.hutch .pg-art-hero{display:none !important}
    and it should have two apps lines"): with a mouse, two rows of six (Den,
    Surprise, Photos, Memories, Word Nerd, Follow, then the rest and All
    apps), so the Den row and the photo below are shorter */
-@media (min-width:960px) and (orientation:landscape) and (pointer:coarse), (min-width:960px) and (max-width:1099px) and (min-height:540px) and (orientation:landscape) and (hover:hover) and (pointer:fine){
+@media (min-width:960px) and (orientation:landscape) and (pointer:coarse), (min-width:960px) and (max-width:2199px) and (min-height:540px) and (orientation:landscape) and (hover:hover) and (pointer:fine){
   #hutch-home.dkden .hh-area{grid-template-areas:"otdw posts word" "apps posts word" "den den photo" !important}
   /* On This Day as the compact card: the photo beside the words */
   #hutch-home.dkden .hh-otdw .hh-otd{flex-direction:row !important;align-items:center !important;gap:14px !important;padding:14px 16px !important}
@@ -3219,7 +3224,7 @@ html.hbl-two .hbl-hero{aspect-ratio:16/9;max-height:220px}
 #hutch-home.dkden .hh-otdw .hh-otd .pr::before{left:-15px}
 #hutch-home.dkden .hh-otdw .hh-otd .pr::after{right:-15px}
 #hutch-home.dkden .hh-otdw .hh-otd .pr img{aspect-ratio:var(--ar,4/3)}
-@media (min-width:960px) and (orientation:landscape) and (pointer:coarse), (min-width:960px) and (max-width:1099px) and (min-height:540px) and (orientation:landscape) and (hover:hover) and (pointer:fine){
+@media (min-width:960px) and (orientation:landscape) and (pointer:coarse), (min-width:960px) and (max-width:2199px) and (min-height:540px) and (orientation:landscape) and (hover:hover) and (pointer:fine){
   #hutch-home.dkden .hh-otdw .hh-otd .pr{padding:5px !important;transform:rotate(-3deg) !important}
   #hutch-home.dkden .hh-otdw .hh-otd .pr::before,#hutch-home.dkden .hh-otdw .hh-otd .pr::after{top:-1px;width:30px;height:11px}
   #hutch-home.dkden .hh-otdw .hh-otd .pr::before{left:-9px}
@@ -3663,10 +3668,22 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
   #hutch-home.dkden .hh-dkden > .hh-ic:is([data-app="words"],[data-app="calendar"],[data-app="directory"],[data-app="pulse"]){display:none !important}
   #hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(190px,1fr) !important}
 }
-/* a laptop window under 700 wide: the apps don't fit beside On This Day,
-   so they sit centered in a row under it (Dec 16) */
+/* a laptop window under 700 wide (Dec 16, Toby: "home apps should be on
+   the right and memories get its own column"): On This Day on the left,
+   the six apps beside it in two rows of three */
 @media (min-width:520px) and (max-width:699px) and (min-height:380px) and (hover:hover) and (pointer:fine){
-  #hutch-home:not(.nonow) .hh-hello{grid-template-columns:minmax(0,1fr) !important;row-gap:10px}
+  /* (Toby: "why add two more column of apps? make it 5"): two rows of five,
+     Den, Surprise, Photos, Memories, Follow / Word Nerd, Calendar,
+     Directory, The Pulse, All apps, a little smaller to fit */
+  #hutch-home:not(.nonow) .hh-hello .hh-quad{display:none !important}
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps{display:grid !important;grid-template-columns:repeat(5,46px) !important;gap:8px 4px !important;justify-content:center !important;align-content:center !important;width:100% !important;min-width:0 !important;max-width:none !important;flex:1 !important;margin:0 !important;padding:0 !important}
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps > span{display:contents !important}
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps > .hh-dkx{display:none !important}
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps .hh-dka .hh-ic{order:9}
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps .hh-ic{width:46px;font-size:10px;gap:3px}
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps .hh-ic span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps .hh-tile{width:36px;height:36px}
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps .hh-tile .hx-ic{width:17px;height:17px}
 }
 /* Dec 16 (Toby, an upright laptop window: "reduce the photo and define
    height, and give memories more room and then can add second line for
@@ -3687,4 +3704,11 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
   #hutch-home:not(.nonow) .hh-hello .hh-otd{min-height:150px;align-items:center}
   #hutch-home:not(.nonow) .hh-hello .hh-otd .pr img{width:112px !important;height:92px !important}
   #hutch-home:not(.nonow) .hh-area{grid-template-rows:auto auto minmax(150px,1fr)}
+}
+/* Dec 16: on laptops too, each Den section is as wide as its covers (one,
+   two or three), so every cover is the same size with no gap */
+@media (min-width:1100px) and (max-width:2199px) and (min-height:540px) and (orientation:landscape) and (hover:hover) and (pointer:fine){
+  #hutch-home.dkden .hh-dsec.w,#hutch-home.dkden .hh-dsec.r,#hutch-home.dkden .hh-dsec.f,#hutch-home.dkden .hh-dsec.h{flex:1 1 0 !important}
+  #hutch-home.dkden .hh-dsec:is(.w,.h):has(> .hh-dshelf > .hh-dp:nth-child(2)){flex:2 1 0 !important}
+  #hutch-home.dkden .hh-dsec:is(.w,.h):has(> .hh-dshelf > .hh-dp:nth-child(3)){flex:3 1 0 !important}
 }

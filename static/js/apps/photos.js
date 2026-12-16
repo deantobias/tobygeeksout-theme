@@ -253,10 +253,22 @@
           '<span class="hxv-tr"><span class="hxv-zgrp"><button type="button" class="hxv-zo" data-zoom="-1" aria-label="Zoom out" title="Zoom out (−)" disabled>' + ic('zout') + '</button>' +
           '<button type="button" class="hxv-zi" data-zoom="1" aria-label="Zoom in" title="Zoom in (+)">' + ic('zin') + '</button></span>' +
           '<button type="button" class="hxv-all" data-gallery aria-label="All photos" title="All photos">' + ic('grid') + '</button></span></div>' +
-        '<div class="hxv-stage"><div class="hxp-car">' + stage + '</div>' +
-          '<button type="button" class="hxp-arrow l" data-step="-1" aria-label="Previous">' + ic('l') + '</button>' +
-          '<button type="button" class="hxp-arrow r" data-step="1" aria-label="Next">' + ic('r') + '</button></div>' +
-        '<div class="hxv-dots">' + dots(n) + '</div>' +
+        /* Dec 15 (Toby, mockup v339: "the three photos is an issue because when
+           they go next do they think to go next post, or see more photos"):
+           each control has one job. The big side arrows, labeled, go to the
+           previous or next post. The small pill hugging the photo's bottom
+           edge ("‹ 2 of 3 ›") goes through this post's photos, in a loop,
+           and shows only when a post has more than one. On a touch screen
+           the side arrows give way to a swipe, which also goes to the next
+           or previous post, with a one-line reminder under the pill. */
+        '<div class="hxv-stage' + (n > 1 ? ' has-pc' : '') + '"><div class="hxp-car">' + stage + '</div>' +
+          '<button type="button" class="hxp-arrow l hxv-post" data-post="-1" aria-label="Previous post">' + ic('l') + '<span class="hxv-plbl" aria-hidden="true">Previous post</span></button>' +
+          '<button type="button" class="hxp-arrow r hxv-post" data-post="1" aria-label="Next post">' + ic('r') + '<span class="hxv-plbl" aria-hidden="true">Next post</span></button>' +
+          (n > 1 ? '<div class="hxv-pcw"><div class="hxv-pc" role="group" aria-label="Photos in this post">' +
+            '<button type="button" data-ph="-1" aria-label="Previous photo in this post">' + ic('l') + '</button><span aria-live="polite">' + (stepK + 1) + ' of ' + n + '</span>' +
+            '<button type="button" data-ph="1" aria-label="Next photo in this post">' + ic('r') + '</button></div>' +
+            '<p class="hxv-swipe">Swipe for the next or previous post</p></div>' : '') + '</div>' +
+        '<div class="hxv-dots"></div>' +
         '<div class="hxv-bot"><div class="hxv-cap"><b>' + esc(p.t || p.l) + '</b><small><span>' + esc(p.dl) + '</span>' + (p.ln ? '<span class="hxv-sep" aria-hidden="true">·</span>' + place(p, 'hxv-loc') : '') + '</small>' + (p.c ? '<p>' + esc(p.c) + '</p>' : '') +
           /* Dec 15 (Toby: "view the post does not mean it has more to say"):
              when the post says more than this caption, "Read more" right
@@ -269,10 +281,11 @@
           '<a class="hxv-act" href="' + esc(p.u) + '" data-pl>' + ic('link') + 'Permalink</a></span></div>';
       var sync = function (kk) {
         stepK = kk;
-        det.querySelector('.hxv-n').textContent = n > 1 ? (kk + 1) + ' of ' + n : '';
-        [].forEach.call(det.querySelectorAll('.hxv-dots i'), function (d, j) { d.classList.toggle('on', j === kk); });
-        det.querySelector('.hxp-arrow.l').disabled = i === 0 && kk === 0;
-        det.querySelector('.hxp-arrow.r').disabled = i === P.length - 1 && kk === n - 1;
+        det.querySelector('.hxv-n').textContent = '';
+        var pcs = det.querySelector('.hxv-pc span'); if (pcs) pcs.textContent = (kk + 1) + ' of ' + n;
+        det.querySelector('.hxp-arrow.l').disabled = i === 0;
+        det.querySelector('.hxp-arrow.r').disabled = i === P.length - 1;
+        placePc(kk);
         /* the next photo (or the next post's first) loads ahead, so Next is instant */
         var nx = kk < n - 1 ? p.ph[kk + 1] : P[i + 1] && P[i + 1].ph[0], pv = kk > 0 ? p.ph[kk - 1] : P[i - 1] && P[i - 1].ph[P[i - 1].ph.length - 1];
         [nx, pv].forEach(function (q) { if (q && !ahead[q.s]) { ahead[q.s] = 1; var im = new Image(); im.decoding = 'async'; im.src = sz(q.s, VW); } });
@@ -280,6 +293,18 @@
       };
       var car = wire(det.querySelector('.hxv-stage'), p, sync);
       zWire();
+      /* a swipe on a touch screen: the next or previous post (Dec 15) */
+      var stg = det.querySelector('.hxv-stage'), sw = null;
+      stg.addEventListener('touchstart', function (e) { sw = e.touches.length === 1 && !Z && !e.target.closest('button,a') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
+      stg.addEventListener('touchmove', function (e) { if (e.touches.length > 1) sw = null; }, { passive: true });
+      stg.addEventListener('touchend', function (e) {
+        if (!sw || Z || e.changedTouches.length !== 1) { sw = null; return; }
+        var t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, ok = Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - sw.t < 900;
+        sw = null; if (ok) stepPost(dx < 0 ? 1 : -1);
+      });
+      /* the pill moves with the photo as each one loads */
+      [].forEach.call(stg.querySelectorAll('img'), function (im) { im.addEventListener('load', function () { placePc(stepK); }); });
+      requestAnimationFrame(function () { placePc(stepK); }); setTimeout(function () { placePc(stepK); }, 350);
       sync(stepK);
       if (car && stepK) requestAnimationFrame(function () { goPhoto(car, stepK, false); });
       /* a short caption the two lines still cut: Read more after all */
@@ -416,6 +441,30 @@
         waiting = setTimeout(function () { waiting = 0; if (!Z && n > 1) goPhoto(car, (at(car) + 1) % n, true); }, 300);
       }, true);
     }
+    /* the viewer's side arrows, a swipe and the arrow keys: the whole next
+       or previous post (Dec 15) */
+    function stepPost(d) {
+      if (Z) zEnd();
+      var j = cur + d;
+      if (j >= 0 && j < P.length) showView(j, 0);
+    }
+    /* the pill: this post's photos, round and round */
+    function stepPhoto(d) {
+      if (Z) zEnd();
+      var car = det.querySelector('.hxp-car'), n = P[cur].ph.length; if (!car || n < 2) return;
+      goPhoto(car, (at(car) + d + n) % n, true);
+    }
+    /* the pill hugs the bottom edge of the photo showing: the same small
+       gap under a tall, square or wide photo (Toby: "if i still see that
+       GAP, I WILL POINT THAT OUT!") */
+    function placePc(k) {
+      var w = det.querySelector('.hxv-pcw'), st = det.querySelector('.hxv-stage'); if (!w || !st) return;
+      var ims = st.querySelectorAll('.hxp-car img'), im = ims[Math.max(0, Math.min(ims.length - 1, k || 0))]; if (!im) return;
+      var sr = st.getBoundingClientRect(), r = im.getBoundingClientRect(), bottom = r.bottom;
+      /* the photo sits on the bottom of its box (photos.css), so its edge is the box's */
+      w.style.top = Math.round(Math.max(0, Math.min(bottom - sr.top + 8, sr.height - w.offsetHeight))) + 'px';
+    }
+    window.addEventListener('resize', function () { if (built === 'view') placePc(stepK); });
     function step(d) {
       if (Z) zEnd();
       var p = P[cur], car = det.querySelector('.hxp-car'), k = car ? at(car) : 0;
@@ -494,6 +543,8 @@
       if (t && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); openPost(+t.getAttribute('data-i')); return; }
       if (e.target.closest('.hxp-nshot')) { openPost(0, undefined, NN > 1 ? at(ncar) : 0); return; }
       var nk = e.target.closest('[data-nk]'); if (nk) { goPhoto(ncar, +nk.getAttribute('data-nk'), true); return; }
+      var pp = e.target.closest('[data-post]'); if (pp) { stepPost(+pp.getAttribute('data-post')); return; }
+      var ph = e.target.closest('[data-ph]'); if (ph) { stepPhoto(+ph.getAttribute('data-ph')); return; }
       var s = e.target.closest('[data-step]'); if (s) { step(+s.getAttribute('data-step')); return; }
       if (e.target.closest('[data-close]')) { back(); return; }
       if (e.target.closest('[data-gallery]')) { toGallery(); return; }
@@ -512,7 +563,7 @@
       if (Z && /^(ArrowRight|ArrowLeft|j|k)$/.test(e.key)) return;
       if (e.key === 'Escape') back();
       /* J = next, K = previous, like the arrow keys (Nov 3) */
-      else if ((built === 'split' || built === 'view') && !(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) && /^(ArrowRight|ArrowLeft|j|k)$/.test(e.key)) { e.preventDefault(); step(e.key === 'ArrowRight' || e.key === 'j' ? 1 : -1); }
+      else if ((built === 'split' || built === 'view') && !(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) && /^(ArrowRight|ArrowLeft|j|k)$/.test(e.key)) { e.preventDefault(); (built === 'view' ? stepPost : step)(e.key === 'ArrowRight' || e.key === 'j' ? 1 : -1); }
     });
     /* the app bar's back button closes the post first */
     ctx.bar.addEventListener('click', function (e) {

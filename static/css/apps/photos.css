@@ -296,3 +296,33 @@ a.hxv-loc:focus-visible{outline:3px solid #F2B58F;outline-offset:2px;border-radi
 .hxv-more:hover{color:#F8CBAE}
 .hxv-more:focus-visible{outline:3px solid #F2B58F;outline-offset:3px;border-radius:4px}
 
+/* Dec 15 (Toby, mockup v339): in the viewer the side arrows go to the next
+   or previous post (labeled), and a pill hugging the photo's bottom edge
+   goes through this post's photos in a loop. Swiping no longer scrolls the
+   photos: on a touch screen it goes to the next or previous post, and the
+   side arrows give way to it. Each photo leaves room under it for
+   the pill, which photos.js places 8px under the photo's bottom edge. */
+.hxp-view .hxv-stage .hxp-car{overflow:hidden;touch-action:pan-y}
+.hxp-view .hxv-stage.has-pc .hxp-car img{height:calc(100% - 56px)}
+/* the photos of a post sit on the same line, right above the pill, so the
+   pill stays put and hugs every photo (wide or tall) */
+.hxp-view .hxv-stage.has-pc .hxp-car img{object-position:center bottom}
+.hxv-pcw{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.hxv-pc{pointer-events:auto;display:flex;align-items:center;padding:2px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:600 14px/1 var(--h-ui)}
+.hxv-pc button{width:42px;height:36px;margin:0;padding:0;border:0;border-radius:999px;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+.hxv-pc button:hover{background:rgba(255,255,255,.18)}
+.hxv-pc button:focus-visible{outline:3px solid #F2B58F;outline-offset:1px}
+.hxv-pc button svg{width:18px;height:18px}
+.hxv-pc span{min-width:62px;text-align:center;white-space:nowrap}
+.hxv-swipe{display:none;margin:5px 0 0;font:500 12.5px/1.3 var(--h-ui);color:#C9C2BA}
+.hxp-view .hxv-post{overflow:visible}
+.hxv-post .hxv-plbl{position:absolute;top:calc(100% + 6px);white-space:nowrap;padding:4px 9px;border-radius:999px;background:rgba(15,20,30,.72);color:#E8E2DA;font:600 12.5px/1 var(--h-ui);pointer-events:none}
+.hxp-arrow.l .hxv-plbl{left:0}
+.hxp-arrow.r .hxv-plbl{right:0}
+.hxp-view.hxv-zoomed .hxv-pcw{visibility:hidden}
+.hxp-view .hxv-dots{min-height:0}
+@media (hover:none){
+  .hxp-view .hxv-post{display:none}
+  .hxv-swipe{display:block}
+  .hxp-view .hxv-stage.has-pc .hxp-car img{height:calc(100% - 74px)}
+}

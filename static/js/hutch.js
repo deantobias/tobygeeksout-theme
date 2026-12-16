@@ -974,7 +974,10 @@
     /* (Dec 15, Toby: "den and blog are different in width ... should be
        a default size for window"): the Den and Photos open at the Blog's
        width too, so the three windows match */
-    if (!WIN_FIRST[k] && SZ_FIT[k] === 'win' && innerWidth >= 1600) f = [Math.min(1320, innerWidth - 120), Math.min(900, Math.round(innerHeight * 0.86))];
+    /* Dec 16 (Toby, on his Lenovo, about 1480 wide: the Blog opened with two
+       columns): any screen with room for a 1200-wide window and a 60px
+       margin each side opens it wide enough for three, not just 1600 and up */
+    if (!WIN_FIRST[k] && SZ_FIT[k] === 'win' && innerWidth - 120 >= 1200) f = [Math.min(1320, innerWidth - 120), Math.min(900, Math.round(innerHeight * 0.86))];
     /* Dec 15 (Toby: "when I scroll at one post I want to see everything
        within the window"): the Blog window opens nearly as tall as the
        screen, so a whole post fits; a size he set by hand stays */

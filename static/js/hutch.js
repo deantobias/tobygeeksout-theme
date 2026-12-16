@@ -2993,11 +2993,11 @@
        guessed */
     if (UPMQ.matches) {
       /* (Dec 16, Toby, 805 x 923: "define and photo got shorter"): it also
-         trims while Word Nerd and the photo would be under 200px tall */
-      var ufw = homeEl.querySelector('.hh-area .hh-word'), ufLow = function () { return over() || !!(ufw && ufw.offsetParent && ufw.getBoundingClientRect().height < 200); };
+         trims while Word Nerd and the photo would be under 220px tall (200 at first; Toby, 921 x 928: still too short) */
+      var ufw = homeEl.querySelector('.hh-area .hh-word'), ufLow = function () { return over() || !!(ufw && ufw.offsetParent && ufw.getBoundingClientRect().height < 220); };
       var ufH = function () { return ufw && ufw.offsetParent ? ufw.getBoundingClientRect().height : 0; };
       /* each step is tried in turn: the fewest steps that fit everything
-         with Word Nerd at least 200px; failing that, the fewest that give
+         with Word Nerd at least 220px; failing that, the fewest that give
          it the most room (a step can give nothing when the Den card beside
          the posts is the taller one) */
       /* Currently's covers start from their own size, not the size they

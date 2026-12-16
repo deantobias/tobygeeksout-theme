@@ -1028,7 +1028,8 @@
   var WIN_NARROW = { about: 1, now: 1, directory: 1, colophon: 1, uses: 1, tinkering: 1, chipotle: 1, knowember: 1, mb: 1 };
   function appOpen(k) { return wins.some(function (w) { return w.app === k && !w.panel; }); }
   /* Esc and Back close a pop-up first, then the window in front */
-  function winToClose() { var p = winsShown().filter(function (w) { return w.panel; }).sort(function (a, b) { return b.t - a.t; })[0]; return p || winTopShown(); }
+  /* Esc and Back close the window in front (Dec 15: pages no longer always sit on top) */
+  function winToClose() { return winTopShown(); }
   function wSave() { if (!curW) return; curW.el = winEl; curW.fr = winFr; curW.app = winApp; curW.obs = winObs; curW.carry = winCarry; curW.ext = winExt; curW.loads = winLoads; }
   function wLoad(w) { curW = w; winEl = w ? w.el : null; winFr = w ? w.fr : null; winApp = w ? w.app : ''; winObs = w ? w.obs : null; winCarry = w ? w.carry : 0; winExt = w ? w.ext : false; winLoads = w ? w.loads : 0; }
   function withWin(w, fn) {
@@ -1042,7 +1043,10 @@
   /* the window in front: the shown one used last */
   function winTopShown() { var s = winsShown(); s.sort(function (a, b) { return b.t - a.t; }); return s[0] || null; }
   function winOrder() {
-    var s = wins.slice().sort(function (a, b) { return (a.panel ? 1 : 0) - (b.panel ? 1 : 0) || a.t - b.t; }), top = winTopShown();
+    /* Dec 15 (Toby: "any app open should be in the front"): whatever was
+       opened or clicked last is on top, pages and apps alike (pages used
+       to always sit above the apps) */
+    var s = wins.slice().sort(function (a, b) { return a.t - b.t; }), top = winTopShown();
     s.forEach(function (w, i) {
       w.el.style.zIndex = 9600 + i;
       var front = w === top;

@@ -261,13 +261,16 @@
            and shows only when a post has more than one. On a touch screen
            the side arrows give way to a swipe, which also goes to the next
            or previous post, with a one-line reminder under the pill. */
-        '<div class="hxv-stage' + (n > 1 ? ' has-pc' : '') + '"><div class="hxp-car">' + stage + '</div>' +
+        '<div class="hxv-stage' + (n > 1 ? ' has-pc' : ' has-sw') + '"><div class="hxp-car">' + stage + '</div>' +
           '<button type="button" class="hxp-arrow l hxv-post" data-post="-1" aria-label="Previous post">' + ic('l') + '<span class="hxv-plbl" aria-hidden="true">Previous<span class="hxv-pw"> post</span></span></button>' +
           '<button type="button" class="hxp-arrow r hxv-post" data-post="1" aria-label="Next post"><span class="hxv-plbl" aria-hidden="true">Next<span class="hxv-pw"> post</span></span>' + ic('r') + '</button>' +
           (n > 1 ? '<div class="hxv-pcw"><div class="hxv-pc" role="group" aria-label="Photos in this post">' +
             '<button type="button" data-ph="-1" aria-label="Previous photo in this post">' + ic('l') + '</button><span aria-live="polite">' + (stepK + 1) + ' of ' + n + '</span>' +
             '<button type="button" data-ph="1" aria-label="Next photo in this post">' + ic('r') + '</button></div>' +
-            '<p class="hxv-swipe">Swipe for the next or previous post</p></div>' : '') + '</div>' +
+            '<p class="hxv-swipe">Swipe for the next or previous post</p></div>' :
+          /* Dec 16 (Toby): a one-photo post shows the swipe reminder too,
+             since phones have no side arrows */
+          '<div class="hxv-pcw hxv-pcw1"><p class="hxv-swipe">Swipe for the next or previous post</p></div>') + '</div>' +
         '<div class="hxv-dots"></div>' +
         '<div class="hxv-bot"><div class="hxv-cap"><b>' + esc(p.t || p.l) + '</b><small><span>' + esc(p.dl) + '</span>' + (p.ln ? '<span class="hxv-sep" aria-hidden="true">·</span>' + place(p, 'hxv-loc') : '') + '</small>' + (p.c ? '<p>' + esc(p.c) + '</p>' : '') +
           /* Dec 15 (Toby: "view the post does not mean it has more to say"):

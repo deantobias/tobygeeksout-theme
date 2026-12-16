@@ -340,3 +340,14 @@ a.hxv-loc:focus-visible{outline:3px solid #F2B58F;outline-offset:2px;border-radi
   .hxv-swipe{display:block}
   .hxp-view .hxv-stage.has-pc .hxp-car img{height:calc(100% - 74px)}
 }
+/* Dec 16 (Toby: the arrows sat on his photos on his phone): the pill rule
+   above (.hxp-arrow.hxv-post, display:flex) outranked the line that hides
+   them on touch screens, so phones showed them anyway. Phones swipe; the
+   arrows stay for a mouse. A one-photo post gets the swipe reminder under
+   its photo too. */
+.hxv-pcw1{display:none}
+@media (hover:none){
+  .hxp-view .hxp-arrow.hxv-post{display:none}
+  .hxv-pcw1{display:flex}
+  .hxp-view .hxv-stage.has-sw .hxp-car img{height:calc(100% - 30px);object-position:center bottom}
+}

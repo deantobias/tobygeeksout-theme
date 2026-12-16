@@ -465,6 +465,7 @@
   var artN = 0;
   function art(k) {
     if (k === 'bonbon') return ic('markdown');
+    if (k === 'readdown') return '<svg class="hx-ic" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg>';
     var a = ART[k];
     if (!a) return ic(k);
     if (k === 'calendar' || k === 'now') {
@@ -890,7 +891,7 @@
      (on that screen size) until Settings changes the rule. */
   /* (and Surprise, Dec 15, Toby: "should be windows since it is a blog";
      then The Pulse and Uses: "pulse would be better as window", "uses") */
-  var SZ_FIT = { blog: 'win', den: 'win', photos: 'win', surprise: 'win', pulse: 'win', uses: 'win', archive: 'win', about: 'win', bonbon: 'win', memories: 'win' }, /* (and the Archive: "archive should be window instead") */ SZ_KEY = 'hutch-wsize', SZ_NAME = { phone: 'Phone', win: 'Window', full: 'Full screen' };
+  var SZ_FIT = { blog: 'win', den: 'win', photos: 'win', surprise: 'win', pulse: 'win', uses: 'win', archive: 'win', about: 'win', memories: 'win' }, /* (BonBon opens at phone size, like Readdown: Toby, Dec 15) */ /* (and the Archive: "archive should be window instead") */ SZ_KEY = 'hutch-wsize', SZ_NAME = { phone: 'Phone', win: 'Window', full: 'Full screen' };
   function szRule() { var v = ls(SZ_KEY); return SZ_NAME[v] ? v : 'fit'; }
   function szFor(k, saved) {
     if (saved && SZ_NAME[saved.sz]) return saved.sz;
@@ -1191,7 +1192,11 @@
     winSetMax(false);
     /* any press or focus on a window makes it the current one, first */
     me.el.addEventListener('pointerdown', function () { if (curW !== me || !me.el.classList.contains('front')) focusWin(me); }, true);
-    me.el.addEventListener('focusin', function () { if (curW !== me) focusWin(me); });
+    /* (Dec 15, Toby: "when i click bonbon from word nerd it opens behind
+       word nerd"): the click that opens a window can hand focus to the
+       window it came from a moment later; that doesn't bring it back in
+       front of the new one */
+    me.el.addEventListener('focusin', function () { if (curW !== me && Date.now() - winOpenT > 800) focusWin(me); });
     me.el.querySelector('.hx-wx').addEventListener('click', function () { closeW(me); });
     me.el.querySelector('.hx-wmin').addEventListener('click', function () { minWin(me); });
     me.el.querySelector('.hx-wext').addEventListener('click', function () { var a = APPS[me.app], t = a && a[2] ? a[2] : me.url; if (t) window.open(t, '_blank', 'noopener'); });
@@ -1255,6 +1260,8 @@
     var d = null; try { d = winFr.contentDocument; } catch (e) {}
     var k = winApp; try { k = appForUrl(winFr.contentWindow.location.href); } catch (e) {}
     var bar = d && d.getElementById('hutch-bar'), a = appInfo(k) || APPS.blog;
+    /* Readdown has no app bar of its own: its window says Readdown (Dec 15) */
+    try { if (/^\/reader\//.test(winFr.contentWindow.location.pathname)) { a = ['Readdown', '#1E2D4A', '/reader/']; k = 'readdown'; } } catch (e) {}
     var tile = bar && bar.querySelector('.hb-tile'), nm = bar && bar.querySelector('.hb-name'), sub = bar && bar.querySelector('.hb-title');
     winEl.querySelector('.hx-wtile').innerHTML = tile ? tile.innerHTML : art(k);
     winEl.querySelector('.hx-wname').textContent = nm ? nm.textContent : a[0];
@@ -1336,7 +1343,9 @@
     var se = winEl.querySelector('.hx-wsub'); se.textContent = ''; se.hidden = true;
     winEl.querySelector('.hx-wacts').innerHTML = '';
   }
+  var winOpenT = 0;
   function openWin(u, xk, pg) {
+    winOpenT = Date.now();
     xk = pg ? '' : (xk || extApp(u));
     var k = pg ? 'page' : (xk || appForUrl(u)), had = wins.length > 0, w = winFor(k);
     /* already open: to the front (back from the dock if minimized); a
@@ -1349,6 +1358,9 @@
     /* a fourth window: the one used longest ago closes to make room */
     /* the app a post's window comes from (Dec 15): the window in front */
     var from = pg ? winTopShown() : null;
+    /* (Dec 15, Toby: "i am fine with both phone"): Readdown is a reader, so
+       it always opens at phone size, not at the size of the app it came from */
+    try { if (pg && /^\/reader\//.test(new URL(u, location.href).pathname)) from = null; } catch (e) {}
     if (from && (from.panel || from.min || from.app === 'blog')) from = null;
     var apps = wins.filter(function (o) { return !o.panel; });
     if (!WIN_PANEL[k] && apps.length >= WIN_MAX) { var lru = apps.sort(function (a, b) { return a.t - b.t; })[0]; closeW(lru, false, true); had = wins.length > 0; }
@@ -5109,13 +5121,21 @@
      list doesn't grow), Home closes the window, other sites open in a new
      tab, and Esc closes the window when nothing inside is open */
   var winTop = null; try { winTop = isWin && window.parent !== window && window.parent.hutchWin ? window.parent.hutchWin : null; } catch (e) {}
-  /* (Dec 15) a BonBon link inside a window opens the BonBon window, not a new tab */
-  if (isWin && winTop) document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-    var u; try { u = new URL(a.href, location.href); } catch (er) { return; }
-    if (!/(^|\.)bonbonweb\.org$/i.test(u.hostname)) return;
-    e.preventDefault(); e.stopImmediatePropagation(); winTop.open(u.href, 'bonbon');
-  }, true);
+  /* (Dec 15) a BonBon link inside a window opens the BonBon window, not a
+     new tab; also from a post in the Blog app's reading side, a frame
+     inside the Blog window (Toby: "bonbon still opens a new tab in blog
+     app"). Only while the home screen behind uses windows (a computer) */
+  (function () {
+    var T = null;
+    try { if (window.top !== window && window.top.hutchWin && window.top.document.documentElement.classList.contains('hutch-hs') && window.top.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1000px)').matches) T = window.top.hutchWin; } catch (er) {}
+    if (!T) return;
+    window.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      var u; try { u = new URL(a.href, location.href); } catch (er) { return; }
+      if (!/(^|\.)bonbonweb\.org$/i.test(u.hostname)) return;
+      e.preventDefault(); e.stopImmediatePropagation(); T.open(u.href, 'bonbon');
+    }, true);
+  })();
   if (isWin) document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href]'); if (!a || e.defaultPrevented || a.target || a.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     if (/^(mailto|tel|sms):/i.test(a.getAttribute('href') || '')) return;

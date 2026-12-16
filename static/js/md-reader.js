@@ -353,6 +353,17 @@
     }
     return foot;
   }
+  /* Dec 15 (Toby: BonBon should stay inside Hutch): when Readdown is open in
+     a Hutch window on a computer, BonBon opens in Hutch's BonBon window
+     instead of a new tab */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    if (!/^https:\/\/([a-z0-9-]+\.)*bonbonweb\.org\//i.test(a.href)) return;
+    var T = null;
+    try { if (window.top !== window && window.top.hutchWin && window.top.document.documentElement.classList.contains('hutch-hs') && window.top.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1000px)').matches) T = window.top.hutchWin; } catch (er) {}
+    if (!T) return;
+    e.preventDefault(); T.open(a.href, 'bonbon');
+  }, true);
 
   /* ---------- Which posts: the last two weeks (Toby, Dec 6) ----------
      The theme bakes in the last three weeks of posts (reader-list.html,

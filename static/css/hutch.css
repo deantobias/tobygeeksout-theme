@@ -1946,6 +1946,10 @@ html.hx-splash-out::before,html.hx-splash-out::after{opacity:0;transition:opacit
 .hh-dkx,.hh-dkq,.hh-dk2{display:contents}
 #hutch-home.dk5 .hh-dkx{display:none}
 #hutch-home.dk5 .hh-dkq > .hh-ic{order:-1}
+/* Dec 16 (Toby): in every five-across row of apps, the first row is Den,
+   Surprise, Photos, Memories and Follow, so Follow ends the first row
+   (six across, Word Nerd comes before it) */
+#hutch-home .hh-dkapps .hh-dkq > .hh-ic{order:-1}
 #hutch-home.dk5 .hh-dkapps{grid-template-columns:repeat(5,minmax(0,1fr))}
 html.hutch-dk5 #hutch-drawer:not(.q) [data-dk]:not([data-k10]){display:revert !important}
 /* the Fold upright's short mode keeps the 12px floor too */
@@ -3089,6 +3093,9 @@ html.hutch .pg-art-hero{display:none !important}
   #hutch-home.dkden .hh-dkden > .hh-ic:not(.hh-allic){display:flex !important}
   #hutch-home.dkden .hh-dkden > .hh-allic{display:none !important}
   #hutch-home.dkden .hh-dkden > .hh-dkm{display:contents}
+  /* five across here, so Follow ends the first row (Dec 16, Toby) */
+  #hutch-home.dkden .hh-dkden > *,#hutch-home.dkden .hh-dkden > .hh-dkm > *{order:2}
+  #hutch-home.dkden .hh-dkden > :is([data-app="den"],[data-app="surprise"],[data-app="photos"],[data-app="memories"],[data-app="knowember"],[data-app="follow"]){order:1}
   /* Latest photos, four in two rows, down to the dock */
   #hutch-home.dkden .hh-area:has(.hh-photos) .hh-photo{display:none !important}
   #hutch-home.dkden .hh-photos{grid-area:photo;display:flex}

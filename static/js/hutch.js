@@ -610,7 +610,9 @@
      the dock, so Micro.blog takes its spot; the fifth is Knowember in
      November and Photos the rest of the year (Nov 9: The Long Road Here
      moved into About). */
-  var TQUAD = ['den', 'surprise', 'mb', 'photos', 'follow'].filter(function (k) { return offDock(k) && k !== DOCK6; }).slice(0, 4);
+  /* Dec 16 (Toby): Photos and Memories side by side, and Follow is always
+     the last app in the first row, on every screen */
+  var TQUAD = ['den', 'surprise', 'mb', 'photos', KNOW ? 'knowember' : 'memories', 'follow'].filter(function (k) { return offDock(k) && k !== DOCK6; }).slice(0, 5);
   TQUAD = TQUAD.concat((KNOW ? ['knowember'] : ['memories']).concat(['photos', 'words', 'calendar', 'directory', 'pulse']).filter(function (k) { return offDock(k) && TQUAD.indexOf(k) < 0; }).slice(0, 5 - TQUAD.length));
   /* Desktop (Nov 3, Toby): a big screen has room for every app on the
      home screen, so all of them sit by the date, Micro.blog before
@@ -645,7 +647,7 @@
   /* laptops (Nov 25): Memories in Knowember's place from December 1.
      Nov 27 (Toby): from today, since Knowember moved into About. */
   var NODK = KNOW ? { memories: 1 } : {};
-  var DK_ORDER = ['den', 'surprise', 'mb', 'photos', 'follow', KNOW ? 'knowember' : 'memories', 'words', 'calendar', 'directory', 'pulse'];
+  var DK_ORDER = ['den', 'surprise', 'mb', 'photos', KNOW ? 'knowember' : 'memories', 'words', 'follow', 'calendar', 'directory', 'pulse'];
   var DKAPPS = DK_ORDER.concat(Object.keys(APPS).filter(function (k) { return DK_ORDER.indexOf(k) < 0; }))
     .filter(function (k, i, all) { return APPS[k] && !NOHOME[k] && !NODK[k] && k !== 'blog' && DOCK.indexOf(k) < 0 && k !== DOCK6 && all.indexOf(k) === i; }).slice(0, 18);
   var DKMQ = window.matchMedia ? matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape)') : { matches: false };
@@ -660,12 +662,13 @@
      Top categories and the photo strip leave them as well. */
   var LAPMQ = window.matchMedia ? matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape) and (hover: hover) and (pointer: fine), (min-width: 960px) and (min-height: 540px) and (orientation: landscape) and (pointer: coarse)') : { matches: false };
   /* Dec 1 (Toby, live): two rows of six, eleven apps and All apps */
-  var DKDEN = ['den', 'surprise', 'photos', 'follow', KNOW ? 'knowember' : 'memories', 'words', 'calendar', 'directory', 'pulse', 'uses', 'longroad']
+  var DKDEN = ['den', 'surprise', 'photos', KNOW ? 'knowember' : 'memories', 'words', 'follow', 'calendar', 'directory', 'pulse', 'uses', 'longroad']
     .filter(function (k) { return APPS[k] && offDock(k) && k !== DOCK6; }).slice(0, 11);
   /* Dec 6 (Toby, 27-inch mockup v2): screens 2200px wide and up show every
      app, so All apps steps aside there. These are the rest after the
-     eleven, in All apps order; CSS hides them everywhere else */
-  var DKMORE = Object.keys(APPS).filter(function (k) { return (!NOHOME[k] || DRAWX[k]) && offDock(k) && k !== DOCK6 && DKDEN.indexOf(k) < 0; })
+     eleven, in All apps order; CSS hides them everywhere else (not
+     Settings, which is the gear in the top bar since Dec 16) */
+  var DKMORE = Object.keys(APPS).filter(function (k) { return (!NOHOME[k] || DRAWX[k]) && k !== 'settings' && offDock(k) && k !== DOCK6 && DKDEN.indexOf(k) < 0; })
     .sort(function (a, b) { return APPS[a][0].localeCompare(APPS[b][0]); });
   /* Nov 27 (Toby): on laptops and big screens (Windows and Mac) Word Nerd
      lists two meanings at most, "+N more" for the rest, so its row stays

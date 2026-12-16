@@ -890,7 +890,7 @@ a.hh-s:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   .hh-search{flex:none;width:clamp(200px,30vw,320px);height:54px;margin:0 0 0 8px;padding:0 7px;font-size:16.5px;box-shadow:none;background:rgba(255,255,255,.92)}
 }
 /* Unfolded, held upright: greeting row, Recent posts beside Word Nerd, wide Photo */
-@media (min-width:520px) and (min-height:380px) and (orientation:portrait){
+@media (min-width:520px) and (min-height:380px) and (orientation:portrait), (min-width:520px) and (min-height:380px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
   .hh-area{grid-template-columns:1.5fr 1fr;grid-template-areas:"hello hello" "posts word" "photo photo";
     grid-template-rows:auto auto minmax(140px,1fr)}
   .hh-hello{padding:4px 2px 8px}
@@ -1130,7 +1130,7 @@ html.hx-dark .hx-top{background:#F3EDE4;color:#1E2D4A;box-shadow:0 6px 16px rgba
   .hh-quad{grid-template-columns:repeat(var(--qn,5),68px)}
 }
 /* unfolded upright: five apps leave the date room for two lines ("November 3rd." stays together) */
-@media (min-width:520px) and (min-height:380px) and (orientation:portrait){
+@media (min-width:520px) and (min-height:380px) and (orientation:portrait), (min-width:520px) and (min-height:380px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
   .hh-quad{grid-template-columns:repeat(var(--qn,5),64px);gap:10px 4px}
   .hh-quad .hh-tile{width:54px;height:54px}
   .hh-quad .hh-tile .hx-ic{width:24px;height:24px}
@@ -1357,7 +1357,7 @@ html:not(.hbl-two) .hbl-right .hx-arr{display:none}
    sideways (every laptop, and tablets like the iPad mini and Galaxy Tab)
    gets the desktop layout instead, whatever its size (Toby: "all laptop
    should be identified the same", and tablets sideways like the laptops). */
-@media (min-width:520px) and (min-height:380px) and (max-width:1099px), (min-width:1100px) and (max-width:1399px) and (min-height:900px) and (orientation:portrait), (min-width:1400px) and (min-height:900px) and (orientation:portrait){
+@media (min-width:520px) and (min-height:380px) and (max-width:1099px), (min-width:1100px) and (max-width:1399px) and (min-height:900px) and (orientation:portrait), (min-width:1400px) and (min-height:900px) and (orientation:portrait), (min-width:520px) and (min-height:380px) and (max-width:1099px){
   #hutch-home:not(.nonow) .hh-hello{flex-direction:column;align-items:flex-start;padding-top:6px}
   /* the apps stay right under the date, even when Recent posts makes the row taller (Nov 3, Toby) */
   #hutch-home:not(.nonow) .hh-tx{flex:none}
@@ -1415,6 +1415,10 @@ html:not(.hbl-two) .hbl-right .hx-arr{display:none}
   #hutch-home:not(.nonow) .hh-s{font-size:44px}
   #hutch-home:not(.nonow) .hh-g{font-size:20px}
 }
+/* Dec 16 (Toby, a laptop window 829 x 805: "still problematic at that
+   size"): a mouse window under 960 wide uses the upright layout even when
+   it's a little wider than tall (each upright block below also lists
+   "(orientation:landscape) and (max-width:959px) ... (pointer:fine)") */
 /* ---------- 15. Unfolded upright (Nov 3, mockup v58) ----------
    Held upright only (Nov 6): Brave on the Fold sideways is just 794 wide,
    and it takes the three columns, not this.
@@ -1424,7 +1428,7 @@ html:not(.hbl-two) .hbl-right .hx-arr{display:none}
    at the top. The date is bigger here and the apps sit level with the
    bottom of the date block, spread across their side, so the two read
    as one row (Toby: they felt far apart). */
-@media (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:portrait), (min-width:1400px) and (min-height:380px) and (orientation:portrait){
+@media (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:portrait), (min-width:1400px) and (min-height:380px) and (orientation:portrait), (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
   #hutch-home:not(.nonow) .hh-area{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"hello hello" "posts now" "photo word";grid-template-rows:auto auto minmax(0,1fr);align-content:stretch;row-gap:12px;column-gap:14px}
   #hutch-home:not(.nonow) .hh-hello{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:16px;padding-top:2px}
   #hutch-home:not(.nonow) .hh-s{font-size:min(46px,6.5vw)}
@@ -1448,7 +1452,7 @@ html:not(.hbl-two) .hbl-right .hx-arr{display:none}
    Upright: about 1-1.5px up everywhere. Sideways with height to spare:
    about 1px. The short sideways Brave view keeps its sizes so Word Nerd
    and Currently keep what they show. */
-@media (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:portrait), (min-width:1400px) and (min-height:380px) and (orientation:portrait){
+@media (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:portrait), (min-width:1400px) and (min-height:380px) and (orientation:portrait), (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
   #hutch-home:not(.nonow) .hh-wtag{font-size:12px}
   #hutch-home:not(.nonow) .hh-row .t{font-size:16.5px}
   #hutch-home:not(.nonow) .hh-row .d{font-size:12px}
@@ -1474,7 +1478,7 @@ html:not(.hbl-two) .hbl-right .hx-arr{display:none}
    photo). On the short upright screen (Brave's bars showing) the date is
    34px, "N posts this week" steps aside, and the photo keeps at least
    170px; Currently drops its covers there instead (hutch.js). */
-@media (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:portrait), (min-width:1400px) and (min-height:380px) and (orientation:portrait){
+@media (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:portrait), (min-width:1400px) and (min-height:380px) and (orientation:portrait), (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
   #hutch-home:not(.nonow) .hh-s{font-size:40px}
   #hutch-home:not(.nonow) .hh-g{font-size:20px}
   /* the photo and Word Nerd share whatever height is left (not just Word Nerd's text) */
@@ -1482,7 +1486,7 @@ html:not(.hbl-two) .hbl-right .hx-arr{display:none}
 }
 /* .short comes from hutch.js (the height you actually see): Brave on
    Android answers height media queries with the space behind its bars */
-@media (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:portrait), (min-width:1400px) and (min-height:380px) and (orientation:portrait){
+@media (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:portrait), (min-width:1400px) and (min-height:380px) and (orientation:portrait), (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
   #hutch-home.short:not(.nonow) .hh-s{font-size:34px}
   #hutch-home.short:not(.nonow) .hh-g{font-size:18px}
   #hutch-home.short:not(.nonow) .hh-p{display:none}
@@ -1526,7 +1530,7 @@ html:not(.hbl-two) .hbl-right .hx-arr{display:none}
 #hutch-home .hh-posts .hh-row.feat{font-size:15px}
 @media (max-width:519px) and (min-height:700px){ #hutch-home .hh-posts .hh-row.feat{font-size:16px} }
 @media (min-width:520px) and (min-height:380px){ #hutch-home .hh-posts .hh-row.feat{font-size:16.5px} }
-@media (min-width:520px) and (min-height:640px) and (orientation:portrait){ #hutch-home .hh-posts .hh-row.feat{font-size:17.5px} }
+@media (min-width:520px) and (min-height:640px) and (orientation:portrait){ #hutch-home .hh-posts .hh-row.feat, (min-width:520px) and (min-height:640px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){ #hutch-home .hh-posts .hh-row.feat{font-size:17.5px} }
 @media (min-width:1100px) and (min-height:540px) and (orientation:landscape){
   #hutch-home .hh-posts .hh-row{padding:9px 0;gap:16px}
   #hutch-home .hh-posts .hh-row img{width:56px;height:56px;border-radius:14px}
@@ -1648,7 +1652,7 @@ html.hx-splash-out::before,html.hx-splash-out::after{opacity:0;transition:opacit
    "galaxy tab can add a widget for categories on the bottom" instead of a
    huge photo and Word Nerd): Top categories runs across the bottom, and
    shows as many chips as fit (hutch.js). */
-@media (min-width:520px) and (max-width:1399px) and (min-height:900px) and (orientation:portrait), (min-width:1400px) and (min-height:900px) and (orientation:portrait){
+@media (min-width:520px) and (max-width:1399px) and (min-height:900px) and (orientation:portrait), (min-width:1400px) and (min-height:900px) and (orientation:portrait), (min-width:520px) and (max-width:1399px) and (min-height:900px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
   /* the photo and Word Nerd stop at a comfortable height; any room left
      stays at the bottom (Nov 6, Toby: on a Galaxy Tab upright they got too tall) */
   #hutch-home:not(.nonow) .hh-area{grid-template-areas:"hello hello" "posts now" "word photo" "cats cats";grid-template-rows:auto auto minmax(0,270px) auto;align-content:start}
@@ -1703,7 +1707,7 @@ html.hx-splash-out::before,html.hx-splash-out::after{opacity:0;transition:opacit
 /* Tall tablets upright (Galaxy Tab, iPad Air; 1050+ tall) get From the
    archive beside Top categories at the bottom (Nov 6, Toby); the iPad
    mini is too short for it, so it keeps just Top categories */
-@media (min-width:520px) and (max-width:1399px) and (min-height:1050px) and (orientation:portrait), (min-width:1400px) and (min-height:1050px) and (orientation:portrait){
+@media (min-width:520px) and (max-width:1399px) and (min-height:1050px) and (orientation:portrait), (min-width:1400px) and (min-height:1050px) and (orientation:portrait), (min-width:520px) and (max-width:1399px) and (min-height:1050px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
   /* the same order as sideways, so nothing moves around when it turns
      (Nov 6, Toby): Recent posts and From the archive, then Currently and
      Word Nerd, then the photo and Top categories */
@@ -1972,7 +1976,7 @@ html.hutch-dk5 #hutch-drawer:not(.q) [data-dk]:not([data-k10]){display:revert !i
    upright grid with the Currently card. It is too narrow for the apps to sit beside the
    date, so the date goes on one line and the apps run the full width under it. The Fold
    (600px and wider) is untouched by this block. */
-@media (min-width:520px) and (max-width:599px) and (min-height:380px) and (orientation:portrait){
+@media (min-width:520px) and (max-width:599px) and (min-height:380px) and (orientation:portrait), (min-width:520px) and (max-width:599px) and (min-height:380px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
   /* Toby: with the apps the same size as the dock, the date keeps its two lines and
      the five apps sit in one row beside it, as on the Fold */
   #hutch-home:not(.nonow) .hh-hello{flex-direction:row;align-items:center;gap:6px}
@@ -2372,7 +2376,7 @@ html .hh-brand .face{background:#C4622D}
    the left column and the apps spread across the right one, first icon
    over the card's left text edge and last over its right. Top categories
    steps aside; tall tablets get the Latest photos strip in its place. */
-@media (min-width:520px) and (min-height:900px) and (orientation:portrait){
+@media (min-width:520px) and (min-height:900px) and (orientation:portrait), (min-width:520px) and (min-height:900px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
   /* the same 14px between every card, across and down (Nov 25, Toby: "the
      gaps between widgets are different"), and the top row's two halves line
      up with the cards below */
@@ -2423,7 +2427,7 @@ html .hh-brand .face{background:#C4622D}
 @media (min-width:520px) and (min-height:380px) and (max-width:1099px) and (orientation:landscape){
   #hutch-home:not(.nonow) .hh-hello .hh-tx{align-self:stretch}
 }
-@media (min-width:520px) and (min-height:380px) and (max-height:899px) and (orientation:portrait){
+@media (min-width:520px) and (min-height:380px) and (max-height:899px) and (orientation:portrait), (min-width:520px) and (min-height:380px) and (max-height:899px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
   #hutch-home:not(.nonow) .hh-hello{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-items:center;padding:0}
   #hutch-home:not(.nonow) .hh-hello .hh-tx{width:100%;min-width:0}
 }
@@ -2525,7 +2529,7 @@ html .hh-brand .face{background:#C4622D}
    Toby): Word Nerd and the photo as tall as Recent Geekouts and
    Currently. The grid sizes to its cards, so both card rows match the
    taller one, and the room that's left stays by the rabbit. */
-@media (min-width:520px) and (min-height:1150px) and (orientation:portrait){
+@media (min-width:520px) and (min-height:1150px) and (orientation:portrait), (min-width:520px) and (min-height:1150px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
   #hutch-home:not(.nonow) .hh-area{flex:0 0 auto;grid-template-rows:auto 1fr 1fr;margin-bottom:auto}
   /* Word Nerd fills its card (Nov 25, Toby, mockup v224): bigger type,
      the example sentence, the word and meaning in the middle */
@@ -3072,7 +3076,7 @@ html.hutch .pg-art-hero{display:none !important}
    Den, Surprise, Settings, Follow / Memories, Photos, Word Nerd, Calendar.
    The rest stay in All apps. 520-599px wide, upright: phones (under 520px)
    and the Pixel Fold (600px and wider) don't change. */
-@media (min-width:520px) and (max-width:599px) and (min-height:380px) and (orientation:portrait){
+@media (min-width:520px) and (max-width:599px) and (min-height:380px) and (orientation:portrait), (min-width:520px) and (max-width:599px) and (min-height:380px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
   #hutch-home .hh-quad,#hutch-home:not(.nonow) .hh-quad{display:none}
   #hutch-home .hh-dkapps,#hutch-home:not(.nonow) .hh-dkapps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;align-content:center;gap:6px 0;
     width:100%;min-width:0;max-width:none;flex:1;margin:0;padding:0}
@@ -3614,7 +3618,9 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
      apps, and the All apps tab above the dock steps aside, so the photo
      and Word Nerd get that height back */
   /* (Dec 16, Toby: "upright icons can reduce a bit") */
-  #hutch-home:not(.nonow) .hh-quad{grid-template-columns:repeat(6,52px);gap:8px 6px}
+  #hutch-home:not(.nonow) .hh-quad{grid-template-columns:repeat(6,52px);gap:8px 6px;justify-content:center;max-width:none}
+  /* (Dec 16, Toby: "the apps should be centered at least") */
+  #hutch-home:not(.nonow) .hh-hello .hh-quad{justify-self:stretch;width:100%}
   #hutch-home:not(.nonow) .hh-quad .hh-qall{display:contents}
   #hutch-home:not(.nonow) .hh-quad .hh-ic{width:52px;font-size:10.5px}
   #hutch-home:not(.nonow) .hh-quad .hh-tile{width:40px;height:40px}
@@ -3636,7 +3642,10 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
   #hutch-home.dkden .hh-dkden > .hh-allic{order:3}
   #hutch-home.dkden .hh-dkden > .hh-ic:not(.hh-allic):not(:is([data-app="den"],[data-app="surprise"],[data-app="photos"],[data-app="memories"],[data-app="knowember"],[data-app="follow"],[data-app="words"],[data-app="calendar"],[data-app="directory"],[data-app="pulse"])){display:none !important}
   #hutch-home .hh-handle{display:none !important}
-  #hutch-home.dkden .hh-area{grid-template-rows:auto minmax(0,1fr) minmax(200px,250px) !important;align-content:stretch !important}
+  /* (Dec 16, Toby: "why is recent and define so tall, leaving some space after
+     the apps"): the top cards are as tall as On This Day and the apps, the
+     Den row below; any room left over stays at the bottom */
+  #hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(200px,250px) !important;align-content:start !important}
   /* (Dec 16, Toby: "den still have some gaps in between", then "why is
      this smaller than others ... reduce to two each"): Watching and
      Recently watched show up to two covers each here, and every section is
@@ -3652,4 +3661,9 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
   #hutch-home.dkden .hh-dkden{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
   #hutch-home.dkden .hh-dkden > .hh-ic:is([data-app="words"],[data-app="calendar"],[data-app="directory"],[data-app="pulse"]){display:none !important}
   #hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(190px,1fr) !important}
+}
+/* a laptop window under 700 wide: the apps don't fit beside On This Day,
+   so they sit centered in a row under it (Dec 16) */
+@media (min-width:520px) and (max-width:699px) and (min-height:380px) and (hover:hover) and (pointer:fine){
+  #hutch-home:not(.nonow) .hh-hello{grid-template-columns:minmax(0,1fr) !important;row-gap:10px}
 }

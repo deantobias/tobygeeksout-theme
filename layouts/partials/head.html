@@ -67,7 +67,11 @@
     var hs = (location.pathname === '/' || location.pathname === '/index.html') && !/[?&]app=blog\b/.test(location.search);
     /* inside the Blog app's post pane (landscape): no app bar of its own */
     /* inside a desktop window (Follow, Contact, Nov 5): the app itself, no app bar */
-    if (window.self !== window.top && /[?&]win=1\b/.test(location.search)) { de.classList.add('hutch-win'); hs = false; }
+    /* Dec 15 (Toby: "when i click random surprise it went full screen"):
+       a page that arrives in a window without ?win=1 (Surprise's jump to a
+       random post) still knows it's in a window: the window says so */
+    var inWin = false; try { inWin = window.self !== window.top && (/[?&]win=1\b/.test(location.search) || !!(window.parent.hutchWin && window.parent.hutchWin.kind && window.parent.hutchWin.kind(window))); } catch (e) {}
+    if (inWin) { de.classList.add('hutch-win'); hs = false; }
     else if (window.self !== window.top) { de.classList.add('hutch-embed'); hs = false; }
     de.classList.add(hs ? 'hutch-hs' : 'hutch-app');
     /* Paint the right color from the very first frame (Nov 2, Toby: apps

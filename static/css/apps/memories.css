@@ -406,3 +406,10 @@ html.hutch[data-mts] .hx-mem.typed .hxm-pg .hxm-wd{font-size:min(calc(var(--lh) 
 html.hutch[data-mts] .hx-mem.typed .hxm-pg .hxm-tt{font-size:min(calc(var(--lh) * .74),calc(25px * var(--hxm-ts)))}
 #hutch-bar .hb-aa.on-menu{background:rgba(30,45,74,.10)}
 
+
+/* Dec 15 (Toby, mockup v342): in a Hutch window shaped like a pocket book,
+   the journal fills the window's height instead of keeping a fixed shape
+   and leaving an empty strip under it */
+html.hutch-win .hx-mem.tab .hxm-desk{padding:8px 24px 20px}
+html.hutch-win .hx-mem.tab .hxm-book{width:100%;height:calc(100vh - 28px);aspect-ratio:auto}
+@supports (height:100dvh){html.hutch-win .hx-mem.tab .hxm-book{height:calc(100dvh - 28px)}}

@@ -184,7 +184,8 @@
       var t = document.createElement('div'); t.innerHTML = agendaHTML(); ag.parentNode.replaceChild(t.firstChild, ag);
       ag = main.querySelector('.ca-agenda');
       /* one pane: bring the agenda up if it starts below the screen */
-      if (!mqTwo.matches) {
+      /* (not when the month is pinned and the agenda has its own scroll, Dec 15) */
+      if (!mqTwo.matches && getComputedStyle(main).overflowY !== 'hidden') {
         var r = ag.getBoundingClientRect(), mr = main.getBoundingClientRect();
         if (r.top > mr.bottom - 120) main.scrollTo({ top: main.scrollTop + r.top - mr.bottom + 200, behavior: ctx.calm ? 'auto' : 'smooth' });
       }

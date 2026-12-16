@@ -154,3 +154,15 @@ html.hx-dark .hx-cal .ca-day.ca-today .ca-n{background:var(--acc);color:#141A26}
 .hx-cal .ca-wk{font-size:12.5px}
 .hx-cal .ca-chip,.hx-cal.ca-two .ca-chip{font-size:12px}
 .hx-cal .ca-more{font-size:12px}
+
+/* Dec 15 (Toby, mockup v341: "the calendar should stay visible, while the
+   list is scrollable"): in Month view with one pane, the month and its
+   grid stay put and only the day's posts under it scroll. Only when the
+   screen is tall enough (a phone-size window on a computer, most phones
+   held upright); short screens scroll the whole view as before. */
+@media (min-height:700px){
+  .hx-cal:not(.ca-two)[data-view="month"] .ca-main{overflow:hidden;display:flex;flex-direction:column}
+  .hx-cal:not(.ca-two)[data-view="month"] .ca-mwrap{flex:1;min-height:0;display:flex;flex-direction:column}
+  .hx-cal:not(.ca-two)[data-view="month"] .ca-month{flex:none}
+  .hx-cal:not(.ca-two)[data-view="month"] .ca-agenda{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--ln)}
+}

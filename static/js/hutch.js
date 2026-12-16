@@ -881,7 +881,7 @@
      (on that screen size) until Settings changes the rule. */
   /* (and Surprise, Dec 15, Toby: "should be windows since it is a blog";
      then The Pulse and Uses: "pulse would be better as window", "uses") */
-  var SZ_FIT = { blog: 'win', den: 'win', photos: 'win', surprise: 'win', pulse: 'win', uses: 'win' }, SZ_KEY = 'hutch-wsize', SZ_NAME = { phone: 'Phone', win: 'Window', full: 'Full screen' };
+  var SZ_FIT = { blog: 'win', den: 'win', photos: 'win', surprise: 'win', pulse: 'win', uses: 'win', archive: 'win', memories: 'win' }, /* (and the Archive: "archive should be window instead") */ SZ_KEY = 'hutch-wsize', SZ_NAME = { phone: 'Phone', win: 'Window', full: 'Full screen' };
   function szRule() { var v = ls(SZ_KEY); return SZ_NAME[v] ? v : 'fit'; }
   function szFor(k, saved) {
     if (saved && SZ_NAME[saved.sz]) return saved.sz;
@@ -970,6 +970,10 @@
        they can expand if they want to"; "directory, now, and about same
        window size"): one narrow, tall size for all three; Maximize or the
        edges make them bigger */
+    /* Memories (Dec 15, Toby, mockup v342: "a bit wide book ... a good
+       pocket book"): its Window is a journal's shape, as tall as the other
+       windows and about two thirds as wide */
+    if (k === 'memories' && !WIN_FIRST[k]) f = [Math.max(520, Math.min(innerWidth - 32, Math.round(f[1] * 0.67))), f[1]];
     if (WIN_NARROW[k] && SZ_FIT[k] !== 'win') f = [Math.min(860, innerWidth - 32), Math.min(940, Math.round(innerHeight * 0.86))];
     var w = s.w || f[0], h = s.h || f[1];
     var b = { w: w, h: h, x: s.x != null ? s.x : Math.round((innerWidth - Math.min(w, innerWidth - 16)) / 2), y: s.y != null ? s.y : Math.max(12, Math.round((innerHeight - Math.min(h, innerHeight - 16)) / 2) - 8) };
@@ -1551,7 +1555,7 @@
           '<div class="hx-seg" role="group" aria-label="Window size">' + [['fit', 'Best fit', ''], ['phone', 'Phone', 'wphone'], ['win', 'Window', 'wwin'], ['full', 'Full screen', 'wfull']].map(function (o) {
             var on = szRule() === o[0];
             return '<button type="button" data-wszr="' + o[0] + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + (o[2] ? ic(o[2], 1.9) : '') + o[1] + '</button>'; }).join('') + '</div>' +
-          '<p class="hx-wszn">Best fit: Blog, the Den, Photos, Surprise, The Pulse and Uses open as a window; everything else opens at phone size.</p>' +
+          '<p class="hx-wszn">Best fit: Blog, the Den, Photos, the Archive, Surprise, The Pulse and Uses open as a window, and Memories as a pocket-size book; everything else opens at phone size.</p>' +
           /* Dec 15 (Toby: "how do i default it again"): forget every size
              and spot set by hand */
           '<p class="hx-wszn">Made a window bigger or smaller by dragging its edges? Reset puts every app back to its default size.</p>' +

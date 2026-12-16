@@ -2925,8 +2925,11 @@ html.hutch .pg-art-hero{display:none !important}
      the photo, in whatever room is left above the dock
    Currently steps aside (the Den widget has the same shows and book). The
    iPad mini upright (744px) is too narrow for seven covers and keeps its
-   layout, and so does the Pixel Fold upright. */
-@media (min-width:780px) and (min-height:900px) and (orientation:portrait){
+   layout, and so does the Pixel Fold upright.
+   (Dec 16, Toby, a Mac window 917 x 928: the photo ran off the bottom):
+   touch screens only; a computer window that is taller than wide keeps
+   the laptop window layout. */
+@media (min-width:780px) and (min-height:900px) and (orientation:portrait) and (pointer:coarse), (min-width:780px) and (min-height:900px) and (orientation:portrait) and (hover:none){
   #hutch-home:not(.nonow) .hh-area{grid-template-areas:"hello hello" "posts word" "den den" "photo photo" !important;
     grid-template-rows:auto auto minmax(230px,300px) minmax(0,1fr) !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
     flex:1 1 auto !important;margin-bottom:104px !important;min-height:0}
@@ -3057,14 +3060,14 @@ html.hutch .pg-art-hero{display:none !important}
    cards end 20px above the dock (there was a 104px band of empty sky
    there). Recent Geekouts and Word Nerd take any room left over, never
    less than they need */
-@media (min-width:780px) and (min-height:900px) and (orientation:portrait){
+@media (min-width:780px) and (min-height:900px) and (orientation:portrait) and (pointer:coarse), (min-width:780px) and (min-height:900px) and (orientation:portrait) and (hover:none){
   #hutch-home:not(.nonow) .hh-area:has(.hh-photos){grid-template-rows:auto minmax(min-content,1fr) minmax(230px,300px) minmax(230px,300px) !important;margin-bottom:20px !important}
   #hutch-home:not(.nonow) .hh-area:has(.hh-photos) .hh-photo{display:none !important}
   #hutch-home:not(.nonow) .hh-photos{grid-area:photo;display:flex}
 }
 /* the iPad mini upright (744px): two photos in the card beside Word Nerd.
    The Pixel Fold upright is narrower and keeps one photo */
-@media (min-width:700px) and (max-width:779px) and (min-height:900px) and (orientation:portrait){
+@media (min-width:700px) and (max-width:779px) and (min-height:900px) and (orientation:portrait) and (pointer:coarse), (min-width:700px) and (max-width:779px) and (min-height:900px) and (orientation:portrait) and (hover:none){
   #hutch-home:not(.nonow) .hh-area:has(.hh-photos) .hh-photo{display:none !important}
   #hutch-home:not(.nonow) .hh-photos{grid-area:photo;display:flex}
 }
@@ -3704,6 +3707,9 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
   #hutch-home:not(.nonow) .hh-hello .hh-otd{min-height:150px;align-items:center}
   #hutch-home:not(.nonow) .hh-hello .hh-otd .pr img{width:112px !important;height:92px !important}
   #hutch-home:not(.nonow) .hh-area{grid-template-rows:auto auto minmax(150px,1fr)}
+  /* (Dec 16, Toby, a Mac 15 inch window at several sizes): Word Nerd on the
+     left and the photo on the right at every height, like the taller window */
+  #hutch-home:not(.nonow) .hh-area{grid-template-areas:"hello hello" "posts now" "word photo"}
 }
 /* Dec 16: on laptops too, each Den section is as wide as its covers (one,
    two or three), so every cover is the same size with no gap */

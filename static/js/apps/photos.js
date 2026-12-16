@@ -262,8 +262,8 @@
            the side arrows give way to a swipe, which also goes to the next
            or previous post, with a one-line reminder under the pill. */
         '<div class="hxv-stage' + (n > 1 ? ' has-pc' : '') + '"><div class="hxp-car">' + stage + '</div>' +
-          '<button type="button" class="hxp-arrow l hxv-post" data-post="-1" aria-label="Previous post">' + ic('l') + '<span class="hxv-plbl" aria-hidden="true">Previous post</span></button>' +
-          '<button type="button" class="hxp-arrow r hxv-post" data-post="1" aria-label="Next post">' + ic('r') + '<span class="hxv-plbl" aria-hidden="true">Next post</span></button>' +
+          '<button type="button" class="hxp-arrow l hxv-post" data-post="-1" aria-label="Previous post">' + ic('l') + '<span class="hxv-plbl" aria-hidden="true">Previous<span class="hxv-pw"> post</span></span></button>' +
+          '<button type="button" class="hxp-arrow r hxv-post" data-post="1" aria-label="Next post"><span class="hxv-plbl" aria-hidden="true">Next<span class="hxv-pw"> post</span></span>' + ic('r') + '</button>' +
           (n > 1 ? '<div class="hxv-pcw"><div class="hxv-pc" role="group" aria-label="Photos in this post">' +
             '<button type="button" data-ph="-1" aria-label="Previous photo in this post">' + ic('l') + '</button><span aria-live="polite">' + (stepK + 1) + ' of ' + n + '</span>' +
             '<button type="button" data-ph="1" aria-label="Next photo in this post">' + ic('r') + '</button></div>' +

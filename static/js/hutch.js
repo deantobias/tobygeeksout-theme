@@ -651,8 +651,8 @@
   var DKAPPS = DK_ORDER.concat(Object.keys(APPS).filter(function (k) { return DK_ORDER.indexOf(k) < 0; }))
     .filter(function (k, i, all) { return APPS[k] && !NOHOME[k] && !NODK[k] && k !== 'blog' && DOCK.indexOf(k) < 0 && k !== DOCK6 && all.indexOf(k) === i; }).slice(0, 18);
   var DKMQ = window.matchMedia ? matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape)') : { matches: false };
-  /* a laptop or desktop window taller than wide, under 1100 wide (Dec 16) */
-  var UPMQ = window.matchMedia ? matchMedia('(min-width:700px) and (max-width:959px) and (min-height:640px) and (hover:hover) and (pointer:fine), (min-width:960px) and (max-width:1099px) and (min-height:640px) and (orientation:portrait) and (hover:hover) and (pointer:fine)') : { matches: false };
+  /* a laptop or desktop window under 960 wide, or taller than wide under 1100 (Dec 16; from 520 wide, Toby's Mac window 683 x 929) */
+  var UPMQ = window.matchMedia ? matchMedia('(min-width:520px) and (max-width:959px) and (hover:hover) and (pointer:fine), (min-width:960px) and (max-width:1099px) and (orientation:portrait) and (hover:hover) and (pointer:fine)') : { matches: false };
   /* Dec 1 (Toby, mockups v327-v332): laptops (a mouse or trackpad on a
      wide window) get their own home screen: Word Nerd with five apps and
      All apps on the left, Recent Geekouts, a big On This Day, then one Den
@@ -2992,8 +2992,26 @@
        post. The Mac draws text a little taller, so this is measured, not
        guessed */
     if (UPMQ.matches) {
-      ['uf1', 'uf2', 'uf3', 'uf4'].some(function (c) { if (!over()) return true; homeEl.classList.add(c); return false; });
-      if (homeEl.classList.contains('uf1')) nitemFit();
+      /* (Dec 16, Toby, 805 x 923: "define and photo got shorter"): it also
+         trims while Word Nerd and the photo would be under 200px tall */
+      var ufw = homeEl.querySelector('.hh-area .hh-word'), ufLow = function () { return over() || !!(ufw && ufw.offsetParent && ufw.getBoundingClientRect().height < 200); };
+      var ufH = function () { return ufw && ufw.offsetParent ? ufw.getBoundingClientRect().height : 0; };
+      /* each step is tried in turn: the fewest steps that fit everything
+         with Word Nerd at least 200px; failing that, the fewest that give
+         it the most room (a step can give nothing when the Den card beside
+         the posts is the taller one) */
+      /* Currently's covers start from their own size, not the size they
+         were stretched to last time, or the Den card would hold the row tall */
+      [].forEach.call(homeEl.querySelectorAll('.hh-area .hh-nitem img, .hh-area .hh-nitem .cv'), function (c) { c.style.width = ''; c.style.height = ''; });
+      var ufS = ['uf1', 'uf2', 'uf3', 'uf4'], ufBest = 0, ufMax = -1;
+      for (var uk = 0; uk <= ufS.length; uk++) {
+        if (uk) homeEl.classList.add(ufS[uk - 1]);
+        if (!ufLow()) { ufBest = uk; ufMax = 1e9; break; }
+        var uh = over() ? -1 : ufH();
+        if (uh > ufMax + 2) { ufMax = uh; ufBest = uk; }
+      }
+      ufS.forEach(function (c, i) { homeEl.classList.toggle(c, i < ufBest); });
+      nitemFit();
     }
     if (over()) homeEl.classList.add('fit1');
     if (over()) homeEl.classList.add('fit2');

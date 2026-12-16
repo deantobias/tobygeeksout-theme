@@ -97,7 +97,18 @@
            here: Reply by email, Copy link, Reply / "2 replies" (opens the
            conversation right on the card). Shared with the Den (hutch.js). */
         (o.tp && window.hxConv ? hxConv.bar(x.u, RBE[x.u]) : '') +
-        '<a class="hxw-posted" href="' + esc(x.u) + '">' + (o.big ? 'Posted ' + esc(x.fd) + ' in Word Nerd Alert' : esc(x.fd)) + ' <span aria-hidden="true">∞</span></a>';
+        '<a class="hxw-posted" href="' + esc(x.u) + '">' + (o.big ? 'Posted ' + esc(x.fd) + ' in Word Nerd Alert' : esc(x.fd)) + ' <span aria-hidden="true">∞</span></a>' + reads(x.u);
+    }
+    /* Dec 15 (Toby: "why it does not have markdown bonbon and readdown icons
+       there. it should be"): beside the date, the word's post in Readdown
+       and, for a Markdown post, in BonBon, like Memories and the post pages */
+    function reads(u) {
+      var r = window.tgoRdLink ? tgoRdLink(u) : '', m = ctx.md ? ctx.md(u) : '';
+      if (!r && !m) return '';
+      return '<span class="hxw-reads">' +
+        (r ? '<a class="hxw-rd" href="' + esc(r) + '" aria-label="Read this word in Readdown, the clean reader"><svg class="rd-mark" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5.5 12V4h2.8a2 2 0 0 1 0 4H5.5m2.8 0l2.4 4"/><path d="M16.5 4.5v6.2m-2.3-2.4l2.3 2.6 2.3-2.6"/></svg><span>Readdown</span></a>' : '') +
+        (m ? '<a class="hxw-md" href="' + esc(m) + '" target="_blank" rel="noopener" aria-label="Read this post as Markdown in BonBon (opens in a new tab)" title="Opens in BonBon, the Markdown browser">' + ctx.ic('markdown') + '<span>BonBon</span></a>' : '') +
+        '</span>';
     }
 
     var root = ctx.el(

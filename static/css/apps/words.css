@@ -231,3 +231,11 @@ html.hxw-on.hxw-dk .hx-words .hxw-asla small{color:var(--wn-sub)}
 .hx-words .hx-tp,.hx-words .hx-cv{--tp-ink:var(--wn-ink);--tp-acc:#7A3A18;--tp-lab:#7A3A18;--tp-bd:#CDB59F;--tp-sep:#E9DACB;--tp-bg:var(--wn-surf);--tp-on:var(--wn-chip)}
 html.hxw-dk .hx-words .hx-tp,html.hxw-dk .hx-words .hx-cv{--tp-acc:var(--wn-acct);--tp-lab:var(--wn-acct);--tp-bd:#4A5468;--tp-sep:var(--wn-ln)}
 .hx-words .hx-tp + .hx-cv + .hxw-posted,.hx-words .hx-tp + .hx-cv[hidden] + .hxw-posted{margin-top:16px}
+
+/* Dec 15 (Toby): Readdown and BonBon beside a word's date */
+.hx-words .hxw-reads{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:18px 0 0 18px;vertical-align:baseline}
+.hx-words .hxw-reads a{display:inline-flex;align-items:center;align-self:center;gap:6px;font:600 14px var(--h-ui);color:var(--wn-acct) !important;text-decoration:none !important}
+.hx-words .hxw-reads a:hover span,.hx-words .hxw-reads a:focus-visible span{text-decoration:underline}
+.hx-words .hxw-reads .rd-mark{width:22px;height:15px;flex:none}
+.hx-words .hxw-reads .hx-ic{width:17px;height:17px;flex:none}
+@media (min-width:600px){.hx-words .hxw-reads a{font-size:15px}}

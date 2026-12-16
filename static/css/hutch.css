@@ -3733,6 +3733,14 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
   #hutch-home .hh-bottom .hh-dock .hh-tile{width:44px;height:44px}
   #hutch-home .hh-bottom .hh-dock .hh-tile .hx-ic{width:21px;height:21px}
 }
+/* Dec 16 (Toby, Mac 15 inch window 745 x 934: Word Nerd and the photo were
+   cut off): hutch.js trims the words in steps until every card fits */
+@media (min-width:700px) and (max-width:959px) and (min-height:640px) and (hover:hover) and (pointer:fine), (min-width:960px) and (max-width:1099px) and (min-height:640px) and (orientation:portrait) and (hover:hover) and (pointer:fine){
+  #hutch-home.uf1 .hh-otd .ex,#hutch-home.uf1 .hh-posts .hh-row:not(.feat) .x{display:none !important}
+  #hutch-home.uf2 .hh-posts .hh-row.feat .x{display:none !important}
+  #hutch-home.uf3 .hh-posts .hh-mfoot{display:none !important}
+  #hutch-home.uf4 .hh-posts .hh-row:nth-of-type(3){display:none !important}
+}
 /* Dec 16: on laptops too, each Den section is as wide as its covers (one,
    two or three), so every cover is the same size with no gap */
 @media (min-width:1100px) and (max-width:2199px) and (min-height:540px) and (orientation:landscape) and (hover:hover) and (pointer:fine){

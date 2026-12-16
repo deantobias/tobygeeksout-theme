@@ -651,6 +651,8 @@
   var DKAPPS = DK_ORDER.concat(Object.keys(APPS).filter(function (k) { return DK_ORDER.indexOf(k) < 0; }))
     .filter(function (k, i, all) { return APPS[k] && !NOHOME[k] && !NODK[k] && k !== 'blog' && DOCK.indexOf(k) < 0 && k !== DOCK6 && all.indexOf(k) === i; }).slice(0, 18);
   var DKMQ = window.matchMedia ? matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape)') : { matches: false };
+  /* a laptop or desktop window taller than wide, under 1100 wide (Dec 16) */
+  var UPMQ = window.matchMedia ? matchMedia('(min-width:700px) and (max-width:959px) and (min-height:640px) and (hover:hover) and (pointer:fine), (min-width:960px) and (max-width:1099px) and (min-height:640px) and (orientation:portrait) and (hover:hover) and (pointer:fine)') : { matches: false };
   /* Dec 1 (Toby, mockups v327-v332): laptops (a mouse or trackpad on a
      wide window) get their own home screen: Word Nerd with five apps and
      All apps on the left, Recent Geekouts, a big On This Day, then one Den
@@ -2817,7 +2819,7 @@
     setTimeout(labelFit, 0);
     setTimeout(archFit, 0);
     var a = homeEl.querySelector('.hh-area');
-    homeEl.classList.remove('fit1', 'fit2', 'nostrip');
+    homeEl.classList.remove('fit1', 'fit2', 'nostrip', 'uf1', 'uf2', 'uf3', 'uf4');
     /* Word Nerd's quote box stays out while the cards are fitted; it comes
        back at the end wherever it fits (Nov 6) */
     homeEl.classList.add('noex', 'nowin');
@@ -2982,6 +2984,17 @@
     nitemFit();
     if (innerHeight <= 520) return; /* sideways phone: the area scrolls instead */
     function over() { var ab = a.getBoundingClientRect(); return [].some.call(a.children, function (c) { return c.getBoundingClientRect().bottom > ab.bottom + 1; }); }
+    /* Dec 16 (Toby, Mac 15 inch window 745 x 934: Word Nerd and the photo
+       were cut off at the bottom): in a laptop window that's taller than
+       wide, the words trim in steps until every card fits. 1: On This
+       Day's first lines and the first lines of the older posts; 2: the
+       newest post's first lines; 3: the "new micros" line; 4: the third
+       post. The Mac draws text a little taller, so this is measured, not
+       guessed */
+    if (UPMQ.matches) {
+      ['uf1', 'uf2', 'uf3', 'uf4'].some(function (c) { if (!over()) return true; homeEl.classList.add(c); return false; });
+      if (homeEl.classList.contains('uf1')) nitemFit();
+    }
     if (over()) homeEl.classList.add('fit1');
     if (over()) homeEl.classList.add('fit2');
     /* the rows just changed size, so Currently is measured again (Nov 6) */

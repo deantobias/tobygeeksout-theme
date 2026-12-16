@@ -464,6 +464,7 @@
   };
   var artN = 0;
   function art(k) {
+    if (k === 'bonbon') return ic('markdown');
     var a = ART[k];
     if (!a) return ic(k);
     if (k === 'calendar' || k === 'now') {
@@ -806,7 +807,15 @@
   /* Dec 13 (Toby): his Micro.blog profile opens in a window too (Micro.blog
      lets other sites show its pages in a frame); other sites keep their tab */
   var WIN_EXT = { mb: 1 };
+  /* Dec 15 (Toby: "you can make microblog open in a window inside hutch,
+     why not do the same for bonbon"): BonBon, the Markdown browser, lets
+     other sites show it in a frame too, so its links open in a window
+     (one, reused) instead of a new tab. It isn't one of the apps (not in
+     All apps or Search), so its name and color live here */
+  var EXT_INFO = { bonbon: ['BonBon', '#5A4B8C', 'https://demo.bonbonweb.org/'] };
+  function appInfo(k) { return APPS[k] || EXT_INFO[k] || null; }
   function extApp(u) {
+    try { if (/(^|\.)bonbonweb\.org$/i.test(new URL(u, location.href).hostname)) return 'bonbon'; } catch (e) {}
     var n = String(u || '').replace(/[?#].*$/, '').replace(/\/+$/, '');
     for (var k in WIN_EXT) if (APPS[k] && APPS[k][2] && n === APPS[k][2].replace(/\/+$/, '')) return k;
     return '';
@@ -881,7 +890,7 @@
      (on that screen size) until Settings changes the rule. */
   /* (and Surprise, Dec 15, Toby: "should be windows since it is a blog";
      then The Pulse and Uses: "pulse would be better as window", "uses") */
-  var SZ_FIT = { blog: 'win', den: 'win', photos: 'win', surprise: 'win', pulse: 'win', uses: 'win', archive: 'win', about: 'win', memories: 'win' }, /* (and the Archive: "archive should be window instead") */ SZ_KEY = 'hutch-wsize', SZ_NAME = { phone: 'Phone', win: 'Window', full: 'Full screen' };
+  var SZ_FIT = { blog: 'win', den: 'win', photos: 'win', surprise: 'win', pulse: 'win', uses: 'win', archive: 'win', about: 'win', bonbon: 'win', memories: 'win' }, /* (and the Archive: "archive should be window instead") */ SZ_KEY = 'hutch-wsize', SZ_NAME = { phone: 'Phone', win: 'Window', full: 'Full screen' };
   function szRule() { var v = ls(SZ_KEY); return SZ_NAME[v] ? v : 'fit'; }
   function szFor(k, saved) {
     if (saved && SZ_NAME[saved.sz]) return saved.sz;
@@ -1000,7 +1009,7 @@
      an app"; "yes and About too"): small pop-up windows. They don't count
      toward the three, have no − button and no dock dot, and always sit
      above the other windows while they're open */
-  var WIN_PANEL = { follow: 1, contact: 1, about: 1, now: 1, directory: 1, colophon: 1, uses: 1, tinkering: 1, chipotle: 1, knowember: 1, longroad: 1, mb: 1, page: 1,
+  var WIN_PANEL = { follow: 1, contact: 1, about: 1, now: 1, directory: 1, colophon: 1, uses: 1, tinkering: 1, chipotle: 1, knowember: 1, longroad: 1, mb: 1, bonbon: 1, page: 1,
     /* Dec 15 (Toby: "den, memories, photo and blog are true apps, but rest
        are just pages"): the rest open as pop-ups too */
     archive: 1, reading: 1, calendar: 1, pulse: 1, blaugust: 1, blogvent: 1, words: 1, winterinfocus: 1, surprise: 1 };
@@ -1245,7 +1254,7 @@
     var me = curW;
     var d = null; try { d = winFr.contentDocument; } catch (e) {}
     var k = winApp; try { k = appForUrl(winFr.contentWindow.location.href); } catch (e) {}
-    var bar = d && d.getElementById('hutch-bar'), a = APPS[k] || APPS.blog;
+    var bar = d && d.getElementById('hutch-bar'), a = appInfo(k) || APPS.blog;
     var tile = bar && bar.querySelector('.hb-tile'), nm = bar && bar.querySelector('.hb-name'), sub = bar && bar.querySelector('.hb-title');
     winEl.querySelector('.hx-wtile').innerHTML = tile ? tile.innerHTML : art(k);
     winEl.querySelector('.hx-wname').textContent = nm ? nm.textContent : a[0];
@@ -1296,7 +1305,7 @@
      created with its page doesn't) */
   function winLoad(u) {
     var me = curW;
-    var f = document.createElement('iframe'); f.className = 'hx-wf'; f.title = APPS[winApp] ? APPS[winApp][0] : 'App';
+    var f = document.createElement('iframe'); f.className = 'hx-wf'; f.title = appInfo(winApp) ? appInfo(winApp)[0] : 'App';
     f.src = winExt ? u : winUrl(u);
     var old = winEl.querySelector('.hx-wf'); old.parentNode.replaceChild(f, old); winFr = f; me.fr = f; me.url = u; winLoads = 0;
     /* a spinner until the page inside arrives, so it never sits blank (Dec 13) */
@@ -1323,7 +1332,7 @@
       });
     });
     winEl.querySelector('.hx-wtile').innerHTML = art(winApp);
-    winEl.querySelector('.hx-wname').textContent = APPS[winApp] ? APPS[winApp][0] : '';
+    winEl.querySelector('.hx-wname').textContent = appInfo(winApp) ? appInfo(winApp)[0] : '';
     var se = winEl.querySelector('.hx-wsub'); se.textContent = ''; se.hidden = true;
     winEl.querySelector('.hx-wacts').innerHTML = '';
   }
@@ -5100,6 +5109,13 @@
      list doesn't grow), Home closes the window, other sites open in a new
      tab, and Esc closes the window when nothing inside is open */
   var winTop = null; try { winTop = isWin && window.parent !== window && window.parent.hutchWin ? window.parent.hutchWin : null; } catch (e) {}
+  /* (Dec 15) a BonBon link inside a window opens the BonBon window, not a new tab */
+  if (isWin && winTop) document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    var u; try { u = new URL(a.href, location.href); } catch (er) { return; }
+    if (!/(^|\.)bonbonweb\.org$/i.test(u.hostname)) return;
+    e.preventDefault(); e.stopImmediatePropagation(); winTop.open(u.href, 'bonbon');
+  }, true);
   if (isWin) document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href]'); if (!a || e.defaultPrevented || a.target || a.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     if (/^(mailto|tel|sms):/i.test(a.getAttribute('href') || '')) return;

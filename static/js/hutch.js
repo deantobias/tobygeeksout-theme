@@ -966,7 +966,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && szMenu) { e.stopImmediatePropagation(); szClose(true); } }, true);
   window.addEventListener('blur', function () { if (szMenu && Date.now() - szMenu.t > 300) szClose(); });
   window.addEventListener('resize', function () { szClose(); });
-  function winFirstBox(k, fresh) {
+  function winFirstBox(k, fresh, u) {
     var s = (fresh ? null : wsGet()[wsKey(k)]) || {}, f = WIN_FIRST[k] || [Math.min(1180, Math.round(innerWidth * 0.78)), Math.min(860, Math.round(innerHeight * 0.86))];
     /* Dec 13 (Toby): the Blog app's three columns need 1200 wide, so on a
        monitor and 15 and 16 inch laptops its window opens wide enough;
@@ -994,6 +994,15 @@
        pocket book"): its Window is a journal's shape, as tall as the other
        windows and about two thirds as wide */
     if (k === 'memories' && !WIN_FIRST[k]) f = [Math.max(520, Math.min(innerWidth - 32, Math.round(f[1] * 0.67))), f[1]];
+    /* Dec 16 (Toby, about a tall photo in the wide window: "it looks bigger";
+       "default will be a customized phone size like memories"): a photo
+       opened from the home screen's photo widget opens Photos about as wide
+       as it is tall (up to 860), between the Memories book and the big
+       window, so a tall photo fills it and a wide one still shows big
+       ("unless a different size ... to make it look good for wide"); the size menu
+       still gives Window or Full screen. Opening Photos from its icon is
+       unchanged. */
+    if (k === 'photos' && u && /#post=/.test(u) && !WIN_FIRST[k]) f = [Math.max(560, Math.min(innerWidth - 32, 860, Math.round(f[1]))), f[1]];
     if (WIN_NARROW[k] && SZ_FIT[k] !== 'win') f = [Math.min(860, innerWidth - 32), Math.min(940, Math.round(innerHeight * 0.86))];
     var w = s.w || f[0], h = s.h || f[1];
     var b = { w: w, h: h, x: s.x != null ? s.x : Math.round((innerWidth - Math.min(w, innerWidth - 16)) / 2), y: s.y != null ? s.y : Math.max(12, Math.round((innerHeight - Math.min(h, innerHeight - 16)) / 2) - 8) };
@@ -1399,7 +1408,7 @@
     w = winBuild(); wins.push(w); wLoad(w);
     winApp = k; winExt = !!xk; winCarry = 0; winEl.classList.toggle('ext', winExt);
     w.panel = !!WIN_PANEL[k]; winEl.classList.toggle('panel', w.panel);
-    var fb = winFirstBox(k), b = fb.b;
+    var fb = winFirstBox(k, false, u), b = fb.b;
     /* Dec 15 (Toby): a post opened from Photos (Read more) or from the Den
        or Word Nerd (Permalink) opens right on top of the app, at the same
        size and spot (maximized if the app is), so only one window shows
@@ -4190,32 +4199,40 @@
        whole. Checked again once fonts and pictures have loaded. */
     /* Aa text size changed (Dec 15): measure the folds again */
     window.addEventListener('hx-ts', function () { setTimeout(folds, 60); });
+    /* Dec 16 (Toby: the Blog was the slowest app to open): every check
+       below measures first and changes afterwards, all cards at once. It
+       used to measure one card, change it, then measure the next, which
+       made the browser lay out the whole page again for every card: about
+       4.5 seconds for a month of posts. Now it's a handful of layouts. */
     function folds() {
-      [].forEach.call(list.querySelectorAll('.hbl-arch p.mx.fold'), function (f) {
-        if (f.scrollHeight > f.clientHeight + 2) return;
-        f.classList.remove('fold'); var b = f.parentNode.querySelector('.hbl-rm'); if (b) b.remove();
-      });
+      var Q = function (sel) { return [].slice.call(list.querySelectorAll(sel)); };
+      /* measure everything first */
+      var arch = Q('.hbl-arch p.mx.fold').map(function (f) { return { f: f, fits: f.scrollHeight <= f.clientHeight + 2 }; });
       /* a post's preview fades only when there's more than it shows (Dec 15) */
-      [].forEach.call(list.querySelectorAll('.hbl-html.ex'), function (f) { f.classList.toggle('cut', f.scrollHeight > f.clientHeight + 2); });
-      [].forEach.call(list.querySelectorAll('.hbl-html.fold'), function (f) {
-        var b = (f.closest('.hbl-tx') || f.parentNode).querySelector('.hbl-rm'), over = f.scrollHeight - f.clientHeight;
+      var ex = Q('.hbl-html.ex').map(function (f) { return { f: f, cut: f.scrollHeight > f.clientHeight + 2 }; });
+      var fo = Q('.hbl-html.fold').map(function (f) { return { f: f, over: f.scrollHeight - f.clientHeight }; });
+      /* then change */
+      arch.forEach(function (a) { if (!a.fits) return; a.f.classList.remove('fold'); var b = a.f.parentNode.querySelector('.hbl-rm'); if (b) b.remove(); });
+      ex.forEach(function (a) { a.f.classList.toggle('cut', a.cut); });
+      fo.forEach(function (a) {
+        var f = a.f, b = (f.closest('.hbl-tx') || f.parentNode).querySelector('.hbl-rm');
         /* a two-line fold (short titled posts) shows Show more as soon as there's a third line */
-        if (over <= (f.classList.contains('two') ? 2 : 48)) { f.classList.remove('fold', 'cut'); if (b) b.hidden = true; return; }
+        if (a.over <= (f.classList.contains('two') ? 2 : 48)) { f.classList.remove('fold', 'cut'); if (b) b.hidden = true; return; }
         f.classList.add('cut'); if (b) b.hidden = false;
       });
-      [].forEach.call(list.querySelectorAll('.hbl-it.k-p[data-i]'), function (cd) {
+      /* a line-clamped box reports its cut height, so it's measured once
+         unclamped: all of them clamped, then all of them unclamped */
+      var ks = [];
+      Q('.hbl-it.k-p[data-i]').forEach(function (cd) {
         var xi = TL[+cd.getAttribute('data-i')]; if (!xi || xi.mo || xi.cut) return;
         var t = cd.querySelector('.hbl-tx .hbl-html.ex, .hbl-tx p'); if (!t) return;
-        /* a line-clamped box reports its cut height, so measure it once unclamped */
-        var cut = [t].concat([].slice.call(t.querySelectorAll('p, li, blockquote'))).some(function (e) {
-          if (getComputedStyle(e).webkitLineClamp === 'none') return e.scrollHeight > e.clientHeight + 2;
-          var h0 = e.clientHeight; e.style.webkitLineClamp = 'unset'; e.style.display = 'block';
-          var h1 = e.clientHeight; e.style.webkitLineClamp = ''; e.style.display = '';
-          return h1 > h0 + 2;
-        });
-        if (!cut) return;
-        xi.cut = true; actsFor(cd, xi);
+        ks.push({ cd: cd, xi: xi, els: [t].concat([].slice.call(t.querySelectorAll('p, li, blockquote'))).map(function (e) { return { e: e, cl: getComputedStyle(e).webkitLineClamp !== 'none' }; }) });
       });
+      ks.forEach(function (k) { k.els.forEach(function (m) { if (m.cl) m.h0 = m.e.clientHeight; else m.cut = m.e.scrollHeight > m.e.clientHeight + 2; }); });
+      ks.forEach(function (k) { k.els.forEach(function (m) { if (m.cl) { m.e.style.webkitLineClamp = 'unset'; m.e.style.display = 'block'; } }); });
+      ks.forEach(function (k) { k.els.forEach(function (m) { if (m.cl) m.cut = m.e.clientHeight > m.h0 + 2; }); });
+      ks.forEach(function (k) { k.els.forEach(function (m) { if (m.cl) { m.e.style.webkitLineClamp = ''; m.e.style.display = ''; } }); });
+      ks.forEach(function (k) { if (k.els.some(function (m) { return m.cut; })) { k.xi.cut = true; actsFor(k.cd, k.xi); } });
     }
     function render() {
       var items = TL.map(function (x, i) { return [x, i]; }).filter(function (p) { return match(p[0]); });

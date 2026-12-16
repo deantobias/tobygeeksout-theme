@@ -349,5 +349,29 @@ a.hxv-loc:focus-visible{outline:3px solid #F2B58F;outline-offset:2px;border-radi
 @media (hover:none){
   .hxp-view .hxp-arrow.hxv-post{display:none}
   .hxv-pcw1{display:flex}
-  .hxp-view .hxv-stage.has-sw .hxp-car img{height:calc(100% - 30px);object-position:center bottom}
+  .hxp-view .hxv-stage.has-sw .hxp-car img{height:calc(100% - 74px);object-position:center bottom}
 }
+/* Dec 16 (Toby, Photos at the Memories size: "the arrow is in the way on
+   the image ... and the title and excerpt is narrow"): in a narrow window
+   with a mouse, the photo leaves room at each side for round Previous and
+   Next buttons, so they sit beside the photo and never on it, and the title
+   and words use the whole width, with Readdown, BonBon and Permalink on
+   their own line under them. */
+@media (hover:hover) and (max-width:820px){
+  .hxp-view .hxv-stage .hxp-car{left:60px;right:60px}
+  .hxp-view .hxp-arrow.hxv-post,.hxp-view .hxp-arrow.hxv-post.r{width:44px;padding:0;gap:0;justify-content:center}
+  .hxp-view .hxp-arrow.hxv-post.l{left:8px}
+  .hxp-view .hxp-arrow.hxv-post.r{right:8px}
+  .hxv-post .hxv-plbl{display:none}
+  .hxv-bot{flex-direction:column;align-items:stretch;gap:6px}
+  .hxv-cap p{max-width:none}
+}
+/* Dec 16 (Toby: "for single photos should be same size as ... more than
+   one ... to keep it consistent"): a one-photo post leaves the same room
+   under its photo as a post with the "1 of 3" pill, so every photo is the
+   same size and in the same spot from post to post */
+.hxp-view .hxv-stage.has-sw .hxp-car img{height:calc(100% - 56px);object-position:center bottom}
+@media (hover:none){.hxp-view .hxv-stage.has-sw .hxp-car img{height:calc(100% - 74px)}}
+/* and the words under it always keep room for two lines, so a one-line
+   caption doesn't make the photo bigger than the next post's */
+.hxp-view .hxv-cap p{min-height:2.9em}

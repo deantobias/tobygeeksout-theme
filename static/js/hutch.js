@@ -604,13 +604,13 @@
   /* phones: four by the date (Knowember takes Follow's spot in November) */
   /* Nov 25 (Toby): from December 1, Memories takes Knowember's spot
      (Knowember moves into About); in November it waits in All apps */
-  var QUAD = (KNOW ? ['den', 'surprise', 'settings', 'knowember', 'follow'] : ['den', 'surprise', 'settings', 'memories', 'follow'])
+  var QUAD = (KNOW ? ['den', 'surprise', 'photos', 'knowember', 'follow'] : ['den', 'surprise', 'photos', 'memories', 'follow'])
     .concat(['photos', 'words', 'calendar', 'directory']).filter(offDock).slice(0, 4);
   /* unfolded and tablets keep five by the date (Nov 8, Toby): Den is in
      the dock, so Micro.blog takes its spot; the fifth is Knowember in
      November and Photos the rest of the year (Nov 9: The Long Road Here
      moved into About). */
-  var TQUAD = ['den', 'surprise', 'mb', 'settings', 'follow'].filter(function (k) { return offDock(k) && k !== DOCK6; }).slice(0, 4);
+  var TQUAD = ['den', 'surprise', 'mb', 'photos', 'follow'].filter(function (k) { return offDock(k) && k !== DOCK6; }).slice(0, 4);
   TQUAD = TQUAD.concat((KNOW ? ['knowember'] : ['memories']).concat(['photos', 'words', 'calendar', 'directory', 'pulse']).filter(function (k) { return offDock(k) && TQUAD.indexOf(k) < 0; }).slice(0, 5 - TQUAD.length));
   /* Desktop (Nov 3, Toby): a big screen has room for every app on the
      home screen, so all of them sit by the date, Micro.blog before
@@ -638,10 +638,14 @@
      slash pages will join later) */
   var DRAWX = { uses: 1, longroad: 1, tinkering: 1, colophon: 1, chipotle: 1 };
   if (!KNOW) NOHOME.knowember = 1;
+  /* Dec 16 (Toby, mockup v344): Settings is a gear at the right end of
+     the top bar on every screen, like Android, and Photos takes its spot
+     by the date. Settings stays in All apps and Search too. */
+  NOHOME.settings = 1; DRAWX.settings = 1;
   /* laptops (Nov 25): Memories in Knowember's place from December 1.
      Nov 27 (Toby): from today, since Knowember moved into About. */
   var NODK = KNOW ? { memories: 1 } : {};
-  var DK_ORDER = ['den', 'surprise', 'mb', 'settings', 'follow', KNOW ? 'knowember' : 'memories', 'photos', 'words', 'calendar', 'directory', 'pulse'];
+  var DK_ORDER = ['den', 'surprise', 'mb', 'photos', 'follow', KNOW ? 'knowember' : 'memories', 'words', 'calendar', 'directory', 'pulse'];
   var DKAPPS = DK_ORDER.concat(Object.keys(APPS).filter(function (k) { return DK_ORDER.indexOf(k) < 0; }))
     .filter(function (k, i, all) { return APPS[k] && !NOHOME[k] && !NODK[k] && k !== 'blog' && DOCK.indexOf(k) < 0 && k !== DOCK6 && all.indexOf(k) === i; }).slice(0, 18);
   var DKMQ = window.matchMedia ? matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape)') : { matches: false };
@@ -656,7 +660,7 @@
      Top categories and the photo strip leave them as well. */
   var LAPMQ = window.matchMedia ? matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape) and (hover: hover) and (pointer: fine), (min-width: 960px) and (min-height: 540px) and (orientation: landscape) and (pointer: coarse)') : { matches: false };
   /* Dec 1 (Toby, live): two rows of six, eleven apps and All apps */
-  var DKDEN = ['den', 'surprise', 'settings', 'follow', KNOW ? 'knowember' : 'memories', 'photos', 'words', 'calendar', 'directory', 'pulse', 'uses', 'longroad']
+  var DKDEN = ['den', 'surprise', 'photos', 'follow', KNOW ? 'knowember' : 'memories', 'words', 'calendar', 'directory', 'pulse', 'uses', 'longroad']
     .filter(function (k) { return APPS[k] && offDock(k) && k !== DOCK6; }).slice(0, 11);
   /* Dec 6 (Toby, 27-inch mockup v2): screens 2200px wide and up show every
      app, so All apps steps aside there. These are the rest after the
@@ -2351,7 +2355,9 @@
     var sday = now.toLocaleDateString('en-US', { weekday: 'short' }), smon = now.toLocaleDateString('en-US', { month: 'short' });
     var hol = holiday();
     var status = '<div class="hh-status"><span class="hh-sg">' + (hol ? holidayArt(hol) : '') + '<span>' + greeting().replace(/[.!]$/, '') + '</span></span>' +
-      '<a class="hh-sd" href="/calendar/" aria-label="Open Calendar"><span class="dl"><em>' + day + '</em>, ' + mon + ' ' + now.getDate() + '</span><span class="ds"><em>' + sday + '</em>, ' + smon + ' ' + now.getDate() + '</span></a></div>';
+      '<a class="hh-sd" href="/calendar/" aria-label="Open Calendar"><span class="dl"><em>' + day + '</em>, ' + mon + ' ' + now.getDate() + '</span><span class="ds"><em>' + sday + '</em>, ' + smon + ' ' + now.getDate() + '</span></a>' +
+      /* Dec 16: the Settings gear, after the date with a gap between (v344) */
+      '<button type="button" class="hh-gear" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>';
     homeEl = el('<div id="hutch-home" data-sky="' + PHASE + '" role="main" aria-label="Hutch home screen"><div class="hh-stars"></div>' + ridge + status +
       '<div class="hh-area">' +
         '<div class="hh-hello"><div class="hh-tx">' + (otdCard() || '<div class="hh-g">' + greeting() + '</div><a class="hh-s" href="/calendar/" aria-label="Open Calendar">It\'s <em>' + day + '</em>,<br> <span class="nw">' + mon + ' ' + ordinal(now.getDate()) + '.</span></a><div class="hh-p">' + esc(postsThisWeek()) + '</div>') + '</div>' +

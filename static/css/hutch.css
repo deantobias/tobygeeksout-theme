@@ -2621,6 +2621,33 @@ html.hutch .hh-new-go .hx-ic{width:16px;height:16px;color:#8A3B18}
 html.hutch .hh-new-x .hx-ic{width:12px;height:12px}
 .hh-new button:focus-visible{outline:3px solid #C4622D;outline-offset:1px;border-radius:999px}
 .hh-status .hh-sg > .hh-new{overflow:visible}
+/* Dec 16 (Toby, mockup v344): the Settings gear at the right end of the
+   top bar on every screen, the date just before it with a gap between.
+   Touch screens get a taller bar (44px) so the date and the gear each have
+   a full finger-sized tap area (the gear 48 by 48); a mouse keeps the thin
+   bar and a smaller gear. The extra height comes out of the cards; the
+   dock, Search and the rabbit stay where they are. */
+.hh-status .hh-sd{margin-left:auto}
+.hh-status .hh-gear{flex:none;display:grid;place-items:center;width:30px;height:30px;margin:0 -6px 0 0;padding:0;border:0;border-radius:10px;background:none;color:#1F2433;cursor:pointer}
+.hh-status .hh-gear svg{width:18px;height:18px}
+.hh-status .hh-gear:hover{background:rgba(31,36,51,.08)}
+.hh-status .hh-gear:focus-visible,.hh-status .hh-sd:focus-visible{outline:3px solid #C4622D;outline-offset:-3px;border-radius:10px}
+#hutch-home[data-sky="dusk"] .hh-status .hh-gear,#hutch-home[data-sky="night"] .hh-status .hh-gear{color:#F3EEE7}
+#hutch-home[data-sky="dusk"] .hh-status .hh-gear:hover,#hutch-home[data-sky="night"] .hh-status .hh-gear:hover{background:rgba(255,255,255,.12)}
+/* the greeting stays on one line beside "New here?" */
+.hh-status .hh-sg > span:not(.hh-new){white-space:nowrap}
+@media (pointer:coarse){
+  .hh-status{height:44px}
+  .hh-status .hh-sd{display:flex;align-items:center;height:44px;padding:0 8px}
+  .hh-status .hh-gear{width:48px;height:48px;margin:-2px -14px -2px 6px}
+  .hh-status .hh-gear svg{width:22px;height:22px}
+}
+/* small phones: "New here?" is just its round ? button, so the greeting,
+   the date and the gear all fit on one line */
+@media (max-width:400px){
+  .hh-new .hh-new-go .t{display:none}
+  .hh-new-go{padding:0 4px 0 6px}
+}
 /* the app guide: the same short panel as Settings */
 #hutch-guide{top:auto;max-height:88vh;max-height:88dvh;border-radius:28px 28px 0 0;box-shadow:0 -8px 30px rgba(15,23,38,.18)}
 #hutch-guide .hx-sh-in{flex:0 1 auto;padding-bottom:calc(22px + env(safe-area-inset-bottom))}

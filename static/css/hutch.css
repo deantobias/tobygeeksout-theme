@@ -3637,10 +3637,14 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
   #hutch-home.dkden .hh-dkden > .hh-ic:not(.hh-allic):not(:is([data-app="den"],[data-app="surprise"],[data-app="photos"],[data-app="memories"],[data-app="knowember"],[data-app="follow"],[data-app="words"],[data-app="calendar"],[data-app="directory"],[data-app="pulse"])){display:none !important}
   #hutch-home .hh-handle{display:none !important}
   #hutch-home.dkden .hh-area{grid-template-rows:auto minmax(0,1fr) minmax(200px,250px) !important;align-content:stretch !important}
-  /* (Dec 16, Toby: "den still have some gaps in between"): Watching and
-     Reading are only as wide as their covers; Recently watched gets the rest */
-  #hutch-home.dkden .hh-dsec.w,#hutch-home.dkden .hh-dsec.r,#hutch-home.dkden .hh-dsec.f{flex:0 0 136px}
-  #hutch-home.dkden .hh-dsec.h{flex:1 1 0}
+  /* (Dec 16, Toby: "den still have some gaps in between", then "why is
+     this smaller than others ... reduce to two each"): Watching and
+     Recently watched show up to two covers each here, and every section is
+     as wide as its covers, so all the covers are the same size with no
+     gaps between the sections */
+  #hutch-home.dkden .hh-dsec.w .hh-dp:nth-child(n+3),#hutch-home.dkden .hh-dsec.h .hh-dp:nth-child(n+3){display:none}
+  #hutch-home.dkden .hh-dsec.w,#hutch-home.dkden .hh-dsec.r,#hutch-home.dkden .hh-dsec.f,#hutch-home.dkden .hh-dsec.h{flex:1 1 0 !important}
+  #hutch-home.dkden .hh-dsec.w:has(> .hh-dshelf > .hh-dp:nth-child(2)),#hutch-home.dkden .hh-dsec.h:has(> .hh-dshelf > .hh-dp:nth-child(2)){flex:2 1 0 !important}
 }
 /* a short window (under 700px tall) has no room for two rows: one row of
    Den, Surprise, Photos, Memories, Follow and All apps, like the Fold */

@@ -3005,7 +3005,10 @@
       for (var xi = 0; xi < xr.length; xi++) {
         xr[xi].classList.add('on');
         var pr = pc.getBoundingClientRect();
-        if (pr.height > h0 + 1 + slack || xr[xi].getBoundingClientRect().bottom > pr.bottom - padB + 1 || areaOver()) { xr[xi].classList.remove('on'); break; }
+        /* (Dec 16, Toby's Lenovo window 884 wide: "3 new micros this week"
+           ran out below the card) the micros line has to fit too */
+        var mf = pc.querySelector('.hh-mfoot'), mb = mf ? mf.getBoundingClientRect().bottom : 0;
+        if (pr.height > h0 + 1 + slack || xr[xi].getBoundingClientRect().bottom > pr.bottom - padB + 1 || mb > pr.bottom + 1 || areaOver()) { xr[xi].classList.remove('on'); break; }
       }
     };
     addRows();

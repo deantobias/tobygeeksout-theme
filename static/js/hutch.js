@@ -1379,6 +1379,22 @@
     if (from && (from.panel || from.min || from.app === 'blog')) from = null;
     var apps = wins.filter(function (o) { return !o.panel; });
     if (!WIN_PANEL[k] && apps.length >= WIN_MAX) { var lru = apps.sort(function (a, b) { return a.t - b.t; })[0]; closeW(lru, false, true); had = wins.length > 0; }
+    /* closed in the last 10 minutes: it comes back as it was (Dec 16) */
+    var pw = pg || xk ? null : winParked(k);
+    if (pw) {
+      parked.splice(parked.indexOf(pw), 1); clearTimeout(pw.parkTo);
+      wSave(); wins.push(pw); wLoad(pw);
+      pw.el.classList.remove('parked');
+      if (!pw.el.classList.contains('max')) {
+        var r0 = { x: parseFloat(pw.el.style.left) || 0, y: parseFloat(pw.el.style.top) || 0, w: parseFloat(pw.el.style.width) || 0, h: parseFloat(pw.el.style.height) || 0 };
+        if (r0.w && r0.h) winPlace(pw.sz === 'phone' ? { x: Math.max(8, Math.min(r0.x, innerWidth - r0.w - 8)), y: Math.max(8, Math.min(r0.y, innerHeight - r0.h - 8)), w: r0.w, h: r0.h } : winClamp(r0));
+      }
+      if (!sameUrl(pw.url, u)) winLoad(u);
+      winEl.classList.add('on'); winFresh(pw); pw.t = Date.now(); wSave(); winOrder();
+      if (sameUrl(pw.url, u)) { winSync(); if (pw.el.classList.contains('front')) { try { pw.fr.contentWindow.focus(); } catch (e) {} } }
+      winHist(had);
+      return true;
+    }
     wSave();
     w = winBuild(); wins.push(w); wLoad(w);
     winApp = k; winExt = !!xk; winCarry = 0; winEl.classList.toggle('ext', winExt);
@@ -1413,13 +1429,16 @@
     }
     winLoad(u);
     winEl.classList.add('on'); winFresh(w); w.t = Date.now(); wSave(); winOrder();
+    winHist(had);
+    return true;
+  }
+  function winHist(had) {
     if (!had) {
       /* opened from a sheet (All apps, Search): the sheet closes, and the
          windows take its step in the back list */
       if (openSheetEl) { closeSheet(true); try { history.replaceState({ hutchWin: 1 }, ''); } catch (e) {} }
       else { try { history.pushState({ hutchWin: 1 }, ''); } catch (e) {} }
     } else if (openSheetEl) closeSheet();
-    return true;
   }
   /* how many steps the page inside added to the browser's back list
      (a sheet, the photo viewer): they share the back list with this page */
@@ -1440,13 +1459,52 @@
     if (b.y + b.h > innerHeight - 8) b.y = Math.max(8, innerHeight - 8 - b.h);
     winPlace(b); wsSave();
   }
+  /* Dec 16 (Toby: "i want to make sure that any apps do not load too
+     often after first open"): a true app (Blog, Den, Photos, Memories,
+     Word Nerd and the rest, not pages or other sites) that is closed stays
+     ready, hidden, for 10 minutes. Open it again in that time and it comes
+     back at once, where it was left, without loading again. The last 3
+     closed apps are kept; older ones, and any after 10 minutes, are let go
+     and open fresh. A kept app is paused like a window behind (its snow and
+     motion stop), and anything playing in it stops. */
+  var PARK_MS = 10 * 60 * 1000, PARK_MAX = 3, parked = [];
+  function winParkable(w) { return !!(w && !w.panel && !w.ext && APPS[w.app] && w.fr); }
+  function winPark(w) {
+    w.el.classList.remove('on', 'front'); w.el.classList.add('parked'); w.min = false;
+    winBg(w, true);
+    try {
+      var d = w.fr.contentDocument;
+      [].forEach.call(d.querySelectorAll('video,audio'), function (m) { try { m.pause(); } catch (e) {} });
+      [].forEach.call(d.querySelectorAll('iframe[src]'), function (f) { f.src = f.src; }); /* a video inside a post stops */
+    } catch (e) {}
+    w.parkT = Date.now(); w.carry = 0;
+    parked.push(w);
+    while (parked.length > PARK_MAX) winDrop(parked[0]);
+    clearTimeout(w.parkTo); w.parkTo = setTimeout(function () { if (parked.indexOf(w) >= 0) winDrop(w); }, PARK_MS);
+  }
+  function winDrop(w) {
+    var i = parked.indexOf(w); if (i >= 0) parked.splice(i, 1);
+    clearTimeout(w.parkTo);
+    if (w.obs) w.obs.disconnect();
+    if (w.el.parentNode) w.el.parentNode.removeChild(w.el);
+  }
+  function winParked(k) {
+    for (var i = 0; i < parked.length; i++) if (parked[i].app === k) {
+      var w = parked[i];
+      if (Date.now() - w.parkT < PARK_MS) return w;
+      winDrop(w); return null;
+    }
+    return null;
+  }
   /* close one window. The last one to close takes the windows' step (and
      any steps their pages added) off the browser's back list */
   function closeW(w, viaPop, room) {
     if (!w || wins.indexOf(w) < 0) return;
     var depth = withWin(w, function () { wsSave(); return winCarry + winDepth(); }) || 0;
-    if (w.obs) w.obs.disconnect();
-    if (w.el.parentNode) w.el.parentNode.removeChild(w.el); /* its page stops too (snow, timers, video) */
+    var park = winParkable(w);
+    if (w.obs && !park) w.obs.disconnect();
+    if (park) winPark(w);
+    else if (w.el.parentNode) w.el.parentNode.removeChild(w.el); /* its page stops too (snow, timers, video) */
     wins.splice(wins.indexOf(w), 1);
     if (curW === w) wLoad(null);
     var top = winTopShown(); if (top) wLoad(top);

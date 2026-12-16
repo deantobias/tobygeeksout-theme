@@ -1146,7 +1146,7 @@
     /* a fourth window: the one used longest ago closes to make room */
     /* the app a post's window comes from (Dec 15): the window in front */
     var from = pg ? winTopShown() : null;
-    if (from && (from.panel || from.min || from.app === 'blog' || from.el.classList.contains('max'))) from = null;
+    if (from && (from.panel || from.min || from.app === 'blog')) from = null;
     var apps = wins.filter(function (o) { return !o.panel; });
     if (!WIN_PANEL[k] && apps.length >= WIN_MAX) { var lru = apps.sort(function (a, b) { return a.t - b.t; })[0]; closeW(lru, false, true); had = wins.length > 0; }
     wSave();
@@ -1154,27 +1154,23 @@
     winApp = k; winExt = !!xk; winCarry = 0; winEl.classList.toggle('ext', winExt);
     w.panel = !!WIN_PANEL[k]; winEl.classList.toggle('panel', w.panel);
     var fb = winFirstBox(k), b = fb.b;
-    /* Dec 15 (Toby, mockup v338: "that is interesting concept ... i like
-       that"): a post opened from Photos, the Den or Word Nerd (a
-       Permalink) used to land almost on top of the app, so it looked like
-       part of it. Now it's clearly its own window. On a wide screen the app
-       takes the left half and the post the right half, both usable; tap
-       another Permalink and the same post window switches to it (the "if
-       (w)" above). On a smaller screen the post opens on top, shifted right
-       and down so the app's title bar and left edge still show. Closing the
-       post puts the app back where it was (closeW). The Blog app is
-       unchanged: its posts open in its own reading side. */
-    var side = null;
+    /* Dec 15 (Toby): a post opened from Photos (Read more) or from the Den
+       or Word Nerd (Permalink) opens right on top of the app, at the same
+       size and spot (maximized if the app is), so only one window shows
+       at a time. Side by side was too much: two windows at once, and the
+       reader didn't know where to look. Closing the post shows the app
+       underneath, where the reader left it. Another Read more or
+       Permalink switches the same post window to that post (the "if (w)"
+       above). The Blog app is unchanged: its posts open in its own
+       reading side. */
+    var side = null, sideMax = false;
     if (from) {
-      var fr0 = from.el.getBoundingClientRect(), fx = { x: Math.round(fr0.left), y: Math.round(fr0.top), w: Math.round(fr0.width), h: Math.round(fr0.height) };
-      if (innerWidth >= 1300) {
-        var gap = 12, half = Math.floor((innerWidth - gap * 3) / 2);
-        side = { x: gap * 2 + half, y: fx.y, w: half, h: fx.h };
-        from.beside = fx; withWin(from, function () { winPlace({ x: gap, y: fx.y, w: half, h: fx.h }); });
-      } else side = winClamp({ x: fx.x + 72, y: fx.y + 28, w: Math.max(480, fx.w - 72), h: Math.max(360, fx.h - 28) });
+      var fr0 = from.el.getBoundingClientRect();
+      sideMax = from.el.classList.contains('max');
+      side = sideMax ? winClamp(b) : winClamp({ x: Math.round(fr0.left), y: Math.round(fr0.top), w: Math.round(fr0.width), h: Math.round(fr0.height) });
       w.auto = true;
     }
-    if (side) { winPlace(side); winSetMax(false); }
+    if (side) { winPlace(side); winSetMax(sideMax); }
     else {
     /* a new window doesn't land exactly on top of another one */
     for (var n = 0; n < 6 && wins.some(function (o) { return o !== w && !o.min && Math.abs(parseFloat(o.el.style.left) - b.x) < 24 && Math.abs(parseFloat(o.el.style.top) - b.y) < 24; }); n++) { b.x += 36; b.y += 36; }
@@ -1216,8 +1212,6 @@
     if (!w || wins.indexOf(w) < 0) return;
     var depth = withWin(w, function () { wsSave(); return winCarry + winDepth(); }) || 0;
     if (w.obs) w.obs.disconnect();
-    /* a post's window closes: the app it squeezed goes back where it was (Dec 15) */
-    if (w.app === 'page') wins.forEach(function (a) { if (a.beside) { var bx = a.beside; a.beside = null; withWin(a, function () { winPlace(winClamp(bx)); }); } });
     if (w.el.parentNode) w.el.parentNode.removeChild(w.el); /* its page stops too (snow, timers, video) */
     wins.splice(wins.indexOf(w), 1);
     if (curW === w) wLoad(null);

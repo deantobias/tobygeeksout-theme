@@ -3711,6 +3711,28 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
      left and the photo on the right at every height, like the taller window */
   #hutch-home:not(.nonow) .hh-area{grid-template-areas:"hello hello" "posts now" "word photo"}
 }
+/* Dec 16 (Toby: "the home apps don't match the dock apps", "same icon
+   size"): in a laptop window the home screen's app icons are the dock's
+   size. 700 wide and up, and sideways windows under 1100: 54px like the
+   dock. Under 700 there is no room beside On This Day for 54, so the
+   home icons and the dock both use 44 there. */
+@media (min-width:700px) and (max-width:959px) and (min-height:640px) and (hover:hover) and (pointer:fine), (min-width:960px) and (max-width:1099px) and (min-height:640px) and (orientation:portrait) and (hover:hover) and (pointer:fine){
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps{grid-template-columns:repeat(5,60px);gap:10px 6px}
+  #hutch-home:not(.nonow) .hh-dkapps .hh-ic{width:60px;font-size:11px}
+  #hutch-home:not(.nonow) .hh-dkapps .hh-tile{width:54px;height:54px}
+  #hutch-home:not(.nonow) .hh-dkapps .hh-tile .hx-ic{width:24px;height:24px}
+}
+@media (min-width:960px) and (max-width:1099px) and (min-height:540px) and (orientation:landscape) and (hover:hover) and (pointer:fine){
+  #hutch-home.dkden .hh-dkden .hh-tile{width:54px;height:54px}
+  #hutch-home.dkden .hh-dkden .hh-tile .hx-ic{width:24px;height:24px}
+}
+@media (min-width:520px) and (max-width:699px) and (min-height:380px) and (hover:hover) and (pointer:fine){
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps{grid-template-columns:repeat(5,46px) !important;gap:8px 3px !important}
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps .hh-tile{width:44px;height:44px}
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps .hh-tile .hx-ic{width:21px;height:21px}
+  #hutch-home .hh-bottom .hh-dock .hh-tile{width:44px;height:44px}
+  #hutch-home .hh-bottom .hh-dock .hh-tile .hx-ic{width:21px;height:21px}
+}
 /* Dec 16: on laptops too, each Den section is as wide as its covers (one,
    two or three), so every cover is the same size with no gap */
 @media (min-width:1100px) and (max-width:2199px) and (min-height:540px) and (orientation:landscape) and (hover:hover) and (pointer:fine){

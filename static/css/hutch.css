@@ -1152,6 +1152,7 @@ html.hx-dark .hx-top{background:#F3EDE4;color:#1E2D4A;box-shadow:0 6px 16px rgba
 .hh-nitem .tx > *{flex-shrink:0}
 .hh-dkapps{display:none}
 .hh-quad .hh-qall{display:none}
+.hh-dkapps .hh-dka{display:none}
 /* the full app grid: laptops and big screens (Nov 6); on the three-column
    tablet layout it made the left column so tall the photo and Word Nerd shrank */
 @media (min-width:1100px) and (min-height:540px) and (orientation:landscape){
@@ -3666,4 +3667,24 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
    so they sit centered in a row under it (Dec 16) */
 @media (min-width:520px) and (max-width:699px) and (min-height:380px) and (hover:hover) and (pointer:fine){
   #hutch-home:not(.nonow) .hh-hello{grid-template-columns:minmax(0,1fr) !important;row-gap:10px}
+}
+/* Dec 16 (Toby, an upright laptop window: "reduce the photo and define
+   height, and give memories more room and then can add second line for
+   apps"): On This Day gets a bigger photo and more room, the apps sit in
+   two rows of five beside it (Den, Surprise, Photos, Memories, Follow /
+   Word Nerd, Calendar, Directory, The Pulse, All apps), and the photo and
+   Word Nerd below are shorter to make room */
+@media (min-width:700px) and (max-width:959px) and (min-height:640px) and (hover:hover) and (pointer:fine), (min-width:960px) and (max-width:1099px) and (min-height:640px) and (orientation:portrait) and (hover:hover) and (pointer:fine){
+  #hutch-home:not(.nonow) .hh-hello .hh-quad{display:none}
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps{display:grid;grid-template-columns:repeat(5,52px);gap:10px 8px;justify-content:center;align-content:center;width:100%;max-width:none;min-width:0;margin:0}
+  #hutch-home:not(.nonow) .hh-dkapps .hh-dkx{display:none}
+  #hutch-home:not(.nonow) .hh-dkapps .hh-dka{display:contents}
+  #hutch-home:not(.nonow) .hh-dkapps .hh-dka .hh-ic{order:9}
+  #hutch-home:not(.nonow) .hh-dkapps .hh-ic{width:52px;font-size:10.5px;gap:4px}
+  #hutch-home:not(.nonow) .hh-dkapps .hh-ic span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  #hutch-home:not(.nonow) .hh-dkapps .hh-tile{width:40px;height:40px}
+  #hutch-home:not(.nonow) .hh-dkapps .hh-tile .hx-ic{width:18px;height:18px}
+  #hutch-home:not(.nonow) .hh-hello .hh-otd{min-height:150px;align-items:center}
+  #hutch-home:not(.nonow) .hh-hello .hh-otd .pr img{width:112px !important;height:92px !important}
+  #hutch-home:not(.nonow) .hh-area{grid-template-rows:auto auto minmax(150px,1fr)}
 }

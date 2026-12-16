@@ -2465,7 +2465,9 @@
         /* the iPad mini sideways (#hutch-home.dk5, Nov 9) shows ten in two
            rows of five: .hh-dkq = the first row (the unfolded Fold's five),
            .hh-dkx = the ones that step aside into All apps */
-        '<div class="hh-dkapps">' + DKAPPS.map(function (k) { return '<span class="' + (TQUAD.indexOf(k) > -1 ? 'hh-dkq' : DK10.indexOf(k) > -1 ? 'hh-dk2' : 'hh-dkx') + '">' + appIcon(k) + '</span>'; }).join('') + '</div></div>' +
+        '<div class="hh-dkapps">' + DKAPPS.map(function (k) { return '<span class="' + (TQUAD.indexOf(k) > -1 ? 'hh-dkq' : DK10.indexOf(k) > -1 ? 'hh-dk2' : 'hh-dkx') + '">' + appIcon(k) + '</span>'; }).join('') +
+          /* Dec 16 (Toby): All apps at the end of the two rows in an upright laptop window (hutch.css) */
+          '<span class="hh-dka">' + allIcon('') + '</span></div></div>' +
         '<section class="hh-wg hh-posts" aria-label="Recent Geekouts"><div class="hh-wtag">Recent Geekouts<a href="/?app=blog">See all ›</a></div>' + rows + microLine() + '</section>' +
         photo + photos + word + bigDesk() +
       '</div>' +

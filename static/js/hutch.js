@@ -821,7 +821,7 @@
     b.x = Math.round((innerWidth - b.w) / 2); b.y = Math.max(12, Math.round((innerHeight - b.h) / 2) - 8);
     return b;
   }
-  function wsSave(sized, chose) {
+  function wsSave(sized, chose, fresh) {
     if (!winEl || !winApp) return;
     /* a window Hutch moved itself to make room for a post (Dec 15) isn't
        remembered at that spot: next time it opens where it was before */
@@ -831,7 +831,7 @@
     if (sized && curW && curW.sz === 'phone' && !winEl.classList.contains('max')) { curW.sz = 'win'; chose = 'win'; szBtn(); }
     var keep = winEl.classList.contains('max') || (curW && curW.sz === 'phone'); /* the Window spot and size stay what they were */
     m[key] = keep ? { x: old.x, y: old.y, w: old.w, h: old.h } : { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
-    if (sized || old.u) m[key].u = 1; /* sized by hand: keep it */
+    if (sized || (old.u && !fresh)) m[key].u = 1; /* sized by hand: keep it */
     /* the size picked with the size button (Dec 15) */
     if (chose) m[key].sz = chose; else if (old.sz) m[key].sz = old.sz;
     if (m[key].sz) { if (winEl.classList.contains('max') && chose) m[key].sz = 'full'; }
@@ -879,7 +879,9 @@
      phone"). Settings > Window size can make every app open one way
      instead. A size picked with the button is remembered for that app
      (on that screen size) until Settings changes the rule. */
-  var SZ_FIT = { blog: 'win', den: 'win', photos: 'win' }, SZ_KEY = 'hutch-wsize', SZ_NAME = { phone: 'Phone', win: 'Window', full: 'Full screen' };
+  /* (and Surprise, Dec 15, Toby: "should be windows since it is a blog";
+     then The Pulse and Uses: "pulse would be better as window", "uses") */
+  var SZ_FIT = { blog: 'win', den: 'win', photos: 'win', surprise: 'win', pulse: 'win', uses: 'win' }, SZ_KEY = 'hutch-wsize', SZ_NAME = { phone: 'Phone', win: 'Window', full: 'Full screen' };
   function szRule() { var v = ls(SZ_KEY); return SZ_NAME[v] ? v : 'fit'; }
   function szFor(k, saved) {
     if (saved && SZ_NAME[saved.sz]) return saved.sz;
@@ -899,15 +901,15 @@
   }
   /* switch one window to a size (from the menu, or double-clicking the
      title bar); "chose" remembers it for that app */
-  function winSize(me, z, chose) {
+  function winSize(me, z, chose, fresh) {
     me.beside = null; me.auto = false;
     withWin(me, function () {
       var wasFull = winEl.classList.contains('max');
       if (me.sz === 'win' && !wasFull) wsSave();
       me.sz = z === 'full' ? (me.sz || 'win') : z;
       if (z === 'full') winSetMax(true);
-      else { winSetMax(false); winPlace(z === 'phone' ? winPhoneBox() : winFirstBox(winApp).b); }
-      szBtn(); if (chose) wsSave(false, z);
+      else { winSetMax(false); winPlace(z === 'phone' ? winPhoneBox() : winFirstBox(winApp, fresh).b); }
+      szBtn(); if (chose) wsSave(false, z, fresh);
     });
   }
   var szMenu = null;
@@ -934,7 +936,8 @@
     bt.setAttribute('aria-expanded', 'true');
     m.addEventListener('click', function (e) {
       var b = e.target.closest('[data-wsz]'); if (!b) return;
-      szClose(true); winSize(me, b.getAttribute('data-wsz'), true);
+      /* picked from the menu: that size's default, not a size set by hand */
+      szClose(true); winSize(me, b.getAttribute('data-wsz'), true, true);
     });
     m.addEventListener('keydown', function (e) {
       var items = [].slice.call(m.querySelectorAll('[data-wsz]')), i = items.indexOf(document.activeElement);
@@ -946,25 +949,28 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && szMenu) { e.stopImmediatePropagation(); szClose(true); } }, true);
   window.addEventListener('blur', function () { if (szMenu && Date.now() - szMenu.t > 300) szClose(); });
   window.addEventListener('resize', function () { szClose(); });
-  function winFirstBox(k) {
-    var s = wsGet()[wsKey(k)] || {}, f = WIN_FIRST[k] || [Math.min(1180, Math.round(innerWidth * 0.78)), Math.min(860, Math.round(innerHeight * 0.86))];
+  function winFirstBox(k, fresh) {
+    var s = (fresh ? null : wsGet()[wsKey(k)]) || {}, f = WIN_FIRST[k] || [Math.min(1180, Math.round(innerWidth * 0.78)), Math.min(860, Math.round(innerHeight * 0.86))];
     /* Dec 13 (Toby): the Blog app's three columns need 1200 wide, so on a
        monitor and 15 and 16 inch laptops its window opens wide enough;
        a 13 inch laptop keeps two (Maximize gives three there) */
-    if (!WIN_FIRST[k] && k === 'blog' && innerWidth >= 1600) f = [Math.min(1320, innerWidth - 120), Math.min(900, Math.round(innerHeight * 0.86))];
+    /* (Dec 15, Toby: "den and blog are different in width ... should be
+       a default size for window"): the Den and Photos open at the Blog's
+       width too, so the three windows match */
+    if (!WIN_FIRST[k] && SZ_FIT[k] === 'win' && innerWidth >= 1600) f = [Math.min(1320, innerWidth - 120), Math.min(900, Math.round(innerHeight * 0.86))];
     /* Dec 15 (Toby: "when I scroll at one post I want to see everything
        within the window"): the Blog window opens nearly as tall as the
        screen, so a whole post fits; a size he set by hand stays */
     /* (and Photos, Memories and the Den too, Dec 15, Toby: the four true
        apps open the same height; pop-ups keep their own sizes) */
-    var tallBlog = !WIN_FIRST[k] && { blog: 1, photos: 1, memories: 1, den: 1 }[k] === 1;
+    var tallBlog = !WIN_FIRST[k] && ({ memories: 1 }[k] === 1 || SZ_FIT[k] === 'win'); /* the windows all match */
     if (tallBlog) f = [f[0], Math.max(360, innerHeight - 32)];
-    if (tallBlog && !s.u) { s = { w: s.w, x: s.x, max: s.max }; }
+    if (tallBlog && !s.u) { s = { x: s.x, max: s.max, sz: s.sz }; } /* only a size set by hand is kept */
     /* About, Now and Directory (Dec 13, Toby: "vertical and narrow ... but
        they can expand if they want to"; "directory, now, and about same
        window size"): one narrow, tall size for all three; Maximize or the
        edges make them bigger */
-    if (WIN_NARROW[k]) f = [Math.min(860, innerWidth - 32), Math.min(940, Math.round(innerHeight * 0.86))];
+    if (WIN_NARROW[k] && SZ_FIT[k] !== 'win') f = [Math.min(860, innerWidth - 32), Math.min(940, Math.round(innerHeight * 0.86))];
     var w = s.w || f[0], h = s.h || f[1];
     var b = { w: w, h: h, x: s.x != null ? s.x : Math.round((innerWidth - Math.min(w, innerWidth - 16)) / 2), y: s.y != null ? s.y : Math.max(12, Math.round((innerHeight - Math.min(h, innerHeight - 16)) / 2) - 8) };
     /* a spot saved when the browser was bigger: centered instead */
@@ -1545,7 +1551,11 @@
           '<div class="hx-seg" role="group" aria-label="Window size">' + [['fit', 'Best fit', ''], ['phone', 'Phone', 'wphone'], ['win', 'Window', 'wwin'], ['full', 'Full screen', 'wfull']].map(function (o) {
             var on = szRule() === o[0];
             return '<button type="button" data-wszr="' + o[0] + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + (o[2] ? ic(o[2], 1.9) : '') + o[1] + '</button>'; }).join('') + '</div>' +
-          '<p class="hx-wszn">Best fit: Blog, the Den and Photos open as a window; everything else opens at phone size.</p></div>' : '') +
+          '<p class="hx-wszn">Best fit: Blog, the Den, Photos, Surprise, The Pulse and Uses open as a window; everything else opens at phone size.</p>' +
+          /* Dec 15 (Toby: "how do i default it again"): forget every size
+             and spot set by hand */
+          '<p class="hx-wszn">Made a window bigger or smaller by dragging its edges? Reset puts every app back to its default size.</p>' +
+          '<button type="button" class="hx-btn ghost hx-wsreset" data-wsreset>Reset window sizes</button></div>' : '') +
         /* Snow (Dec 2, Toby): while the Snow fall plugin is on. Same setting
            as Classic's Snow pill (tgo-snow, tgo-flakes.js) */
         (document.querySelector('script[src*="tgo-flakes"]') && !calm ? '<div class="hx-card"><h3>Snow</h3><p>Falling snow for the season. On posts and pages it stays up top, above the words. Works in Hutch and ' + esc(ORIGINAL) + ' alike.</p>' +
@@ -1586,6 +1596,13 @@
         var pick = function (sel, b) { [].forEach.call(settings.querySelectorAll(sel), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
         var tp = e.target.closest('[data-theme-pick]');
         if (tp) { pick('[data-theme-pick]', tp); settings.querySelector('.hx-classic').hidden = tp.getAttribute('data-theme-pick') !== 'classic'; return; }
+        var wr = e.target.closest('[data-wsreset]');
+        if (wr) {
+          ls(WS_KEY, null);
+          wins.forEach(function (w) { w.auto = true; }); /* open windows don't save their sizes again on close */
+          wr.textContent = 'Done: back to default sizes'; setTimeout(function () { wr.textContent = 'Reset window sizes'; }, 2500);
+          return;
+        }
         var wz = e.target.closest('[data-wszr]');
         if (wz) {
           var zv = wz.getAttribute('data-wszr'); ls(SZ_KEY, zv === 'fit' ? null : zv); pick('[data-wszr]', wz);

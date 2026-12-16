@@ -850,12 +850,14 @@
   }
   function winPlace(b) {
     winEl.style.left = b.x + 'px'; winEl.style.top = b.y + 'px'; winEl.style.width = b.w + 'px'; winEl.style.height = b.h + 'px';
+    dkCheck();
   }
   function winSetMax(on) {
     winEl.classList.toggle('max', !!on);
     var bt = winEl.querySelector('.hx-wmax');
     bt.innerHTML = ic(on ? 'wrestore' : 'wmax');
     bt.setAttribute('aria-label', on ? 'Restore' : 'Maximize'); bt.title = on ? 'Restore' : 'Maximize';
+    dkCheck();
   }
   function winFirstBox(k) {
     var s = wsGet()[wsKey(k)] || {}, f = WIN_FIRST[k] || [Math.min(1180, Math.round(innerWidth * 0.78)), Math.min(860, Math.round(innerHeight * 0.86))];
@@ -941,7 +943,7 @@
     });
     if (winDim) winDim.classList.toggle('on', s.some(function (w) { return !w.min; }));
     de.classList.toggle('hx-winning', winsShown().length > 0);
-    winDock();
+    winDock(); dkCheck();
   }
   /* windows behind pause their snow and motion (not for other sites) */
   function winBg(w, bg) { try { var d = w.fr.contentDocument; if (d && d.documentElement) d.documentElement.classList.toggle('hutch-bgwin', !!bg); } catch (e) {} }
@@ -973,6 +975,98 @@
       dock.appendChild(el('<a class="hh-ic hx-wextra hx-open" data-app="' + w.app + '" href="' + esc(a[2]) + '" aria-label="' + esc(a[0]) + ' (open)"><span class="hh-tile hx-full">' + art(w.app) + '</span><span>' + esc(a[0]) + '</span></a>'));
     });
   }
+  /* Dec 15 (Toby): the dock behind a window. Blog, Photos, Memories and
+     the Den open nearly as tall as the screen (a whole timeline post
+     fits), and a maximized window fills it, so either one covers the
+     dock. Instead of shortening windows, the dock slides up over them:
+     a small bar at the bottom edge shows it's there, and touching the
+     bottom edge with the mouse brings it up; moving away lets it slide
+     back down. The first time a window covers the dock, it comes up by
+     itself for a moment with a note saying how (once per device). With
+     no window over it, the dock stays where it always is. The dock that
+     slides up is a copy laid over the windows (the real one sits on the
+     home screen, under them); clicking an icon clicks the real one. */
+  var dkRaf = 0, dkCov = false, dkPop = null, dkEdge = null, dkT = 0, dkTipT = 0;
+  function dkOrig() { return document.querySelector('#hutch-home .hh-dock'); }
+  function dkCheck() {
+    if (dkRaf) return;
+    dkRaf = requestAnimationFrame(function () {
+      dkRaf = 0;
+      var d = dkOrig(); if (!d) return;
+      var r = d.getBoundingClientRect();
+      var cov = r.height > 0 && r.width > 0 && wins.some(function (w) {
+        if (w.min || !w.el.classList.contains('on')) return false;
+        var q = w.el.getBoundingClientRect();
+        return q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top;
+      });
+      if (cov === dkCov) return;
+      dkCov = cov; de.classList.toggle('hx-dkcov', cov);
+      if (cov) {
+        if (!dkEdge) {
+          dkEdge = el('<div class="hx-dkedge" aria-hidden="true"><span class="hx-dkbar"></span></div>');
+          dkEdge.addEventListener('pointerenter', function () { dkUp(); });
+          dkEdge.addEventListener('pointerleave', function () { dkLater(); });
+          dkEdge.addEventListener('click', function () { dkUp(); });
+          document.body.appendChild(dkEdge);
+        }
+        if (!ls('hutch-dock-tip')) { clearTimeout(dkTipT); dkTipT = setTimeout(function () { if (dkCov && !ls('hutch-dock-tip')) { ls('hutch-dock-tip', '1'); dkUp(true); dkLater(2600); } }, 700); }
+      } else { clearTimeout(dkTipT); dkDown(true); }
+    });
+  }
+  function dkLater(ms) { clearTimeout(dkT); dkT = setTimeout(function () { dkDown(); }, ms || 350); }
+  function dkUp(tip) {
+    clearTimeout(dkT);
+    if (dkPop || !dkCov) return;
+    var d = dkOrig(); if (!d) return;
+    var r = d.getBoundingClientRect(), c = d.cloneNode(true);
+    /* the copy keeps the real dock's sizes and colors (its CSS is written
+       for the home screen) */
+    var A = [d].concat([].slice.call(d.querySelectorAll('*'))), B = [c].concat([].slice.call(c.querySelectorAll('*')));
+    A.forEach(function (a, i) {
+      var b = B[i]; if (!b) return;
+      b.removeAttribute('id');
+      if (a.parentNode && a.parentNode.classList && a.parentNode.classList.contains('hh-ic') && a === a.parentNode.lastElementChild && a.tagName === 'SPAN') return; /* the name label: styled below */
+      var cs = getComputedStyle(a), svg = a.namespaceURI === 'http://www.w3.org/2000/svg';
+      if (svg && a.ownerSVGElement) return;
+      var props = svg ? ['width', 'height'] : ['width', 'height', 'margin', 'padding', 'gap', 'display', 'justify-content', 'align-items', 'border-radius', 'color', 'box-shadow', 'flex'];
+      if (!svg && i > 0) props = props.concat(['background-color', 'background-image']);
+      if (i === 0) props = props.filter(function (k) { return k !== 'margin'; });
+      props.forEach(function (k) { b.style.setProperty(k, cs.getPropertyValue(k)); });
+    });
+    c.classList.add('hx-dkcopy');
+    dkPop = el('<div class="hx-dkpop" role="toolbar" aria-label="Dock"></div>');
+    if (tip) dkPop.appendChild(el('<span class="hx-dktip">Move your mouse to the bottom edge for the dock</span>'));
+    dkPop.appendChild(c);
+    dkPop.addEventListener('pointerenter', function () { clearTimeout(dkT); var t = dkPop && dkPop.querySelector('.hx-dktip'); if (t) t.parentNode.removeChild(t); });
+    dkPop.addEventListener('pointerleave', function () { dkLater(); });
+    document.body.appendChild(dkPop);
+    /* centered on the screen, over the bar (Toby: "it should be
+       centered"; the real dock sits left of center because the search
+       pill shares its row), its bottom a little below the real dock's */
+    var pr = dkPop.getBoundingClientRect();
+    dkPop.style.left = Math.round(innerWidth / 2 - pr.width / 2) + 'px'; dkPop.style.top = Math.round(Math.min(innerHeight - 10, r.bottom + 8) - pr.height) + 'px';
+    de.classList.add('hx-dkup');
+    requestAnimationFrame(function () { if (dkPop) dkPop.classList.add('up'); });
+  }
+  function dkDown(now) {
+    clearTimeout(dkT);
+    var p = dkPop; if (!p) return; dkPop = null; de.classList.remove('hx-dkup');
+    if (now) { if (p.parentNode) p.parentNode.removeChild(p); return; }
+    p.classList.remove('up');
+    setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 260);
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dkPop) { e.stopImmediatePropagation(); dkDown(); } }, true);
+  /* a click on the copy is a click on the real dock icon (caught first,
+     before the home screen's own click handlers see the copy) */
+  window.addEventListener('click', function (e) {
+    if (!dkPop || !dkPop.contains(e.target)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var a = e.target.closest && e.target.closest('.hh-ic'), d = dkOrig();
+    var i = a ? [].indexOf.call(dkPop.querySelectorAll('.hh-ic'), a) : -1, o = d && i >= 0 ? d.querySelectorAll('.hh-ic')[i] : null;
+    if (!o) return;
+    dkDown(true);
+    o.click();
+  }, true);
   function winBuild() {
     if (!winDim) { winDim = el('<div class="hx-wdim" aria-hidden="true"></div>'); document.body.appendChild(winDim); }
     winEl = el('<div class="hx-win" role="dialog" aria-label="App window">' +
@@ -1043,6 +1137,7 @@
       if (w.min || w.el.classList.contains('max')) return;
       withWin(w, function () { var r = winEl.getBoundingClientRect(), b = { x: r.left, y: r.top, w: r.width, h: r.height }; if (!winFits(b)) winPlace(winClamp(winCenter(b))); });
     });
+    dkCheck();
   });
   /* the title bar shows the app bar of the page inside: its icon, its name
      (and a post's title), and its buttons (More, Full screen...), which
@@ -2959,7 +3054,7 @@
       '<ul class="hh-wl-tips">' + (DESK.matches ? '' : '<li><span class="hh-wl-bun" aria-hidden="true"><span class="hx-rab">' + RABBIT + '</span><span class="hh-wl-badge">' + ic('house', 2.4) + '</span></span><span>In any app, tap <b>the bunny</b> to come back home.</span></li>') +
       (APPS.directory ? '<li><span class="hh-wl-ai sm" aria-hidden="true">' + tile('directory') + '</span><span><a href="' + esc(APPS.directory[2]) + '"><b>Directory</b></a> has every page in one place.</span></li>' : '') +
       /* Dec 13 (Toby): on a computer, a word about the windows */
-      (DESK.matches ? '<li><span class="hh-wl-ai sm hh-wl-wins" aria-hidden="true">' + ic('wrestore', 2) + '</span><span>On a computer, apps open in <b>windows</b>. Keep up to three open at once, and <b>−</b> tucks one into the dock.</span></li>' : '') + '</ul>' +
+      (DESK.matches ? '<li><span class="hh-wl-ai sm hh-wl-wins" aria-hidden="true">' + ic('wrestore', 2) + '</span><span>On a computer, apps open in <b>windows</b>. Keep up to three open at once, and <b>−</b> tucks one into the dock. When a window covers the dock, move your mouse to the bottom edge and the dock slides up.</span></li>' : '') + '</ul>' +
       '<div class="hh-wl-row"><a class="hh-wl-go" href="' + esc(APPS.blog[2]) + '">' + ic('doc', 2.2) + 'Start reading</a><a class="hh-wl-ab" href="' + esc(APPS.about[2] || '/about/') + '">About me</a></div>' +
       '<p class="hh-wl-cl">Prefer a regular blog? <a href="' + esc(location.pathname) + '?hutch=off">Switch to Classic</a></p>' +
       '<label class="hh-wl-dont"><input type="checkbox" id="hh-wl-dont"> Don’t show this again</label></div>');

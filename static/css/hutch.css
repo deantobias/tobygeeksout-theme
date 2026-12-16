@@ -3489,3 +3489,32 @@ html.hutch[data-pts] body.type-post:not(.type-page) .post-body :is(h2,h3,p,li,bl
 html.hutch[data-ts] #hutch-blog .hbl-html.ex{max-height:calc((6.2em + .6em) * var(--hx-ts))}
 html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var(--hx-ts))}
 
+
+/* Dec 15 (Toby): the dock behind a window (hutch.js, dkCheck). While a
+   window covers the dock, a small bar sits at the middle of the bottom
+   edge; touching the bottom edge slides a copy of the dock up over the
+   windows. The bar has a dark fill and a light edge so it shows on light
+   and dark pages alike. */
+.hx-dkedge,.hx-dkpop{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){
+  html.hx-dkcov .hx-dkedge{display:block;position:fixed;left:0;right:0;bottom:0;height:8px;z-index:9790;cursor:default}
+  .hx-dkbar{position:absolute;left:50%;bottom:2px;width:110px;height:5px;margin-left:-55px;border-radius:3px;background:rgba(30,45,74,.78);box-shadow:0 0 0 1px rgba(255,255,255,.85),0 1px 4px rgba(0,0,0,.25);transition:opacity .15s}
+  html.hx-dark .hx-dkbar{background:rgba(243,238,231,.85);box-shadow:0 0 0 1px rgba(20,26,38,.9),0 1px 4px rgba(0,0,0,.4)}
+  .hx-dkpop{display:block;position:fixed;z-index:9800;transform:translateY(120px);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+  .hx-dkpop.up{transform:none}
+  html.hx-dkup .hx-dkbar{opacity:0}
+  .hx-dkpop .hh-dock.hx-dkcopy{margin:0;padding:8px 14px !important;height:auto !important;width:auto !important;border-radius:999px !important;background:rgba(251,248,244,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(10,14,24,.38),0 0 0 1px rgba(30,45,74,.24)}
+  html.hx-dark .hx-dkpop .hh-dock.hx-dkcopy{background:rgba(20,26,38,.9);box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 0 1px rgba(243,238,231,.18)}
+  .hx-dkpop .hh-ic{position:relative}
+  .hx-dkpop .hh-ic>span:last-child{display:block;position:absolute;left:50%;bottom:calc(100% + 12px);z-index:5;padding:5px 11px;border-radius:9px;background:#1E2D4A;color:#fff;font:600 13.5px/1.25 var(--h-ui);white-space:nowrap;max-width:none;overflow:visible;box-shadow:0 4px 14px rgba(15,23,38,.25);pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,4px);transition:opacity .14s ease,transform .14s ease,visibility 0s .14s}
+  .hx-dkpop .hh-ic:hover>span:last-child,.hx-dkpop .hh-ic:focus-visible>span:last-child{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .14s ease .25s,transform .14s ease .25s}
+  .hx-dkpop .hh-ic.hx-open::after{content:"";position:absolute;left:50%;bottom:-10px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(30,45,74,.55),0 1px 3px rgba(0,0,0,.3)}
+  .hx-dkpop .hx-dsep{background:rgba(30,45,74,.42) !important}
+  html.hx-dark .hx-dkpop .hx-dsep{background:rgba(243,238,231,.45) !important}
+  .hx-dktip{position:absolute;left:50%;bottom:calc(100% + 14px);transform:translateX(-50%);padding:7px 13px;border-radius:10px;background:#1E2D4A;color:#fff;font:600 14px/1.3 var(--h-ui);white-space:nowrap;box-shadow:0 6px 18px rgba(15,23,38,.3);pointer-events:none}
+  html.hx-dark .hx-dktip,html.hx-dark .hx-dkpop .hh-ic>span:last-child{background:#F3EEE7;color:#141A26}
+}
+@media (hover:hover) and (pointer:fine) and (min-width:1000px) and (prefers-reduced-motion:reduce){
+  .hx-dkpop{transition:none}
+  .hx-dkpop .hh-ic>span:last-child{transition:none !important;transform:translate(-50%,0)}
+}

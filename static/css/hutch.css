@@ -1151,6 +1151,7 @@ html.hx-dark .hx-top{background:#F3EDE4;color:#1E2D4A;box-shadow:0 6px 16px rgba
    then the cover, then the last line. */
 .hh-nitem .tx > *{flex-shrink:0}
 .hh-dkapps{display:none}
+.hh-quad .hh-qall{display:none}
 /* the full app grid: laptops and big screens (Nov 6); on the three-column
    tablet layout it made the left column so tall the photo and Word Nerd shrank */
 @media (min-width:1100px) and (min-height:540px) and (orientation:landscape){
@@ -2940,12 +2941,21 @@ html.hutch .pg-art-hero{display:none !important}
      On This Day (compact) | Recent Geekouts | Word Nerd
      five apps + All apps  |                 |
      Den                                     | Photo */
+/* touch screens sideways (the Fold, tablets): one row of apps */
 @media (min-width:960px) and (orientation:landscape) and (pointer:coarse){
-  #hutch-home.dkden .hh-area{grid-template-areas:"otdw posts word" "apps posts word" "den den photo" !important}
   /* one row: the first five apps and All apps; the rest are in All apps */
-  #hutch-home.dkden .hh-dkden > .hh-ic:nth-child(n+6):not(.hh-allic){display:none !important}
+  /* (Dec 16, Toby: Follow ends the first row): the five are Den, Surprise,
+     Photos, Memories and Follow, so Word Nerd waits in All apps here */
+  #hutch-home.dkden .hh-dkden > .hh-ic:not(.hh-allic):not(:is([data-app="den"],[data-app="surprise"],[data-app="photos"],[data-app="memories"],[data-app="knowember"],[data-app="follow"])){display:none !important}
   /* All apps is in the row, so the tab above the dock steps aside */
   #hutch-home.dkden .hh-handle{display:none !important}
+}
+/* Dec 16 (Toby, a laptop window 979 wide: "den and photos are too tall ...
+   and it should have two apps lines"): with a mouse, two rows of six (Den,
+   Surprise, Photos, Memories, Word Nerd, Follow, then the rest and All
+   apps), so the Den row and the photo below are shorter */
+@media (min-width:960px) and (orientation:landscape) and (pointer:coarse), (min-width:960px) and (max-width:1099px) and (min-height:540px) and (orientation:landscape) and (hover:hover) and (pointer:fine){
+  #hutch-home.dkden .hh-area{grid-template-areas:"otdw posts word" "apps posts word" "den den photo" !important}
   /* On This Day as the compact card: the photo beside the words */
   #hutch-home.dkden .hh-otdw .hh-otd{flex-direction:row !important;align-items:center !important;gap:14px !important;padding:14px 16px !important}
   #hutch-home.dkden .hh-otdw .hh-otd .pr{flex:none !important;align-self:center !important;padding:5px 5px 14px !important;transform:rotate(-3deg) !important}
@@ -2970,7 +2980,7 @@ html.hutch .pg-art-hero{display:none !important}
    the screen only made the covers sit small in a tall card (Toby: "the
    posters and book covers are so small") */
 @media (min-width:1100px) and (min-height:700px) and (orientation:landscape) and (pointer:coarse){
-  #hutch-home.dkden .hh-dkden > .hh-ic:nth-child(n+6):not(.hh-allic){display:flex !important}
+  #hutch-home.dkden .hh-area .hh-dkden > .hh-ic:not(.hh-allic){display:flex !important}
 }
 @media (min-width:1100px) and (min-height:700px) and (max-height:899px) and (orientation:landscape) and (pointer:coarse){
   #hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(210px,268px) !important}
@@ -2991,7 +3001,7 @@ html.hutch .pg-art-hero{display:none !important}
   #hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(248px,290px) !important}
 }
 /* the Fold: "Watched Dec 3" doesn't fit under its covers, so just the date */
-@media (min-width:960px) and (max-width:1099px) and (orientation:landscape) and (pointer:coarse){
+@media (min-width:960px) and (max-width:1099px) and (orientation:landscape) and (pointer:coarse), (min-width:960px) and (max-width:1099px) and (min-height:540px) and (orientation:landscape) and (hover:hover) and (pointer:fine){
   #hutch-home.dkden .hh-dp .wd i{display:none}
 }
 
@@ -3204,7 +3214,7 @@ html.hbl-two .hbl-hero{aspect-ratio:16/9;max-height:220px}
 #hutch-home.dkden .hh-otdw .hh-otd .pr::before{left:-15px}
 #hutch-home.dkden .hh-otdw .hh-otd .pr::after{right:-15px}
 #hutch-home.dkden .hh-otdw .hh-otd .pr img{aspect-ratio:var(--ar,4/3)}
-@media (min-width:960px) and (orientation:landscape) and (pointer:coarse){
+@media (min-width:960px) and (orientation:landscape) and (pointer:coarse), (min-width:960px) and (max-width:1099px) and (min-height:540px) and (orientation:landscape) and (hover:hover) and (pointer:fine){
   #hutch-home.dkden .hh-otdw .hh-otd .pr{padding:5px !important;transform:rotate(-3deg) !important}
   #hutch-home.dkden .hh-otdw .hh-otd .pr::before,#hutch-home.dkden .hh-otdw .hh-otd .pr::after{top:-1px;width:30px;height:11px}
   #hutch-home.dkden .hh-otdw .hh-otd .pr::before{left:-9px}
@@ -3583,3 +3593,59 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
 .hx-wszc .hx-seg .hx-ic{width:17px;height:17px;flex:none}
 .hx-wszc .hx-wszn{margin:10px 2px 0;font-size:13.5px}
 .hx-wszc .hx-wsreset{margin-top:10px}
+/* Dec 16 (Toby, a laptop window made narrower: "anytime windows changes,
+   the hutch should look accurate"): a window 960 to 1100 wide held
+   "sideways" (wider than tall) gets the tablet-sideways home screen above
+   (the Fold's), with a mouse too (hutch.js LAPMQ). A narrower or upright
+   window keeps the tablet-upright layout, with these fixes: */
+/* (Dec 16, Toby, a laptop window about 750 wide:
+   "anytime windows changes, the hutch should look accurate ... this one
+   can add second line for apps ... and the den widget looks off"). With a
+   mouse only (tablets and the Fold keep their own tuned layout):
+   - two rows of five apps by the date, like the iPad mini sideways
+   - Word Nerd's word sits right under its header, not floating in the
+     middle of the card
+   - Currently's two items show their cover and words from the top of
+     each box, not centered with an empty gap above */
+@media (min-width:520px) and (min-height:380px) and (max-width:959px) and (hover:hover) and (pointer:fine), (min-width:960px) and (max-width:1099px) and (min-height:380px) and (orientation:portrait) and (hover:hover) and (pointer:fine), (min-width:960px) and (max-width:1099px) and (min-height:380px) and (max-height:539px) and (hover:hover) and (pointer:fine){
+  /* (Dec 16, Toby: "for upright, the photo and define is too small for
+     height" with two rows; "all apps should have an icon on the home
+     screen"): one row, Den, Surprise, Photos, Memories, Follow and All
+     apps, and the All apps tab above the dock steps aside, so the photo
+     and Word Nerd get that height back */
+  /* (Dec 16, Toby: "upright icons can reduce a bit") */
+  #hutch-home:not(.nonow) .hh-quad{grid-template-columns:repeat(6,52px);gap:8px 6px}
+  #hutch-home:not(.nonow) .hh-quad .hh-qall{display:contents}
+  #hutch-home:not(.nonow) .hh-quad .hh-ic{width:52px;font-size:10.5px}
+  #hutch-home:not(.nonow) .hh-quad .hh-tile{width:40px;height:40px}
+  #hutch-home:not(.nonow) .hh-quad .hh-tile .hx-ic{width:18px;height:18px}
+  #hutch-home .hh-handle{display:none !important}
+  #hutch-home .hh-area .hh-word > .hh-wtag{margin-bottom:14px}
+  #hutch-home .hh-area .hh-word::after{display:none}
+  #hutch-home .hh-area .hh-now .hh-nitem.ctrc,#hutch-home .hh-area .hh-now .hh-nitem{justify-content:flex-start}
+}
+/* Dec 16 (Toby, a laptop window 979 wide: "den and photos are too tall"
+   and two lines of apps): two rows of five (Den, Surprise, Photos,
+   Memories, Follow / Word Nerd, Calendar, Directory, The Pulse, All apps),
+   the All apps tab above the dock steps aside, and the Den row and the
+   photo are shorter */
+@media (min-width:960px) and (max-width:1099px) and (min-height:540px) and (orientation:landscape) and (hover:hover) and (pointer:fine){
+  #hutch-home.dkden .hh-dkden{grid-template-columns:repeat(5,minmax(0,1fr)) !important;align-content:start !important;row-gap:10px !important}
+  #hutch-home.dkden .hh-dkden > *{order:2}
+  #hutch-home.dkden .hh-dkden > :is([data-app="den"],[data-app="surprise"],[data-app="photos"],[data-app="memories"],[data-app="knowember"],[data-app="follow"]){order:1}
+  #hutch-home.dkden .hh-dkden > .hh-allic{order:3}
+  #hutch-home.dkden .hh-dkden > .hh-ic:not(.hh-allic):not(:is([data-app="den"],[data-app="surprise"],[data-app="photos"],[data-app="memories"],[data-app="knowember"],[data-app="follow"],[data-app="words"],[data-app="calendar"],[data-app="directory"],[data-app="pulse"])){display:none !important}
+  #hutch-home .hh-handle{display:none !important}
+  #hutch-home.dkden .hh-area{grid-template-rows:auto minmax(0,1fr) minmax(200px,250px) !important;align-content:stretch !important}
+  /* (Dec 16, Toby: "den still have some gaps in between"): Watching and
+     Reading are only as wide as their covers; Recently watched gets the rest */
+  #hutch-home.dkden .hh-dsec.w,#hutch-home.dkden .hh-dsec.r,#hutch-home.dkden .hh-dsec.f{flex:0 0 136px}
+  #hutch-home.dkden .hh-dsec.h{flex:1 1 0}
+}
+/* a short window (under 700px tall) has no room for two rows: one row of
+   Den, Surprise, Photos, Memories, Follow and All apps, like the Fold */
+@media (min-width:960px) and (max-width:1099px) and (min-height:540px) and (max-height:699px) and (orientation:landscape) and (hover:hover) and (pointer:fine){
+  #hutch-home.dkden .hh-dkden{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
+  #hutch-home.dkden .hh-dkden > .hh-ic:is([data-app="words"],[data-app="calendar"],[data-app="directory"],[data-app="pulse"]){display:none !important}
+  #hutch-home.dkden .hh-area{grid-template-rows:auto auto minmax(190px,1fr) !important}
+}

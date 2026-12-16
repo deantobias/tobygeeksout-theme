@@ -660,7 +660,10 @@
      960px and wider, get this home screen too (the Pixel Fold at 100%,
      the iPad mini, TCL, iPad Pro and OnePlus tablets): From the archive,
      Top categories and the photo strip leave them as well. */
-  var LAPMQ = window.matchMedia ? matchMedia('(min-width: 1100px) and (min-height: 540px) and (orientation: landscape) and (hover: hover) and (pointer: fine), (min-width: 960px) and (min-height: 540px) and (orientation: landscape) and (pointer: coarse)') : { matches: false };
+  /* Dec 16 (Toby: a laptop window made narrower should look right too): a
+     mouse window 960 wide and up, held sideways, gets it as well, the same
+     as the Fold and tablets sideways (hutch.css) */
+  var LAPMQ = window.matchMedia ? matchMedia('(min-width: 960px) and (min-height: 540px) and (orientation: landscape) and (hover: hover) and (pointer: fine), (min-width: 960px) and (min-height: 540px) and (orientation: landscape) and (pointer: coarse)') : { matches: false };
   /* Dec 1 (Toby, live): two rows of six, eleven apps and All apps */
   var DKDEN = ['den', 'surprise', 'photos', KNOW ? 'knowember' : 'memories', 'words', 'follow', 'calendar', 'directory', 'pulse', 'uses', 'longroad']
     .filter(function (k) { return APPS[k] && offDock(k) && k !== DOCK6; }).slice(0, 11);
@@ -1324,6 +1327,14 @@
       winObs.observe(d.documentElement, { attributes: true, attributeFilter: ['class'] }); /* the app's layout changes with the window's size */
     }
   }
+  /* Dec 16 (Toby: clicking the photo on the home screen opened the Photos
+     grid): the page a window shows now, not the one it opened with, since
+     the page can move on inside (Photos drops #post= once it has opened
+     that post), so the same photo clicked again opens it again */
+  function winCur(w) {
+    try { var l = w.fr.contentWindow.location; if (l.origin === location.origin) return l.pathname + l.search + l.hash; } catch (e) {}
+    return w.url;
+  }
   function sameUrl(a, b) {
     try {
       var x = new URL(a, location.href), y = new URL(b, location.href);
@@ -1376,7 +1387,7 @@
        different page of it opens in the same window */
     if (w) {
       focusWin(w);
-      if (!sameUrl(w.url, u)) withWin(w, function () { winCarry += winDepth(); winLoad(u); });
+      if (!sameUrl(winCur(w), u)) withWin(w, function () { winCarry += winDepth(); winLoad(u); });
       return true;
     }
     /* a fourth window: the one used longest ago closes to make room */
@@ -1398,9 +1409,9 @@
         var r0 = { x: parseFloat(pw.el.style.left) || 0, y: parseFloat(pw.el.style.top) || 0, w: parseFloat(pw.el.style.width) || 0, h: parseFloat(pw.el.style.height) || 0 };
         if (r0.w && r0.h) winPlace(pw.sz === 'phone' ? { x: Math.max(8, Math.min(r0.x, innerWidth - r0.w - 8)), y: Math.max(8, Math.min(r0.y, innerHeight - r0.h - 8)), w: r0.w, h: r0.h } : winClamp(r0));
       }
-      if (!sameUrl(pw.url, u)) winLoad(u);
+      if (!sameUrl(winCur(pw), u)) winLoad(u);
       winEl.classList.add('on'); winFresh(pw); pw.t = Date.now(); wSave(); winOrder();
-      if (sameUrl(pw.url, u)) { winSync(); if (pw.el.classList.contains('front')) { try { pw.fr.contentWindow.focus(); } catch (e) {} } }
+      if (pw.fr && sameUrl(winCur(pw), u)) { winSync(); if (pw.el.classList.contains('front')) { try { pw.fr.contentWindow.focus(); } catch (e) {} } }
       winHist(had);
       return true;
     }
@@ -1564,6 +1575,11 @@
      screen (its icons, dock, widgets, All apps, Hutch Search, Settings),
      with a mouse; not Home itself, the Classic switch, files or feeds */
   document.addEventListener('click', function (e) {
+    /* Dec 16 (Toby: "it should be opposite"): on the photo widget, the
+       photo opens that photo, and "Photos ›" in its corner opens the
+       Photos app, like Den › and Word Nerd › on their cards */
+    var pgo = isHome && !e.defaultPrevented && !e.button && e.target.closest && e.target.closest('.hh-photo .pgo');
+    if (pgo) { e.preventDefault(); e.stopPropagation(); if (DESK.matches) openWin(APPS.photos[2] + '#all'); else location.href = APPS.photos[2]; return; } /* #all: the grid, even when the Photos window is showing a photo */
     if (!DESK.matches || !isHome || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
     var t = e.target.closest('a[href]'); if (!t || t.hasAttribute('download') || t.closest('[data-sheet]') || t.closest('.hx-win')) return;
     var h; try { h = new URL(t.href, location.href); } catch (er) { return; }
@@ -1673,7 +1689,7 @@
         '<div class="hx-seg" role="group" aria-label="Theme"><button type="button" class="on" aria-pressed="true" data-theme-pick="hutch">Hutch</button><button type="button" aria-pressed="false" data-theme-pick="classic">' + esc(ORIGINAL) + '</button></div>' +
         '<div class="hx-classic" hidden><button type="button" class="hx-btn hx-go" data-classic>Switch to ' + esc(ORIGINAL) + '</button></div></div>' +
         /* Dec 14 (Toby: "logs is for me"): the Micro.blog logs link shows
-           only in Toby's browsers. Five taps on "Hutch OS 0.1" at the
+           only in Toby's browsers. Five taps on "Hutch OS 0.9" at the
            bottom turns it on (or off) in that browser, like Android's
            developer options; visitors never see it */
         '<a class="hx-card hx-upd hx-me" href="https://micro.blog/account/logs" target="_blank" rel="noopener"' + (ls('hutch-me') ? '' : ' hidden') + '><span class="hh-tile hx-full hx-melog">' + ic('wopen', 2) + '</span><span><h3>Micro.blog logs</h3><p>Just for you: site builds and errors, in a new tab.</p></span></a>' +
@@ -1688,7 +1704,8 @@
           return '<li><span class="ti">' + TESTED[r[0]] + '</span><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span></li>'; }).join('') +
         '</ul><div class="hx-tnote"><p>Using something not on this list, and something looks off? <a href="' + esc((APPS.contact && APPS.contact[2]) || '/contact/') + '">Contact me</a> with your screen size held upright and sideways. Yours right now:</p>' +
         '<p class="vp"><b data-vp></b> <span data-vpo></span></p><p class="hint">Turn your device and this number changes.</p></div></div>' +
-        '<div class="hx-card hx-about"><img src="' + esc(avatar) + '" alt=""><div><h3>Hutch OS 0.1</h3><p style="margin:0">Phase 1 · private test build · Nov 2026</p></div></div>' +
+        /* Dec 16 (Toby): 0.9, a release preview; 1.0 on January 1, 2027 */
+        '<div class="hx-card hx-about"><img src="' + esc(avatar) + '" alt=""><div><h3>Hutch OS 0.9</h3><p style="margin:0">Release preview · Dec 2026</p></div></div>' +
         '</div>');
       var vpShow = function () {
         var vb = settings.querySelector('[data-vp]'), vo = settings.querySelector('[data-vpo]'); if (!vb) return;
@@ -2327,6 +2344,12 @@
     }
     return out;
   }
+  /* the All apps icon (laptops, and upright laptop windows since Dec 16) */
+  function allIcon(cls) {
+    return '<button type="button" class="hh-ic hh-allic' + (cls ? ' ' + cls : '') + '" data-sheet="apps" aria-label="All apps"><span class="hh-tile hx-full"><svg class="hx-art" viewBox="0 0 48 48" aria-hidden="true">' +
+      [15, 24, 33].map(function (y) { return [15, 24, 33].map(function (x) { return '<circle cx="' + x + '" cy="' + y + '" r="3.4" fill="' + (x === 24 && y === 24 ? '#C4622D' : '#5B7A8C') + '"/>'; }).join(''); }).join('') +
+      '</svg></span><span>All apps</span></button>';
+  }
   function bigDesk() {
     var out = '';
     if (ARCH.length) out += '<section class="hh-wg hh-arch" aria-label="From the archive"><div class="hh-wtag">From the archive<a href="' + esc(APPS.archive[2]) + '">Archive ›</a></div>' +
@@ -2337,9 +2360,7 @@
        big On This Day; CSS shows them only with #hutch-home.dkden */
     out += denCard();
     out += '<div class="hh-dkden">' + DKDEN.map(function (k) { return appIcon(k); }).join('') +
-      '<button type="button" class="hh-ic hh-allic" data-sheet="apps" aria-label="All apps"><span class="hh-tile hx-full"><svg class="hx-art" viewBox="0 0 48 48" aria-hidden="true">' +
-      [15, 24, 33].map(function (y) { return [15, 24, 33].map(function (x) { return '<circle cx="' + x + '" cy="' + y + '" r="3.4" fill="' + (x === 24 && y === 24 ? '#C4622D' : '#5B7A8C') + '"/>'; }).join(''); }).join('') +
-      '</svg></span><span>All apps</span></button>' + DKMORE.map(function (k) { return '<span class="hh-dkm">' + appIcon(k) + '</span>'; }).join('') + '</div>';
+      allIcon('') + DKMORE.map(function (k) { return '<span class="hh-dkm">' + appIcon(k) + '</span>'; }).join('') + '</div>';
     var big = otdCard();
     if (big) out += '<section class="hh-wg hh-otdw" aria-label="On This Day">' + big.replace('/photos/400x/', '/photos/600x/') + '</section>';
     var cats = ((HOME && HOME.cats) || []).filter(function (c) { return !/^micro$/i.test(c.n); }).slice(0, 12);
@@ -2438,7 +2459,9 @@
            says which (q-p, q-t) and its place in each (--po, --to) */
         '<div class="hh-quad" style="--qn:' + TQUAD.length + '">' + QUAD.concat(TQUAD.filter(function (k) { return QUAD.indexOf(k) < 0; })).map(function (k) {
           var p = QUAD.indexOf(k), t = TQUAD.indexOf(k);
-          return '<span class="hh-q' + (p < 0 ? ' q-t' : '') + (t < 0 ? ' q-p' : '') + '" style="--po:' + p + ';--to:' + t + '">' + appIcon(k) + '</span>'; }).join('') + '</div>' +
+          return '<span class="hh-q' + (p < 0 ? ' q-t' : '') + (t < 0 ? ' q-p' : '') + '" style="--po:' + p + ';--to:' + t + '">' + appIcon(k) + '</span>'; }).join('') +
+          /* Dec 16 (Toby): an upright laptop window shows All apps as an icon here (hutch.css) */
+          '<span class="hh-q hh-qall" style="--po:99;--to:99">' + allIcon('') + '</span></div>' +
         /* the iPad mini sideways (#hutch-home.dk5, Nov 9) shows ten in two
            rows of five: .hh-dkq = the first row (the unfolded Fold's five),
            .hh-dkx = the ones that step aside into All apps */

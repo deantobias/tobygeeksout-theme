@@ -1013,7 +1013,8 @@
   var WIN_PANEL = { follow: 1, contact: 1, about: 1, now: 1, directory: 1, colophon: 1, uses: 1, tinkering: 1, chipotle: 1, knowember: 1, longroad: 1, mb: 1, bonbon: 1, page: 1,
     /* Dec 15 (Toby: "den, memories, photo and blog are true apps, but rest
        are just pages"): the rest open as pop-ups too */
-    archive: 1, reading: 1, calendar: 1, pulse: 1, blaugust: 1, blogvent: 1, words: 1, winterinfocus: 1, surprise: 1 };
+    archive: 1, reading: 1, calendar: 1, pulse: 1, blaugust: 1, blogvent: 1, winterinfocus: 1, surprise: 1 };
+  /* (Word Nerd is a true app too, Dec 15, Toby: "word nerd is a true app. but stays phone as it is") */
   /* Dec 15 (Toby: "i open winter in focus tag in blog app ... but did not
      have a back to blog app"; "if it is app, of course keep it to three
      multi but all others are just like pop up ... for pages"): a page that

@@ -336,6 +336,12 @@
     /* Dec 13: app windows, maximize and restore */
     wmax: '<rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/>',
     wrestore: '<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>',
+    /* window sizes (Dec 15, mockup v340) */
+    wphone: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/>',
+    wwin: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 8.5h18"/>',
+    wfull: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    wcaret: '<path d="M6 9l6 6 6-6"/>',
+    wcheck: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     /* Dec 13 (Toby): a window refreshes its own page */
     wreload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 4.5v4.5h-4.5"/>',
     wmin: '<path d="M6 12.5h12"/>',
@@ -815,14 +821,21 @@
     b.x = Math.round((innerWidth - b.w) / 2); b.y = Math.max(12, Math.round((innerHeight - b.h) / 2) - 8);
     return b;
   }
-  function wsSave(sized) {
+  function wsSave(sized, chose) {
     if (!winEl || !winApp) return;
     /* a window Hutch moved itself to make room for a post (Dec 15) isn't
        remembered at that spot: next time it opens where it was before */
     if (curW && (curW.beside || curW.auto)) return;
     var m = wsGet(), r = winEl.getBoundingClientRect(), key = wsKey(winApp), old = m[key] || {};
-    m[key] = winEl.classList.contains('max') ? { x: old.x, y: old.y, w: old.w, h: old.h, max: 1 } : { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
+    /* a phone-size window resized by hand becomes a Window of that size */
+    if (sized && curW && curW.sz === 'phone' && !winEl.classList.contains('max')) { curW.sz = 'win'; chose = 'win'; szBtn(); }
+    var keep = winEl.classList.contains('max') || (curW && curW.sz === 'phone'); /* the Window spot and size stay what they were */
+    m[key] = keep ? { x: old.x, y: old.y, w: old.w, h: old.h } : { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
     if (sized || old.u) m[key].u = 1; /* sized by hand: keep it */
+    /* the size picked with the size button (Dec 15) */
+    if (chose) m[key].sz = chose; else if (old.sz) m[key].sz = old.sz;
+    if (m[key].sz) { if (winEl.classList.contains('max') && chose) m[key].sz = 'full'; }
+    else if (old.max && winEl.classList.contains('max')) m[key].max = 1;
     ls(WS_KEY, JSON.stringify(m));
   }
   function winUrl(u) { var x = new URL(u, location.href); x.searchParams.set('win', '1'); return x.pathname + x.search + x.hash; }
@@ -854,11 +867,85 @@
   }
   function winSetMax(on) {
     winEl.classList.toggle('max', !!on);
-    var bt = winEl.querySelector('.hx-wmax');
-    bt.innerHTML = ic(on ? 'wrestore' : 'wmax');
-    bt.setAttribute('aria-label', on ? 'Restore' : 'Maximize'); bt.title = on ? 'Restore' : 'Maximize';
+    szBtn();
     dkCheck();
   }
+  /* Window sizes (Dec 15, Toby, mockup v340, "A"): each window opens at
+     Phone (narrow and tall, like on a phone), Window (the app's wider
+     layout) or Full screen. The size button in the title bar shows the
+     current size and opens a menu of the three. Best fit (the default):
+     Blog, the Den and Photos open as a window, everything else at phone
+     size ("den, blog and photos as windows, and everything else as
+     phone"). Settings > Window size can make every app open one way
+     instead. A size picked with the button is remembered for that app
+     (on that screen size) until Settings changes the rule. */
+  var SZ_FIT = { blog: 'win', den: 'win', photos: 'win' }, SZ_KEY = 'hutch-wsize', SZ_NAME = { phone: 'Phone', win: 'Window', full: 'Full screen' };
+  function szRule() { var v = ls(SZ_KEY); return SZ_NAME[v] ? v : 'fit'; }
+  function szFor(k, saved) {
+    if (saved && SZ_NAME[saved.sz]) return saved.sz;
+    if (saved && saved.max) return 'full';
+    var r = szRule(); return r !== 'fit' ? r : (SZ_FIT[k] || 'phone');
+  }
+  function winPhoneBox() {
+    var w = Math.min(440, innerWidth - 32), h = Math.max(360, innerHeight - 32);
+    return { w: w, h: h, x: Math.round((innerWidth - w) / 2), y: Math.max(12, Math.round((innerHeight - h) / 2) - 8) };
+  }
+  function szBtn() {
+    var bt = winEl && winEl.querySelector('.hx-wmax'); if (!bt) return;
+    var me = curW && curW.el === winEl ? curW : null, z = winEl.classList.contains('max') ? 'full' : (me && me.sz === 'phone' ? 'phone' : 'win');
+    bt.innerHTML = ic(z === 'phone' ? 'wphone' : z === 'full' ? 'wfull' : 'wwin', 1.9) + '<span class="hx-wcar">' + ic('wcaret', 2.4) + '</span>';
+    bt.setAttribute('aria-label', 'Window size: ' + SZ_NAME[z]); bt.title = 'Window size: ' + SZ_NAME[z];
+    bt.setAttribute('aria-haspopup', 'menu'); bt.setAttribute('aria-expanded', szMenu && szMenu.btn === bt ? 'true' : 'false');
+  }
+  /* switch one window to a size (from the menu, or double-clicking the
+     title bar); "chose" remembers it for that app */
+  function winSize(me, z, chose) {
+    me.beside = null; me.auto = false;
+    withWin(me, function () {
+      var wasFull = winEl.classList.contains('max');
+      if (me.sz === 'win' && !wasFull) wsSave();
+      me.sz = z === 'full' ? (me.sz || 'win') : z;
+      if (z === 'full') winSetMax(true);
+      else { winSetMax(false); winPlace(z === 'phone' ? winPhoneBox() : winFirstBox(winApp).b); }
+      szBtn(); if (chose) wsSave(false, z);
+    });
+  }
+  var szMenu = null;
+  function szClose(focus) {
+    var m = szMenu; if (!m) return; szMenu = null;
+    if (m.el.parentNode) m.el.parentNode.removeChild(m.el);
+    m.btn.setAttribute('aria-expanded', 'false');
+    if (focus) try { m.btn.focus(); } catch (e) {}
+  }
+  function szOpen(me, bt) {
+    if (szMenu) { var same = szMenu.btn === bt; szClose(); if (same) return; }
+    var cur = me.el.classList.contains('max') ? 'full' : (me.sz === 'phone' ? 'phone' : 'win');
+    var rows = [['phone', 'Narrow and tall, like on a phone'], ['win', 'The app\u2019s wider layout'], ['full', 'Fills the screen; the dock slides up']];
+    var m = el('<div class="hx-wszm" role="menu" aria-label="Window size">' + rows.map(function (r) {
+      var on = r[0] === cur;
+      return '<button type="button" role="menuitemradio" aria-checked="' + on + '" data-wsz="' + r[0] + '"' + (on ? ' class="on"' : '') + '>' + ic(r[0] === 'phone' ? 'wphone' : r[0] === 'full' ? 'wfull' : 'wwin', 1.9) +
+        '<span><b>' + SZ_NAME[r[0]] + '</b><small>' + r[1] + '</small></span>' + (on ? '<span class="hx-wck">' + ic('wcheck', 2.6) + '</span>' : '') + '</button>';
+    }).join('') + '</div>');
+    document.body.appendChild(m);
+    var r = bt.getBoundingClientRect(), mw = m.offsetWidth;
+    m.style.left = Math.round(Math.max(8, Math.min(innerWidth - mw - 8, r.right - mw))) + 'px';
+    m.style.top = Math.round(Math.min(r.bottom + 8, innerHeight - m.offsetHeight - 8)) + 'px';
+    szMenu = { el: m, btn: bt, t: Date.now() };
+    bt.setAttribute('aria-expanded', 'true');
+    m.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-wsz]'); if (!b) return;
+      szClose(true); winSize(me, b.getAttribute('data-wsz'), true);
+    });
+    m.addEventListener('keydown', function (e) {
+      var items = [].slice.call(m.querySelectorAll('[data-wsz]')), i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
+    });
+    var on = m.querySelector('.on') || m.querySelector('[data-wsz]'); try { on.focus({ preventScroll: true }); } catch (e) {}
+  }
+  document.addEventListener('pointerdown', function (e) { if (szMenu && !szMenu.el.contains(e.target) && !szMenu.btn.contains(e.target)) szClose(); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && szMenu) { e.stopImmediatePropagation(); szClose(true); } }, true);
+  window.addEventListener('blur', function () { if (szMenu && Date.now() - szMenu.t > 300) szClose(); });
+  window.addEventListener('resize', function () { szClose(); });
   function winFirstBox(k) {
     var s = wsGet()[wsKey(k)] || {}, f = WIN_FIRST[k] || [Math.min(1180, Math.round(innerWidth * 0.78)), Math.min(860, Math.round(innerHeight * 0.86))];
     /* Dec 13 (Toby): the Blog app's three columns need 1200 wide, so on a
@@ -882,7 +969,8 @@
     var b = { w: w, h: h, x: s.x != null ? s.x : Math.round((innerWidth - Math.min(w, innerWidth - 16)) / 2), y: s.y != null ? s.y : Math.max(12, Math.round((innerHeight - Math.min(h, innerHeight - 16)) / 2) - 8) };
     /* a spot saved when the browser was bigger: centered instead */
     if (!winFits(b)) winCenter(b);
-    return { b: winClamp(b), max: !!s.max };
+    var z = szFor(k, wsGet()[wsKey(k)]);
+    return { b: winClamp(b), max: z === 'full', sz: z };
   }
   /* Several windows (Dec 13, Toby, mockup v1-multi-windows: "good. i like
      it"). Up to three windows can be open at once, each its own app; the
@@ -1093,9 +1181,10 @@
       var b = this; b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
       try { me.fr.contentWindow.location.reload(); } catch (e) { try { me.fr.src = me.fr.src; } catch (er) {} }
     });
-    me.el.querySelector('.hx-wmax').addEventListener('click', function () { me.beside = null; me.auto = false; withWin(me, function () { winSetMax(!winEl.classList.contains('max')); wsSave(); }); });
+    me.el.querySelector('.hx-wmax').addEventListener('click', function () { szOpen(me, this); });
     var bar = me.el.querySelector('.hx-wbar');
-    bar.addEventListener('dblclick', function (e) { if (e.target.closest('button')) return; me.beside = null; me.auto = false; withWin(me, function () { winSetMax(!winEl.classList.contains('max')); wsSave(); }); });
+    /* double-click the title bar: Full screen, and back to the size before */
+    bar.addEventListener('dblclick', function (e) { if (e.target.closest('button')) return; winSize(me, me.el.classList.contains('max') ? (me.sz || 'win') : 'full', true); });
     /* drag the title bar to move it; drag an edge or corner to resize */
     var drag = null;
     function start(e, mode) {
@@ -1117,7 +1206,7 @@
         if (d.indexOf('w') >= 0) { b.w = Math.max(mw, drag.w - dx); b.x = drag.x + drag.w - b.w; }
         if (d.indexOf('n') >= 0) { b.h = Math.max(mh, drag.h - dy); b.y = drag.y + drag.h - b.h; }
       }
-      withWin(me, function () { winPlace(d === 'move' ? winClamp(b) : b); });
+      withWin(me, function () { if (d === 'move') { b.x = Math.min(Math.max(b.x, 120 - b.w), innerWidth - 120); b.y = Math.min(Math.max(b.y, 0), innerHeight - 48); } winPlace(b); });
     }
     function end() {
       if (!drag) return; var sized = drag.mode !== 'move', r0 = me.el.getBoundingClientRect();
@@ -1135,7 +1224,7 @@
   window.addEventListener('resize', function () {
     wins.forEach(function (w) {
       if (w.min || w.el.classList.contains('max')) return;
-      withWin(w, function () { var r = winEl.getBoundingClientRect(), b = { x: r.left, y: r.top, w: r.width, h: r.height }; if (!winFits(b)) winPlace(winClamp(winCenter(b))); });
+      withWin(w, function () { var r = winEl.getBoundingClientRect(), b = { x: r.left, y: r.top, w: r.width, h: r.height }; if (!winFits(b)) winPlace(w.sz === 'phone' ? winPhoneBox() : winClamp(winCenter(b))); });
     });
     dkCheck();
   });
@@ -1262,15 +1351,19 @@
     if (from) {
       var fr0 = from.el.getBoundingClientRect();
       sideMax = from.el.classList.contains('max');
-      side = sideMax ? winClamp(b) : winClamp({ x: Math.round(fr0.left), y: Math.round(fr0.top), w: Math.round(fr0.width), h: Math.round(fr0.height) });
-      w.auto = true;
+      side = sideMax ? winClamp(b) : { x: Math.round(fr0.left), y: Math.round(fr0.top), w: Math.round(fr0.width), h: Math.round(fr0.height) };
+      if (!sideMax && from.sz !== 'phone') side = winClamp(side);
+      w.sz = from.sz || 'win'; w.auto = true;
     }
     if (side) { winPlace(side); winSetMax(sideMax); }
     else {
+    w.sz = fb.sz === 'full' ? 'win' : fb.sz;
+    if (fb.sz === 'phone') b = winPhoneBox();
     /* a new window doesn't land exactly on top of another one */
     for (var n = 0; n < 6 && wins.some(function (o) { return o !== w && !o.min && Math.abs(parseFloat(o.el.style.left) - b.x) < 24 && Math.abs(parseFloat(o.el.style.top) - b.y) < 24; }); n++) { b.x += 36; b.y += 36; }
-    if (!winFits(b)) winCenter(b);
-    winPlace(winClamp(b)); winSetMax(fb.max);
+    if (w.sz === 'phone') { b.x = Math.min(b.x, innerWidth - b.w - 8); b.y = Math.min(b.y, innerHeight - b.h - 8); winPlace(b); }
+    else { if (!winFits(b)) winCenter(b); winPlace(winClamp(b)); }
+    winSetMax(fb.max);
     }
     winLoad(u);
     winEl.classList.add('on'); winFresh(w); w.t = Date.now(); wSave(); winOrder();
@@ -1446,6 +1539,13 @@
         /* Text size (Dec 15, Toby: "should it be saved in settings"): the Aa
            sizes, all in one place */
         tsCard() +
+        /* Window size (Dec 15, Toby, mockup v340: "setting can set for
+           universal set up"): computers only, where apps open in windows */
+        (DESK.matches ? '<div class="hx-card hx-wszc"><h3>Window size</h3><p>How apps open on a computer. The size button on each window still switches it any time.</p>' +
+          '<div class="hx-seg" role="group" aria-label="Window size">' + [['fit', 'Best fit', ''], ['phone', 'Phone', 'wphone'], ['win', 'Window', 'wwin'], ['full', 'Full screen', 'wfull']].map(function (o) {
+            var on = szRule() === o[0];
+            return '<button type="button" data-wszr="' + o[0] + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + (o[2] ? ic(o[2], 1.9) : '') + o[1] + '</button>'; }).join('') + '</div>' +
+          '<p class="hx-wszn">Best fit: Blog, the Den and Photos open as a window; everything else opens at phone size.</p></div>' : '') +
         /* Snow (Dec 2, Toby): while the Snow fall plugin is on. Same setting
            as Classic's Snow pill (tgo-snow, tgo-flakes.js) */
         (document.querySelector('script[src*="tgo-flakes"]') && !calm ? '<div class="hx-card"><h3>Snow</h3><p>Falling snow for the season. On posts and pages it stays up top, above the words. Works in Hutch and ' + esc(ORIGINAL) + ' alike.</p>' +
@@ -1486,6 +1586,13 @@
         var pick = function (sel, b) { [].forEach.call(settings.querySelectorAll(sel), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
         var tp = e.target.closest('[data-theme-pick]');
         if (tp) { pick('[data-theme-pick]', tp); settings.querySelector('.hx-classic').hidden = tp.getAttribute('data-theme-pick') !== 'classic'; return; }
+        var wz = e.target.closest('[data-wszr]');
+        if (wz) {
+          var zv = wz.getAttribute('data-wszr'); ls(SZ_KEY, zv === 'fit' ? null : zv); pick('[data-wszr]', wz);
+          /* a new rule wins over the sizes picked app by app */
+          var wm = wsGet(); for (var wk in wm) { if (wm[wk]) { delete wm[wk].sz; delete wm[wk].max; } } ls(WS_KEY, JSON.stringify(wm));
+          return;
+        }
         var tz = e.target.closest('[data-tsk]');
         if (tz) { var tv = +tz.getAttribute('data-tsv'); ls(tz.getAttribute('data-tsk'), tv === 100 ? null : String(tv)); tsApply(); return; }
         var sn = e.target.closest('[data-snow]');

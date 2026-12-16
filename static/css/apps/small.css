@@ -309,3 +309,24 @@ html.fonts-70s.hx-dark .hx-sm :is(.hx-sm-doc p,.hx-sm-intro p,.hx-sm-doc li){fon
    Road Here's and Knowember's home screen icons) */
 .hx-sm-gtk-row .ic{flex:none;width:46px;display:flex;justify-content:center}
 .hx-sm-gtk-row .ic svg{width:44px;height:44px}
+
+/* Dec 15 (Toby, mockup v343): About in a wide window, two columns. The
+   left (your info) stays put and doesn't scroll ("sticky"); the right
+   (the long About text) scrolls on its own */
+html.hutch-win.hx-sm-two .hx-sm-split{position:fixed;inset:0}
+html.hutch-win.hx-sm-two .hx-sm-split .hx-sm-panes{height:100%;padding:0}
+html.hutch-win.hx-sm-two .hx-sm-split .hx-sm-side{overflow:hidden;padding:18px 28px 20px}
+html.hutch-win.hx-sm-two .hx-sm-split .hx-sm-main{overflow-y:auto;padding:22px 40px 40px}
+/* shorter windows: a smaller photo and less space, so the left side fits without scrolling */
+@media (max-height:780px){
+  html.hutch-win.hx-sm-two .hx-sm-split .hx-sm-side{padding-top:10px}
+  html.hutch-win.hx-sm-two .hx-sm-split .hx-sm-hero .face{width:72px;height:72px}
+  html.hutch-win.hx-sm-two .hx-sm-split .hx-sm-hero h2{margin-top:8px}
+  html.hutch-win.hx-sm-two .hx-sm-split .hx-sm-facts{margin-top:12px}
+}
+@media (max-height:720px){
+  html.hutch-win.hx-sm-two .hx-sm-split .hx-sm-hero .hx-sm-logo{width:min(170px,60%);margin-bottom:8px}
+  html.hutch-win.hx-sm-two .hx-sm-split .hx-sm-hero .face{width:60px;height:60px;margin:2px 0 8px !important}
+  html.hutch-win.hx-sm-two .hx-sm-split .hx-sm-facts > div{padding-top:8px;padding-bottom:8px}
+  html.hutch-win.hx-sm-two .hx-sm-split .hx-sm-gtk-row{padding-top:7px;padding-bottom:7px}
+}

@@ -1070,7 +1070,12 @@
     });
     /* the app bar's back closes the open list / detail first */
     ctx.bar.addEventListener('click', function (e) {
-      if ((state.view !== 'home' || state.browse) && e.target.closest('.hb-back')) { e.preventDefault(); e.stopPropagation(); history.back(); }
+      /* Dec 15 (Toby: "when i open from den widget to post, should it have
+         a back to den home app"): in a Hutch window, a title opened straight
+         from the home screen (or the Blog) has no Den screen behind it, so
+         Back goes to the Den's main screen instead of out of the window */
+      if (state.view !== 'home' && state.link && !state.browse && e.target.closest('.hb-back') && document.documentElement.classList.contains('hutch-win')) { e.preventDefault(); e.stopPropagation(); go({ view: 'home', sec: null, id: null, filter: 'All' }, false); homeEl.scrollTop = 0; }
+      else if ((state.view !== 'home' || state.browse) && e.target.closest('.hb-back')) { e.preventDefault(); e.stopPropagation(); history.back(); }
       /* a title opened from the Blog: the Den icon and name open the main
          screen the same way Browse the Den does (one Back returns here) */
       else if (state.view !== 'home' && state.link && e.target.closest('.hb-app')) { e.preventDefault(); e.stopPropagation(); browse(); }

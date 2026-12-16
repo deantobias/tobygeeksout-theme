@@ -124,8 +124,11 @@
     return root;
   }
   function finish(ctx, root, two) {
-    /* inside a desktop window: always one column (Nov 5, Toby: no two panes there) */
-    if (document.documentElement.classList.contains('hutch-win')) two = false;
+    /* inside a desktop window: one column (Nov 5, Toby: no two panes there),
+       except About, which goes two columns in a wide window (Dec 15, Toby,
+       mockup v343: "on the left should be about me info ... but right
+       about me long post"); the window's width decides, as on a laptop */
+    if (document.documentElement.classList.contains('hutch-win') && !root.classList.contains('hx-sm--about')) two = false;
     if (two) root.classList.add('hx-sm-split');
     document.body.appendChild(root);
     ctx.own();

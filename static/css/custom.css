@@ -16618,6 +16618,8 @@ a.otd-week-link:focus .otd-week-title { color: var(--color-terra-text); }
 /* Sections */
 .colo-section { margin: 0 0 2.75rem; }
 .page-body .colophon-page.colophon-page.colophon-page .colo-title { font-size: 1.5rem; line-height: 1.2; margin: 0 0 .35rem; }
+/* Dec 16, 2026: Hutch's Settings links to /colophon/#the-look; the jump clears the header */
+.colophon-page #the-look { scroll-margin-top: calc(var(--header-actual-h, var(--header-h, 90px)) + 16px); }
 .page-body .colophon-page.colophon-page.colophon-page .colo-sub { color: var(--color-text-muted); font-size: 1rem; line-height: 1.5; margin: 0 0 1rem; }
 .page-body .colophon-page.colophon-page.colophon-page .colo-mini { font-size: 1.35rem; line-height: 1.2; margin: 1.6rem 0 .3rem; }
 .page-body .colophon-page.colophon-page.colophon-page .colo-mini:first-of-type { margin-top: .5rem; }

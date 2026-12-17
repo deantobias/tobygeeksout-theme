@@ -2144,6 +2144,8 @@ html.fonts-70s.hx-dark :is(.hbl-html, .hbl-html p, .hbl-html li, .hbl-tx p, .hbl
 .hx-tnote{margin-top:10px;padding-top:12px;border-top:1px solid rgba(30,45,74,.1)}
 .hx-tnote p{margin:0 0 6px}
 .hx-tnote a{color:#A6481F;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.hx-lk{margin:12px 0 0}
+.hx-lk a{color:#A6481F;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .hx-tnote p.vp{display:flex;gap:8px;align-items:baseline;background:rgba(196,98,45,.1);border-radius:12px;padding:8px 12px;margin:8px 0 4px;color:inherit}
 .hx-tnote .vp b{font:700 20px var(--h-ui)}
 .hx-tnote .vp span{font:500 14px var(--h-ui);color:#555B66}
@@ -2152,6 +2154,7 @@ html.hx-dark .hx-tested li,html.hx-dark .hx-tnote{border-color:rgba(255,255,255,
 html.hx-dark .hx-tested .ti{background:rgba(242,162,122,.14);color:#F2A27A}
 html.hx-dark .hx-tested small,html.hx-dark .hx-tnote .vp span{color:#A9B2C3}
 html.hx-dark .hx-tnote a{color:#F2A27A}
+html.hx-dark .hx-lk a{color:#F2A27A}
 html.hx-dark .hx-tnote p.vp{background:rgba(242,162,122,.12)}
 
 /* Nov 15 (Toby, v155): the Blog's header set up like the Photos app: the
@@ -3471,6 +3474,10 @@ html.hutch-win,html.hutch-win body{min-height:100%}
 /* Several windows (Dec 13): in a window behind the front one, snow and
    other motion pause (the page sets html.hutch-bgwin) */
 html.hutch-bgwin snow-fall{display:none !important}
+/* Dec 16 (Toby: "the setting should not have snow over the modal"): while
+   a pop-up panel is open (Settings, All apps, Search, What each app does,
+   Blog's More), the snow falls behind it and its dimmer, not over it */
+html:has(.hx-sheet.open) snow-fall{z-index:9585 !important}
 html.hutch-bgwin *,html.hutch-bgwin *::before,html.hutch-bgwin *::after{animation-play-state:paused !important}
 /* the dock as the taskbar: a dot under an open app; apps that aren't in
    the dock join it after a thin line while they're open */

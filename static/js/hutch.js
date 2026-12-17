@@ -1666,7 +1666,10 @@
         '<div class="hx-card"><h3>Post fonts</h3><p>For posts and pages, here and in ' + esc(ORIGINAL) + ': 70s headlines, or clean and modern.</p>' +
         '<div class="hx-seg" role="group" aria-label="Post fonts">' + [['70s', '70s'], ['modern', 'Modern']].map(function (o) {
           var on = (o[0] === 'modern') === (ls('tgo-look') === 'modern');
-          return '<button type="button" data-look="' + o[0] + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + o[1] + '</button>'; }).join('') + '</div></div>' +
+          return '<button type="button" data-look="' + o[0] + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + o[1] + '</button>'; }).join('') + '</div>' +
+        /* Dec 16 (Toby): a link to Under the Hood's "The look", which shows
+           both Looks' fonts side by side */
+        '<p class="hx-lk"><a href="' + esc(((APPS.colophon && APPS.colophon[2]) || '/colophon/') + '#the-look') + '">See what 70s and Modern look like in Under the Hood</a></p></div>' +
         /* Text size (Dec 15, Toby: "should it be saved in settings"): the Aa
            sizes, all in one place */
         tsCard() +
@@ -1698,15 +1701,16 @@
         '<a class="hx-card hx-upd" href="/changelog/">' + tile('tinkering') + '<span><h3>What\'s new</h3><p>The Tinkering Log: every change to this theme, day by day.</p></span></a>' +
         '<div class="hx-card"><h3>Boot screen</h3><p>Shows once a day when the home screen opens on a phone or tablet.</p><button type="button" class="hx-btn ghost" data-replay>Show it again</button></div>' +
         /* Nov 15 (Toby, v151): the devices and browsers Hutch is checked on,
+           (Dec 16, Toby: the computers by name, not "small and large")
            and a note for anyone using something else: their own screen size
            shows right here (it changes when they turn the device), to send
            with a Contact message */
         '<div class="hx-card hx-tested"><h3>Tested on</h3><p>Every change to Hutch is checked on these before it goes live.</p><ul>' +
-        [['phone', 'Pixel phone', 'Held upright and sideways'], ['fold', 'Pixel Fold', 'Closed, and open upright or sideways'], ['tab', 'TCL tablet', 'Upright and sideways'], ['tab', 'iPad mini', 'Upright and sideways'], ['tab', 'iPad Pro 12.9″', 'Upright and sideways'], ['lap', 'Mac and Windows laptops', 'Small and large screens'], ['web', 'Brave / Chrome and Safari', 'Edge works like Brave and Chrome']].map(function (r) {
+        [['phone', 'Pixel phone', 'Held upright and sideways'], ['fold', 'Pixel Fold', 'Closed, and open upright or sideways'], ['tab', 'TCL tablet', 'Upright and sideways'], ['tab', 'iPad mini', 'Upright and sideways'], ['tab', 'iPad Pro 12.9″', 'Upright and sideways'], ['lap', 'Mac and Windows', '15″ MacBook Air, 16″ Lenovo laptop and a 27″ Samsung M8 monitor'], ['web', 'Brave / Chrome and Safari', 'Edge works like Brave and Chrome']].map(function (r) {
           return '<li><span class="ti">' + TESTED[r[0]] + '</span><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span></li>'; }).join('') +
         '</ul><div class="hx-tnote"><p>Using something not on this list, and something looks off? <a href="' + esc((APPS.contact && APPS.contact[2]) || '/contact/') + '">Contact me</a> with your screen size held upright and sideways. Yours right now:</p>' +
         '<p class="vp"><b data-vp></b> <span data-vpo></span></p><p class="hint">Turn your device and this number changes.</p></div></div>' +
-        /* Dec 16 (Toby): 0.9, a release preview; 1.0 on January 1, 2027 */
+        /* Dec 16 (Toby): 0.9, a release preview; 1.0 on January 30, 2027, the blog's Microblogiversary (moved from Jan 1, Toby, Dec 17) */
         '<div class="hx-card hx-about"><img src="' + esc(avatar) + '" alt=""><div><h3>Hutch OS 0.9</h3><p style="margin:0">Release preview · Dec 2026</p></div></div>' +
         '</div>');
       var vpShow = function () {
@@ -2994,10 +2998,13 @@
     if (UPMQ.matches) {
       /* (Dec 16, Toby, 805 x 923: "define and photo got shorter"): it also
          trims while Word Nerd and the photo would be under 220px tall (200 at first; Toby, 921 x 928: still too short) */
-      var ufw = homeEl.querySelector('.hh-area .hh-word'), ufLow = function () { return over() || !!(ufw && ufw.offsetParent && ufw.getBoundingClientRect().height < 220); };
+      /* (Toby: "windows are fine as it is"): 220 on a Mac, where the text
+         runs a little taller; Windows keeps 200 */
+      var ufMin = /Mac/i.test(navigator.platform || '') ? 220 : 200;
+      var ufw = homeEl.querySelector('.hh-area .hh-word'), ufLow = function () { return over() || !!(ufw && ufw.offsetParent && ufw.getBoundingClientRect().height < ufMin); };
       var ufH = function () { return ufw && ufw.offsetParent ? ufw.getBoundingClientRect().height : 0; };
       /* each step is tried in turn: the fewest steps that fit everything
-         with Word Nerd at least 220px; failing that, the fewest that give
+         with Word Nerd at least ufMin; failing that, the fewest that give
          it the most room (a step can give nothing when the Den card beside
          the posts is the taller one) */
       /* Currently's covers start from their own size, not the size they

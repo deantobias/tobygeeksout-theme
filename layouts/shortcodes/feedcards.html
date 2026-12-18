@@ -8,7 +8,7 @@
     limit   — max cards (default 3)
     excerpt — max excerpt characters (default 160)
   Output: <div class="cards"> … <article class="card"> … </div>
-  NOTE: no .Err on GetRemote — this Hugo removed it. Plain `with` only.
+  NOTE: no .Err on GetRemote — this Hugo removed it; errors are caught with try.
 */ -}}
 {{- $feed := .Get "feed" | default "https://www.ouldhh.org/blog-feed.xml" -}}
 {{- $cats := slice -}}
@@ -17,8 +17,16 @@
 {{- $limit := int (.Get "limit" | default 3) -}}
 {{- $excerpt := int (.Get "excerpt" | default 160) -}}
 <div class="cards">
-{{- with resources.GetRemote $feed -}}
-  {{- $data := . | transform.Unmarshal -}}
+{{- /* Dec 17, 2026: the whole site stopped building when the OULDHH feed
+     could not be read from Micro.blog's server ("now-old.md:33"). Now a
+     feed that fails to load or read just leaves this list out; the rest
+     of the site still builds. try (Hugo 0.141+) catches the error. */ -}}
+{{- $res := false -}}
+{{- with try (resources.GetRemote $feed) -}}{{- with .Err -}}{{- warnf "feedcards: %s" . -}}{{- else -}}{{- $res = .Value -}}{{- end -}}{{- end -}}
+{{- $data := false -}}
+{{- with $res -}}{{- with try (transform.Unmarshal .) -}}{{- with .Err -}}{{- warnf "feedcards: %s" . -}}{{- else -}}{{- $data = .Value -}}{{- end -}}{{- end -}}{{- end -}}
+{{- with $data -}}
+  {{- $data := . -}}
   {{- $items := $data.channel.item -}}
   {{- if reflect.IsMap $items }}{{ $items = slice $items }}{{ end -}}
   {{- $n := 0 -}}

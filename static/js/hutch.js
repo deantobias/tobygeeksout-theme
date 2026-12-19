@@ -4470,6 +4470,14 @@
       var al = appLink(x);
       if (al) {
         if (e.ctrlKey || e.metaKey || e.shiftKey) { window.open(al, '_blank'); return; }
+        /* Dec 19 (Toby: "i accidentally opened the word nerd define, kvell --
+           and it has no back to blog ... should be smaller than blog app if
+           we are doing new window"): when the Blog app is in a window, the
+           word (or the Den, or Memories) opens in that app's own window, at
+           its own size (Word Nerd stays phone size), and the Blog stays
+           where it was behind it */
+        var Wn = null; try { if (window.parent !== window && window.parent.hutchWin && window.parent.hutchWin.kind && window.parent.hutchWin.kind(window)) Wn = window.parent.hutchWin; } catch (er) {}
+        if (Wn) { Wn.app(al, window); return; }
         try { sessionStorage.setItem('hutch-lastpost', x.u); sessionStorage.setItem('hutch-lasttop', String(Math.round(card0.getBoundingClientRect().top))); } catch (er) {}
         leaving(); location.href = al; return;
       }

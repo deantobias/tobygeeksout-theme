@@ -1396,3 +1396,41 @@ document.addEventListener('click', function (e) {
   window.addEventListener('resize', schedule);
 })();
 </script>
+<script>
+/* Poster titles: shrink the font so the longest word never splits mid-word
+   (e.g. "Webmention/s" with the 70s font + Blaugust stamp). */
+(function () {
+  var title = document.querySelector('.post-header--poster .post-header-title');
+  if (!title) return;
+
+  function widestWord(el) {
+    var probe = el.cloneNode(false);
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;max-width:none;width:auto;left:-9999px';
+    el.parentElement.appendChild(probe);
+    var widest = 0;
+    el.textContent.trim().split(/\s+/).forEach(function (word) {
+      probe.textContent = word;
+      widest = Math.max(widest, probe.getBoundingClientRect().width);
+    });
+    probe.remove();
+    return widest;
+  }
+
+  function fitTitle() {
+    title.style.fontSize = '';
+    var room = title.clientWidth;
+    var widest = widestWord(title);
+    if (widest > room) {
+      var size = parseFloat(getComputedStyle(title).fontSize);
+      title.style.fontSize = Math.floor(size * room / widest * 0.98) + 'px';
+    }
+  }
+
+  var timer;
+  window.addEventListener('resize', function () {
+    clearTimeout(timer);
+    timer = setTimeout(fitTitle, 150);
+  });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(fitTitle);
+})();
+</script>

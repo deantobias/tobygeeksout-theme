@@ -567,7 +567,7 @@ figcaption {
 }
 
 /* Drop cap — first paragraph accent  */
-.post-body p.drop-cap::first-letter {
+.post-body .drop-cap::first-letter {
   font-family: var(--font-reading);
   font-weight: 600;
   font-size: 5.8em;
@@ -12946,7 +12946,7 @@ html.fonts-70s :where(
   font-variation-settings: "SOFT" 100, "WONK" 1;
 }
 /* Drop cap was already a display use of the reading font */
-html.fonts-70s .post-body p.drop-cap::first-letter {
+html.fonts-70s .post-body .drop-cap::first-letter {
   font-variation-settings: "SOFT" 100, "WONK" 1;
 }
 
@@ -19309,11 +19309,28 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
 .page-body .wf p.wf-lede { font-size: 1rem; line-height: 1.55; max-width: 34em; margin: 0 0 16px; color: var(--color-text); }
 
 .wf-prog { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
-.wf-minis { display: flex; gap: 4px; }
-.wf-mini { width: 14px; height: 18px; border-radius: 2px; border: 1.5px dashed var(--color-text-light); box-sizing: border-box; }
-.wf-mini.is-got { border: 0; background: var(--color-terra-btn); box-shadow: inset 0 0 0 2px var(--color-bg), 0 0 0 1.5px var(--color-terra-btn); }
-.wf-mini.is-today { border: 0; background: var(--color-text); box-shadow: inset 0 0 0 2px var(--color-bg), 0 0 0 1.5px var(--color-text); }
-@container wf (min-width: 520px) { .wf-mini { width: 17px; height: 21px; } .wf-minis { gap: 5px; } }
+/* Dec 19, 2026 (Toby, v364/v365: "they should be shaped in stamp not
+   border"; "the final should be something different"): each square is a
+   tiny stamp with perforated edges (white paper, colored middle). Posted:
+   orange. Today, not posted yet: navy (a posted day stays orange; it used
+   to turn black on the last day). Not yet: pale. The last day is gold with
+   a snowflake once it's in, and shows a faint snowflake before */
+.wf-minis { display: flex; align-items: center; gap: 4px; filter: drop-shadow(0 0 .6px rgba(30,30,28,.55)) drop-shadow(0 1px 1px rgba(30,30,28,.12)); }
+.wf-mini { --hr: 1.5px; --hs: 3.6px; position: relative; width: 15px; height: 19px; box-sizing: border-box; padding: 2.5px; background: linear-gradient(#ECE6DE 0 0) content-box, #fff;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(var(--hr) at var(--hr) var(--hr), #0000 97%, #000) calc(-1*var(--hr)) calc(-1*var(--hr)) / var(--hs) var(--hs) round;
+          mask: linear-gradient(#000 0 0) content-box, radial-gradient(var(--hr) at var(--hr) var(--hr), #0000 97%, #000) calc(-1*var(--hr)) calc(-1*var(--hr)) / var(--hs) var(--hs) round; }
+.wf-mini.is-got { background: linear-gradient(var(--color-terra-btn) 0 0) content-box, #fff; }
+.wf-mini.is-today:not(.is-got) { background: linear-gradient(#1E2D4A 0 0) content-box, #fff; }
+.wf-mini svg { display: none; }
+.wf-mini.is-final svg { display: block; position: absolute; inset: 0; margin: auto; width: 62%; height: 62%; fill: none; stroke: #C9A15A; stroke-width: 3; stroke-linecap: round; }
+.wf-mini.is-final.is-today:not(.is-got) svg { stroke: #E7B84F; }
+.wf-mini.is-final.is-got { background: linear-gradient(135deg, #E7B84F, #C98E1E) content-box, #fff; }
+.wf-mini.is-final.is-got svg { stroke: #fff; }
+@container wf (min-width: 520px) { .wf-mini { --hr: 1.7px; --hs: 4.3px; width: 18px; height: 22px; padding: 3px; } .wf-minis { gap: 5px; } }
+.wf-done { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: #A6481F; }
+.wf-done b { font-weight: 800; }
+.wf-done svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+[data-sky="cross"] .wf-done, [data-sky="dusk"] .wf-done, [data-sky="night"] .wf-done { color: #F2A27A; }
 .wf-prog-txt { font-size: 15px; font-weight: 600; color: var(--color-text-muted); }
 .wf-prog-txt b { color: var(--color-text); font-weight: 800; }
 
@@ -19339,6 +19356,11 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
   .wf-feat { grid-template-columns: auto 1fr; justify-items: start; text-align: left; gap: 34px; padding: 40px 30px 32px; }
 }
 @container wf (min-width: 940px) { .wf-feat { gap: 44px; padding: 40px 36px 34px; } }
+/* Dec 19, 2026 (Toby: "today prompt and stamp is too close to each other"):
+   more room above the stamp, so its postmark doesn't crowd the
+   "Today's prompt" tab */
+.wf-feat { padding-top: 58px; }
+@container wf (min-width: 640px) { .wf-feat { padding-top: 66px; } }
 .page-body .wf p.wf-feat-tab { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap;
   background: var(--color-terra-btn); color: #fff; border-radius: 999px; padding: 7px 16px; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; box-shadow: 0 4px 10px rgba(30,45,74,.2); }
 @container wf (min-width: 640px) { .page-body .wf p.wf-feat-tab { left: 36px; transform: none; } }

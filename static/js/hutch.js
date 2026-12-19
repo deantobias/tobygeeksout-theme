@@ -4418,7 +4418,22 @@
 
     /* ---- taps ---- */
     function setTab(f) { tab = f; fromShow = false; render(); left.scrollTop = 0; if (!paned()) window.scrollTo(0, 0); if (three()) backToFeed(); }
-    function setCat(c) { cat = c; render(); left.scrollTop = 0; window.scrollTo(0, 0); if (three()) backToFeed(); }
+    /* Dec 19 (Toby: "when open #tag it should go to the top not stay where
+       you are"): with three columns, going back to the timeline scrolled
+       to the post that was open; a new tag or category now starts at the
+       top, so the whole list for it shows from the newest */
+    function setCat(c) { cat = c; render(); if (three()) backToFeed(); left.scrollTop = 0; list.scrollTop = 0; window.scrollTo(0, 0); }
+    /* Dec 19 (Toby: "#tag in the timeline does open in the blog app"): a
+       tag or category link inside a post in the reading side filters the
+       timeline the same way, instead of leaving the Blog app */
+    window.hutchBlogCat = function (p) {
+      var pth = function (u) { try { return new URL(u, location.href).pathname.replace(/\/$/, ''); } catch (e) { return ''; } }, n = null;
+      p = pth(p); if (!p) return false;
+      CATS.some(function (c) { if (c.u && pth(c.u) === p) { n = c.n; return true; } return false; });
+      if (!n) TL.some(function (x) { return (x.tgu || []).some(function (u, k) { if (u && pth(u) === p) { n = x.tg[k]; return true; } return false; }); });
+      if (!n) return false;
+      setCat(n); return true;
+    };
     wrap.addEventListener('click', function (e) {
       var t = e.target;
       var f = t.closest('[data-f]'); if (f) { setTab(f.getAttribute('data-f')); return; }
@@ -4784,6 +4799,24 @@
 
   /* a page shown inside the Blog app's right pane: no app bar of its own,
      it tells the Blog app which post it is and how far down you are */
+  /* a link from a post in the Blog app's reading side (Dec 19): on a
+     computer with the home screen's windows behind, a tag or category the
+     Blog app has filters its timeline; another page of this site opens in
+     a Hutch window (another app in its own window, any other page in the
+     pop-up on top) instead of the whole site leaving the home screen.
+     True when it took the click */
+  function paneLink(u, e) {
+    var T = null, B = null;
+    try { if (window.top !== window && window.top.hutchWin && window.top.document.documentElement.classList.contains('hutch-hs') && window.top.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1000px)').matches) T = window.top.hutchWin; } catch (er) {}
+    try { B = window.parent !== window && window.parent.hutchBlogCat ? window.parent : null; } catch (er) {}
+    if (!T || !B || u.origin !== location.origin || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return false;
+    if (/^\/\d{4}\/\d{2}\/\d{2}\//.test(u.pathname)) return false;
+    e.preventDefault(); u.searchParams.delete('win');
+    try { if (B.hutchBlogCat(u.pathname)) return true; } catch (er) {}
+    var go = u.pathname + u.search + u.hash;
+    if (appAddr(u) && appForUrl(u.href) !== 'blog') T.app(go, B); else T.page(go);
+    return true;
+  }
   function buildEmbed() {
     var isPost = PAGE.type === 'post' && PAGE.kind === 'page';
     /* Nov 14 (Toby: "Classic single body is smaller than Hutch"): in a
@@ -4812,6 +4845,13 @@
       var a = e.target.closest('a[href]'); if (!a) return;
       var u; try { u = new URL(a.href, location.href); } catch (er) { return; }
       var postLike = u.origin === location.origin && /^\/\d{4}\/\d{2}\/\d{2}\//.test(u.pathname);
+      /* Dec 19 (Toby: "when i open #blogvent it opens to a full but not
+         inside the hutch os ... i want to stay in hutch"): on a computer,
+         where the home screen has windows, a page of this site opened from
+         a post in the Blog app (a tag, a challenge, an About link) opens in
+         a Hutch window instead of leaving the home screen: another app in
+         its own window, any other page in the pop-up on top */
+      if (!postLike && !a.target && !/[?&]hutch=/.test(u.search) && paneLink(u, e)) return;
       if (!postLike && !a.target) { e.preventDefault(); window.top.location.href = u.href; }
       else if (postLike && !a.target && u.pathname !== location.pathname) { e.preventDefault(); location.replace(u.href); }
     });
@@ -5308,6 +5348,10 @@
     if (/^(mailto|tel|sms):/i.test(a.getAttribute('href') || '')) return;
     var u; try { u = new URL(a.href, location.href); } catch (er) { return; }
     if (u.origin !== location.origin) { e.preventDefault(); window.open(u.href, '_blank', 'noopener'); return; }
+    /* Dec 19 (Toby): in the Blog app's reading side, a tag or category
+       filters the Blog timeline, and another page of the site opens in a
+       Hutch window (see the same rule in buildEmbed) */
+    if (!/[?&]hutch=/.test(u.search) && paneLink(u, e)) return;
     if (/[?&]hutch=/.test(u.search) || !winTop) { e.preventDefault(); try { window.top.location.href = u.href; } catch (er) { location.href = u.href; } return; }
     if ((u.pathname === '/' || u.pathname === '/index.html') && !/[?&]app=/.test(u.search)) { e.preventDefault(); winTop.close(window); return; }
     if (u.pathname === location.pathname && u.search.replace(/[?&]win=1\b/, '') === location.search.replace(/[?&]win=1\b/, '') && u.hash) return;

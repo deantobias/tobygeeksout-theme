@@ -3504,8 +3504,17 @@ html.hutch-bgwin *,html.hutch-bgwin *::before,html.hutch-bgwin *::after{animatio
    in the Blog app's columns (computers, tablets held sideways) a card's
    picture is sized to the window, so a whole post fits on one screen;
    tapping it still shows it full size */
-html.hbl-three #hutch-blog .hbl-wifp .hbl-pc img,html.hbl-three #hutch-blog .hbl-otdp .hbl-pc img{max-height:clamp(200px,calc(100vh - 480px),420px)}
-html.hbl-three #hutch-blog .hbl-pics.hbl-wifp{padding:52px 48px 28px} /* (Dec 19, Toby: "the postmark on the top is a bit cut off": 34px let the postmark's top edge pass the panel's) */
+/* Dec 19 (Toby, mockup v370: the stamp "looks funny" small in a big icy
+   panel, but the whole post must still fit in the window without
+   scrolling): less empty space above and below the Winter in Focus stamp
+   and the On This Day print, and the photo gets that space instead, so the
+   card stays the same height. The postmark sits a little lower on the
+   photo's corner so it still isn't cut off at the top */
+html.hbl-three #hutch-blog .hbl-wifp .hbl-pc img{max-height:clamp(200px,calc(100vh - 442px),420px)}
+html.hbl-three #hutch-blog .hbl-otdp .hbl-pc img{max-height:clamp(200px,calc(100vh - 454px),420px)}
+html.hbl-three #hutch-blog .hbl-pics.hbl-wifp{padding:24px 48px 14px}
+html.hbl-three #hutch-blog .wif-pm{top:-12px;right:-52px}
+html.hbl-three #hutch-blog .hbl-pics.hbl-otdp{padding:20px 24px 18px}
 html.hbl-three #hutch-blog .hbl-pics.one:not(.hbl-wifp):not(.hbl-otdp) .hbl-pc{max-height:clamp(220px,calc(100vh - 430px),640px)}
 html.hbl-three #hutch-blog .hbl-pics.many{max-height:clamp(240px,calc(100vh - 430px),560px)}
 

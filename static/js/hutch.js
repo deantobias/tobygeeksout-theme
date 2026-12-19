@@ -1407,7 +1407,12 @@
     /* (Dec 15, Toby: "i am fine with both phone"): Readdown is a reader, so
        it always opens at phone size, not at the size of the app it came from */
     try { if (pg && /^\/reader\//.test(new URL(u, location.href).pathname)) from = null; } catch (e) {}
-    if (from && (from.panel || from.min || from.app === 'blog')) from = null;
+    /* Dec 19 (Toby: "from winter in focus and says read post it opens in
+       phone why it should be window"): a post opened from a pop-up that is
+       at Window size (Winter in Focus, Blogvent, Directory...) opens on top
+       of it at the same size; a phone-size pop-up still lets the post open
+       at its own size */
+    if (from && (from.min || from.app === 'blog' || (from.panel && (from.sz === 'phone' && !from.el.classList.contains('max'))))) from = null;
     var apps = wins.filter(function (o) { return !o.panel; });
     if (!WIN_PANEL[k] && apps.length >= WIN_MAX) { var lru = apps.sort(function (a, b) { return a.t - b.t; })[0]; closeW(lru, false, true); had = wins.length > 0; }
     /* closed in the last 10 minutes: it comes back as it was (Dec 16) */

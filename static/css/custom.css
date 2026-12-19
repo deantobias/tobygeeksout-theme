@@ -567,7 +567,8 @@ figcaption {
 }
 
 /* Drop cap — first paragraph accent  */
-.post-body .drop-cap::first-letter {
+.post-body .drop-cap::first-letter,
+.post-body .drop-cap > p:first-child::first-letter {
   font-family: var(--font-reading);
   font-weight: 600;
   font-size: 5.8em;
@@ -12946,7 +12947,8 @@ html.fonts-70s :where(
   font-variation-settings: "SOFT" 100, "WONK" 1;
 }
 /* Drop cap was already a display use of the reading font */
-html.fonts-70s .post-body .drop-cap::first-letter {
+html.fonts-70s .post-body .drop-cap::first-letter,
+html.fonts-70s .post-body .drop-cap > p:first-child::first-letter {
   font-variation-settings: "SOFT" 100, "WONK" 1;
 }
 

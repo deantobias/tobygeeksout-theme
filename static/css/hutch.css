@@ -2988,6 +2988,18 @@ html.hutch .pg-art-hero{display:none !important}
   #hutch-home.dkden .hh-area .hh-word::after{display:none}
   #hutch-home.dkden .hh-area .hh-word .w{margin-top:10px}
 }
+/* Dec 19 (Toby, v363: "this widget looks weird with too much space"): on a
+   desktop or laptop with a mouse, On This Day's compact card has a bigger
+   photo and shows the post's first two lines under the title, so the card
+   isn't half empty. Tablets held sideways keep the smaller card */
+@media (min-width:960px) and (max-width:2199px) and (min-height:540px) and (orientation:landscape) and (hover:hover) and (pointer:fine){
+  #hutch-home.dkden .hh-otdw .hh-otd{gap:18px !important;padding:14px 20px 14px 16px !important}
+  #hutch-home.dkden .hh-otdw .hh-otd .pr img{width:150px !important;height:114px !important}
+  #hutch-home.dkden .hh-otdw .hh-otd .tx{gap:3px !important}
+  #hutch-home.dkden .hh-otdw .hh-otd .ago{font-size:19px !important}
+  #hutch-home.dkden .hh-otdw .hh-otd b{font-size:17px !important}
+  #hutch-home.dkden .hh-otdw .hh-otd .ex{display:-webkit-box !important;-webkit-line-clamp:2 !important;font-size:15px !important;line-height:1.45 !important;margin-top:4px}
+}
 /* 1100px and wider (the iPad mini, TCL, iPad Pro, OnePlus): both rows of
    apps (Dec 6, Toby: on the iPad mini On This Day stood "funny tall with
    gaps on the bottom"), and on screens under 900px tall the Den row a

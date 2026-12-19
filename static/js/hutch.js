@@ -903,7 +903,7 @@
      (on that screen size) until Settings changes the rule. */
   /* (and Surprise, Dec 15, Toby: "should be windows since it is a blog";
      then The Pulse and Uses: "pulse would be better as window", "uses") */
-  var SZ_FIT = { blog: 'win', den: 'win', photos: 'win', surprise: 'win', pulse: 'win', uses: 'win', archive: 'win', about: 'win', memories: 'win' }, /* (BonBon opens at phone size, like Readdown: Toby, Dec 15) */ /* (and the Archive: "archive should be window instead") */ SZ_KEY = 'hutch-wsize', SZ_NAME = { phone: 'Phone', win: 'Window', full: 'Full screen' };
+  var SZ_FIT = { blog: 'win', den: 'win', photos: 'win', surprise: 'win', pulse: 'win', uses: 'win', archive: 'win', about: 'win', memories: 'win', winterinfocus: 'win', blogvent: 'win', blaugust: 'win', knowember: 'win', directory: 'win' }, /* (Dec 19, Toby: "winter in focus and other community prompts should be windows not phone"; "directry should be window") */ /* (BonBon opens at phone size, like Readdown: Toby, Dec 15) */ /* (and the Archive: "archive should be window instead") */ SZ_KEY = 'hutch-wsize', SZ_NAME = { phone: 'Phone', win: 'Window', full: 'Full screen' };
   function szRule() { var v = ls(SZ_KEY); return SZ_NAME[v] ? v : 'fit'; }
   function szFor(k, saved) {
     if (saved && SZ_NAME[saved.sz]) return saved.sz;
@@ -1008,14 +1008,23 @@
        still gives Window or Full screen. Opening Photos from its icon is
        unchanged. */
     if (k === 'photos' && u && /#post=/.test(u) && !WIN_FIRST[k]) f = [Math.max(560, Math.min(innerWidth - 32, 860, Math.round(f[1]))), f[1]];
-    if (WIN_NARROW[k] && SZ_FIT[k] !== 'win') f = [Math.min(860, innerWidth - 32), Math.min(940, Math.round(innerHeight * 0.86))];
+    /* Dec 19 (Toby): Directory opens as a Window, but keeps its narrower
+       860 width, so a list of pages doesn't stretch across a monitor */
+    if (WIN_NARROW[k] && (SZ_FIT[k] !== 'win' || k === 'directory')) f = [Math.min(860, innerWidth - 32), k === 'directory' ? Math.max(360, innerHeight - 32) : Math.min(940, Math.round(innerHeight * 0.86))];
+    /* Dec 19 (Toby: "winter in focus and other community prompts should be
+       windows not phone"): Community Prompts and the challenge pages
+       (Winter in Focus, Blogvent, Blaugust, Knowember) opened from a link
+       in another app, as a pop-up, open at the big window size too */
+    var pgWin = k === 'page' && pageWin(u);
+    if (pgWin && !WIN_FIRST[k]) { f = [innerWidth - 120 >= 1200 ? Math.min(1320, innerWidth - 120) : Math.min(1180, Math.round(innerWidth * 0.78)), Math.max(360, innerHeight - 32)]; s = {}; }
     var w = s.w || f[0], h = s.h || f[1];
     var b = { w: w, h: h, x: s.x != null ? s.x : Math.round((innerWidth - Math.min(w, innerWidth - 16)) / 2), y: s.y != null ? s.y : Math.max(12, Math.round((innerHeight - Math.min(h, innerHeight - 16)) / 2) - 8) };
     /* a spot saved when the browser was bigger: centered instead */
     if (!winFits(b)) winCenter(b);
-    var z = szFor(k, wsGet()[wsKey(k)]);
+    var z = pgWin ? (szRule() !== 'fit' ? szRule() : 'win') : szFor(k, wsGet()[wsKey(k)]);
     return { b: winClamp(b), max: z === 'full', sz: z };
   }
+  function pageWin(u) { try { return /^\/(community-prompts|winter-in-focus|blogvent|blaugust|knowember)/.test(new URL(u, location.href).pathname); } catch (e) { return false; } }
   /* Several windows (Dec 13, Toby, mockup v1-multi-windows: "good. i like
      it"). Up to three windows can be open at once, each its own app; the
      one in front has the darker title bar. A click on a window behind

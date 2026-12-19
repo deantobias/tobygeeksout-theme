@@ -100,7 +100,7 @@
 {{- with index $by (string $last) }}
 <section class="wf-feat" data-day="{{ .d }}">
 <p class="wf-feat-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg><span class="wf-feat-label">Latest prompt</span></p>
-<a class="wf-feat-stamp" href="{{ .u }}" aria-label="Day {{ $last }}: {{ .w }}"><span class="wf-stampw" style="--r:-2deg"><span class="wf-perf"><span class="wf-ph">{{ with .src }}<img src="{{ . }}" alt="" decoding="async">{{ end }}</span></span><span class="wf-pm">{{ partial "wif-postmark.html" (dict "id" "wfpmfeat" "date" .pm "day" (string $last) "word" .w "total" $total) }}</span></span></a>
+<a class="wf-feat-stamp{{ if eq $last $total }} is-final{{ end }}" href="{{ .u }}" aria-label="Day {{ $last }}: {{ .w }}"><span class="wf-stampw" style="--r:-2deg"><span class="wf-perf"><span class="wf-ph">{{ with .src }}<img src="{{ . }}" alt="" decoding="async">{{ end }}</span></span><span class="wf-pm">{{ partial "wif-postmark.html" (dict "id" "wfpmfeat" "date" .pm "day" (string $last) "word" .w "total" $total) }}</span></span></a>
 <div class="wf-feat-info">
 <p class="wf-feat-day">Day {{ $last }} of {{ $total }} · {{ ($start.AddDate 0 0 (sub $last 1)).Format "Monday, Jan 2" }}</p>
 <p class="wf-feat-word">{{ .w | default (printf "Day %d" $last) }}</p>
@@ -142,7 +142,7 @@
 {{- $slot := $start.AddDate 0 0 (sub $n 1) -}}
 {{- $s := index $by (string $n) -}}
 {{- if $s }}
-<li class="wf-cell" data-day="{{ $s.d }}"><a class="wf-link" href="{{ $s.u }}"><span class="wf-box"><span class="wf-stampw" style="--r:{{ index $tilts (mod (sub $n 1) (len $tilts)) }}"><span class="wf-perf"><span class="wf-ph">{{ with $s.src }}<img src="{{ . }}" alt="" loading="lazy" decoding="async">{{ end }}</span></span><span class="wf-pm">{{ partial "wif-postmark.html" (dict "id" (printf "wfpm%d" $n) "date" $s.pm "day" (string $n) "word" $s.w "total" $total) }}</span><span class="wf-today" aria-hidden="true">Today</span></span></span><span class="wf-cap"><span class="wf-word">{{ $s.w | default (printf "Day %d" $n) }}</span><span class="wf-date">Day {{ $n }} · {{ $slot.Format "Jan 2" }}</span></span></a></li>
+<li class="wf-cell{{ if eq $n $total }} is-final{{ end }}" data-day="{{ $s.d }}"><a class="wf-link" href="{{ $s.u }}"><span class="wf-box"><span class="wf-stampw" style="--r:{{ index $tilts (mod (sub $n 1) (len $tilts)) }}"><span class="wf-perf"><span class="wf-ph">{{ with $s.src }}<img src="{{ . }}" alt="" loading="lazy" decoding="async">{{ end }}</span></span><span class="wf-pm">{{ partial "wif-postmark.html" (dict "id" (printf "wfpm%d" $n) "date" $s.pm "day" (string $n) "word" $s.w "total" $total) }}</span><span class="wf-today" aria-hidden="true">Today</span></span></span><span class="wf-cap"><span class="wf-word">{{ $s.w | default (printf "Day %d" $n) }}</span><span class="wf-date">Day {{ $n }} · {{ $slot.Format "Jan 2" }}</span></span></a></li>
 {{- else }}
 <li class="wf-cell is-empty" data-day="{{ $slot.Format "2006-01-02" }}"><span class="wf-box"><span class="wf-wait"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg><b>Day {{ $n }}</b><small>{{ $slot.Format "Jan 2" }}</small></span></span><span class="wf-cap"><span class="wf-soon"></span></span></li>
 {{- end -}}

@@ -4047,7 +4047,7 @@
         (word ? '<text fill="currentColor" font-size="' + wfs + '" font-style="italic" font-weight="700" font-family="Georgia,Times New Roman,serif" text-anchor="middle"><textPath href="#' + pid + '-b" startOffset="50%">' + esc(word) + '</textPath></text>' : '') + '</svg>';
       var flake = '<svg class="wif-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg>';
       var waves = '<svg class="wif-waves" viewBox="0 0 96 44" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M0 8q8-6 16 0t16 0 16 0 16 0 16 0 16 0"/><path d="M0 22q8-6 16 0t16 0 16 0 16 0 16 0 16 0"/><path d="M0 36q8-6 16 0t16 0 16 0 16 0 16 0 16 0"/></svg>';
-      return '<div class="hbl-pics one hbl-wifp">' + flake + '<span class="wif-stampw"><span class="wif-perf"><span class="wif-in">' + pics1(x, im, n) + '</span></span><span class="wif-pm" aria-hidden="true">' + pm + '</span>' + waves + '</span></div>';
+      return '<div class="hbl-pics one hbl-wifp">' + flake + '<span class="wif-stampw"><span class="wif-perf"><span class="wif-in">' + pics1(x, im, n) + '</span></span><span class="wif-pm' + (d && +d[1] === 12 ? ' is-final' : '') + '" aria-hidden="true">' + pm + '</span>' + waves + '</span></div>';
     }
     /* the date stamp: the post's date, less the "10 years ago" its words give */
     function otdStamp(x) {

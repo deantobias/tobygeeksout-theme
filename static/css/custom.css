@@ -19384,6 +19384,9 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
 @container wf (min-width: 640px) { .page-body .wf p.wf-feat-note { margin: 0 0 18px; } }
 .page-body .wf p.wf-feat-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 @container wf (min-width: 640px) { .page-body .wf p.wf-feat-btns { justify-content: flex-start; } }
+/* Dec 21 (Toby): on the That's a wrap card the button is centered in its
+   column on tablet and desktop too (the day card keeps it on the left) */
+@container wf (min-width: 640px) { .page-body .wf .wf-wrap p.wf-feat-btns { justify-content: center; } }
 /* the card and album are objects, so their buttons keep pinned colours on
    every sky (the theme's night terracotta is too light on the white button) */
 .page-body .wf .wf-feat a.wf-btn, .page-body .wf .wf-album a.wf-btn { background: #FFFFFF; color: #A65326; border-color: #B85C2A; }
@@ -19499,6 +19502,12 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
 
 /* links */
 .page-body .wf p.wf-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; margin: 30px 0 0; }
+/* Dec 21 (Toby: "keep that button see everyone's entries on micro.blog on
+   the top in the blue background and remove [it from the bottom]"): once
+   the That's a wrap card shows, the album's own "See everyone's entries"
+   button is hidden, so only More community prompts stays, centered. While
+   the challenge is still running (no wrap card), both buttons show */
+.page-body .wf:has(.wf-wrap:not([hidden])) p.wf-links > .wf-btn.is-main { display: none; }
 .page-body .wf a.wf-btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 9px 16px; font-size: 15px; font-weight: 600;
   border: 1.5px solid var(--color-terra-btn); color: var(--color-terra-text); background: var(--color-bg); }
 .page-body .wf a.wf-btn.is-main { background: var(--color-terra-btn); color: var(--color-btn-ink); }

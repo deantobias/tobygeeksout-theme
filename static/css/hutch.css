@@ -3394,10 +3394,15 @@ html.hbl-three .hbl-side > :last-child{margin-bottom:0}
   html.hx-dark .hx-win{background:#141A26;color:#F3EEE7;box-shadow:0 24px 64px rgba(0,0,0,.6),0 0 0 1px rgba(243,238,231,.14)}
   .hx-wbar{flex:none;display:flex;align-items:center;gap:10px;height:50px;padding:0 6px 0 12px;border-bottom:1px solid rgba(30,45,74,.12);user-select:none;-webkit-user-select:none;cursor:default}
   html.hx-dark .hx-wbar{border-bottom-color:rgba(243,238,231,.12)}
-  .hx-win:not(.max) .hx-wbar{cursor:grab}
+  /* Dec 21 (Toby: "can it make it look like just like arrow but hand and
+     hold ... keep it white as it is now ... show shadow as it is now",
+     mockup v386): our own white hand and fist with a thin black outline
+     and a soft shadow, so they match the arrow; the browser's own hand is
+     the fallback */
+  .hx-win:not(.max) .hx-wbar{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cfilter id='s' x='-20%' y='-20%' width='140%' height='140%'%3E%3CfeGaussianBlur stdDeviation='.7'/%3E%3C/filter%3E%3C/defs%3E%3Cg fill='%23000' stroke='%23000' stroke-width='2' opacity='.35' filter='url(%23s)' transform='translate(.6 1.1)'%3E%3Crect x='6.6' y='3.2' width='2.8' height='10' rx='1.4'/%3E%3Crect x='9.6' y='1.9' width='2.8' height='10' rx='1.4'/%3E%3Crect x='12.6' y='2.6' width='2.8' height='10' rx='1.4'/%3E%3Crect x='15.6' y='4.6' width='2.6' height='9' rx='1.3'/%3E%3Crect x='6.4' y='9.5' width='11.8' height='11.6' rx='4.2'/%3E%3Crect x='4.3' y='9.6' width='2.9' height='8.4' rx='1.45' transform='rotate(-34 5.75 13.8)'/%3E%3C/g%3E%3Cg stroke-linejoin='round' stroke-linecap='round'%3E%3Cg fill='%23111' stroke='%23111' stroke-width='2'%3E%3Crect x='6.6' y='3.2' width='2.8' height='10' rx='1.4'/%3E%3Crect x='9.6' y='1.9' width='2.8' height='10' rx='1.4'/%3E%3Crect x='12.6' y='2.6' width='2.8' height='10' rx='1.4'/%3E%3Crect x='15.6' y='4.6' width='2.6' height='9' rx='1.3'/%3E%3Crect x='6.4' y='9.5' width='11.8' height='11.6' rx='4.2'/%3E%3Crect x='4.3' y='9.6' width='2.9' height='8.4' rx='1.45' transform='rotate(-34 5.75 13.8)'/%3E%3C/g%3E%3Cg fill='%23fff' stroke='none'%3E%3Crect x='6.6' y='3.2' width='2.8' height='10' rx='1.4'/%3E%3Crect x='9.6' y='1.9' width='2.8' height='10' rx='1.4'/%3E%3Crect x='12.6' y='2.6' width='2.8' height='10' rx='1.4'/%3E%3Crect x='15.6' y='4.6' width='2.6' height='9' rx='1.3'/%3E%3Crect x='6.4' y='9.5' width='11.8' height='11.6' rx='4.2'/%3E%3Crect x='4.3' y='9.6' width='2.9' height='8.4' rx='1.45' transform='rotate(-34 5.75 13.8)'/%3E%3C/g%3E%3Cpath d='M9.5 6v5.5M12.5 5v6M15.5 6.5v5' stroke='%23111' stroke-width='.7' fill='none'/%3E%3C/g%3E%3C/svg%3E") 12 12,grab}
   /* Back in the title bar while an app shows a list or title inside it (Dec 15) */
   .hx-wbar .hx-wback{margin:0 -4px 0 -6px}
-  .hx-win.busy .hx-wbar{cursor:grabbing}
+  .hx-win.busy .hx-wbar{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cfilter id='s' x='-20%' y='-20%' width='140%' height='140%'%3E%3CfeGaussianBlur stdDeviation='.7'/%3E%3C/filter%3E%3C/defs%3E%3Cg fill='%23000' stroke='%23000' stroke-width='2' opacity='.35' filter='url(%23s)' transform='translate(.6 1.1)'%3E%3Crect x='5.8' y='7.6' width='12.6' height='12.8' rx='4.4'/%3E%3Ccircle cx='7.9' cy='8.6' r='1.9'/%3E%3Ccircle cx='10.9' cy='7.9' r='1.9'/%3E%3Ccircle cx='13.9' cy='7.9' r='1.9'/%3E%3Ccircle cx='16.6' cy='8.9' r='1.8'/%3E%3C/g%3E%3Cg stroke-linejoin='round'%3E%3Cg fill='%23111' stroke='%23111' stroke-width='2'%3E%3Crect x='5.8' y='7.6' width='12.6' height='12.8' rx='4.4'/%3E%3Ccircle cx='7.9' cy='8.6' r='1.9'/%3E%3Ccircle cx='10.9' cy='7.9' r='1.9'/%3E%3Ccircle cx='13.9' cy='7.9' r='1.9'/%3E%3Ccircle cx='16.6' cy='8.9' r='1.8'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Crect x='5.8' y='7.6' width='12.6' height='12.8' rx='4.4'/%3E%3Ccircle cx='7.9' cy='8.6' r='1.9'/%3E%3Ccircle cx='10.9' cy='7.9' r='1.9'/%3E%3Ccircle cx='13.9' cy='7.9' r='1.9'/%3E%3Ccircle cx='16.6' cy='8.9' r='1.8'/%3E%3C/g%3E%3Cpath d='M9.4 8.2v2.6M12.4 7.6v2.8M15.3 8v2.6' stroke='%23111' stroke-width='.7' stroke-linecap='round' fill='none'/%3E%3Cpath d='M6.3 13.2c2-.6 4.4-.6 6.2.4' stroke='%23111' stroke-width='.8' stroke-linecap='round' fill='none'/%3E%3C/g%3E%3C/svg%3E") 12 12,grabbing}
   .hx-wtile{flex:none;width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.16)}
   .hx-wtile svg{width:86%;height:86%}
   .hx-wnames{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
@@ -3507,7 +3512,7 @@ html.hutch-bgwin *,html.hutch-bgwin *::before,html.hutch-bgwin *::after{animatio
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){
   html.hx-haswin #hutch-home .hh-search{display:none}
   .hh-dock button.hh-ic{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
-  .hh-dock .hx-wsrch .hh-tile{background:#fff;color:#B85A2A;display:grid;place-items:center}
+  .hh-dock .hx-wsrch .hh-tile,.hh-dock .hx-wapps .hh-tile{background:#fff;color:#B85A2A;display:grid;place-items:center}
   .hh-dock .hx-wopen{align-self:center;margin-left:4px}
   .hh-dock .hx-wob{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px 0 8px;border-radius:21px;background:#1E2D4A;color:#fff;font:600 14px/1 var(--h-ui,system-ui,sans-serif);white-space:nowrap;box-shadow:0 2px 6px rgba(30,45,74,.25)}
   .hh-dock .hx-wob b{display:grid;place-items:center;min-width:24px;height:24px;padding:0 4px;box-sizing:border-box;border-radius:12px;background:#fff;color:#1E2D4A;font-size:13px}
@@ -3518,6 +3523,28 @@ html.hutch-bgwin *,html.hutch-bgwin *::before,html.hutch-bgwin *::after{animatio
   #hutch-home[data-sky="night"] .hh-dock .hx-wob,#hutch-home[data-sky="dusk"] .hh-dock .hx-wob,html.hx-dark .hx-dkpop .hx-wob{background:#F3EEE7;color:#1E2D4A}
   #hutch-home[data-sky="night"] .hh-dock .hx-wob b,#hutch-home[data-sky="dusk"] .hh-dock .hx-wob b,html.hx-dark .hx-dkpop .hx-wob b{background:#1E2D4A;color:#fff}
 }
+.hx-amenu{position:fixed;z-index:9900;width:470px;max-width:calc(100vw - 20px);padding:14px 14px 12px;box-sizing:border-box;border-radius:22px;background:rgba(255,253,250,.98);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(30,45,74,.3),0 0 0 1px rgba(30,45,74,.08);color:#1E2D4A;font:600 13px/1.2 var(--h-ui,system-ui,sans-serif)}
+.hx-amenu .hx-am-h{margin:4px 8px 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4A5B73}
+.hx-amenu .hx-am-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 4px;margin-bottom:10px}
+.hx-amenu .hh-ic{color:#1E2D4A;font:600 13px/1.2 var(--h-ui,system-ui,sans-serif);gap:6px;padding:6px 2px;border-radius:12px;text-decoration:none}
+.hx-amenu .hh-ic:hover,.hx-amenu .hh-ic:focus-visible{background:rgba(30,45,74,.06);outline:none}
+.hx-amenu .hh-ic:focus-visible{box-shadow:inset 0 0 0 2px #B85A2A}
+.hx-amenu .hh-tile{width:48px;height:48px}
+.hx-amenu .hx-am-line{display:block;height:1px;background:rgba(30,45,74,.12);margin:2px 6px 10px}
+.hx-amenu .hx-am-dir{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;background:#EEF3F1;color:#1E2D4A;text-decoration:none}
+.hx-amenu .hx-am-dir:hover,.hx-amenu .hx-am-dir:focus-visible{background:#E1ECE8;outline:none}
+.hx-amenu .hx-am-dir:focus-visible{box-shadow:inset 0 0 0 2px #2F6F62}
+.hx-amenu .hx-am-dir .hh-tile{width:40px;height:40px}
+.hx-amenu .hx-am-dir b{display:block;font-size:15px}
+.hx-amenu .hx-am-dir small{display:block;margin-top:2px;font-weight:500;font-size:13px;color:#4A5B73}
+.hx-amenu .hx-am-dir>svg{width:20px;height:20px;margin-left:auto;fill:none;stroke:#2F6F62;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+html.hx-dark .hx-amenu{background:rgba(24,31,45,.98);color:#F3EEE7;box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 0 1px rgba(243,238,231,.16)}
+html.hx-dark .hx-amenu .hh-ic,html.hx-dark .hx-amenu .hx-am-dir{color:#F3EEE7}
+html.hx-dark .hx-amenu .hx-am-h,html.hx-dark .hx-amenu .hx-am-dir small{color:#B9C3D2}
+html.hx-dark .hx-amenu .hh-ic:hover,html.hx-dark .hx-amenu .hh-ic:focus-visible{background:rgba(243,238,231,.08)}
+html.hx-dark .hx-amenu .hx-am-line{background:rgba(243,238,231,.14)}
+html.hx-dark .hx-amenu .hx-am-dir{background:rgba(120,180,160,.14)}
+html.hx-dark .hx-amenu .hx-am-dir>svg{stroke:#8FD0BC}
 .hx-wlist{position:fixed;z-index:9900;width:280px;padding:8px;box-sizing:border-box;border-radius:18px;background:rgba(255,253,250,.98);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(30,45,74,.25),0 0 0 1px rgba(30,45,74,.08);color:#1E2D4A;font:600 15px/1.2 var(--h-ui,system-ui,sans-serif)}
 .hx-wlist .hx-wl-h{margin:6px 10px 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4A5B73}
 .hx-wlist button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}

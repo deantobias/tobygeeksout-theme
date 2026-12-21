@@ -1131,9 +1131,10 @@
        Close all. Windows keep their full height. */
     var n = wins.length;
     de.classList.toggle('hx-haswin', n > 0);
-    if (!n) { wlClose(); return; }
+    if (!n) { wlClose(); amClose(); return; }
     dock.appendChild(el('<span class="hx-dsep hx-wsep" aria-hidden="true"></span>'));
     dock.appendChild(el('<button type="button" class="hh-ic hx-wextra hx-wsrch" data-sheet="search" aria-label="Hutch Search" title="Hutch Search"><span class="hh-tile hx-full">' + ic('search', 2.2) + '</span><span>Search</span></button>'));
+    dock.appendChild(el('<button type="button" class="hh-ic hx-wextra hx-wapps" aria-haspopup="true" aria-expanded="' + (amEl ? 'true' : 'false') + '" aria-label="Apps" title="Apps"><span class="hh-tile hx-full"><svg class="hx-ic" viewBox="0 0 24 24" aria-hidden="true">' + [6, 12, 18].map(function (y) { return [6, 12, 18].map(function (x) { return '<circle cx="' + x + '" cy="' + y + '" r="2.1" fill="currentColor" stroke="none"/>'; }).join(''); }).join('') + '</svg></span><span>Apps</span></button>'));
     dock.appendChild(el('<button type="button" class="hh-ic hx-wextra hx-wopen" aria-haspopup="true" aria-expanded="' + (wlEl ? 'true' : 'false') + '" aria-label="' + n + ' open window' + (n > 1 ? 's' : '') + '"><span class="hx-wob"><b>' + n + '</b>Open<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (wlEl ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg></span><span>Open windows</span></button>'));
     if (wlEl) wlFill();
   }
@@ -1158,6 +1159,7 @@
     wlEl.style.top = Math.round(Math.max(10, r.top - 12 - pr.height)) + 'px';
   }
   function wlOpen(at) {
+    amClose();
     wlAt = at || null;
     if (!wlEl) {
       wlEl = el('<div class="hx-wlist" role="menu" aria-label="Open windows"></div>');
@@ -1182,6 +1184,57 @@
     var x = wlEl; wlEl = null; wlAt = null; if (x.parentNode) x.parentNode.removeChild(x);
     [].forEach.call(document.querySelectorAll('.hx-wopen'), function (b) { b.setAttribute('aria-expanded', 'false'); var p = b.querySelector('path'); if (p) p.setAttribute('d', 'M6 9l6 6 6-6'); });
   }
+  /* Dec 21 (Toby, mockup v383, then "it will still have to open dock to
+     see it, so it already has apps in the dock" and "it has 10 apps on
+     home screen ... should be shown in the app modal ... blaugust and
+     blogvent and winter in focus can be taken out because it can be
+     found in directory and blog app"): the Apps button, next to Search
+     while windows are open. Its menu (upward) has the five apps, then
+     the rest of the home screen's icons as Shortcuts (not what's in the
+     dock), then Directory for every other page. Whatever is picked opens
+     in front; the open windows stay open behind it. */
+  /* (Toby: "i thought we would remove what is already on dock"): Blog
+     and anything else in the dock is left out of the menu too */
+  var AM_APPS = ['blog', 'den', KNOW ? 'knowember' : 'memories', 'photos', 'words'].filter(offDock),
+    AM_SHORT = DKDEN.filter(function (k) { return AM_APPS.indexOf(k) < 0 && k !== 'directory'; });
+  var amEl = null, amAt = null;
+  function amOpen(at) {
+    wlClose();
+    amAt = at || null;
+    var has = function (k) { return !!APPS[k]; };
+    amEl = el('<div class="hx-amenu" role="menu" aria-label="Apps">' +
+      '<p class="hx-am-h">Apps</p><div class="hx-am-g">' + AM_APPS.filter(has).map(function (k) { return appIcon(k); }).join('') + '</div>' +
+      '<span class="hx-am-line" aria-hidden="true"></span><p class="hx-am-h">Shortcuts</p><div class="hx-am-g">' + AM_SHORT.filter(has).map(function (k) { return appIcon(k); }).join('') + '</div>' +
+      (APPS.directory ? '<span class="hx-am-line" aria-hidden="true"></span><a class="hx-am-dir" href="' + APPS.directory[2] + '">' + tile('directory') + '<span><b>Directory</b><small>Every page on the site</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>' : '') + '</div>');
+    amEl.addEventListener('pointerenter', function () { clearTimeout(dkT); });
+    amEl.addEventListener('pointerleave', function () { if (dkPop) dkLater(600); });
+    document.body.appendChild(amEl);
+    var b = (amAt && document.body.contains(amAt)) ? amAt : document.querySelector('#hutch-home .hh-dock .hx-wapps');
+    if (b) {
+      var r = b.getBoundingClientRect(), pr = amEl.getBoundingClientRect();
+      amEl.style.left = Math.round(Math.max(10, Math.min(innerWidth - pr.width - 10, r.left + r.width / 2 - pr.width / 2))) + 'px';
+      amEl.style.top = Math.round(Math.max(10, r.top - 12 - pr.height)) + 'px';
+    }
+    [].forEach.call(document.querySelectorAll('.hx-wapps'), function (x) { x.setAttribute('aria-expanded', 'true'); });
+    var f = amEl.querySelector('a'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function amClose() {
+    if (!amEl) return;
+    var x = amEl; amEl = null; amAt = null; if (x.parentNode) x.parentNode.removeChild(x);
+    [].forEach.call(document.querySelectorAll('.hx-wapps'), function (b) { b.setAttribute('aria-expanded', 'false'); });
+  }
+  /* a pick in the menu: the menu closes right after the click has opened
+     its window (the window-opening click handler runs first) */
+  window.addEventListener('click', function (e) {
+    if (amEl && amEl.contains(e.target) && e.target.closest('a[href]')) setTimeout(function () { amClose(); dkDown(true); }, 0);
+  }, true);
+  document.addEventListener('click', function (e) {
+    var ab = e.target.closest && e.target.closest('.hx-wapps');
+    if (ab && !ab.closest('.hx-dkpop')) { e.preventDefault(); if (amEl) amClose(); else amOpen(ab); return; }
+    if (amEl && !amEl.contains(e.target) && !(e.target.closest && e.target.closest('.hx-dkpop'))) amClose();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && amEl) { e.stopImmediatePropagation(); amClose(); dkLater(); } }, true);
+  window.addEventListener('resize', function () { amClose(); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.hx-wopen');
     if (b && !b.closest('.hx-dkpop')) { e.preventDefault(); if (wlEl) wlClose(); else wlOpen(b); return; }
@@ -1265,8 +1318,9 @@
   function dkDown(now) {
     clearTimeout(dkT);
     var p = dkPop; if (!p) return;
-    if (!now && wlEl && wlAt && p.contains(wlAt)) return;
-    if (wlEl && wlAt && p.contains(wlAt)) wlClose(); dkPop = null; de.classList.remove('hx-dkup');
+    if (!now && ((wlEl && wlAt && p.contains(wlAt)) || (amEl && amAt && p.contains(amAt)))) return;
+    if (wlEl && wlAt && p.contains(wlAt)) wlClose();
+    if (amEl && amAt && p.contains(amAt)) amClose(); dkPop = null; de.classList.remove('hx-dkup');
     if (now) { if (p.parentNode) p.parentNode.removeChild(p); return; }
     p.classList.remove('up');
     setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 260);
@@ -1280,10 +1334,11 @@
     var a = e.target.closest && e.target.closest('.hh-ic'), d = dkOrig();
     /* the Open button in the copy: its list opens over the copy, which
        stays up while the list is open */
+    if (a && a.classList.contains('hx-wapps')) { if (amEl) amClose(); else amOpen(a); return; }
     if (a && a.classList.contains('hx-wopen')) { if (wlEl) wlClose(); else { wlOpen(a); a.setAttribute('aria-expanded', 'true'); var pa = a.querySelector('path'); if (pa) pa.setAttribute('d', 'M6 15l6-6 6 6'); } return; }
     var i = a ? [].indexOf.call(dkPop.querySelectorAll('.hh-ic'), a) : -1, o = d && i >= 0 ? d.querySelectorAll('.hh-ic')[i] : null;
     if (!o) return;
-    wlClose();
+    wlClose(); amClose();
     dkDown(true);
     o.click();
   }, true);

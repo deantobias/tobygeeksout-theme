@@ -3431,8 +3431,9 @@ html.hbl-three .hbl-side > :last-child{margin-bottom:0}
   /* several windows (Dec 13): the ones behind have a lighter title bar,
      and their first click only brings them to the front */
   .hx-win:not(.front) .hx-wshield{display:block}
-  /* Follow, Contact and About are small pop-ups: nothing to minimize */
-  .hx-win.panel .hx-wmin{display:none}
+  /* (Dec 21, Toby: "will all popups and apps have a minimize icon right?
+     ... yes"): pop-ups have the − button too now; a minimized pop-up
+     comes back from the dock's Open list */
   .hx-win.on:not(.front){box-shadow:0 10px 30px rgba(15,23,38,.22),0 0 0 1px rgba(30,45,74,.1)}
   .hx-win:not(.front) .hx-wbar{background:#F1ECE5;color:#555B66}
   .hx-win:not(.front) .hx-wtile{opacity:.75}
@@ -3500,6 +3501,55 @@ html.hutch-bgwin *,html.hutch-bgwin *::before,html.hutch-bgwin *::after{animatio
     #hutch-home .hh-dock .hx-dsep{flex:none;width:2px;height:34px;margin:0 8px;border-radius:1px;background:rgba(30,45,74,.42)}
   #hutch-home[data-sky="night"] .hh-dock .hx-dsep,#hutch-home[data-sky="dusk"] .hh-dock .hx-dsep{background:rgba(243,238,231,.45)}
 }
+/* Dec 21 (mockups v380, v381): while windows are open, Hutch Search is a
+   round icon in the dock, followed by the "N Open" button; its list of
+   open windows opens upward */
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){
+  html.hx-haswin #hutch-home .hh-search{display:none}
+  .hh-dock button.hh-ic{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
+  .hh-dock .hx-wsrch .hh-tile{background:#fff;color:#B85A2A;display:grid;place-items:center}
+  .hh-dock .hx-wopen{align-self:center;margin-left:4px}
+  .hh-dock .hx-wob{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px 0 8px;border-radius:21px;background:#1E2D4A;color:#fff;font:600 14px/1 var(--h-ui,system-ui,sans-serif);white-space:nowrap;box-shadow:0 2px 6px rgba(30,45,74,.25)}
+  .hh-dock .hx-wob b{display:grid;place-items:center;min-width:24px;height:24px;padding:0 4px;box-sizing:border-box;border-radius:12px;background:#fff;color:#1E2D4A;font-size:13px}
+  .hh-dock .hx-wob svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .hh-dock .hx-wopen:hover .hx-wob{background:#2A3D60}
+  .hh-dock .hx-wopen:focus-visible{outline:none}
+  .hh-dock .hx-wopen:focus-visible .hx-wob{outline:3px solid #F2B544;outline-offset:2px}
+  #hutch-home[data-sky="night"] .hh-dock .hx-wob,#hutch-home[data-sky="dusk"] .hh-dock .hx-wob,html.hx-dark .hx-dkpop .hx-wob{background:#F3EEE7;color:#1E2D4A}
+  #hutch-home[data-sky="night"] .hh-dock .hx-wob b,#hutch-home[data-sky="dusk"] .hh-dock .hx-wob b,html.hx-dark .hx-dkpop .hx-wob b{background:#1E2D4A;color:#fff}
+}
+.hx-wlist{position:fixed;z-index:9900;width:280px;padding:8px;box-sizing:border-box;border-radius:18px;background:rgba(255,253,250,.98);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(30,45,74,.25),0 0 0 1px rgba(30,45,74,.08);color:#1E2D4A;font:600 15px/1.2 var(--h-ui,system-ui,sans-serif)}
+.hx-wlist .hx-wl-h{margin:6px 10px 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4A5B73}
+.hx-wlist button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hx-wl-r{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 10px;box-sizing:border-box;border-radius:12px;text-align:left}
+.hx-wl-r:hover,.hx-wl-r:focus-visible{background:rgba(30,45,74,.06);outline:none}
+.hx-wl-r:focus-visible{box-shadow:inset 0 0 0 2px #B85A2A}
+.hx-wl-r.on{background:#F7E6DA}
+.hx-wl-r.on::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:#B85A2A}
+.hx-wl-r.min{color:#5B6B82}
+.hx-wl-r.min .hx-wl-t{opacity:.6}
+.hx-wl-t{flex:none;width:30px;height:30px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 1px rgba(30,45,74,.1)}
+.hx-wl-t>*{width:30px;height:30px;margin:0}
+.hx-wl-t svg{width:100%;height:100%}
+.hx-wl-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hx-wl-r small{flex:none;font-size:12px;font-weight:600;color:#5B6B82}
+.hx-wl-line{display:block;height:1px;background:rgba(30,45,74,.12);margin:6px}
+.hx-wl-acts{display:flex;gap:6px;padding:2px}
+.hx-wl-a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;border-radius:12px;background:rgba(30,45,74,.06) !important;font-size:14px !important}
+.hx-wl-a svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hx-wl-a:hover{background:rgba(30,45,74,.11) !important}
+.hx-wl-a.hx-wl-x{color:#A1401A;background:#FBEDE6 !important}
+.hx-wl-a.hx-wl-x:hover{background:#F7DED2 !important}
+.hx-wl-a:focus-visible{outline:3px solid #B85A2A;outline-offset:1px}
+html.hx-dark .hx-wlist{background:rgba(24,31,45,.98);color:#F3EEE7;box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 0 1px rgba(243,238,231,.16)}
+html.hx-dark .hx-wl-h{color:#B9C3D2}
+html.hx-dark .hx-wl-r:hover,html.hx-dark .hx-wl-r:focus-visible{background:rgba(243,238,231,.08)}
+html.hx-dark .hx-wl-r.on{background:rgba(232,140,90,.2)}
+html.hx-dark .hx-wl-r.on::before{background:#E88C5A}
+html.hx-dark .hx-wl-r.min,html.hx-dark .hx-wl-r small{color:#A9B4C4}
+html.hx-dark .hx-wl-line{background:rgba(243,238,231,.14)}
+html.hx-dark .hx-wl-a{background:rgba(243,238,231,.08) !important}
+html.hx-dark .hx-wl-a.hx-wl-x{color:#F2A27A;background:rgba(242,162,122,.14) !important}
 /* Dec 15 (Toby: "either make window tall or make photo slightly smaller"):
    in the Blog app's columns (computers, tablets held sideways) a card's
    picture is sized to the window, so a whole post fits on one screen;

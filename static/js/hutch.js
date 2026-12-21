@@ -1114,13 +1114,81 @@
     var pinned = {};
     [].forEach.call(dock.querySelectorAll('.hh-ic'), function (a) { var k = a.getAttribute('data-app') || extApp(a.href); if (!k) return; pinned[k] = 1; a.classList.toggle('hx-open', appOpen(k)); });
     var extra = wins.filter(function (w) { return !w.panel && !pinned[w.app] && APPS[w.app]; }).sort(function (a, b) { return a.born - b.born; });
-    if (!extra.length) return;
-    dock.appendChild(el('<span class="hx-dsep" aria-hidden="true"></span>'));
-    extra.forEach(function (w) {
-      var a = APPS[w.app];
-      dock.appendChild(el('<a class="hh-ic hx-wextra hx-open" data-app="' + w.app + '" href="' + esc(a[2]) + '" aria-label="' + esc(a[0]) + ' (open)"><span class="hh-tile hx-full">' + art(w.app) + '</span><span>' + esc(a[0]) + '</span></a>'));
-    });
+    if (extra.length) {
+      dock.appendChild(el('<span class="hx-dsep" aria-hidden="true"></span>'));
+      extra.forEach(function (w) {
+        var a = APPS[w.app];
+        dock.appendChild(el('<a class="hh-ic hx-wextra hx-open" data-app="' + w.app + '" href="' + esc(a[2]) + '" aria-label="' + esc(a[0]) + ' (open)"><span class="hh-tile hx-full">' + art(w.app) + '</span><span>' + esc(a[0]) + '</span></a>'));
+      });
+    }
+    /* Dec 21 (Toby, mockups v380 and v381: "if i opened more than 3 or 4
+       how can i minimize and maximize and also how can i close all at
+       once?" ... "want to show taskbar what is opened"; "dock stays on the
+       bottom", "search button would become a search icon with that
+       menu"): while any window is open, Hutch Search shrinks to a round
+       icon in the dock and an "N Open" button follows it. The button
+       opens a list (upward) of the open windows, with Minimize all and
+       Close all. Windows keep their full height. */
+    var n = wins.length;
+    de.classList.toggle('hx-haswin', n > 0);
+    if (!n) { wlClose(); return; }
+    dock.appendChild(el('<span class="hx-dsep hx-wsep" aria-hidden="true"></span>'));
+    dock.appendChild(el('<button type="button" class="hh-ic hx-wextra hx-wsrch" data-sheet="search" aria-label="Hutch Search" title="Hutch Search"><span class="hh-tile hx-full">' + ic('search', 2.2) + '</span><span>Search</span></button>'));
+    dock.appendChild(el('<button type="button" class="hh-ic hx-wextra hx-wopen" aria-haspopup="true" aria-expanded="' + (wlEl ? 'true' : 'false') + '" aria-label="' + n + ' open window' + (n > 1 ? 's' : '') + '"><span class="hx-wob"><b>' + n + '</b>Open<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (wlEl ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg></span><span>Open windows</span></button>'));
+    if (wlEl) wlFill();
   }
+  /* the Open list */
+  var wlEl = null, wlAt = null;
+  function wlName(w) { var t = w.el && w.el.querySelector('.hx-wname'); return (t && t.textContent.trim()) || (APPS[w.app] ? APPS[w.app][0] : 'Window'); }
+  function wlFill() {
+    if (!wlEl) return;
+    var top = winTopShown(), list = wins.slice().sort(function (a, b) { return a.born - b.born; });
+    var tile = function (w) { var t = w.el && w.el.querySelector('.hx-wtile'); return t ? t.innerHTML : ''; };
+    wlEl.innerHTML = '<p class="hx-wl-h">Open windows</p>' + list.map(function (w, i) {
+      var st = w === top ? 'in front' : (w.min ? 'minimized' : '');
+      return '<button type="button" class="hx-wl-r' + (w === top ? ' on' : '') + (w.min ? ' min' : '') + '" data-i="' + wins.indexOf(w) + '"><span class="hx-wl-t">' + tile(w) + '</span><span class="hx-wl-n">' + esc(wlName(w)) + '</span>' + (st ? '<small>' + st + '</small>' : '') + '</button>';
+    }).join('') + '<span class="hx-wl-line" aria-hidden="true"></span><span class="hx-wl-acts"><button type="button" class="hx-wl-a" data-a="min"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h14M8 11l4 4 4-4M12 4v11"/></svg>Minimize all</button><button type="button" class="hx-wl-a hx-wl-x" data-a="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Close all</button></span>';
+    wlPlace();
+  }
+  function wlPlace() {
+    if (!wlEl) return;
+    var b = (wlAt && document.body.contains(wlAt)) ? wlAt : document.querySelector('#hutch-home .hh-dock .hx-wopen'); if (!b) return;
+    var r = b.getBoundingClientRect(), pr = wlEl.getBoundingClientRect();
+    wlEl.style.left = Math.round(Math.max(10, Math.min(innerWidth - pr.width - 10, r.left + r.width / 2 - pr.width / 2))) + 'px';
+    wlEl.style.top = Math.round(Math.max(10, r.top - 12 - pr.height)) + 'px';
+  }
+  function wlOpen(at) {
+    wlAt = at || null;
+    if (!wlEl) {
+      wlEl = el('<div class="hx-wlist" role="menu" aria-label="Open windows"></div>');
+      wlEl.addEventListener('click', function (e) {
+        var r = e.target.closest('.hx-wl-r'), a = e.target.closest('.hx-wl-a');
+        if (r) { var w = wins[+r.getAttribute('data-i')]; wlClose(); if (w) focusWin(w); dkLater(); return; }
+        if (!a) return;
+        var k = a.getAttribute('data-a'); wlClose();
+        if (k === 'min') wins.slice().forEach(function (w) { if (!w.min) minWin(w); });
+        else wins.slice().forEach(function (w) { closeW(w); });
+        dkLater();
+      });
+      wlEl.addEventListener('pointerenter', function () { clearTimeout(dkT); });
+      wlEl.addEventListener('pointerleave', function () { if (dkPop) dkLater(600); });
+      document.body.appendChild(wlEl);
+    }
+    wlFill(); winDock();
+    var f = wlEl.querySelector('.hx-wl-r'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function wlClose() {
+    if (!wlEl) return;
+    var x = wlEl; wlEl = null; wlAt = null; if (x.parentNode) x.parentNode.removeChild(x);
+    [].forEach.call(document.querySelectorAll('.hx-wopen'), function (b) { b.setAttribute('aria-expanded', 'false'); var p = b.querySelector('path'); if (p) p.setAttribute('d', 'M6 9l6 6 6-6'); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.hx-wopen');
+    if (b && !b.closest('.hx-dkpop')) { e.preventDefault(); if (wlEl) wlClose(); else wlOpen(b); return; }
+    if (wlEl && !wlEl.contains(e.target) && !(e.target.closest && e.target.closest('.hx-dkpop'))) wlClose();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && wlEl) { e.stopImmediatePropagation(); var b = document.querySelector('#hutch-home .hh-dock .hx-wopen'); wlClose(); dkLater(); if (b && !dkPop) try { b.focus(); } catch (er) {} } }, true);
+  window.addEventListener('resize', function () { wlClose(); });
   /* Dec 15 (Toby): the dock behind a window. Blog, Photos, Memories and
      the Den open nearly as tall as the screen (a whole timeline post
      fits), and a maximized window fills it, so either one covers the
@@ -1196,7 +1264,9 @@
   }
   function dkDown(now) {
     clearTimeout(dkT);
-    var p = dkPop; if (!p) return; dkPop = null; de.classList.remove('hx-dkup');
+    var p = dkPop; if (!p) return;
+    if (!now && wlEl && wlAt && p.contains(wlAt)) return;
+    if (wlEl && wlAt && p.contains(wlAt)) wlClose(); dkPop = null; de.classList.remove('hx-dkup');
     if (now) { if (p.parentNode) p.parentNode.removeChild(p); return; }
     p.classList.remove('up');
     setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 260);
@@ -1208,8 +1278,12 @@
     if (!dkPop || !dkPop.contains(e.target)) return;
     e.preventDefault(); e.stopImmediatePropagation();
     var a = e.target.closest && e.target.closest('.hh-ic'), d = dkOrig();
+    /* the Open button in the copy: its list opens over the copy, which
+       stays up while the list is open */
+    if (a && a.classList.contains('hx-wopen')) { if (wlEl) wlClose(); else { wlOpen(a); a.setAttribute('aria-expanded', 'true'); var pa = a.querySelector('path'); if (pa) pa.setAttribute('d', 'M6 15l6-6 6 6'); } return; }
     var i = a ? [].indexOf.call(dkPop.querySelectorAll('.hh-ic'), a) : -1, o = d && i >= 0 ? d.querySelectorAll('.hh-ic')[i] : null;
     if (!o) return;
+    wlClose();
     dkDown(true);
     o.click();
   }, true);
@@ -1218,7 +1292,7 @@
     winEl = el('<div class="hx-win" role="dialog" aria-label="App window">' +
       '<div class="hx-wbar"><span class="hx-wtile hx-full"></span><span class="hx-wnames"><span class="hx-wname"></span><span class="hx-wsub"></span></span><span class="hx-wacts"></span>' +
       '<button type="button" class="hx-wbtn hx-wext" aria-label="Open in a new tab" title="Open in a new tab">' + ic('wopen', 2) + '</button>' +
-      '<button type="button" class="hx-wbtn hx-wmin" aria-label="Minimize" title="Minimize (stays open in the dock)">' + ic('wmin', 2.2) + '</button>' +
+      '<button type="button" class="hx-wbtn hx-wmin" aria-label="Minimize" title="Minimize (find it again under Open in the dock)">' + ic('wmin', 2.2) + '</button>' +
       '<button type="button" class="hx-wbtn hx-wre" aria-label="Refresh" title="Refresh">' + ic('wreload', 2) + '</button>' +
       '<button type="button" class="hx-wbtn hx-wmax"></button>' +
       '<button type="button" class="hx-wbtn hx-wx" aria-label="Close" title="Close (Esc)">' + ic('close', 2.2) + '</button></div>' +

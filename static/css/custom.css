@@ -19475,7 +19475,12 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
 @container wf (min-width: 340px) { .wf-fan { width: 330px; height: 198px; --fw: 92px; } .wf-fan-pm { width: 96px; height: 96px; } }
 @container wf (min-width: 340px) and (max-width: 639px) { .wf-fan-pm { top: 2px; right: -8px; } .wf-feat.wf-wrap { padding-top: 46px; } }
 @container wf (min-width: 640px) { .wf-fan { width: 340px; height: 230px; --fw: 94px; } }
-@container wf (min-width: 940px) { .wf-fan { width: 380px; height: 300px; --fw: 96px; } }
+/* Dec 21 (Toby: "make it look right on desktop, since you make it large on
+   the phone" ... "i see gap between all 12 collected and a fan", mockup
+   v376): on a desktop-width card the fan is bigger (136px stamps, was 96)
+   and sits near the top, right under the tab, with the postmark on the
+   last stamp's corner, instead of centered with empty space above it */
+@container wf (min-width: 940px) { .wf-feat.wf-wrap { padding-top: 34px; padding-bottom: 30px; } .wf-fan { width: 500px; height: 286px; --fw: 136px; align-self: start; margin-top: -4px; } }
 .wf-fs { position: absolute; left: 50%; bottom: 44px; width: var(--fw); margin-left: calc(var(--fw) / -2); transform-origin: 50% 165%; transform: rotate(var(--a)); }
 .wf-fsw { display: block; filter: drop-shadow(0 4px 6px rgba(30,45,74,.25)); }
 .wf-fs .wf-perf { padding: 5px; --hr: 3px; --hs: 9px; }
@@ -19483,7 +19488,10 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
 .page-body .wf .wf-fph img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .wf-fan-pm { position: absolute; z-index: 20; right: -4px; top: 30px; width: 84px; height: 84px; transform: rotate(-12deg); filter: drop-shadow(0 3px 6px rgba(30,45,74,.2)); }
 @container wf (min-width: 640px) { .wf-fan-pm { width: 98px; height: 98px; } }
-@container wf (min-width: 940px) { .wf-fan-pm { width: 104px; height: 104px; } }
+@container wf (min-width: 940px) { .wf-fan-pm { width: 122px; height: 122px; top: 0; right: -8px; } }
+/* a narrower desktop card (940 to 1039) gets a slightly smaller fan, so the
+   text beside it has room and the left side doesn't leave a tall gap */
+@container wf (min-width: 940px) and (max-width: 1039px) { .wf-fan { width: 430px; height: 248px; --fw: 116px; } .wf-fan-pm { width: 108px; height: 108px; } }
 .page-body .wf p.wf-words { margin: 0 auto 18px; max-width: 30em; font-family: var(--font-reading); font-style: italic; font-weight: 600; font-size: 1.02rem; line-height: 1.6; color: var(--feat-ink); }
 @container wf (min-width: 640px) { .page-body .wf p.wf-words { margin: 0 0 18px; font-size: 1.1rem; } }
 .wf-words span { white-space: nowrap; }

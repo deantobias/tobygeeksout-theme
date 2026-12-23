@@ -19616,15 +19616,15 @@ html[data-sky~="cross"] body:not(.type-newsletter) .post-mentions-md > p:not(:fi
 
 /* ============================================================
    SECTION 159 - Fun reading on single posts (Dec 23, 2026, Toby;
-   mockup v3-fun-reading)
+   mockups v3-fun-reading and v6-mountain-range)
    ============================================================
    Three small touches, blog single posts only:
      1. a dotted underline on words he has defined, with a pop-up
         (partials/word-links.html)
      2. the marker highlight, <div class="marker">
         (partials/marker-ink.html)
-     3. mountains at the end that follow the season
-        (partials/season-ridge.html)
+     3. the mountains at the end of written posts, in the season's
+        colors (partials/season-ridge.html, partials/is-written.html)
    Script: partials/fun-reading.html. Without it, or for readers who ask
    for less motion, everything is simply there, with nothing moving.
    Every other link keeps the wavy underline.
@@ -19696,31 +19696,44 @@ body.tgo-night .post-body .marker { --marker: rgba(217, 122, 69, 0.42); }
 .post-body .marker .is-waiting.is-in { background-size: 100% 86%; transition: background-size 1.1s ease-out; }
 
 /* ---- 3. Mountains ---- */
+/* mockup v6: a long quiet range, as wide as the words. Every color is
+   mixed with the sky's own background, so it stays soft on all skies. */
 .season-ridge {
-  width: min(230px, 70%);
-  margin: 2.2rem auto 0.6rem;
+  margin: 2.4rem 0 0.6rem;
   clear: both;
 }
-.season-ridge svg { display: block; width: 100%; height: auto; overflow: visible; }
+.season-ridge svg {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 80px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, #000 74%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, #000 74%, transparent);
+  mask-composite: intersect;
+}
 .season-ridge path { stroke-linecap: round; stroke-linejoin: round; }
-.season-ridge .r-l { fill: none; stroke-width: 2.2; }
-.season-ridge .r-l3 { stroke-width: 2.8; }
-.season-ridge .r-f1 { fill: var(--f1); } .season-ridge .r-l1 { stroke: var(--l1); }
-.season-ridge .r-f2 { fill: var(--f2); } .season-ridge .r-l2 { stroke: var(--l2); }
-.season-ridge .r-f3 { fill: var(--f3); } .season-ridge .r-l3 { stroke: var(--l3); }
+.season-ridge .r-l { fill: none; stroke: none; }
+.season-ridge .r-f0 { fill: color-mix(in srgb, var(--f0) 70%, var(--color-bg)); }
+.season-ridge .r-f1 { fill: color-mix(in srgb, var(--f1) 62%, var(--color-bg)); }
+.season-ridge .r-f2 { fill: color-mix(in srgb, var(--f2) 62%, var(--color-bg)); }
+.season-ridge .r-f3 { fill: color-mix(in srgb, var(--f3) 66%, var(--color-bg)); }
+.season-ridge .r-l2 { stroke: color-mix(in srgb, var(--l2) 60%, var(--color-bg)); stroke-width: 1.2; }
+.season-ridge .r-l3 { stroke: color-mix(in srgb, var(--l3) 70%, var(--color-bg)); stroke-width: 1.5; }
 .season-ridge.is-waiting .r-l { stroke-dasharray: 1; stroke-dashoffset: 1; }
 .season-ridge.is-waiting .r-f { opacity: 0; }
 .season-ridge.is-waiting.is-in .r-l { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s ease-in-out; }
-.season-ridge.is-waiting.is-in .r-f { opacity: 1; transition: opacity 0.9s ease 1.1s; }
+.season-ridge.is-waiting.is-in .r-f { opacity: 1; transition: opacity 0.9s ease 0.8s; }
 
-.season-ridge[data-season="winter"] { --f1: #D3D8DF; --f2: #E6E9ED; --f3: #FFFFFF; --l1: #8D96A5; --l2: #7A8494; --l3: #667083; }
-.season-ridge[data-season="spring"] { --f1: #C9DDB4; --f2: #A9CB88; --f3: #86B463; --l1: #86A46B; --l2: #6A9148; --l3: #4E7A2F; }
-.season-ridge[data-season="summer"] { --f1: #9DBB94; --f2: #6D9A66; --f3: #3F7444; --l1: #6B8F63; --l2: #467343; --l3: #28532F; }
-.season-ridge[data-season="fall"]   { --f1: #C99A7C; --f2: #E0A23E; --f3: #BF4E22; --l1: #9C6B4D; --l2: #AF7418; --l3: #8C3413; }
-body.tgo-night .season-ridge[data-season="winter"] { --f1: #4A556B; --f2: #8791A3; --f3: #E4E8EE; --l1: #7F8AA0; --l2: #B4BCCA; --l3: #FFFFFF; }
-body.tgo-night .season-ridge[data-season="spring"] { --f1: #3F5B43; --f2: #5F8750; --f3: #8DBB69; --l1: #6C8F66; --l2: #8DB678; --l3: #B9DD98; }
-body.tgo-night .season-ridge[data-season="summer"] { --f1: #2B4A3C; --f2: #3C6B49; --f3: #569160; --l1: #58806A; --l2: #6FA47A; --l3: #93C998; }
-body.tgo-night .season-ridge[data-season="fall"]   { --f1: #6A4538; --f2: #B57A28; --f3: #CF6233; --l1: #99705F; --l2: #DDA04A; --l3: #F2A67C; }
+.season-ridge[data-season="winter"] { --f0: #E3E8EF; --f1: #D3D8DF; --f2: #E6E9ED; --f3: #FFFFFF; --l2: #7A8494; --l3: #667083; }
+.season-ridge[data-season="spring"] { --f0: #D5E2E4; --f1: #C9DDB4; --f2: #A9CB88; --f3: #86B463; --l2: #6A9148; --l3: #4E7A2F; }
+.season-ridge[data-season="summer"] { --f0: #C3D5DA; --f1: #9DBB94; --f2: #6D9A66; --f3: #3F7444; --l2: #467343; --l3: #28532F; }
+.season-ridge[data-season="fall"]   { --f0: #D9D3DA; --f1: #C99A7C; --f2: #E0A23E; --f3: #BF4E22; --l2: #AF7418; --l3: #8C3413; }
+body.tgo-night .season-ridge[data-season="winter"] { --f0: #2C364D; --f1: #4A556B; --f2: #8791A3; --f3: #E4E8EE; --l2: #B4BCCA; --l3: #FFFFFF; }
+body.tgo-night .season-ridge[data-season="spring"] { --f0: #27384A; --f1: #3F5B43; --f2: #5F8750; --f3: #8DBB69; --l2: #8DB678; --l3: #B9DD98; }
+body.tgo-night .season-ridge[data-season="summer"] { --f0: #213445; --f1: #2B4A3C; --f2: #3C6B49; --f3: #569160; --l2: #6FA47A; --l3: #93C998; }
+body.tgo-night .season-ridge[data-season="fall"]   { --f0: #352F46; --f1: #6A4538; --f2: #B57A28; --f3: #CF6233; --l2: #DDA04A; --l3: #F2A67C; }
 
 @media (prefers-reduced-motion: reduce) {
   .post-body .wn-box { animation: none; }

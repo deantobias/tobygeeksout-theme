@@ -1,0 +1,13 @@
+{{- /* Is this a post Toby WROTE, not a card? (Dec 23, 2026). Decides who
+     gets the mountains at the end (season-ridge.html).
+     Yes: it has a title, at least 100 words, and isn't in one of the
+     card categories below. A Reel and Remote post counts when he wrote
+     about it, but not when it carries a movie or TV card.
+     Returns true or false. */ -}}
+{{- $ok := and (ne (strings.TrimSpace .Title) "") (ge .WordCount 100) -}}
+{{- $cats := .Params.categories | default slice -}}
+{{- range slice "Word of the Day" "Movie Reviews" "TV Reviews" "Book Reviews" "Currently Reading" "Micro" -}}
+  {{- if in $cats . -}}{{- $ok = false -}}{{- end -}}
+{{- end -}}
+{{- if and $ok (in $cats "Reel and Remote") (findRE `class="[^"]*\b(?:movie-card|review-md)\b` .Content 1) -}}{{- $ok = false -}}{{- end -}}
+{{- return $ok -}}

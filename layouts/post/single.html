@@ -262,9 +262,10 @@
            (challenge-count.html) instead — the box only remains for
            untitled posts, which keep their old layout untouched. */}}
       {{ if not .Title }}{{ partial "blaugust-badge.html" . }}{{ end }}
-      {{/* Mountains (Dec 23, Toby): titled posts only. A check-in post gets
-           them after its map card instead, further down. */}}
-      {{ if and $poster (not $hasLocCard) }}{{ partial "season-ridge.html" . }}{{ end }}
+      {{/* Mountains (Dec 23, Toby): written posts only (partials/is-written.html).
+           A check-in post gets them after its map card, further down. */}}
+      {{ $written := partial "is-written.html" . }}
+      {{ if and $written (not $hasLocCard) }}{{ partial "season-ridge.html" . }}{{ end }}
       {{ $wordLinks.boxes }}
     </div>
     {{ if $isLongRead }}
@@ -344,8 +345,8 @@
     {{ end }}
   {{ end }}{{ end }}
 
-  {{ if and $poster $hasLocCard }}{{ partial "season-ridge.html" . }}{{ end }}
-  {{ if or $poster (in $postContent "wn-word") (in $postContent `class="marker"`) }}{{ partial "fun-reading.html" . }}{{ end }}
+  {{ if and $written $hasLocCard }}{{ partial "season-ridge.html" . }}{{ end }}
+  {{ if or $written (in $postContent "wn-word") (in $postContent `class="marker"`) }}{{ partial "fun-reading.html" . }}{{ end }}
 
   {{/* This post (Sept 29, 2026) — Copy link + Reply by email moved out
        of Connect & Share to sit right under the post body: they're

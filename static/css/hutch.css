@@ -284,6 +284,9 @@ html.hbl-three .hbl-pics.one .hbl-pc{aspect-ratio:16/9}
 .hbl-html.ex{display:block;-webkit-line-clamp:unset;max-height:calc(6.2em + .6em);overflow:hidden}
 .hbl-html.ex.cut{-webkit-mask-image:linear-gradient(#000 calc(100% - 1.7em),transparent);mask-image:linear-gradient(#000 calc(100% - 1.7em),transparent)}
 .hbl-html.fold{max-height:11.6em;overflow:hidden}
+/* a short titled post (Dec 21): folded at the old preview's height */
+.hbl-html.fold.fx{max-height:calc(6.2em + .6em)}
+.hbl-html.fold.fx.cut{-webkit-mask-image:linear-gradient(#000 calc(100% - 1.7em),transparent);mask-image:linear-gradient(#000 calc(100% - 1.7em),transparent)}
 .hbl-html.fold.cut{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 /* a short titled post shown whole (Nov 22, v199): two lines, then Show more */
 .hbl-html.two.fold{max-height:3.2em}
@@ -3649,7 +3652,7 @@ html.hutch[data-pts] .hx-den .dx :is(.dxhead h2,.sub2,.tagline,.summary,.facts,.
 .hx-win:not(.front) .hx-wact[aria-label^="Text size"]{display:none}
 html.hutch[data-pts] body.type-post:not(.type-page) .post-body :is(h2,h3,p,li,blockquote,figcaption,pre,table) :is(img,video,iframe,picture,canvas){zoom:calc(1 / var(--hxp-ts))}
 /* the previews and long micros stop at the same number of lines as before */
-html.hutch[data-ts] #hutch-blog .hbl-html.ex{max-height:calc((6.2em + .6em) * var(--hx-ts))}
+html.hutch[data-ts] #hutch-blog .hbl-html.ex,html.hutch[data-ts] #hutch-blog .hbl-html.fold.fx{max-height:calc((6.2em + .6em) * var(--hx-ts))}
 html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var(--hx-ts))}
 
 

@@ -2891,6 +2891,15 @@
         if (fits && x.scrollHeight > x.clientHeight + 1) { c.style.width = ''; c.style.height = ''; }
       }
     });
+    /* Dec 23 (Toby, a narrower window on his computer: "why is the movie
+       poster smaller than book cover"): the poster and the book cover are
+       always the same size, the smaller of the two, since one item can
+       grow its cover where the other can't */
+    var cvs = items.filter(function (x) { return x.offsetParent && x.classList.contains('ctr'); }).map(function (x) { return x.querySelector('img, .cv'); }).filter(function (c) { return c && c.offsetParent; });
+    if (cvs.length > 1) {
+      var hs = cvs.map(function (c) { return c.offsetHeight; }), mn = Math.min.apply(null, hs);
+      if (Math.max.apply(null, hs) - mn > 2) cvs.forEach(function (c) { c.style.height = mn + 'px'; c.style.width = Math.round(mn / 1.5) + 'px'; });
+    }
   }
   /* Currently's items never end cut off: the by/season line goes first,
      then the cover, then the last line (Nov 3, Toby: on the Fold sideways
@@ -4290,6 +4299,18 @@
          longer one keeps its preview without the box. */
       if (x.xh && x.rb && !x.mo) return '<div class="hbl-tx"><h3>' + esc(x.t) + '</h3><div class="hbl-html mx fold two">' + x.xh + '</div><button type="button" class="hbl-rm" hidden>Show more</button>' + place(x, 'hbl-loc', true) + '</div>' + pics(x);
       var xh = x.xh && x.rb ? x.xh.replace(/<blockquote\b[^>]*class=["'][^"']*\breblog[\s\S]*?<\/blockquote>/gi, '') : x.xh;
+      /* Dec 21 (Toby: "This is a short post. It seems silly to open to a
+         single post when it is only few line to read after excerpt ...
+         same with memories"): the rules for every card are now
+           1. the whole post fits: it shows whole, no button
+           2. the card holds the whole post but it runs long: Show more
+              opens the rest right in the card (like a micro)
+           3. the post has more than the card holds (more words, more than
+              3 photos, a video or embed): Read the post opens its page
+         A rule 2 card starts at the same height as before (about four
+         lines), so it still fits on a 6.3 to 6.9 inch phone. A post of
+         one long paragraph (over 1,000 letters) counts as rule 3. */
+      if (xh && !x.mo && xh.replace(/<[^>]+>/g, '').length <= 1000) return '<div class="hbl-tx"><h3>' + esc(x.t) + '</h3><div class="hbl-html mx fold fx">' + xh + '</div><button type="button" class="hbl-rm" hidden>Show more</button>' + place(x, 'hbl-loc', true) + '</div>' + pics(x);
       return '<div class="hbl-tx"><h3>' + esc(x.t) + '</h3>' + (xh ? '<div class="hbl-html ex">' + xh + '</div>' : x.x ? '<p>' + esc(x.x) + '</p>' : '') + place(x, 'hbl-loc', true) + '</div>' + pics(x);
     }
     /* Nov 22 (Toby, v189): the Micro.blog timeline's words, "Reply" and
@@ -4314,7 +4335,7 @@
          details" any more; the title and the card already go there */
       /* Nov 22 (Toby): "Read the post" moves down into this row too, in the
          same place as the cards' other buttons, above the divider line */
-      if (!(al && appOf(x) === 'memories') && ((x.k === 'p' && (x.mo || x.cut)) || x.k === 'nw' || (x.k === 'rd' && !al))) go = goLink(x, x.k === 'p' ? (x.min || 1) : 0);
+      if (!(al && appOf(x) === 'memories') && ((x.k === 'p' && (x.mo || x.cut)) || (x.k === 'm' && x.mo) || x.k === 'nw' || (x.k === 'rd' && !al))) go = goLink(x, x.k === 'p' ? (x.min || 1) : 0);
       var alt = alts(x, !!go);
       if (!v && !whole(x) && !go && !alt) return '';
       /* a Den or Word Nerd post: its conversation opens in the app (Nov 22, Toby) */
@@ -4385,7 +4406,7 @@
       var v = conv[x.u];
       /* Nov 22 (Toby): "Read the post" sits in the bottom row like every card's button */
       /* a short titled one (sh, 600 characters or less) shows whole: Reply, like a micro */
-      if (!x.mi && !x.sh) return '<div class="hbl-act wgo">' + goLink(x) + alts(x, true) + (v ? '<a class="hbl-a rp vr" href="' + esc(x.u) + '#replies" data-rp="1">' + sv('reply') + '<span>' + rlab(v) + '</span></a>' : '') + '</div>';
+      if (!x.mi && !x.sh) return '<div class="hbl-act wgo">' + goLink(x, x.min || 1) + alts(x, true) + (v ? '<a class="hbl-a rp vr" href="' + esc(x.u) + '#replies" data-rp="1">' + sv('reply') + '<span>' + rlab(v) + '</span></a>' : '') + '</div>';
       return '<div class="hbl-act">' + alts(x) + '<a class="hbl-a rp' + (v ? ' vr' : '') + '" href="' + esc(x.u) + '#replies" data-rp="1">' + sv('reply') + '<span>' + rlab(v) + '</span></a></div>';
     }
     function match(x) {
@@ -4419,14 +4440,16 @@
       var arch = Q('.hbl-arch p.mx.fold').map(function (f) { return { f: f, fits: f.scrollHeight <= f.clientHeight + 2 }; });
       /* a post's preview fades only when there's more than it shows (Dec 15) */
       var ex = Q('.hbl-html.ex').map(function (f) { return { f: f, cut: f.scrollHeight > f.clientHeight + 2 }; });
-      var fo = Q('.hbl-html.fold').map(function (f) { return { f: f, over: f.scrollHeight - f.clientHeight }; });
+      var fo = Q('.hbl-html.fold').map(function (f) { return { f: f, over: f.scrollHeight - f.clientHeight, lh: f.classList.contains('fx') ? (parseFloat(getComputedStyle(f).lineHeight) || 24) : 0 }; });
       /* then change */
       arch.forEach(function (a) { if (!a.fits) return; a.f.classList.remove('fold'); var b = a.f.parentNode.querySelector('.hbl-rm'); if (b) b.remove(); });
       ex.forEach(function (a) { a.f.classList.toggle('cut', a.cut); });
       fo.forEach(function (a) {
         var f = a.f, b = (f.closest('.hbl-tx') || f.parentNode).querySelector('.hbl-rm');
         /* a two-line fold (short titled posts) shows Show more as soon as there's a third line */
-        if (a.over <= (f.classList.contains('two') ? 2 : 48)) { f.classList.remove('fold', 'cut'); if (b) b.hidden = true; return; }
+        /* a short titled post (fx) shows whole when only one more line is hidden:
+           no button just to show a line, and the card still fits on a phone */
+        if (a.over <= (f.classList.contains('two') ? 2 : a.lh ? a.lh * 1.3 : 48)) { f.classList.remove('fold', 'cut'); if (b) b.hidden = true; return; }
         f.classList.add('cut'); if (b) b.hidden = false;
       });
       /* a line-clamped box reports its cut height, so it's measured once
@@ -4434,6 +4457,7 @@
       var ks = [];
       Q('.hbl-it.k-p[data-i]').forEach(function (cd) {
         var xi = TL[+cd.getAttribute('data-i')]; if (!xi || xi.mo || xi.cut) return;
+        if (cd.querySelector('.hbl-tx .hbl-html.fold')) return;
         var t = cd.querySelector('.hbl-tx .hbl-html.ex, .hbl-tx p'); if (!t) return;
         ks.push({ cd: cd, xi: xi, els: [t].concat([].slice.call(t.querySelectorAll('p, li, blockquote'))).map(function (e) { return { e: e, cl: getComputedStyle(e).webkitLineClamp !== 'none' }; }) });
       });
@@ -4442,7 +4466,27 @@
       ks.forEach(function (k) { k.els.forEach(function (m) { if (m.cl) m.cut = m.e.clientHeight > m.h0 + 2; }); });
       ks.forEach(function (k) { k.els.forEach(function (m) { if (m.cl) { m.e.style.webkitLineClamp = ''; m.e.style.display = ''; } }); });
       ks.forEach(function (k) { if (k.els.some(function (m) { return m.cut; })) { k.xi.cut = true; actsFor(k.cd, k.xi); } });
+      fitPics();
     }
+    /* Dec 21 (Toby, Day 12 on his phone: the stamp made the card taller
+       than the screen, so Read the post fell below it; "we can fix it on
+       phone"): on a phone, a Winter in Focus stamp or an On This Day print
+       shrinks just enough for its whole card to fit on the screen under
+       the Blog's header (never below 170px). The computer already does
+       this with the window's height (hbl-three). */
+    function fitPics() {
+      var ims = [].slice.call(list.querySelectorAll('.hbl-wifp .hbl-pc img, .hbl-otdp .hbl-pc img'));
+      ims.forEach(function (im) { im.style.maxHeight = ''; });
+      if (three() || innerWidth > 699 || !ims.length) return;
+      var tb = document.querySelector('.hbl-tabs'), bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--h-bar')) || 0;
+      var room = innerHeight - bar - (tb ? tb.offsetHeight : 0) - 16;
+      var fx = ims.map(function (im) { var cd = im.closest('.hbl-it'); return { im: im, over: cd ? cd.getBoundingClientRect().height - room : 0, h: im.getBoundingClientRect().height }; });
+      fx.forEach(function (f) { if (f.over > 0 && f.h) f.im.style.maxHeight = Math.max(170, Math.floor(f.h - f.over)) + 'px'; });
+    }
+    var fitT = 0;
+    window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(fitPics, 150); });
+    /* pictures further down load later (lazy), so fit again as each one arrives */
+    list.addEventListener('load', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.closest('.hbl-wifp, .hbl-otdp')) { clearTimeout(fitT); fitT = setTimeout(fitPics, 80); } }, true);
     function render() {
       var items = TL.map(function (x, i) { return [x, i]; }).filter(function (p) { return match(p[0]); });
       var out = '', n = 0;
@@ -4616,7 +4660,7 @@
         leaving(); location.href = al; return;
       }
       /* Nov 15 (Toby): a micro that is cut short opens up right there; Read the post opens the post */
-      var rm1 = (card0.classList.contains('k-m') || card0.classList.contains('k-wl') || card0.classList.contains('hbl-arch')) && card0.querySelector('.hbl-rm:not([hidden])');
+      var rm1 = (card0.classList.contains('k-m') || card0.classList.contains('k-wl') || card0.classList.contains('hbl-arch') || (card0.classList.contains('k-p') && !x.mo)) && card0.querySelector('.hbl-rm:not([hidden])');
       if (rm1) { rm1.click(); return; }
       if (e.ctrlKey || e.metaKey || e.shiftKey) { window.open(x.u, '_blank'); return; }
       if (paned()) { openInPane(x); navState(); return; }

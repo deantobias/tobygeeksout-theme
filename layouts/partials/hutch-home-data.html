@@ -480,6 +480,12 @@
       {{- $pl := $sc | replaceRE `(?s)<span\b[^>]*\bsocial-embed-caption\b[^>]*>.*?</span>` "" | plainify | htmlUnescape -}}
       {{- if or (gt (countwords $pl) (add (countwords $shown) 3)) (gt $ni 3) (findRE `(?i)<(iframe|video|audio|table|object)\b` (replaceRE `(?is)<blockquote\b[^>]*\bclass=["'][^"']*\breblog.*?</blockquote>` "" .Content) 1) -}}{{- $mo = true -}}{{- end -}}
     {{- end -}}
+    {{/* Dec 21 (Toby): a micro has more than its card holds when it runs
+         past the 2,000 characters the card keeps, or has more than 3
+         photos or a video or embed; then it gets Read the post too */}}
+    {{- if eq $k "m" -}}
+      {{- if or (gt (len $scPlain) 2000) (gt $ni 3) (findRE `(?i)<(iframe|video|audio|table|object)\b` .Content 1) -}}{{- $mo = true -}}{{- end -}}
+    {{- end -}}
     {{/* tg (Dec 9, Toby, mockup v2-blog-tags): the post's hashtags, as he
          wrote them (#WinterinFocus), for the quiet tag line on its card.
          They come off the end of the card's text so they don't show twice
@@ -539,6 +545,8 @@
 {{- end -}}
 {{- $step := 1 -}}{{- if gt (len $older) 80 -}}{{- $step = div (len $older) 80 -}}{{- end -}}
 {{- $arch := slice -}}
+{{/* Dec 21 (Toby: "from the archive in the blog app didn't have min read
+     for read post"): each archive card carries its reading time (min) */}}
 {{- range $i, $p := $older -}}
   {{- if and (eq (mod $i $step) 0) (lt (len $arch) 80) -}}
     {{- $posters := slice -}}
@@ -595,7 +603,7 @@
          the start, so Show more opens it right in the card. A micro is any
          post without a title, Micro category or not. Only when there's no axh. */}}
     {{- $axf := "" -}}{{- if and $mi (not $axh) (gt (len $p.Plain) 200) -}}{{- $axf = trim (partial "loc-strip.html" (dict "page" $p "html" $p.Content) | plainify | htmlUnescape | truncate 2000 | htmlUnescape) " \n\t" -}}{{- end -}}
-    {{- $arch = $arch | append (dict "xh" $axh "t" ($p.Title | plainify | htmlUnescape) "u" $p.RelPermalink "iso" ($p.Date.Format "2006-01-02") "m" ($p.Date.Format "January 2006") "img" $img "imgs" $imgs "ni" $ni "em" $em "x" $x "mi" $mi "sh" $sh "xf" $axf) -}}
+    {{- $arch = $arch | append (dict "xh" $axh "t" ($p.Title | plainify | htmlUnescape) "u" $p.RelPermalink "iso" ($p.Date.Format "2006-01-02") "m" ($p.Date.Format "January 2006") "img" $img "imgs" $imgs "ni" $ni "em" $em "x" $x "mi" $mi "sh" $sh "xf" $axf "min" $p.ReadingTime) -}}
   {{- end -}}
 {{- end -}}
 

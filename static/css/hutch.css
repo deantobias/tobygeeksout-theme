@@ -3835,6 +3835,28 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
   #hutch-home.dkden .hh-dkden .hh-tile{width:54px;height:54px}
   #hutch-home.dkden .hh-dkden .hh-tile .hx-ic{width:24px;height:24px}
 }
+/* Dec 23 (Toby, 790 x 810 window on his Lenovo, mockup v392: "on this day
+   the height should be narrower and the app icons can be reduced on home
+   and ... on the dock as well", "dock is too big for a bar", "recent
+   geekouts has more room for more posts, and word nerd and photo should
+   be taller"): in a laptop window 700 to 959 wide (or upright under 1100)
+   the home icons and the dock are 40px, the dock bar is slimmer, On This
+   Day is shorter, Recent Geekouts adds posts while they fit, and Word
+   Nerd and the photo get the room that's left */
+@media (min-width:700px) and (max-width:959px) and (min-height:640px) and (hover:hover) and (pointer:fine), (min-width:960px) and (max-width:1099px) and (min-height:640px) and (orientation:portrait) and (hover:hover) and (pointer:fine){
+  #hutch-home:not(.nonow) .hh-hello .hh-dkapps{grid-template-columns:repeat(5,60px);gap:4px 6px}
+  #hutch-home:not(.nonow) .hh-dkapps .hh-ic{width:60px;font-size:11px;gap:3px}
+  #hutch-home:not(.nonow) .hh-dkapps .hh-tile{width:40px;height:40px}
+  #hutch-home:not(.nonow) .hh-dkapps .hh-tile .hx-ic{width:19px;height:19px}
+  #hutch-home .hh-bottom .hh-dock .hh-tile{width:40px;height:40px}
+  #hutch-home .hh-bottom .hh-dock .hh-tile .hx-ic{width:19px;height:19px}
+  #hutch-home .hh-bottom{height:54px;border-radius:22px}
+  #hutch-home .hh-bottom .hh-search{height:40px;font-size:15px}
+  #hutch-home .hh-bottom .hh-search .hs-face{width:30px;height:30px}
+  #hutch-home:not(.nonow) .hh-hello .hh-otd{min-height:0}
+  #hutch-home:not(.nonow) .hh-hello .hh-otd .pr img{width:86px !important;height:70px !important}
+  #hutch-home:not(.nonow) .hh-posts .hh-row.on{display:flex}
+}
 @media (min-width:520px) and (max-width:699px) and (min-height:380px) and (hover:hover) and (pointer:fine){
   #hutch-home:not(.nonow) .hh-hello .hh-dkapps{grid-template-columns:repeat(5,46px) !important;gap:8px 3px !important}
   #hutch-home:not(.nonow) .hh-hello .hh-dkapps .hh-tile{width:44px;height:44px}

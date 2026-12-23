@@ -684,8 +684,12 @@
   /* the ten apps by the date on the iPad mini sideways: the unfolded
      Fold's five, then the next five in the laptop order */
   var DK10 = TQUAD.concat(DKAPPS.filter(function (k) { return TQUAD.indexOf(k) < 0; }).slice(0, 10 - TQUAD.length));
+  /* Dec 23 (Toby: "i think we can say word instead word nerd", "the pulse
+     can say pulse instead too"): shorter names under the icons; windows,
+     search and screen readers keep the full names */
+  var ICON_NAME = { words: 'Word', pulse: 'Pulse' };
   function appIcon(k, label) {
-    var a = APPS[k], inner = tile(k) + '<span>' + esc(a[0]) + '</span>';
+    var a = APPS[k], inner = tile(k) + '<span>' + esc(ICON_NAME[k] || a[0]) + '</span>';
     var ext = a[2] && /^https?:/.test(a[2]) ? ' target="_blank" rel="noopener"' : '';
     return a[2] ? '<a class="hh-ic" data-app="' + k + '" href="' + a[2] + '"' + ext + ' aria-label="' + esc(a[0]) + '">' + inner + '</a>'
                 : '<button type="button" class="hh-ic" data-sheet="' + k + '" aria-label="' + esc(a[0]) + '">' + inner + '</button>';
@@ -1118,7 +1122,7 @@
       dock.appendChild(el('<span class="hx-dsep" aria-hidden="true"></span>'));
       extra.forEach(function (w) {
         var a = APPS[w.app];
-        dock.appendChild(el('<a class="hh-ic hx-wextra hx-open" data-app="' + w.app + '" href="' + esc(a[2]) + '" aria-label="' + esc(a[0]) + ' (open)"><span class="hh-tile hx-full">' + art(w.app) + '</span><span>' + esc(a[0]) + '</span></a>'));
+        dock.appendChild(el('<a class="hh-ic hx-wextra hx-open" data-app="' + w.app + '" href="' + esc(a[2]) + '" aria-label="' + esc(a[0]) + ' (open)"><span class="hh-tile hx-full">' + art(w.app) + '</span><span>' + esc(ICON_NAME[w.app] || a[0]) + '</span></a>'));
       });
     }
     /* Dec 21 (Toby, mockups v380 and v381: "if i opened more than 3 or 4
@@ -2772,6 +2776,24 @@
       l.style.fontSize = to + 'px';
       while (to > 8.5 && l.scrollWidth > l.clientWidth + 1) { to -= 0.25; l.style.fontSize = to + 'px'; }
       if (l.scrollWidth > l.clientWidth + 1) l.style.letterSpacing = '-.02em';
+    });
+    /* Dec 23 (Toby: "when i get width narrower the app icon text are not
+       consistent why?"): the names in one group of icons all take the size
+       of the one that had to shrink most, so Memories, Word Nerd and The
+       Pulse no longer look smaller than their neighbors */
+    var grp = [];
+    [].forEach.call(homeEl.querySelectorAll('.hh-ic > span:last-child'), function (l) {
+      if (!l.offsetParent) return;
+      var g = l.parentNode.closest('.hh-dkapps, .hh-quad, .hh-dock, .hh-dkden, .hh-grid') || l.parentNode.parentNode, e = null;
+      for (var i = 0; i < grp.length; i++) if (grp[i].g === g) { e = grp[i]; break; }
+      if (!e) { e = { g: g, ls: [] }; grp.push(e); }
+      e.ls.push(l);
+    });
+    grp.forEach(function (e) {
+      var fs = e.ls.map(function (l) { return parseFloat(getComputedStyle(l).fontSize) || 12; }), mn = Math.min.apply(null, fs);
+      if (Math.max.apply(null, fs) - mn < 0.2) return;
+      var tight = e.ls.some(function (l) { return l.style.letterSpacing; });
+      e.ls.forEach(function (l) { l.style.fontSize = mn + 'px'; if (tight) l.style.letterSpacing = '-.02em'; });
     });
   }
   function brandFit() {

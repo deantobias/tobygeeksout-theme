@@ -19734,3 +19734,28 @@ body.tgo-night .season-ridge[data-season="fall"] { --m1: #2D2B42; --s1: #252438;
   .post-body .marker .is-waiting { background-size: 100% 86%; }
 }
 /* end section 159 */
+
+/* Dec 23, 2026 (Toby, mockups v394a and v394b): the ALT badge on a photo
+   with a description (static/js/tgo-alt.js). White on near-black passes
+   WCAG AA; the gold label on the dark box is 8.9:1. */
+.tgo-alth{position:relative}
+.tgo-altw{display:block;position:relative;width:fit-content;max-width:100%;margin-inline:auto;line-height:0}
+.tgo-alt-b{position:absolute;left:12px;bottom:12px;z-index:3;margin:0;padding:6px 10px;border:0;border-radius:8px;background:rgba(30,35,45,.88);color:#fff;font:800 13px/1 var(--h-ui,system-ui,sans-serif);letter-spacing:.06em;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tgo-alt-b:hover{background:rgba(30,35,45,.96)}
+.tgo-alt-b:focus-visible{outline:3px solid #F2B544;outline-offset:2px}
+.tgo-alt-b[hidden]{display:none}
+.tgo-alt-open>.tgo-alt-b{display:none}
+.tgo-alt-p{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;max-height:calc(100% - 64px);overflow:auto;padding:14px 46px 14px 16px;border-radius:12px;background:rgba(22,28,40,.94);color:#fff;font:500 16px/1.5 var(--h-ui,system-ui,sans-serif);text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:default}
+.tgo-alt-p b{display:block;margin-bottom:4px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#F2B544}
+.tgo-alt-x{position:absolute;right:10px;top:10px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font:700 18px/28px system-ui,sans-serif;cursor:pointer}
+.tgo-alt-x:hover{background:rgba(255,255,255,.25)}
+.tgo-alt-x:focus-visible{outline:3px solid #F2B544;outline-offset:2px}
+/* (Dec 23: while the description is open the badge steps aside, so it
+   never sits on top of a photo's other buttons; the × closes it) */
+@media (max-width:599px){.tgo-alt-b{left:8px;bottom:8px;padding:5px 8px;font-size:12px}.tgo-alt-p{left:6px;right:6px;bottom:6px;font-size:15px;padding:12px 42px 12px 14px}}
+/* the Memories photo: a print with a caption strip under the picture */
+/* (beside the round "see it big" button, on the same line) */
+.hxm-ph>.tgo-alt-b{left:58px;bottom:calc(var(--lh, 22px) * 1.1 + 17px)}
+.hx-mem .hxm-ph>.tgo-alt-b{bottom:22px;left:59px}
+.hxm-ph>.tgo-alt-p{left:16px;right:16px;bottom:60px}
+@media print{.tgo-alt-b,.tgo-alt-p{display:none}}

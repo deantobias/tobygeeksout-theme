@@ -47,7 +47,8 @@
     /* Micro.blog's resizer for his uploads; the original if it fails */
     function sz(src, w) { return /cdn\.uploads\.micro\.blog/.test(src) ? 'https://cdn.micro.blog/photos/' + w + 'x/' + encodeURIComponent(src) : src; }
     function img(ph, w, alt, lazy) {
-      return '<img src="' + esc(sz(ph.s, w)) + '" data-o="' + esc(ph.s) + '" alt="' + esc(alt || '') + '"' + (lazy ? ' loading="lazy"' : '') + ' decoding="async" draggable="false">';
+      /* Dec 23: a description Toby wrote marks the photo for its ALT badge (tgo-alt.js) */
+      return '<img src="' + esc(sz(ph.s, w)) + '" data-o="' + esc(ph.s) + '" alt="' + esc(alt || '') + '"' + (ph.a && alt === ph.a ? ' data-alt="1"' : '') + (lazy ? ' loading="lazy"' : '') + ' decoding="async" draggable="false">';
     }
 
     /* today, the reader's own day */

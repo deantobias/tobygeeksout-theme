@@ -91,6 +91,8 @@
   {{ with .Site.Params.plugins_js }}{{ range . }}{{ if in . "snowfall" }}
   <script src="{{ "js/tgo-flakes.js" | relURL }}?{{ now.Unix }}" defer></script>
   {{ end }}{{ end }}{{ end }}
+  {{/* Dec 23, 2026: the ALT badge on photos with a description (single posts, Photos, Memories) */}}
+  <script src="{{ "js/tgo-alt.js" | relURL }}?{{ now.Unix }}" defer></script>
   <!-- Scroll progress bar -->
   <script>
     (function () {

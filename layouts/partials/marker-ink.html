@@ -1,0 +1,19 @@
+{{- /* MARKER HIGHLIGHT (Dec 23, 2026, Toby). In a post:
+         <div class="marker">
+
+         Normal text. **The line to highlight.** More text.
+
+         </div>
+     Bold inside the div gets the highlighter. With no bold, the whole
+     paragraph gets it: this partial wraps each paragraph's words in
+     <span class="marker-ink"> so the color hugs the lines instead of
+     filling a box. Bold is styled straight from custom.css section 159.
+     A div (not <mark>) keeps the post's BonBon link.
+     Call: {{ $html = partial "marker-ink.html" $html }} */ -}}
+{{- $html := string . -}}
+{{- range findRE `(?s)<div class="marker">.*?</div>` $html -}}
+  {{- if not (in . "<strong") -}}
+    {{- $html = replace $html . (replaceRE `(?s)<p>(.*?)</p>` `<p><span class="marker-ink">$1</span></p>` .) -}}
+  {{- end -}}
+{{- end -}}
+{{- return ($html | safeHTML) -}}

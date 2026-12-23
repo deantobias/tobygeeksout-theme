@@ -1,0 +1,13 @@
+{{- /* Every Word Nerd Alert post, by its address (Dec 23, 2026, Toby).
+     Used by partials/word-links.html to know which links in a post go
+     to a define. The CATEGORY decides ("Word of the Day"), not the
+     title or the address. Call it cached, once per build:
+       {{ $map := partialCached "word-nerd-map.html" . "all" }}
+     Returns a dict: "/2026/07/11/word-nerd-alert-hiraeth.html" -> page */ -}}
+{{- $map := dict -}}
+{{- range where .Site.RegularPages "Type" "post" -}}
+  {{- if in (.Params.categories | default slice) "Word of the Day" -}}
+    {{- $map = merge $map (dict .RelPermalink .) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $map -}}

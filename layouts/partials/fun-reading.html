@@ -1,0 +1,55 @@
+{{- /* Script for the fun reading touches on single posts (Dec 23, 2026,
+     Toby): opens and closes the Word Nerd box, and plays the marker and
+     the mountains once, when a reader reaches them. Everything is
+     already readable without it. Printed by post/single.html only when
+     the post has one of them. Styles: custom.css section 159. */ -}}
+<script>
+(function () {
+  /* ---- Word Nerd words ---- */
+  var words = document.querySelectorAll('.post-body a.wn-word');
+  [].forEach.call(words, function (a, i) {
+    var t = document.querySelector('template[data-wn-box="' + a.getAttribute('data-wn') + '"]');
+    if (!t || !t.content) return;
+    var box = null, id = 'wn-box-' + (i + 1);
+    a.setAttribute('role', 'button');
+    a.setAttribute('aria-expanded', 'false');
+    function toggle(open) {
+      if (open && !box) {
+        box = t.content.firstElementChild.cloneNode(true);
+        box.id = id;
+        a.setAttribute('aria-controls', id);
+        var at = a.closest('p, li, h2, h3, h4, blockquote, td') || a;
+        if (/^(LI|TD)$/.test(at.tagName)) at.appendChild(box);
+        else at.insertAdjacentElement('afterend', box);
+      }
+      if (box) box.hidden = !open;
+      a.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function flip() { toggle(a.getAttribute('aria-expanded') !== 'true'); }
+    a.addEventListener('click', function (e) {
+      /* opening in a new tab still goes to the define */
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault();
+      flip();
+    });
+    a.addEventListener('keydown', function (e) {
+      if (e.key === ' ') { e.preventDefault(); flip(); }
+      if (e.key === 'Escape') toggle(false);
+    });
+  });
+
+  /* ---- marker and mountains: play once, on arrival ---- */
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var play = document.querySelectorAll('.post-body .marker strong, .post-body .marker-ink, .season-ridge');
+  if (!play.length) return;
+  var io = new IntersectionObserver(function (list) {
+    list.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-in');
+      io.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.35 });
+  [].forEach.call(play, function (el) { el.classList.add('is-waiting'); io.observe(el); });
+})();
+</script>

@@ -1,0 +1,44 @@
+{{- /* MOUNTAINS AT THE END OF A POST (Dec 23, 2026, Toby; mockup v3).
+     His mountains: rounded, no peaks. They draw themselves once when a
+     reader reaches them. Titled posts only.
+     The colors follow TODAY'S season, the same on every post (like the
+     snowfall), not the post's date: winter gray and white, spring light
+     green, summer deep green, fall gold and rust. The season changes on
+     the real solstice and equinox days in Kentucky, worked out for any
+     year by the script, so there are no dates to keep up.
+     Preview another season: add ?ridge=spring (summer, fall, winter)
+     to a post's address. Styled in custom.css section 159. */ -}}
+<div class="season-ridge" data-season="{{ $mo := int (now.Format "1") }}{{ if or (eq $mo 12) (lt $mo 3) }}winter{{ else if lt $mo 6 }}spring{{ else if lt $mo 9 }}summer{{ else }}fall{{ end }}" aria-hidden="true">
+  <svg viewBox="0 0 260 84" width="230" height="74" focusable="false">
+    <path class="r-f r-f1" d="M34 60 C58 50 74 22 104 18 C130 15 142 32 160 34 C176 35 186 27 200 30 C218 34 226 52 240 62 L240 80 L34 80 Z"/><path class="r-l r-l1" pathLength="1" d="M34 60 C58 50 74 22 104 18 C130 15 142 32 160 34 C176 35 186 27 200 30 C218 34 226 52 240 62"/>
+    <path class="r-f r-f2" d="M10 74 C30 66 40 38 66 35 C92 32 104 58 126 62 L126 80 L10 80 Z"/><path class="r-l r-l2" pathLength="1" d="M10 74 C30 66 40 38 66 35 C92 32 104 58 126 62"/>
+    <path class="r-f r-f2" d="M122 66 C146 60 158 42 182 41 C210 40 224 64 252 75 L252 80 L122 80 Z"/><path class="r-l r-l2" pathLength="1" d="M122 66 C146 60 158 42 182 41 C210 40 224 64 252 75"/>
+    <path class="r-f r-f3" d="M2 80 C46 79 74 57 118 55 C166 53 196 78 258 80 L258 80 L2 80 Z"/><path class="r-l r-l3" pathLength="1" d="M2 80 C46 79 74 57 118 55 C166 53 196 78 258 80"/>
+  </svg>
+</div>
+<script>
+(function () {
+  var el = document.currentScript.previousElementSibling;
+  if (!el) return;
+  /* Kentucky's calendar day as a number, 20261221 */
+  function day(d) {
+    var s = new Date(d.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    return s.getFullYear() * 10000 + (s.getMonth() + 1) * 100 + s.getDate();
+  }
+  /* Season starts (Meeus, Astronomical Algorithms, mean values: right to
+     within about 20 minutes), as a Julian day turned into a date */
+  function start(year, a, b, c) {
+    var y = (year - 2000) / 1000;
+    return day(new Date((a + b * y + c * y * y - 2440587.5) * 864e5));
+  }
+  try {
+    var now = day(new Date()), yr = Math.floor(now / 10000), s = 'winter';
+    if (now >= start(yr, 2451623.80984, 365242.37404, 0.05169)) s = 'spring';
+    if (now >= start(yr, 2451716.56767, 365241.62603, 0.00325)) s = 'summer';
+    if (now >= start(yr, 2451810.21715, 365242.01767, -0.11575)) s = 'fall';
+    if (now >= start(yr, 2451900.05952, 365242.74049, -0.06223)) s = 'winter';
+    var ask = location.search.match(/[?&]ridge=(winter|spring|summer|fall)\b/);
+    el.setAttribute('data-season', ask ? ask[1] : s);
+  } catch (e) {}
+})();
+</script>

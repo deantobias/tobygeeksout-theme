@@ -248,6 +248,11 @@
       {{ end }}{{ end }}{{ end }}
       {{/* Dec 12 (Toby): a #WinterinFocus post's photo is a postage stamp (partials/wif-stamp.html) */}}
       {{ $postContent = partial "wif-stamp.html" (dict "page" . "html" $postContent) }}
+      {{/* Dec 23 (Toby): the marker highlight, and dotted Word Nerd words with
+           their pop-up meaning. Both leave the saved post alone. */}}
+      {{ $postContent = partial "marker-ink.html" $postContent }}
+      {{ $wordLinks := partial "word-links.html" (dict "page" . "html" $postContent) }}
+      {{ $postContent = $wordLinks.html }}
       {{ $postContent }}
       {{/* Blaugust badge (August 1, 2026) — renders only on posts
            categorized "Blaugust <year>". Inside .post-body so it
@@ -257,6 +262,10 @@
            (challenge-count.html) instead — the box only remains for
            untitled posts, which keep their old layout untouched. */}}
       {{ if not .Title }}{{ partial "blaugust-badge.html" . }}{{ end }}
+      {{/* Mountains (Dec 23, Toby): titled posts only. A check-in post gets
+           them after its map card instead, further down. */}}
+      {{ if and $poster (not $hasLocCard) }}{{ partial "season-ridge.html" . }}{{ end }}
+      {{ $wordLinks.boxes }}
     </div>
     {{ if $isLongRead }}
       <aside class="toc-sidebar" id="toc-sidebar" aria-label="Table of contents">
@@ -334,6 +343,9 @@
     </div>
     {{ end }}
   {{ end }}{{ end }}
+
+  {{ if and $poster $hasLocCard }}{{ partial "season-ridge.html" . }}{{ end }}
+  {{ if or $poster (in $postContent "wn-word") (in $postContent `class="marker"`) }}{{ partial "fun-reading.html" . }}{{ end }}
 
   {{/* This post (Sept 29, 2026) — Copy link + Reply by email moved out
        of Connect & Share to sit right under the post body: they're

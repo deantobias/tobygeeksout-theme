@@ -1,0 +1,77 @@
+{{- /* ============================================================
+     DOTTED WORD NERD WORDS (Dec 23, 2026, Toby; mockup v3).
+     In a post, a normal link to one of his Word Nerd Alerts
+         [hiraeth](https://tobygeeksout.micro.blog/2026/07/11/word-nerd-alert-hiraeth.html)
+     gets a dotted underline, and tapping it opens the short meaning
+     under the paragraph. Every other link stays wavy.
+
+     Blog single posts only. The saved post is never edited, so the
+     .md copy, Readdown, BonBon, RSS and the email keep a plain link,
+     and with no JavaScript the word is still a link to the define.
+
+     Left alone: define posts themselves, links around a picture, and
+     links that already carry a class (cards and buttons).
+
+     Call:    {{ $wl := partial "word-links.html" (dict "page" . "html" $postContent) }}
+     Returns: dict "html" the post with those links marked,
+                   "boxes" the <template>s to print after the post ("" = none)
+     Styled in custom.css section 159. Script: partials/fun-reading.html
+     ============================================================ */ -}}
+{{- $p := .page -}}
+{{- $html := string .html -}}
+{{- $boxes := "" -}}
+{{- if not (in ($p.Params.categories | default slice) "Word of the Day") -}}
+  {{- $base := strings.TrimSuffix "/" $p.Site.BaseURL -}}
+  {{- $n := 0 -}}
+  {{- $seen := dict -}}
+  {{- range findRE `(?s)<a\s[^>]*href="[^"]+"[^>]*>.*?</a>` $html -}}
+    {{- $a := . -}}
+    {{- $open := index (findRE `^<a\s[^>]*>` $a 1) 0 -}}
+    {{- if and (not (in $open "class=")) (not (in $a "<img")) -}}
+      {{- $href := htmlUnescape (replaceRE `(?s)^<a\s[^>]*href="([^"]+)".*$` "$1" $open) -}}
+      {{- $path := replaceRE `[?#].*$` "" $href -}}
+      {{- $path = strings.TrimPrefix $base $path -}}
+      {{- $path = strings.TrimPrefix (replace $base "https://" "http://") $path -}}
+      {{- if and (hasPrefix $path "/") (not (isset $seen $a)) -}}
+        {{- $map := partialCached "word-nerd-map.html" $p "all" -}}
+        {{- with index $map $path -}}
+          {{- $d := . -}}
+          {{- /* the word, its part of speech and its first meaning */ -}}
+          {{- $w := trim (replaceRE `(?i)^\s*word nerd alert\s*:\s*` "" (.Title | htmlUnescape)) " \n\t" -}}
+          {{- $pos := "" -}}{{- $m := "" -}}
+          {{- $dm := partialCached "define-md.html" . .RelPermalink -}}
+          {{- if $dm.md -}}
+            {{- $pos = $dm.pos -}}
+            {{- with $dm.m -}}{{- $m = (index . 0).t -}}{{- end -}}
+          {{- else -}}
+            {{- $c := string .Content -}}
+            {{- with findRE `(?s)class="define-eyebrow"[^>]*>.*?</p>` $c 1 -}}
+              {{- $eb := replaceRE `(?s)^class="define-eyebrow"[^>]*>` "" (index . 0) -}}
+              {{- $eb = replaceRE `(?s)<span class="define-pron"[^>]*>.*?</span>` "" $eb -}}
+              {{- $pos = trim ($eb | htmlUnescape | plainify) " \n\t\u00A0·•|" -}}
+            {{- end -}}
+            {{- range findRE `(?s)<(?:p|td) class="define-def(?:\s[^"]*)?"[^>]*>.*?</(?:p|td)>` $c -}}
+              {{- if and (not $m) (not (findRE `^<[^>]*\bdefine-(?:asl|sentence)` .)) -}}
+                {{- $m = replaceRE `(?s)<span class="define-num"[^>]*>.*?</span>` "" . | htmlUnescape | plainify -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+          {{- $m = trim (replaceRE `[\s\x{00A0}]+` " " (htmlUnescape $m)) ": " -}}
+          {{- /* same word as in his sentence? Show it the way he typed it (hiraeth) */ -}}
+          {{- $said := trim (replaceRE `(?s)^<a\s[^>]*>(.*)</a>$` "$1" $a | plainify | htmlUnescape) " \n\t" -}}
+          {{- if eq (lower $said) (lower $w) -}}{{- $w = $said -}}{{- end -}}
+          {{- if and $w $m -}}
+            {{- $n = add $n 1 -}}
+            {{- $seen = merge $seen (dict $a true) -}}
+            {{- $m = strings.FirstUpper $m -}}
+            {{- if not (findRE `[.!?…]["”’)]?$` $m) -}}{{- $m = printf "%s." $m -}}{{- end -}}
+            {{- $html = replace $html $a (replaceRE `^<a\s` (printf `<a class="wn-word" data-wn="%d" ` $n) $a) -}}
+            {{- $posH := "" -}}{{- with $pos -}}{{- $posH = printf ` <i>(%s)</i>` (htmlEscape .) -}}{{- end -}}
+            {{- $boxes = printf `%s<template data-wn-box="%d"><div class="wn-box" role="note"><p class="wn-kick">Word Nerd Alert</p><p class="wn-term"><b>%s</b>%s</p><p class="wn-mean">%s <a class="wn-more" href="%s">Read the full post</a></p></div></template>` $boxes $n (htmlEscape $w) $posH (htmlEscape $m) .RelPermalink -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "html" ($html | safeHTML) "boxes" ($boxes | safeHTML) -}}

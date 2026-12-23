@@ -609,7 +609,10 @@ html.hutch-hs #main-content,html.hutch-hs .skip-link{display:none !important}
 
 .hh-area{position:relative;flex:1;min-height:0;overflow:hidden;padding:16px 16px 4px;
   display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);align-content:start;
-  grid-template-areas:"hello hello" "posts posts" "photo word";
+  /* Dec 23 (Toby: "on the phone define and photo still switched ... should
+     be define then photo"): Word Nerd first, the photo after it, on every
+     screen */
+  grid-template-areas:"hello hello" "posts posts" "word photo";
   grid-template-rows:auto auto minmax(120px,1fr)}
 .hh-photo,.hh-word{max-height:220px}
 .hh-hello{grid-area:hello;display:flex;align-items:center;gap:10px;padding:4px 4px 2px}
@@ -902,7 +905,7 @@ a.hh-s:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 }
 /* Landscape (unfolded sideways, tablets, desktop for now) */
 @media (min-width:520px) and (min-height:380px) and (orientation:landscape){
-  .hh-area{grid-template-columns:1fr 1.15fr;grid-template-areas:"hello posts" "photo word";
+  .hh-area{grid-template-columns:1fr 1.15fr;grid-template-areas:"hello posts" "word photo";
     grid-template-rows:auto minmax(120px,1fr);column-gap:22px;width:100%;max-width:1100px;margin:0 auto}
   .hh-hello{flex-direction:column;align-items:flex-start;padding-top:6px}
   .hh-quad{margin-top:18px}
@@ -1433,7 +1436,7 @@ html:not(.hbl-two) .hbl-right .hx-arr{display:none}
    bottom of the date block, spread across their side, so the two read
    as one row (Toby: they felt far apart). */
 @media (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:portrait), (min-width:1400px) and (min-height:380px) and (orientation:portrait), (min-width:520px) and (max-width:1399px) and (min-height:380px) and (orientation:landscape) and (max-width:959px) and (hover:hover) and (pointer:fine){
-  #hutch-home:not(.nonow) .hh-area{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"hello hello" "posts now" "photo word";grid-template-rows:auto auto minmax(0,1fr);align-content:stretch;row-gap:12px;column-gap:14px}
+  #hutch-home:not(.nonow) .hh-area{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"hello hello" "posts now" "word photo";grid-template-rows:auto auto minmax(0,1fr);align-content:stretch;row-gap:12px;column-gap:14px}
   #hutch-home:not(.nonow) .hh-hello{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:16px;padding-top:2px}
   #hutch-home:not(.nonow) .hh-s{font-size:min(46px,6.5vw)}
   #hutch-home:not(.nonow) .hh-g{font-size:min(22px,3.1vw)}

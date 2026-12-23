@@ -3175,7 +3175,15 @@
       /* (Toby: "windows are fine as it is"): 220 on a Mac, where the text
          runs a little taller; Windows keeps 200 */
       var ufMin = /Mac/i.test(navigator.platform || '') ? 220 : 200;
-      var ufw = homeEl.querySelector('.hh-area .hh-word'), ufLow = function () { return over() || !!(ufw && ufw.offsetParent && ufw.getBoundingClientRect().height < ufMin); };
+      /* (Dec 23, Toby, a window about 560 wide: "the recent geekouts got
+         over the widget"): now that the four cards are the same height,
+         Recent Geekouts can run past its own card, so that counts too */
+      var ufp = homeEl.querySelector('.hh-area .hh-posts'), ufPostsOver = function () {
+        if (!ufp || !ufp.offsetParent) return false;
+        var pb = ufp.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(ufp).paddingBottom) || 0) + 1;
+        return [].some.call(ufp.querySelectorAll('.hh-row, .hh-mfoot'), function (r) { return r.offsetParent && r.getBoundingClientRect().bottom > pb; });
+      };
+      var ufw = homeEl.querySelector('.hh-area .hh-word'), ufLow = function () { return over() || ufPostsOver() || !!(ufw && ufw.offsetParent && ufw.getBoundingClientRect().height < ufMin); };
       var ufH = function () { return ufw && ufw.offsetParent ? ufw.getBoundingClientRect().height : 0; };
       /* each step is tried in turn: the fewest steps that fit everything
          with Word Nerd at least ufMin; failing that, the fewest that give

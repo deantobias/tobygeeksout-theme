@@ -3855,7 +3855,8 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
   #hutch-home .hh-bottom{height:54px;border-radius:22px}
   #hutch-home .hh-bottom .hh-search{height:40px;font-size:15px}
   #hutch-home .hh-bottom .hh-search .hs-face{width:30px;height:30px}
-  #hutch-home:not(.nonow) .hh-hello .hh-otd{min-height:0;align-self:stretch}
+  #hutch-home:not(.nonow) .hh-hello > .hh-tx{align-self:stretch;display:flex;flex-direction:column}
+  #hutch-home:not(.nonow) .hh-hello .hh-otd{min-height:0;flex:1 1 auto}
   #hutch-home:not(.nonow) .hh-hello .hh-otd .pr img{width:100px !important;height:80px !important}
   #hutch-home:not(.nonow) .hh-posts .hh-row.on{display:flex}
   /* (Toby: "the define and photos are too tall ... make even with four
@@ -3869,6 +3870,20 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
   #hutch-home:not(.nonow) .hh-hello .hh-dkapps .hh-tile .hx-ic{width:21px;height:21px}
   #hutch-home .hh-bottom .hh-dock .hh-tile{width:44px;height:44px}
   #hutch-home .hh-bottom .hh-dock .hh-tile .hx-ic{width:21px;height:21px}
+}
+/* Dec 23 (Toby, a window about 655 wide: "the on this day widget can go
+   taller a bit? same with four widgets even in heights"): under 700 wide
+   too, On This Day is as tall as the icons beside it, the four cards share
+   the room in two rows of the same height, and Recent Geekouts adds posts
+   while they fit */
+@media (min-width:520px) and (max-width:699px) and (min-height:640px) and (hover:hover) and (pointer:fine){
+  #hutch-home:not(.nonow) .hh-hello > .hh-tx{align-self:stretch;display:flex;flex-direction:column}
+  #hutch-home:not(.nonow) .hh-hello .hh-otd{min-height:0;flex:1 1 auto}
+  #hutch-home:not(.nonow) .hh-posts .hh-row.on{display:flex}
+  #hutch-home:not(.nonow) .hh-area{grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
+  /* (Toby: "the photo and define got switched why?"): Word Nerd on the
+     left and the photo on the right, like the wider windows */
+  #hutch-home:not(.nonow) .hh-area{grid-template-areas:"hello hello" "posts now" "word photo"}
 }
 /* Dec 16 (Toby, Mac 15 inch window 745 x 934: Word Nerd and the photo were
    cut off; then 683 x 929): hutch.js trims the words in steps until every

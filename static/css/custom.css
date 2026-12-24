@@ -19788,3 +19788,33 @@ body.tgo-night .season-ridge[data-season="fall"] { --m1: #2D2B42; --s1: #252438;
 .hx-mem .hxm-ph>.tgo-alt-b{bottom:22px;left:59px}
 .hxm-ph>.tgo-alt-p{left:16px;right:16px;bottom:60px}
 @media print{.tgo-alt-b,.tgo-alt-p{display:none}}
+
+/* Dec 24, 2026 (Toby: gingerbread post, "photos are too big"): the ALT
+   badge wraps a photo in <span class="tgo-altw">, so the photo-size rules
+   that look for "p > img" (sections 99, 123 and 144) stopped matching any
+   photo with a description. Same look again, through the wrapper: full
+   width on phones; from 600px up, no taller than ~80% of the window,
+   centered, shape kept, rounded corners. */
+.post-body > .tgo-altw > img,
+.post-body > p > .tgo-altw > img,
+.post-body > :is(div:not([class]), div.post-photo, div.center) > p > .tgo-altw > img,
+.post-body > :is(div:not([class]), div.post-photo, div.center) > .tgo-altw:only-child > img,
+.post-body > div.social-embed > p > a:first-child > .tgo-altw > img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+.post-body > div.social-embed > p > a:first-child > .tgo-altw { max-width: min(100%, 480px); }
+@media (min-width: 600px) {
+  .post-body > .tgo-altw > img,
+  .post-body > p > .tgo-altw > img,
+  .post-body > :is(div:not([class]), div.post-photo, div.center) > p > .tgo-altw > img,
+  .post-body > :is(div:not([class]), div.post-photo, div.center) > .tgo-altw:only-child > img,
+  .post-body > div.social-embed > p > a:first-child > .tgo-altw > img {
+    max-height: 80vh;
+    max-height: 80svh;
+  }
+}

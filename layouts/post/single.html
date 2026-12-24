@@ -346,7 +346,7 @@
   {{ end }}{{ end }}
 
   {{ if and $written $hasLocCard }}{{ partial "season-ridge.html" . }}{{ end }}
-  {{ if or $written (in $postContent "wn-word") (in $postContent `class="marker"`) }}{{ partial "fun-reading.html" . }}{{ end }}
+  {{ if or $written (in $postContent "wn-word") (in $postContent `class="marker"`) (in $postContent "footnote-ref") }}{{ partial "fun-reading.html" . }}{{ end }}
 
   {{/* This post (Sept 29, 2026) — Copy link + Reply by email moved out
        of Connect & Share to sit right under the post body: they're

@@ -19677,6 +19677,35 @@ html.fonts-70s .post-body .wn-box p.wn-term b { font-weight: 400; }
   white-space: nowrap;
 }
 
+/* ---- 1b. Side notes: Markdown footnotes that open in place
+   (Dec 24, 2026, Toby). .sn-ref and .sn-list are added by the script;
+   without it they stay plain footnotes. ---- */
+.post-body sup:has(> a.sn-ref) { line-height: 0; vertical-align: baseline; }
+.post-body a.sn-ref:not(.read-more-link) {
+  display: inline-block;
+  position: relative;
+  top: -0.35em;
+  min-width: 26px;
+  height: 26px;
+  margin: 0 2px;
+  padding: 0 6px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--color-terra) 7%, var(--color-bg));
+  box-shadow: inset 0 0 0 1px var(--color-terra);
+  color: var(--color-terra-text);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+  text-decoration: none;
+}
+.post-body a.sn-ref[aria-expanded="true"]:not(.read-more-link) { background: var(--color-terra-text); color: var(--color-bg); }
+.post-body a.sn-ref:focus-visible { outline: 2px solid var(--color-terra); outline-offset: 3px; }
+.post-body .sn-box > p { margin: 0; line-height: 1.6; }
+.post-body .sn-box > p + p { margin-top: 0.6rem; }
+@media screen { .post-body .footnotes.sn-list { display: none; } }
+
 /* ---- 2. Marker ---- */
 .post-body .marker {
   --marker: rgba(222, 122, 58, 0.36);

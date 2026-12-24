@@ -1,5 +1,6 @@
 {{- /* Script for the fun reading touches on single posts (Dec 23, 2026,
-     Toby): opens and closes the Word Nerd box, and plays the marker and
+     Toby): opens and closes the Word Nerd box and the side notes (Dec 24:
+     Markdown footnotes, [^1], open under their paragraph), and plays the marker and
      the mountains once, when a reader reaches them. Everything is
      already readable without it. Printed by post/single.html only when
      the post has one of them. Styles: custom.css section 159. */ -}}
@@ -37,6 +38,47 @@
       if (e.key === 'Escape') toggle(false);
     });
   });
+
+  /* ---- side notes: Markdown footnotes ----
+     The note opens under its paragraph, and the list at the end of the
+     post steps aside. With no script, or if any note can't be matched,
+     the plain footnotes and their list stay as they are. */
+  var body = document.querySelector('.post-body');
+  var list = body && body.querySelector('.footnotes');
+  var refs = list ? [].slice.call(body.querySelectorAll('a.footnote-ref')) : [];
+  var notes = refs.map(function (a) {
+    return document.getElementById(decodeURIComponent((a.getAttribute('href') || '').replace(/^[^#]*#/, '')));
+  });
+  if (refs.length && notes.every(Boolean)) {
+    refs.forEach(function (a, i) {
+      var box = document.createElement('div');
+      box.className = 'wn-box sn-box';
+      box.id = 'sn-box-' + (i + 1);
+      box.setAttribute('role', 'note');
+      box.hidden = true;
+      [].forEach.call(notes[i].cloneNode(true).childNodes, function (n) { box.appendChild(n.cloneNode(true)); });
+      [].forEach.call(box.querySelectorAll('.footnote-backref'), function (b) { b.remove(); });
+      var at = a.closest('p, li, h2, h3, h4, blockquote, td') || a;
+      if (/^(LI|TD)$/.test(at.tagName)) at.appendChild(box);
+      else {
+        /* two notes in one paragraph stay in order */
+        while (at.nextElementSibling && at.nextElementSibling.classList.contains('sn-box')) at = at.nextElementSibling;
+        at.insertAdjacentElement('afterend', box);
+      }
+      a.classList.add('sn-ref');
+      a.setAttribute('role', 'button');
+      a.setAttribute('aria-label', 'Side note ' + a.textContent.trim());
+      a.setAttribute('aria-expanded', 'false');
+      a.setAttribute('aria-controls', box.id);
+      function show(open) { box.hidden = !open; a.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+      a.addEventListener('click', function (e) { e.preventDefault(); show(box.hidden); });
+      a.addEventListener('keydown', function (e) {
+        if (e.key === ' ') { e.preventDefault(); show(box.hidden); }
+        if (e.key === 'Escape') show(false);
+      });
+    });
+    list.classList.add('sn-list');
+  }
 
   /* ---- marker and mountains: play once, on arrival ---- */
   if (!('IntersectionObserver' in window)) return;

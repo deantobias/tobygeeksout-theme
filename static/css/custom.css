@@ -17439,6 +17439,20 @@ html.hutch #hutch-blog > snow-fall.tgo-snow-behind {
 }
 /* end section 143 */
 
+/* SECTION 143b - Microblogiversary tree slice (Dec 24, 2026, Toby;
+   mockup v5). The mark on his January 30 anniversary post, found by
+   its date and title: one ring for each year (challenge-mark.html).
+   Shares every .tg-mark rule in section 79; only its size lives here.
+   Its colours are pinned in the partial, so nothing changes by sky. */
+.tg-mark--tree { width: calc(var(--mark-w) * 0.75); }
+@media (max-width: 600px) {
+  .tg-mark--tree { width: 114px; margin: 0 0 6px 12px; }
+}
+@media (max-width: 400px) {
+  .tg-mark--tree { width: 108px; margin: 0 0 6px 10px; }
+}
+/* end section 143b */
+
 
 /* ============================================================
    SECTION 144 - Centered Markdown photos (Dec 2, 2026, Toby)
@@ -17726,6 +17740,7 @@ body.tgo-night .bv-toast { background: #FAF8F5; color: #1E2D4A; }
    Hutch fold pane (float, hutch.css) keep their own layout. */
 .post-header-inner:has(.tg-mark--stamp) { --mark-fit: .78; }
 .post-header-inner:has(.tg-mark--globe) { --mark-fit: .55; }
+.post-header-inner:has(.tg-mark--tree)  { --mark-fit: .75; }
 
 @media (min-width: 601px) {
   .post-header--poster .post-header-inner:has(.tg-mark) .post-header-title {

@@ -7,6 +7,7 @@
        category "100DaysToOffload"  → pressed round stamp, out of 100
          or hashtag "tag-100daystooffload" (Dec 15, 2026)
        hashtag  "tag-blogvent"      → snow globe, post N on the base (Dec 3, 2026)
+       "anniversary" in the title, January 30 to February 12 → tree slice, one ring a year (Dec 24, 2026)
 
      Renders nothing at all if the post carries neither, so it is safe
      to call on every post and safe to install months before the
@@ -30,6 +31,7 @@
 {{- $blaugust := "" -}}
 {{- $hundred := "" -}}
 {{- $blogvent := "" -}}
+{{- $anniv := false -}}
 {{- range .Params.categories -}}
   {{- if hasPrefix (lower .) "blaugust" -}}{{- $blaugust = . -}}{{- end -}}
   {{- if and (not $hundred) (or (hasPrefix (lower .) "100days") (hasPrefix (lower .) "tag-100days")) -}}{{- $hundred = . -}}{{- end -}}
@@ -270,4 +272,63 @@
     </svg>
   </span>
   <span class="tg-mark-sr">Blogvent {{ $.Date.Year }}, post {{ $n }} of 25</span>
+{{- end -}}
+
+
+{{/* =================== MICROBLOGIVERSARY TREE SLICE (Dec 24, 2026) ===================
+     Toby's mockup v5: a slice of a tree with ONE RING FOR EACH YEAR, the
+     number in the middle and a terracotta ANNIVERSARY ribbon (his call,
+     it was green in the mockup). For the post he writes every January 30,
+     the day he started posting here regularly in 2026. No tag (Toby: a
+     tag for one post a year is silly). It finds the post by itself: dated
+     January 30 to February 12, with "anniversary" or "blogiversary" in
+     the title. Word Nerd Alert and On This Day posts never count.
+
+     The year comes from the post's OWN date (2027 = 1, 2028 = 2 ...), so
+     old anniversary posts keep their count. 2026 and earlier show nothing.
+     The outside ring is the newest, like on a real tree, and terracotta;
+     the older ones are brown. Rings get thinner as they add up.
+
+     Every ring is the same bark shape ($d, drawn around 0,0 at radius 74)
+     scaled down; the stroke is divided by the scale so it stays even.
+     Colours are pinned and the white sticker edge separates it from every
+     sky. Ribbon: white on #A65326. Decoration only; .tg-mark-sr says it.
+     ================================================================================= */}}
+{{- $md := int (.Date.Format "102") -}}
+{{- $lt := lower .Title -}}
+{{- if and (ge $md 130) (le $md 212) (in $lt "versary") (not (in $lt "word nerd alert")) (not (in $lt "on this day")) -}}{{- $anniv = true -}}{{- end -}}
+{{- if $anniv -}}
+  {{- $yr := sub .Date.Year 2026 -}}
+  {{- if ge $yr 1 -}}
+  {{- $d := "M76.3 0.0L74.8 6.5L72.7 12.8L70.6 18.9L68.7 25.0L66.8 31.2L64.5 37.2L61.3 43.0L57.2 48.0L52.3 52.3L47.0 56.0L41.5 59.3L36.1 62.6L30.6 65.7L24.9 68.4L18.8 70.3L12.6 71.3L6.3 71.7L0.0 71.8L-6.3 72.0L-12.8 72.4L-19.5 72.7L-26.3 72.3L-33.0 70.7L-39.0 67.6L-44.4 63.4L-49.0 58.4L-53.2 53.2L-57.1 47.9L-60.7 42.5L-63.9 36.9L-66.4 31.0L-68.1 24.8L-69.1 18.5L-69.8 12.3L-70.6 6.2L-71.7 0.0L-72.6 -6.4L-73.0 -12.9L-72.3 -19.4L-70.3 -25.6L-67.3 -31.4L-63.7 -36.8L-59.9 -41.9L-56.2 -47.1L-52.4 -52.4L-48.2 -57.4L-43.3 -61.9L-37.9 -65.6L-31.9 -68.5L-25.7 -70.7L-19.5 -72.7L-13.1 -74.4L-6.6 -75.7L-0.0 -76.2L6.6 -75.4L12.9 -73.3L18.8 -70.2L24.3 -66.8L29.6 -63.5L35.0 -60.6L40.5 -57.9L46.1 -55.0L51.5 -51.5L56.3 -47.2L60.5 -42.4L64.2 -37.1L67.7 -31.6L71.0 -25.8L73.9 -19.8L75.9 -13.4L76.8 -6.7Z" -}}
+  {{- $w := 5.0 -}}
+  {{- if gt $yr 3 -}}{{- $w = div 13.5 (float (sub $yr 1)) -}}{{- end -}}
+
+  <span class="tg-mark tg-mark--tree" aria-hidden="true">
+    <svg viewBox="0 0 200 190">
+      <g transform="rotate(3 100 95)">
+        <g transform="translate(100 88)">
+          <path d="{{ $d }}" transform="scale(1.08)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12" stroke-linejoin="round"/>
+          <path d="{{ $d }}" transform="scale(1.08)" fill="#5A3A26"/>
+          <path d="{{ $d }}" fill="#EBCB9B"/>
+          {{- range $i := seq $yr }}
+          {{- $r := 56.0 -}}
+          {{- if gt $yr 1 -}}{{- $r = add 43.0 (div (mul 25.0 (sub $i 1)) (float (sub $yr 1))) -}}{{- end -}}
+          {{- $k := div $r 74.0 }}
+          <path d="{{ $d }}" transform="scale({{ printf "%.4f" $k }})" fill="none" stroke="{{ if eq $i $yr }}#A65326{{ else }}#8A5A33{{ end }}" stroke-width="{{ printf "%.2f" (div $w $k) }}"/>
+          {{- end }}
+        </g>
+        <text x="100" y="{{ if eq $yr 1 }}91{{ else }}90{{ end }}" text-anchor="middle" style="font-family: var(--font-display)" font-weight="800"
+              font-size="{{ if eq $yr 1 }}50{{ else if lt $yr 10 }}44{{ else }}38{{ end }}" fill="#1E2D4A">{{ $yr }}</text>
+        <text x="100" y="{{ if eq $yr 1 }}112{{ else }}110{{ end }}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="700"
+              font-size="{{ if eq $yr 1 }}22{{ else }}19{{ end }}" fill="#1E2D4A">{{ if eq $yr 1 }}YEAR{{ else }}YEARS{{ end }}</text>
+        <path d="M4 151h26v32H4l9-16ZM196 151h-26v32h26l-9-16Z" fill="#8B3E18" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round" style="paint-order: stroke"/>
+        <rect x="15" y="142" width="170" height="34" rx="4" fill="#A65326" stroke="#FFFFFF" stroke-width="7" style="paint-order: stroke"/>
+        <text x="100" y="167" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="700"
+              font-size="21.5" textLength="157" lengthAdjust="spacingAndGlyphs" fill="#FFFFFF">ANNIVERSARY</text>
+      </g>
+    </svg>
+  </span>
+  <span class="tg-mark-sr">{{ $yr }} year anniversary</span>
+  {{- end -}}
 {{- end -}}

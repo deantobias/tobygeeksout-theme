@@ -1,13 +1,16 @@
-{{- /* Is this a post Toby WROTE, not a card? (Dec 23, 2026). Decides who
-     gets the mountains at the end (season-ridge.html).
-     Yes: it has a title, at least 100 words, and isn't in one of the
-     card categories below. A Reel and Remote post counts when he wrote
-     about it, but not when it carries a movie or TV card.
+{{- /* Did Toby WRITE this post, or is it a card? (Dec 23, 2026). Decides
+     who gets the mountains at the end (season-ridge.html).
+     Yes for everything he writes, any length, with or without a title:
+     regular posts, On This Day, micros (Dec 24, Toby: "short written
+     posts should have that too. Micro, too").
+     No for the card categories below, and no for a micro, a Reel and
+     Remote or a Bookshelf post that carries a movie, TV, book or define
+     card or is a Watch Log. The same post without a card counts.
      Returns true or false. */ -}}
-{{- $ok := and (ne (strings.TrimSpace .Title) "") (ge .WordCount 100) -}}
+{{- $ok := true -}}
 {{- $cats := .Params.categories | default slice -}}
-{{- range slice "Word of the Day" "Movie Reviews" "TV Reviews" "Book Reviews" "Currently Reading" "Micro" -}}
+{{- range slice "Word of the Day" "Movie Reviews" "TV Reviews" "Book Reviews" "Currently Reading" -}}
   {{- if in $cats . -}}{{- $ok = false -}}{{- end -}}
 {{- end -}}
-{{- if and $ok (in $cats "Reel and Remote") (findRE `class="[^"]*\b(?:movie-card|review-md)\b` .Content 1) -}}{{- $ok = false -}}{{- end -}}
+{{- if and $ok (or (eq (strings.TrimSpace .Title) "") (in $cats "Micro") (in $cats "Reel and Remote") (in $cats "Bookshelf")) (findRE `class="[^"]*\b(?:movie-card|book-card|review-md|define-card|define-md|watch-log[a-z-]*)\b` .Content 1) -}}{{- $ok = false -}}{{- end -}}
 {{- return $ok -}}

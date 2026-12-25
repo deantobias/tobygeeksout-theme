@@ -243,6 +243,10 @@
         {{- if and (eq $pct -1) (gt $total 0) -}}{{- $pct = int (math.Round (mul (div (float $page) (float $total)) 100)) -}}{{- end -}}
         {{- $cover := "" -}}
         {{- with findRE `(?s)(?:book-card-poster|review-top-poster)[^>]*>\s*<img[^>]+src="[^"]+"` .Content 1 -}}{{- $cover = htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" (index . 0)) -}}{{- end -}}
+        {{/* Dec 25, 2026 (Toby: "it should be the book cover, not this"): a
+             Perch card's own cover comes before any other picture, so a
+             photo of his own at the top of the post never stands in for it. */}}
+        {{- if and (not $cover) $md.md -}}{{- $cover = $md.poster | default $md.img | default "" -}}{{- end -}}
         {{- if not $cover -}}
           {{- range findRE `<img[^>]+src="[^"]+"` .Content -}}
             {{- $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) -}}

@@ -49,7 +49,7 @@
 {{- $latest := 0 -}}
 {{- $latestT := $page.Date -}}
 {{- $makingCat := .Get "making" | default "LEGO" -}}
-{{- $intro := .Get "intro" | default "What I'm up to these days: what's on the screen, what's on the nightstand, what I'm building, and what I've been pointing my camera at." -}}
+{{- $intro := .Get "intro" | default "What I'm up to these days: what's on the screen, what I'm reading, what I'm building, and what I've been pointing my camera at." -}}
 
 {{/* ---- WATCHING (posts at build time; Trakt added in the browser) */}}
 {{- $nwDays := 90 -}}
@@ -67,6 +67,17 @@
     {{- if not (in $bookKeys $k) -}}{{- $bookKeys = $bookKeys | append $k -}}{{- end -}}
     {{- if not $book -}}{{- $book = . -}}{{- end -}}
   {{- end -}}
+{{- end -}}
+{{/* Dec 25, 2026 (Toby: "it should show two books that I am currently
+     reading"): every book in progress, not just the newest one. The list
+     is the Den's own (partials/hutch-data/den.html): one entry per book,
+     newest first, its latest page and percent, and a book drops off once
+     it has a review. The single-book code below stays as the fallback
+     (the Micro.blog shelf when there are no Currently Reading posts). */}}
+{{- $books := slice -}}
+{{- with partial "hutch-data/den.html" site.Home -}}
+  {{- $j := replaceRE `(?s)^.*?<script[^>]*>(.*)</script>\s*$` "$1" . -}}
+  {{- with transform.Unmarshal $j -}}{{- with .reading -}}{{- $books = . -}}{{- end -}}{{- end -}}
 {{- end -}}
 {{- $bookTitle := "" -}}{{- $bookCover := "" -}}{{- $bookURL := "" -}}
 {{- $bookPages := "" -}}{{- $bookPct := "" -}}{{- $bookMore := 0 -}}
@@ -327,9 +338,24 @@
   {{- if $bookTitle }}
   <section class="tgn-sec" aria-labelledby="tgn-reading-h">
     <div class="tgn-head">
-      <div><span class="tgn-kicker">On the nightstand</span><h2 class="tgn-h" id="tgn-reading-h">Reading</h2></div>
+      <div><span class="tgn-kicker">In my hands</span><h2 class="tgn-h" id="tgn-reading-h">Reading</h2></div>
       <a class="tgn-src" href="{{ "/reading/" | absURL }}">from /reading ↗</a>
     </div>
+    {{- if $books }}
+    <div class="tgn-books{{ if gt (len $books) 1 }} tgn-books--many{{ end }}">
+    {{- range $books }}
+    <a class="tgn-book" href="{{ .url | absURL }}">
+      {{- with .cover }}<img class="tgn-book-cover" src="{{ . | safeURL }}" alt="" loading="lazy" decoding="async" width="150" height="225">{{ else }}<span class="tgn-book-cover tgn-book-cover--blank" aria-hidden="true"><b>{{ .t }}</b></span>{{ end }}
+      <span class="tgn-book-body">
+        <span class="tgn-book-title">{{ .t }}</span>
+        {{- with .who }}<span class="tgn-book-by">{{ . }}</span>{{ end }}
+        {{- if ge .pct 0 }}<span class="tgn-bar" aria-hidden="true"><span class="tgn-bar-fill" style="width: {{ .pct }}%;"></span></span>{{ end }}
+        {{- if or (gt .total 0) (ge .pct 0) }}<span class="tgn-small">{{ if gt .total 0 }}Page {{ .page }} of {{ .total }}{{ end }}{{ if and (gt .total 0) (ge .pct 0) }} · {{ end }}{{ if ge .pct 0 }}{{ .pct }}%{{ end }}</span>{{ end }}
+      </span>
+    </a>
+    {{- end }}
+    </div>
+    {{- else }}
     <a class="tgn-book" href="{{ $bookURL }}">
       {{- with $bookCover }}<img class="tgn-book-cover" src="{{ . | safeURL }}" alt="" loading="lazy" decoding="async" width="150" height="225">{{ else }}<span class="tgn-book-cover tgn-book-cover--blank" aria-hidden="true"><b>{{ $bookTitle }}</b></span>{{ end }}
       <span class="tgn-book-body">
@@ -339,6 +365,7 @@
         {{- if gt $bookMore 0 }}<span class="tgn-small">+ {{ $bookMore }} more on the go</span>{{ end }}
       </span>
     </a>
+    {{- end }}
   </section>
   {{- end }}
 

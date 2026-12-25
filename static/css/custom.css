@@ -14708,6 +14708,14 @@ html.season-hal .section.section-newsletters #main-content::before {
   background: var(--color-border);
 }
 .tg-now .tgn-bar-fill { display: block; height: 100%; background: var(--color-terra); }
+/* Dec 25, 2026 (Toby): every book in progress, each with its own
+   cover, author and progress. Two side by side from 600px up, one under
+   the other on phones. */
+.tg-now .tgn-books { display: grid; gap: var(--space-lg); }
+@media (min-width: 600px) {
+  .tg-now .tgn-books--many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.tg-now .tgn-book-by { font-size: 0.9rem; color: var(--color-text-muted); }
 
 /* ---- latest photo ----
    Sized exactly like a lone photo on a single post (section 99,

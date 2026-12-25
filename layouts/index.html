@@ -630,7 +630,12 @@
     {{- if and (not $wrDone) (in (.Params.categories | default (slice)) "Book Reviews") (findRE `[★☆½]{2,}` (replaceRE `(?s)<[^>]*>` "" .Content) 1) -}}{{- $wrDone = . -}}{{- end -}}
     {{- if and $isReel (not $wrReel) (findRE `[★☆½]{2,}` (replaceRE `(?s)<[^>]*>` "" .Content) 1) -}}{{- $wrReel = . -}}{{- end -}}
     {{- if and $isCR .Title -}}
-      {{- $k := lower (replaceRE `(?i)^.*?currently reading:\s*` "" .Title) -}}
+      {{/* Dec 25, 2026 (Toby: "so I can use a different title but still
+           include book progress"): the book is named by its card (Perch's
+           data-title, or the card's h3), via shelf-book.html, so a Currently
+           Reading post can have any title. The post title minus
+           "Currently Reading:" is only the fallback when there's no card. */}}
+      {{- $k := replaceRE `[^\pL\pN]+` "" (lower (partialCached "shelf-book.html" . .RelPermalink).t) -}}
       {{- if not (in $bookKeys $k) -}}{{- $bookKeys = $bookKeys | append $k -}}{{- end -}}
       {{- if not $wrBook -}}{{- $wrBook = . -}}{{- end -}}
     {{- end -}}
@@ -696,7 +701,7 @@
   {{- $nw := partial "now-watching.html" (dict "days" 90) -}}
   {{- $nwTop := false -}}{{- with $nw.items -}}{{- $nwTop = index . 0 -}}{{- end -}}
   {{- $bookTitle := "" -}}
-  {{- with $wrBook -}}{{- $bookTitle = replaceRE `(?i)^.*?currently reading:\s*` "" .Title -}}{{- else -}}{{- $bookTitle = $shelfTitle -}}{{- end -}}
+  {{- with $wrBook -}}{{- $bookTitle = (partialCached "shelf-book.html" . .RelPermalink).t -}}{{- else -}}{{- $bookTitle = $shelfTitle -}}{{- end -}}
 
   {{/* ============================================================
        BOOKSHELF & DEFINE (Oct 9, 2026, Toby): ONE section, two columns

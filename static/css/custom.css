@@ -1,3 +1,7 @@
+/* EDIT THIS FILE, then run tools/build-css.mjs and bump
+   layouts/partials/hutch-ver.html. Visitors don't get this file; they
+   get the small copies the tool makes from it (custom.min.css and
+   pg-*.css). Don't edit those by hand. (Dec 25, 2026) */
 /* Nov 15, 2026: when you change this file, also bump the number in
    layouts/partials/hutch-ver.html, or browsers keep the old copy. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');

@@ -347,7 +347,14 @@
      (partials/hutch-ver.html), which changes only when the theme does.
      WHENEVER custom.css CHANGES, BUMP partials/hutch-ver.html TOO, or
      browsers keep the old copy. */}}
-<link rel="stylesheet" href="{{ "css/custom.css" | relURL }}?{{ $hv }}">
+{{/* Dec 25, 2026 (Toby: "is my css too big?"): custom.css had grown to
+     773 KB. It is still the file to edit, but visitors now get
+     custom.min.css (no comments, about 280 KB) plus, on a few pages, that
+     page's own small file (page-css.html). tools/build-css.mjs makes
+     them: RUN IT AFTER EVERY custom.css CHANGE, or the site won't show
+     the change. */}}
+<link rel="stylesheet" href="{{ "css/custom.min.css" | relURL }}?{{ $hv }}">
+{{ partial "page-css.html" . }}
 <!-- HUTCH OS stylesheet + Roboto (Nov 2, 2026): only when the switch above is on. -->
 {{/* Nov 5, 2026 (Toby: "with the same URL it opens quicker in Classic than
      Hutch"): Hutch's files carry their own version number from

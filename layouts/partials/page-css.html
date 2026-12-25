@@ -1,0 +1,20 @@
+{{- /* PAGE CSS (Dec 25, 2026, Toby + Claude; speed)
+     Styles that only one page uses sit in their own small file,
+     static/css/pg-<name>.css, and only that page loads it, right after
+     custom.min.css. Posts and the home page never download them.
+     Both are made from custom.css by tools/build-css.mjs; the names here
+     match the PAGES list there (each one is a shortcode's name).
+     Search has no shortcode: same test as _default/page.html.
+     Halloween's file is added by the script, only while <html> carries
+     season-in (set at the top of head.html). */ -}}
+{{- $v := partial "hutch-ver.html" . | chomp -}}
+{{- $p := . -}}
+{{- range slice "winter-in-focus" "colophon" "bookmark" "pulse" "blogvent" "blaugust-stats" "feeds" "uses" "now" "directory" "chipotle" "community-prompts" "changelog" "photo" "memories" "queue" "watched" "postcalendar" }}
+{{- if $p.HasShortcode . }}
+<link rel="stylesheet" href="{{ printf "css/pg-%s.css" . | relURL }}?{{ $v }}">
+{{- end }}
+{{- end }}
+{{- if and .IsPage (or (eq .RelPermalink "/search/") (in (string .Content) "input_search")) }}
+<link rel="stylesheet" href="{{ "css/pg-search.css" | relURL }}?{{ $v }}">
+{{- end }}
+<script>if (document.documentElement.classList.contains('season-in')) document.write('<link rel="stylesheet" href="{{ "css/pg-halloween.css" | relURL }}?{{ $v }}">');</script>

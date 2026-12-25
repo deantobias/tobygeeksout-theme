@@ -62,7 +62,8 @@
 {{- $bookKeys := slice -}}
 {{- range where site.Pages.ByDate.Reverse "Type" "post" -}}
   {{- if and (in .Params.categories "Currently Reading") .Title -}}
-    {{- $k := lower (replaceRE `(?i)^.*?currently reading:\s*` "" .Title) -}}
+    {{/* Dec 25, 2026: the book's name comes from its card, so any title works (see index.html) */}}
+    {{- $k := replaceRE `[^\pL\pN]+` "" (lower (partialCached "shelf-book.html" . .RelPermalink).t) -}}
     {{- if not (in $bookKeys $k) -}}{{- $bookKeys = $bookKeys | append $k -}}{{- end -}}
     {{- if not $book -}}{{- $book = . -}}{{- end -}}
   {{- end -}}
@@ -70,7 +71,7 @@
 {{- $bookTitle := "" -}}{{- $bookCover := "" -}}{{- $bookURL := "" -}}
 {{- $bookPages := "" -}}{{- $bookPct := "" -}}{{- $bookMore := 0 -}}
 {{- with $book -}}
-  {{- $bookTitle = replaceRE `(?i)^.*?currently reading:\s*` "" .Title -}}
+  {{- $bookTitle = (partialCached "shelf-book.html" . .RelPermalink).t -}}
   {{- $bookURL = .Permalink -}}
   {{- $bookMore = sub (len $bookKeys) 1 -}}
   {{- with findRE `(?s)(?:book-card-poster|review-top-poster)[^>]*>\s*<img[^>]+src="[^"]+"` .Content 1 -}}

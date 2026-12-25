@@ -11811,6 +11811,16 @@ html.tgo-pin-live .journal-list--nopin { display: none !important; }
   color: var(--color-text-muted);
   white-space: nowrap;
 }
+/* Dec 25, 2026 (Toby): the Bookshelf's "+ N more" is a link to the Now
+   page's books, above the column's stretch link so it can be clicked */
+a.wr-more-link {
+  position: relative;
+  z-index: 2;
+  color: var(--color-terra-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+a.wr-more-link:hover { text-decoration-thickness: 2px; }
 .wr-stars { color: var(--color-terra); letter-spacing: 1px; font-size: 0.9rem; }
 .wr-prog { display: flex; flex-direction: column; gap: 0.3rem; }
 .wr-bar {
@@ -14716,6 +14726,7 @@ html.season-hal .section.section-newsletters #main-content::before {
   .tg-now .tgn-books--many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .tg-now .tgn-book-by { font-size: 0.9rem; color: var(--color-text-muted); }
+.tg-now #reading { scroll-margin-top: calc(var(--header-actual-h, var(--header-h)) + 16px); } /* home "+ N more" lands below the header */
 
 /* ---- latest photo ----
    Sized exactly like a lone photo on a single post (section 99,

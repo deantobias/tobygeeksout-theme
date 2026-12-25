@@ -757,7 +757,17 @@
               {{ $pct := findRE `\d{1,3}%` $plain 1 }}
             <span class="wr-name">{{ $bookTitle }}</span>
             {{ with $rb.a }}<span class="shelf-by">{{ . }}</span>{{ end }}
-            {{ if gt (len $bookKeys) 1 }}<span class="wr-more">+ {{ sub (len $bookKeys) 1 }} more</span>{{ end }}
+            {{/* Dec 25, 2026 (Toby): "+ N more" links to the books on the Now
+                 page ("In my hands", /now/#reading), and counts what that list
+                 shows: the Den's books in progress (a book with a review is
+                 done). The old count of every book with a Currently Reading
+                 post is only the fallback. */}}
+            {{ $inProg := len $bookKeys }}
+            {{ with partialCached "hutch-data/den.html" site.Home "den" }}
+              {{ $j := replaceRE `(?s)^.*?<script[^>]*>(.*)</script>\s*$` "$1" . }}
+              {{ with transform.Unmarshal $j }}{{ with .reading }}{{ $inProg = len . }}{{ end }}{{ end }}
+            {{ end }}
+            {{ if gt $inProg 1 }}<a class="wr-more wr-more-link" href="{{ "/now/#reading" | absURL }}">+ {{ sub $inProg 1 }} more</a>{{ end }}
             {{ if or $pages $pct }}
             <span class="wr-prog">
               {{ with $pct }}<span class="wr-bar" aria-hidden="true"><span class="wr-bar-fill" style="width: {{ index . 0 }};"></span></span>{{ end }}

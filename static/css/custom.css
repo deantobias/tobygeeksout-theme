@@ -17719,6 +17719,55 @@ body.tgo-night .bv-toast { background: #FAF8F5; color: #1E2D4A; }
 [data-sky="cross"] .bv .bv-streak,
 [data-sky="dusk"]  .bv .bv-streak,
 [data-sky="night"] .bv .bv-streak { color: #E9A17A; }
+/* All 25 done (Dec 25, 2026, Toby; mockup v2): the thank-you card under
+   the header art. It is an object with pinned colours, the same in every
+   sky and both looks: cream on navy 12.5:1, light terracotta links and
+   the button 8.7:1. .is-splash is added once per reader by the script. */
+.bv .bv-done {
+  position: relative; overflow: hidden; box-sizing: border-box;
+  margin: 1.25rem 0 1.75rem; padding: 30px 28px 32px;
+  border: 1px solid #1E2D4A; border-radius: 18px;
+  background: #1E2D4A; color: #FBF3E7; text-align: center;
+}
+body.tgo-night .bv .bv-done { border-color: #4A5F8C; }
+.bv-done-snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bv-done-row { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; margin: 0 0 20px; }
+.bv-done-row span { display: block; width: calc((100% - 24 * 6px) / 25); max-width: 34px; }
+.bv-done-row .bv-globe { width: 100%; max-width: none; }
+.bv-done-text { position: relative; }
+.bv .bv-done h2 {
+  margin: 0 0 12px !important; padding: 0; border: 0;
+  font-family: var(--font-display-soft, var(--font-display)) !important; font-weight: 800;
+  font-size: clamp(1.7rem, 5vw, 2.5rem) !important; line-height: 1.15;
+  color: #FBF3E7 !important; text-wrap: balance;
+}
+.bv .bv-done p { margin: 0 auto !important; max-width: 36em; color: #FBF3E7 !important; text-wrap: pretty; }
+.bv .bv-done p a { color: #F6C58F !important; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.bv .bv-done .bv-done-go {
+  display: inline-block; box-sizing: border-box; min-height: 44px; margin-top: 20px; padding: 11px 22px;
+  border-radius: 26px; background: #F6C58F; color: #1E2D4A !important;
+  font-family: var(--font-body); font-size: 1rem; font-weight: 700; line-height: 1.35;
+  text-decoration: none; text-wrap: balance;
+}
+.bv .bv-done .bv-done-go:hover { background: #FBD9B0; }
+.bv .bv-done a:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .bv .bv-done { padding: 24px 16px 26px; }
+  .bv-done-row span { width: calc((100% - 12 * 6px) / 13); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bv-done.is-splash .bv-done-row span { animation: bv-pop 0.5s calc(var(--i) * 70ms) both; }
+  .bv-done.is-splash .bv-done-text { animation: bv-rise 0.6s 1.5s both; }
+  .bv-lights.is-splash .bv-glow { transform-box: fill-box; transform-origin: center; animation: bv-glow 1.1s calc(var(--i) * 40ms) 3; }
+}
+@keyframes bv-pop { 0% { opacity: 0.15; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.25) rotate(-8deg); } 100% { opacity: 1; transform: none; } }
+@keyframes bv-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes bv-glow { 50% { opacity: 0.75; transform: scale(1.5); } }
+@media print {
+  .bv .bv-done { background: none; border: 1px solid #1E2D4A; }
+  .bv .bv-done :is(h2, p, p a, .bv-done-go) { color: #000 !important; background: none; }
+  .bv-done-snow, .bv-done-row { display: none; }
+}
 /* end section 145 */
 
 
@@ -17755,6 +17804,28 @@ body.tgo-night .bv-toast { background: #FAF8F5; color: #1E2D4A; }
   html.hutch-embed .post-header--poster .post-header-inner:has(.tg-mark) .post-header-title {
     max-width: 14.5ch;
   }
+}
+/* Dec 24, 2026 (Toby's title: "Happy Microblogiversary to Me!"): that
+   long word was cut in half on every screen. On the anniversary post
+   words never split, and the title may use all the room beside the tree
+   slice. On phones the long word drops below the slice, a touch smaller
+   so it fits on one line. */
+.post-header .post-header-inner:has(.tg-mark--tree) .post-header-title {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+@media (max-width: 600px) {
+  .post-header.post-header .post-header-inner:has(.tg-mark--tree) .post-header-title { font-size: min(2.1rem, 9.2vw); }
+}
+@media (min-width: 601px) {
+  .post-header.post-header .post-header-inner:has(.tg-mark--tree) .post-header-title {
+    max-width: calc(100% - var(--mark-w) * var(--mark-fit, 1) - 1.5rem);
+    padding-right: 0;
+  }
+}
+@media (min-width: 601px) and (max-width: 1023px) {
+  html.hutch-embed .post-header.post-header .post-header-inner:has(.tg-mark--tree) .post-header-title { max-width: none; }
 }
 /* end section 146 */
 

@@ -20,6 +20,12 @@
      - header art: Appalachian ridges, the reindeer and a
        "Blogvent 2026" sign (drawn by the script so it fits the
        width; the site's own snow falls over it), with an AI note
+     - once all 25 days have a post: the "All 25 globes are complete"
+       card (Dec 25, 2026, Toby; mockup v2) with a thank-you and a link
+       to the day 25 post. The first time a reader sees it, 25 little
+       globes pop in and snow swirls in the card for about 4 seconds
+       (remembered in that browser; never with reduced motion). The
+       intro line switches to the past tense too.
      - intro, the "What's Blogvent?" box, the count line and a
        "Prefer a list?" jump link
      - a string of 25 lights, one per day, each the colour of its globe
@@ -112,6 +118,7 @@
 {{- $topics := slice -}}
 {{- range $k, $v := $cats -}}{{- $topics = $topics | append (dict "name" $k "count" $v) -}}{{- end -}}
 {{- $topics = sort $topics "count" "desc" -}}
+{{- $complete := eq (len $days) 25 -}}
 <div class="bv" data-year="{{ $year }}">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="bv-reindeer" viewBox="0 0 344 688">
 <g stroke-linecap="round" stroke-linejoin="round">
@@ -161,7 +168,21 @@
   </symbol></svg>
   <div class="bv-hero" role="img" aria-label="Header art: a reindeer in a scarf stands in the snow beside a sign that says Blogvent {{ $year }}, with Appalachian ridges and a tiny house behind."></div>
   <p class="bv-ai">Illustration made with AI.</p>
+  {{- if $complete }}
+  {{- $last := index $posts (sub (len $posts) 1) }}
+  <section class="bv-done" aria-labelledby="bv-done-h">
+    <canvas class="bv-done-snow" aria-hidden="true"></canvas>
+    <div class="bv-done-row" aria-hidden="true"></div>
+    <div class="bv-done-text">
+      <h2 id="bv-done-h">All 25 globes are complete</h2>
+      <p>Thank you for reading my posts, and thank you to <a href="https://cassidoo.co/">Cassidy Williams</a> for starting Blogvent.</p>
+      <a class="bv-done-go" href="{{ $last.u }}">Read the last post: {{ $last.t }}</a>
+    </div>
+  </section>
+  <p class="bv-lede">I wrote a new post every day from December 1 to 25.</p>
+  {{- else }}
   <p class="bv-lede">A new post every day from December 1 to 25. Each post goes up sometime that day, whether it's morning, afternoon or just before midnight.</p>
+  {{- end }}
   <div class="bv-about">
     <h2>What's Blogvent?</h2>
     <p>The name mixes "blog" and "Advent." <a href="https://cassidoo.co/">Cassidy Williams</a> kicked it off on the Netlify blog in December 2020, while she was working there, with a goal of writing a post every day. She still runs it on her own blog, cassidoo.co, and other bloggers join in with #blogvent. This is my first year giving it a try.</p>
@@ -301,8 +322,8 @@
       default: return '<ellipse cx="47" cy="63" rx="9" ry="7" fill="#C9B79C"/><circle cx="55" cy="56" r="5.5" fill="#C9B79C"/><ellipse cx="53" cy="47" rx="1.8" ry="6" fill="#C9B79C"/><ellipse cx="57.5" cy="47.5" rx="1.8" ry="6" fill="#C9B79C"/><circle cx="56.5" cy="55.5" r=".9" fill="#1E2D4A"/><circle cx="39" cy="64" r="2.4" fill="#FFFFFF"/>';
     }
   }
-  function globe(d) {
-    var c = WR[d % 8], id = 'bvg' + d, fl = '';
+  function globe(d, mini) { /* mini: the little ones in the "complete" card, no number */
+    var c = WR[d % 8], id = (mini ? 'bvm' : 'bvg') + d, fl = '';
     for (var i = 0; i < 9; i++) { var x = 24 + ((i * 37 + d * 11) % 52), y = 22 + ((i * 23 + d * 7) % 40);
       fl += '<circle class="bv-fl" style="--dx:' + ((i % 2 ? 1 : -1) * (4 + i % 4)) + 'px" cx="' + x + '" cy="' + y + '" r="' + (1.4 + (i % 3) * .5) + '" fill="#FFFFFF"/>'; }
     return '<svg class="bv-globe" viewBox="0 0 100 112" aria-hidden="true" focusable="false"><defs><clipPath id="' + id + '"><circle cx="50" cy="48" r="38"/></clipPath>' +
@@ -312,7 +333,7 @@
       '<circle cx="50" cy="48" r="38" fill="none" stroke="rgba(30,45,74,.35)" stroke-width="1.5"/>' +
       '<path d="M28 30 A28 28 0 0 1 44 18" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>' +
       '<path d="M22 80 H78 L86 106 H14 Z" fill="' + c + '"/><rect x="18" y="78" width="64" height="6" rx="3" fill="' + c + '" stroke="rgba(30,45,74,.2)"/>' +
-      '<circle cx="50" cy="94" r="12.5" fill="#FAF8F5"/><text x="50" y="99" text-anchor="middle" class="bv-num" fill="#1E2D4A">' + d + '</text></svg>';
+      (mini ? '' : '<circle cx="50" cy="94" r="12.5" fill="#FAF8F5"/><text x="50" y="99" text-anchor="middle" class="bv-num" fill="#1E2D4A">' + d + '</text>') + '</svg>';
   }
   /* ---------- lights: bulb N is lit when day N has a post, in globe N's colour ---------- */
   var lightsEl = root.querySelector('.bv-lights');
@@ -329,7 +350,7 @@
       var day = i + 1, bx = x0 + Math.floor(i / 5) * step + ((i % 5) + .5) * step / 5, by = yAt(bx), cy = by + 17, lit = !!byDay[day], bc = WR[day % 8];
       s += '<line x1="' + bx + '" y1="' + by + '" x2="' + bx + '" y2="' + (by + 4) + '" stroke="' + wire + '" stroke-width="1.4"/>' +
         '<rect x="' + (bx - 3) + '" y="' + (by + 4) + '" width="6" height="5.5" rx="1.2" fill="' + wire + '"/>';
-      if (lit) s += '<circle cx="' + bx + '" cy="' + cy + '" r="12" fill="' + bc + '" opacity="' + (night ? .4 : .25) + '"/>' +
+      if (lit) s += '<circle class="bv-glow" style="--i:' + i + '" cx="' + bx + '" cy="' + cy + '" r="12" fill="' + bc + '" opacity="' + (night ? .4 : .25) + '"/>' +
         '<circle cx="' + bx + '" cy="' + cy + '" r="7" fill="' + bc + '" stroke="' + (night ? 'rgba(255,255,255,.55)' : 'none') + '" stroke-width="1"/>' +
         '<circle cx="' + (bx - 2.4) + '" cy="' + (cy - 2.6) + '" r="2" fill="#fff" opacity=".7"/>';
       else s += '<circle cx="' + bx + '" cy="' + cy + '" r="7" fill="' + (night ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.5)') + '" stroke="' + glass + '" stroke-width="1.4"/>' +
@@ -392,6 +413,49 @@
   root.querySelector('.bv-tip').hidden = false;
   root.classList.add('is-ready');
   drawHero(); drawLights(); drawGrid();
+  /* ---------- all 25 done: the card and its one-time splash ---------- */
+  var done = root.querySelector('.bv-done');
+  if (done) {
+    var row = '';
+    for (var g = 1; g <= 25; g++) row += '<span style="--i:' + (g - 1) + '">' + globe(g, true) + '</span>';
+    done.querySelector('.bv-done-row').innerHTML = row;
+    var KEY = 'tgo-bv-done-' + YEAR, seen = false;
+    try { seen = !!localStorage.getItem(KEY); } catch (e) {}
+    if (!seen && !reduce && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          io.unobserve(en.target);
+          en.target.classList.add('is-splash');
+          if (en.target === done) {
+            try { localStorage.setItem(KEY, '1'); } catch (e) {}
+            swirl(done.querySelector('.bv-done-snow'));
+          }
+        });
+      }, { threshold: 0.2 });
+      io.observe(done); io.observe(lightsEl);
+    }
+  }
+  function swirl(c) {
+    var x = c.getContext('2d'), w = c.clientWidth, h = c.clientHeight, dpr = window.devicePixelRatio || 1;
+    if (!x || !w) return;
+    c.width = w * dpr; c.height = h * dpr; x.scale(dpr, dpr);
+    var f = [], n = Math.min(150, Math.round(w / 6)), t0 = null, last = 0;
+    for (var i = 0; i < n; i++) f.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.4, s: 20 + Math.random() * 50, p: Math.random() * 6.3 });
+    requestAnimationFrame(function go(t) {
+      if (t0 === null) { t0 = last = t; }
+      var e = (t - t0) / 1000, dt = Math.min(0.05, (t - last) / 1000), k = 160 * Math.max(0, 1 - e / 3);
+      last = t; x.clearRect(0, 0, w, h);
+      if (e > 4) return;
+      x.fillStyle = 'rgba(255,255,255,' + (0.5 * Math.min(1, e * 3) * Math.min(1, (4 - e) / 1.2)) + ')';
+      f.forEach(function (q) {
+        q.x = (q.x + Math.cos(e * 3 + q.p) * k * dt + w) % w;
+        q.y = (q.y + (q.s + Math.sin(e * 3 + q.p) * k) * dt + h) % h;
+        x.beginPath(); x.arc(q.x, q.y, q.r, 0, 6.3); x.fill();
+      });
+      requestAnimationFrame(go);
+    });
+  }
   /* redraw the art when the sky turns night/day or the width changes */
   var lastNight = isNight(), lastW = hero.clientWidth, rt;
   new MutationObserver(function () { if (isNight() !== lastNight) { lastNight = isNight(); drawHero(); drawLights(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });

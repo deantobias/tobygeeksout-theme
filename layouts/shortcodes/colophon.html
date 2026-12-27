@@ -5,7 +5,7 @@
   The page title ("Under the Hood") comes from the Micro.blog page
   itself; this shortcode is only the body.
   Sections: hero (tiny house + floating browser window), Where it lives
-  (Micro.blog, Hugo, Theme: Classic + "Hutch is coming soon", GitHub),
+  (Micro.blog, Hugo, Theme: Copper Ridge (was Classic, renamed Dec 27, 2026) + "Hutch is coming soon", GitHub),
   The look (Two Looks as cards / phone tabs, Colors, Sky), How I write
   and build, What feeds the site, A short history (+ link to
   /the-long-road-here/).
@@ -97,8 +97,8 @@
 </li>
 <li class="colo-card">
   <span class="colo-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="6" width="26" height="24" rx="3" fill="#FAF8F5" stroke="#1E2D4A" stroke-width="2.2"/><path d="M5 12 H31" stroke="#1E2D4A" stroke-width="2.2"/><rect x="9" y="16" width="8" height="10" rx="1.5" fill="#C4622D"/><path d="M20 17 H27 M20 21 H27 M20 25 H25" stroke="#2E4470" stroke-width="2" stroke-linecap="round"/></svg></span>
-  <p class="colo-name">Theme: Classic</p>
-  <p class="colo-why">My own custom theme, the one you're looking at. I tinker with it almost every day, and the Tinkering page keeps track.
+  <p class="colo-name">Theme: Copper Ridge</p>
+  <p class="colo-why">My own custom theme, the regular blog you're looking at, named for its copper colors and the mountain ridge behind my holler. I tinker with it almost every day, and the Tinkering page keeps track.
   <span class="colo-soon"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 17 L18 6 L31 17" fill="none" stroke="#1E2D4A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 15 V30 H27 V15" fill="#C4622D" stroke="#1E2D4A" stroke-width="2.5" stroke-linejoin="round"/><rect x="15" y="20" width="6" height="10" fill="#1E2D4A"/></svg>Hutch is coming soon</span></p>
 </li>
 <li class="colo-card">
@@ -149,13 +149,39 @@
 </div>
 <p class="colo-look-tip">Reading text has a day weight and a night weight. When the Sky goes dark at Dusk, 70s text gets a touch heavier and Modern text gets a touch lighter, so both read comfortably on a dark page. Tap the Sky button until it says Night to see it.</p>
 <h3 class="colo-mini">Colors</h3>
-<p class="colo-sub">Same palette in both Looks.</p>
-<ul class="colo-swatches">
-  <li class="colo-swatch"><div class="colo-chip" style="background:#C4622D"></div><p class="colo-name">Terracotta</p><p class="colo-hex">#C4622D</p></li>
-  <li class="colo-swatch"><div class="colo-chip" style="background:#1E2D4A"></div><p class="colo-name">Navy</p><p class="colo-hex">#1E2D4A</p></li>
-  <li class="colo-swatch"><div class="colo-chip" style="background:#FAF8F5"></div><p class="colo-name">Warm white</p><p class="colo-hex">#FAF8F5</p></li>
-  <li class="colo-swatch"><div class="colo-chip" style="background:#F0DDD3"></div><p class="colo-name">Blush</p><p class="colo-hex">#F0DDD3</p></li>
-</ul>
+{{/* Hutch colors (Dec 27, 2026, Toby: "we did not add colors used in
+     hutch ... please update colophon"): Hutch shares the first three
+     colors; its home screen sky (hutch.css, #hutch-home data-sky) is its
+     own, each chip that stage's two sky colors, top to bottom.
+     Tabs on phones like the Looks above (Toby: "should be tab like it
+     does with fonts?"): Copper Ridge | Hutch, the one you're viewing the
+     site in opens first. Desktop shows both. */}}
+<div class="colo-looks colo-pal" data-pals>
+  <div class="colo-tabs" role="tablist" aria-label="Pick whose colors to see">
+    <button class="colo-tab" role="tab" id="colo-tab-blog" data-pal="blog" aria-controls="colo-panel-blog" aria-selected="true">Copper Ridge</button>
+    <button class="colo-tab" role="tab" id="colo-tab-hutch" data-pal="hutch" aria-controls="colo-panel-hutch" aria-selected="false" tabindex="-1">Hutch</button>
+  </div>
+  <div class="colo-pal-panel" id="colo-panel-blog" role="tabpanel" aria-labelledby="colo-tab-blog">
+    <p class="colo-sub">Copper Ridge, the regular blog: the same palette in both Looks, 70s and Modern.</p>
+    <ul class="colo-swatches">
+      <li class="colo-swatch"><div class="colo-chip" style="background:#C4622D"></div><p class="colo-name">Terracotta</p><p class="colo-hex">#C4622D</p></li>
+      <li class="colo-swatch"><div class="colo-chip" style="background:#1E2D4A"></div><p class="colo-name">Navy</p><p class="colo-hex">#1E2D4A</p></li>
+      <li class="colo-swatch"><div class="colo-chip" style="background:#FAF8F5"></div><p class="colo-name">Warm white</p><p class="colo-hex">#FAF8F5</p></li>
+      <li class="colo-swatch"><div class="colo-chip" style="background:#F0DDD3"></div><p class="colo-name">Blush</p><p class="colo-hex">#F0DDD3</p></li>
+    </ul>
+  </div>
+  <div class="colo-pal-panel" id="colo-panel-hutch" role="tabpanel" aria-labelledby="colo-tab-hutch">
+    <h3 class="colo-mini colo-pal-h">Hutch colors</h3>
+    <p class="colo-sub">Hutch, coming soon, uses the same Terracotta, Navy and Warm white. Its home screen has a sky of its own that changes through the day, from top to bottom like this.</p>
+    <ul class="colo-swatches colo-swatches--sky">
+      <li class="colo-swatch"><div class="colo-chip" style="background:linear-gradient(180deg,#E9B49A,#FBE7D6)"></div><p class="colo-name">Dawn</p><p class="colo-hex">#E9B49A<br>#FBE7D6</p></li>
+      <li class="colo-swatch"><div class="colo-chip" style="background:linear-gradient(180deg,#8FC1E6,#EAF3F8)"></div><p class="colo-name">Day</p><p class="colo-hex">#8FC1E6<br>#EAF3F8</p></li>
+      <li class="colo-swatch"><div class="colo-chip" style="background:linear-gradient(180deg,#D9784F,#F6C190)"></div><p class="colo-name">Sunset</p><p class="colo-hex">#D9784F<br>#F6C190</p></li>
+      <li class="colo-swatch"><div class="colo-chip" style="background:linear-gradient(180deg,#26304C,#4C4F78)"></div><p class="colo-name">Dusk</p><p class="colo-hex">#26304C<br>#4C4F78</p></li>
+      <li class="colo-swatch"><div class="colo-chip" style="background:linear-gradient(180deg,#0C1322,#1E2D4A)"></div><p class="colo-name">Night</p><p class="colo-hex">#0C1322<br>#1E2D4A</p></li>
+    </ul>
+  </div>
+</div>
 <h3 class="colo-mini">Sky</h3>
 <p class="colo-sub">The site's colors follow the sun where you are. I call it the Sky, and it moves through five stages every day. Want it to stay put? The Sky button lets you pin it to Day or Night.</p>
 <ol class="colo-skyline" aria-label="The five Sky stages">
@@ -294,6 +320,46 @@
     new MutationObserver(function () { var c = current(); if (c !== chosen) { chosen = c; pick(chosen); } })
       .observe(de, { attributes: true, attributeFilter: ['class'] });
     pick(chosen);
+  }
+  /* Color tabs (Dec 27, 2026): the same as the Look tabs, phone + fold
+     only; the theme you're viewing the site in opens first */
+  var pbox = root.querySelector('[data-pals]');
+  if (pbox) {
+    var ptabs = [].slice.call(pbox.querySelectorAll('.colo-tab'));
+    var ppanels = { blog: pbox.querySelector('#colo-panel-blog'), hutch: pbox.querySelector('#colo-panel-hutch') };
+    var prow = pbox.querySelector('.colo-tabs');
+    var pchosen = de.classList.contains('hutch') ? 'hutch' : 'blog';
+    var ppick = function (k, focus) {
+      var tabMode = getComputedStyle(prow).display !== 'none';
+      ptabs.forEach(function (t) {
+        var on = t.dataset.pal === k;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      Object.keys(ppanels).forEach(function (n) { ppanels[n].hidden = tabMode && n !== k; });
+    };
+    pbox.classList.add('has-tabs');
+    ptabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { pchosen = t.dataset.pal; ppick(pchosen); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        pchosen = ptabs[(i + 1) % ptabs.length].dataset.pal;
+        ppick(pchosen, true);
+      });
+    });
+    if (window.ResizeObserver) {
+      var plastW = 0, praf = 0;
+      new ResizeObserver(function (entries) {
+        var w = Math.round(entries[0].contentRect.width);
+        if (w === plastW) return;
+        plastW = w;
+        cancelAnimationFrame(praf);
+        praf = requestAnimationFrame(function () { ppick(pchosen); });
+      }).observe(pbox);
+    }
+    ppick(pchosen);
   }
   /* "Right now" Sky tile: match the live page background to the five
      sky colors (same values as the sky script in custom_footer.html). */

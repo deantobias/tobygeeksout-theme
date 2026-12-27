@@ -16688,6 +16688,11 @@ html.fonts-70s .colo-look--70s .colo-now, html:not(.fonts-70s) .colo-look--moder
 .colo-tab:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-terra-text); }
 .colo-yours { display: none; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: .05rem .45rem; border-radius: 999px; border: 1.5px solid currentColor; }
 html.fonts-70s .colo-tab[data-look="70s"] .colo-yours, html:not(.fonts-70s) .colo-tab[data-look="modern"] .colo-yours { display: inline-block; }
+/* Color tabs (Dec 27, 2026): in tab mode the tab names the panel, so its heading steps aside.
+   (No "Yours" tag here: "Regular blog" plus the tag didn't fit half a phone row; the theme you're viewing opens first instead.) */
+@container (max-width: 639px) { .colo-pal.has-tabs .colo-pal-h { display: none; } }
+.colo-looks.colo-pal { display: block; } /* one panel under the other on desktop, not the Looks' two columns */
+.colo-pal .colo-tab { white-space: nowrap; padding: .35rem .5rem; }
 
 /* Type roles inside each Look card */
 .page-body .colophon-page.colophon-page.colophon-page .colo-role { padding: .6rem 0 .65rem; border-top: 1px solid var(--color-border); }
@@ -16722,6 +16727,9 @@ body.tgo-night .page-body .colophon-page.colophon-page.colophon-page :is(.smod-t
 /* Color swatches */
 .page-body .colophon-page.colophon-page.colophon-page .colo-swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0 0 1.25rem; }
 @container (min-width: 640px) { .page-body .colophon-page.colophon-page.colophon-page .colo-swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Hutch's five sky stages (Dec 27, 2026): one row of five from 640px up, two across on phones like the colors above */
+.page-body .colophon-page.colophon-page.colophon-page .colo-swatches--sky .colo-hex { white-space: nowrap; }
+@container (min-width: 640px) { .page-body .colophon-page.colophon-page.colophon-page .colo-swatches--sky { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .page-body .colophon-page.colophon-page.colophon-page .colo-swatch { background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: 18px; padding: .6rem .6rem .8rem; }
 .colo-chip { height: 64px; border-radius: 12px; border: 1px solid rgba(0, 0, 0, .08); margin-bottom: .55rem; }
 .page-body .colophon-page.colophon-page.colophon-page .colo-swatch .colo-name { font-size: 1rem; margin: 0 .3rem; }

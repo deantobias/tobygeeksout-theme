@@ -39,7 +39,7 @@ After ANY change to CSS or JavaScript, raise the number in `layouts/partials/hut
 
 ### Two themes in one
 
-- **Classic** is what readers see.
+- **Copper Ridge** (the regular blog) is what readers see. It was called Classic until December 27, 2026; Toby says "Copper" for short. Use "Copper Ridge" in anything readers see, never "Classic".
 - **Hutch** is not public until January 30, 2027. Turn it on with `?hutch=on` and off with `?hutch=off`. Don't mention it on the Tinkering page (`layouts/shortcodes/changelog.html`) or in posts before then.
 
 ### Comments

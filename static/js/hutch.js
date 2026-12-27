@@ -1821,7 +1821,8 @@
   /* Settings */
   var settings = null;
   /* the original theme's name in Settings: one place to change when it gets its new name */
-  var ORIGINAL = 'Classic';
+  /* Dec 27, 2026 (Toby: "why not change it now, instead of saying classic?"): Copper Ridge, the regular blog */
+  var ORIGINAL = 'Copper Ridge';
   var TESTED = (function () {
     var p = { phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/>', fold: '<rect x="3" y="3.5" width="18" height="17" rx="2.2"/><path d="M12 3.5v17"/>',
       tab: '<rect x="4" y="2.5" width="16" height="19" rx="2.2"/><path d="M11 18.5h2"/>', lap: '<rect x="4" y="5" width="16" height="11" rx="1.6"/><path d="M2 19h20"/>',
@@ -1869,7 +1870,7 @@
         '<div class="hx-seg" role="group" aria-label="Snow">' + [['on', 'On'], ['off', 'Off']].map(function (o) {
           var on = (o[0] === 'off') === (ls('tgo-snow') === 'off');
           return '<button type="button" data-snow="' + o[0] + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + o[1] + '</button>'; }).join('') + '</div></div>' : '') +
-        '<div class="hx-card hx-theme"><h3>Theme</h3><p>Hutch, or the ' + esc(ORIGINAL) + ' Toby Geeks Out! theme. You can come back to Hutch any time.</p>' +
+        '<div class="hx-card hx-theme"><h3>Theme</h3><p>Hutch, or ' + esc(ORIGINAL) + ', the regular blog. You can come back to Hutch any time.</p>' +
         '<div class="hx-seg" role="group" aria-label="Theme"><button type="button" class="on" aria-pressed="true" data-theme-pick="hutch">Hutch</button><button type="button" aria-pressed="false" data-theme-pick="classic">' + esc(ORIGINAL) + '</button></div>' +
         '<div class="hx-classic" hidden><button type="button" class="hx-btn hx-go" data-classic>Switch to ' + esc(ORIGINAL) + '</button></div></div>' +
         /* Dec 14 (Toby: "logs is for me"): the Micro.blog logs link shows
@@ -3566,7 +3567,7 @@
       /* Dec 13 (Toby): on a computer, a word about the windows */
       (DESK.matches ? '<li><span class="hh-wl-ai sm hh-wl-wins" aria-hidden="true">' + ic('wrestore', 2) + '</span><span>On a computer, apps open in <b>windows</b>. Keep up to three open at once, and <b>−</b> tucks one into the dock. When a window covers the dock, move your mouse to the bottom edge and the dock slides up.</span></li>' : '') + '</ul>' +
       '<div class="hh-wl-row"><a class="hh-wl-go" href="' + esc(APPS.blog[2]) + '">' + ic('doc', 2.2) + 'Start reading</a><a class="hh-wl-ab" href="' + esc(APPS.about[2] || '/about/') + '">About me</a></div>' +
-      '<p class="hh-wl-cl">Prefer a regular blog? <a href="' + esc(classicURL()) + '">Switch to Classic</a></p>' +
+      '<p class="hh-wl-cl">Prefer a regular blog? <a href="' + esc(classicURL()) + '">Switch to Copper Ridge</a></p>' +
       '<label class="hh-wl-dont"><input type="checkbox" id="hh-wl-dont"> Don’t show this again</label></div>');
     document.body.appendChild(wScrim); document.body.appendChild(wCard);
     void wCard.offsetWidth; wScrim.classList.add('on'); wCard.classList.add('on');

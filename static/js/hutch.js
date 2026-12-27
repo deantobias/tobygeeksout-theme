@@ -764,15 +764,44 @@
     if (scrim) scrim.classList.toggle('on', on);
   }
   function moreHint(sc) { if (sc) sc.classList.toggle('hx-more-below', sc.scrollHeight - sc.clientHeight - sc.scrollTop > 6); }
+  /* Switch to Classic keeps your place (Dec 27, Hutch audit): the same
+     page, its other settings and its #spot; only Hutch's own ?win / ?app go */
+  function classicURL() {
+    try { var u = new URL(location.href); u.searchParams.delete('win'); u.searchParams.delete('app'); u.searchParams.set('hutch', 'off'); return u.pathname + u.search + u.hash; }
+    catch (e) { return location.pathname + '?hutch=off'; }
+  }
+  /* Keyboard in the sheets (Dec 27, Hutch audit): opening one moves focus
+     inside it (the sheet itself when no field is named, so a screen reader
+     reads its name and nothing pops a phone keyboard), Tab stays inside
+     while it's open, and closing it puts focus back on the button that
+     opened it. */
+  var sheetOpener = null;
+  function sheetShown(x) { return !!(x && x.getClientRects().length); }
+  function sheetFocusables(s) {
+    return [].filter.call(s.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'), sheetShown);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab' || !openSheetEl) return;
+    var f = sheetFocusables(openSheetEl); if (!f.length) { e.preventDefault(); return; }
+    var a = document.activeElement, first = f[0], last = f[f.length - 1];
+    if (!openSheetEl.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    else if (e.shiftKey && (a === first || a === openSheetEl)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  });
   function openSheet(s, focusSel) {
     if (openSheetEl === s) return;
     if (openSheetEl) closeSheet(true);
+    else { var ae = document.activeElement; sheetOpener = ae && ae !== document.body ? ae : null; }
     openSheetEl = s;
     s.classList.add('open');
     syncScrim();
     try { history.pushState({ hutchSheet: 1 }, ''); } catch (e) {}
-    if (focusSel) setTimeout(function () { var f = s.querySelector(focusSel); if (f) f.focus(); }, 60);
+    setTimeout(function () { var f = focusSel && s.querySelector(focusSel); if (!sheetShown(f)) f = s; try { f.focus({ preventScroll: true }); } catch (e) {} }, 60);
     var sc0 = s.querySelector('.hx-scroll'); requestAnimationFrame(function () { moreHint(sc0); }); setTimeout(function () { moreHint(sc0); }, 400);
+  }
+  function sheetGiveBack() {
+    var o = sheetOpener; sheetOpener = null;
+    if (o && document.contains(o) && sheetShown(o)) try { o.focus({ preventScroll: true }); } catch (e) {}
   }
   function closeSheet(viaCode) {
     if (!openSheetEl) return;
@@ -780,8 +809,9 @@
     openSheetEl = null;
     syncScrim();
     if (!viaCode && history.state && history.state.hutchSheet) { try { history.back(); } catch (e) {} }
+    if (!viaCode) sheetGiveBack();
   }
-  window.addEventListener('popstate', function () { if (openSheetEl) { openSheetEl.classList.remove('open'); openSheetEl = null; syncScrim(); } });
+  window.addEventListener('popstate', function () { if (openSheetEl) { openSheetEl.classList.remove('open'); openSheetEl = null; syncScrim(); sheetGiveBack(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openSheetEl) closeSheet(); });
   function swipeDownToClose(s) {
     var y0 = null;
@@ -791,7 +821,9 @@
   function sheet(id, inner) {
     /* Nov 5 (Toby): a desktop has no swipe, so it gets a plain ✕ button
        (shown only with a mouse or trackpad, hutch.css) */
-    var s = el('<div class="hx-sheet" id="' + id + '" role="dialog" aria-modal="true"><button type="button" class="hx-grab" aria-label="Close"><i></i></button><button type="button" class="hx-close" aria-label="Close" title="Close (Esc)">' + ic('close') + '</button><div class="hx-sh-in">' + inner + '</div></div>');
+    /* each sheet says its name to a screen reader (Dec 27, Hutch audit) */
+    var nm = { 'hbl-more': 'More', 'hutch-drawer': 'All apps', 'hutch-guide': 'What each app does', 'hutch-search': 'Search', 'hutch-settings': 'Settings' }[id] || '';
+    var s = el('<div class="hx-sheet" id="' + id + '" role="dialog" aria-modal="true" tabindex="-1"' + (nm ? ' aria-label="' + nm + '"' : '') + '><button type="button" class="hx-grab" aria-label="Close"><i></i></button><button type="button" class="hx-close" aria-label="Close" title="Close (Esc)">' + ic('close') + '</button><div class="hx-sh-in">' + inner + '</div></div>');
     s.querySelector('.hx-grab').addEventListener('click', function () { closeSheet(); });
     s.querySelector('.hx-close').addEventListener('click', function () { closeSheet(); });
     swipeDownToClose(s);
@@ -1893,7 +1925,7 @@
         if (sn) { var son = sn.getAttribute('data-snow') === 'on'; if (window.tgoSnow) window.tgoSnow.set(son); else ls('tgo-snow', son ? null : 'off'); pick('[data-snow]', sn); snowCaps(); return; }
         var lk = e.target.closest('[data-look]');
         if (lk) { var mod = lk.getAttribute('data-look') === 'modern'; ls('tgo-look', mod ? 'modern' : null); pick('[data-look]', lk); de.classList.toggle('fonts-70s', !mod); return; }
-        if (e.target.closest('[data-classic]')) { location.href = location.pathname + '?hutch=off'; }
+        if (e.target.closest('[data-classic]')) { location.href = classicURL(); }
         if (e.target.closest('.hx-about')) {
           var now = Date.now(); meTaps = (now - meLast < 1500) ? meTaps + 1 : 1; meLast = now;
           if (meTaps >= 5) {
@@ -3523,7 +3555,7 @@
       /* Dec 13 (Toby): on a computer, a word about the windows */
       (DESK.matches ? '<li><span class="hh-wl-ai sm hh-wl-wins" aria-hidden="true">' + ic('wrestore', 2) + '</span><span>On a computer, apps open in <b>windows</b>. Keep up to three open at once, and <b>−</b> tucks one into the dock. When a window covers the dock, move your mouse to the bottom edge and the dock slides up.</span></li>' : '') + '</ul>' +
       '<div class="hh-wl-row"><a class="hh-wl-go" href="' + esc(APPS.blog[2]) + '">' + ic('doc', 2.2) + 'Start reading</a><a class="hh-wl-ab" href="' + esc(APPS.about[2] || '/about/') + '">About me</a></div>' +
-      '<p class="hh-wl-cl">Prefer a regular blog? <a href="' + esc(location.pathname) + '?hutch=off">Switch to Classic</a></p>' +
+      '<p class="hh-wl-cl">Prefer a regular blog? <a href="' + esc(classicURL()) + '">Switch to Classic</a></p>' +
       '<label class="hh-wl-dont"><input type="checkbox" id="hh-wl-dont"> Don’t show this again</label></div>');
     document.body.appendChild(wScrim); document.body.appendChild(wCard);
     void wCard.offsetWidth; wScrim.classList.add('on'); wCard.classList.add('on');
@@ -5468,6 +5500,9 @@
     warmApps();
     if (homeEl && !homeEl.__warm) { homeEl.__warm = 1; homeEl.addEventListener('pointerover', warmPhoto, { passive: true }); homeEl.addEventListener('focusin', warmPhoto); homeEl.addEventListener('touchstart', warmPhoto, { passive: true }); }
     if (!swOK || !homeEl) return;
+    /* Dec 27 (Hutch audit): not on Data Saver or a very slow (2G)
+       connection, the same rule as the post links (warmLinks) */
+    var cn = navigator.connection; if (cn && (cn.saveData || /2g/.test(cn.effectiveType || ''))) return;
     /* the apps first (dock and home icons), then the cards' links: the
        page helper now renews old copies too, so every app should be on
        the list (Nov 11; the dock's apps used to fall past the cut) */

@@ -945,6 +945,7 @@ a.hh-s:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 }
 
 /* ---------- 5. Sheets ---------- */
+.hx-sheet:focus{outline:none}
 .hx-sheet{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;
   background:#fff;color:#1E2D4A;font-family:var(--h-ui);-webkit-font-smoothing:antialiased;
   transform:translateY(100%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;

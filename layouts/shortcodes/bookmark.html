@@ -112,13 +112,20 @@
   {{ with findRE `(?s)(?:(?:book|movie)-card-poster|review-top-poster)[^>]*>\s*<img[^>]+src="[^"]+"` .Content 1 }}
     {{ $cover = htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" (index . 0)) }}
   {{ end }}
+  {{/* Dec 27, 2026 (Toby: "should be a book cover even if it has a hero
+       image"): the Perch card's own cover comes before any other picture,
+       so a photo at the top of the post never stands in for the book.
+       Same rule as the Den and shelf-book.html. */}}
+  {{ if and (not $cover) $md.md }}{{ $cover = $md.poster | default $md.img | default "" }}{{ end }}
   {{ if not $cover }}
     {{ range findRE `<img[^>]+src="[^"]+"` .Content }}
       {{ $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) }}
       {{ if and (not $cover) (or (in $u "books.google.com") (in $u "images.isbndb.com") (in $u "covers.openlibrary.org") (in $u "cdn.micro.blog/books") (in $u "cdn.uploads.micro.blog")) }}{{ $cover = $u }}{{ end }}
     {{ end }}
   {{ end }}
-  {{ if $cover }}{{ $cover = replaceRE `&(amp;)?edge=curl` "" $cover }}{{ $cover = replaceRE `zoom=\d` "zoom=2" $cover }}{{ end }}
+  {{/* No zoom=2 bump (home page, Oct 10): Google has no zoom=2 image for
+       some books and sends a grey "image not available" tile instead. */}}
+  {{ if $cover }}{{ $cover = replaceRE `&(amp;)?edge=curl` "" $cover }}{{ end }}
 
   {{/* ---- Stars, read the proven way: longest run wins is not needed
        here because tag-stripped plain text collapses the grey span. */}}

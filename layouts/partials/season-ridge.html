@@ -18,7 +18,11 @@
 {{- $v := partial "hutch-ver.html" . -}}
 {{- $mo := int (now.Format "1") -}}
 <div class="season-ridge" data-season="{{ if or (eq $mo 12) (lt $mo 3) }}winter{{ else if lt $mo 6 }}spring{{ else if lt $mo 9 }}summer{{ else }}fall{{ end }}" data-leaf="{{ "img/range-leaf.svg" | relURL }}?{{ $v }}#r" data-bare="{{ "img/range-bare.svg" | relURL }}?{{ $v }}#r" aria-hidden="true">
-  <svg viewBox="-160 0 1040 110" width="720" height="110" preserveAspectRatio="xMidYMax slice" focusable="false"><use></use></svg>
+  {{/* Dec 27, 2026 (Toby: "my blue house on the mountain"; mockup v401d-f): his tiny house at the foot of
+     the mountains, drawn from the Unplugged banner. Inside the same drawing, so it stays on the same
+     spot at every width (left of center: x 222 to 300 still shows on a 360px phone). Day and night
+     colors in custom.css section 159 (.srh-*). */}}
+<svg viewBox="-160 0 1040 110" width="720" height="110" preserveAspectRatio="xMidYMax slice" focusable="false"><use></use><g class="sr-house" transform="translate(222 65.5) scale(.65)"><path class="srh-roof" d="M2 20L119 20L112 9L10 9Z"/><path class="srh-rib" d="M20 10V19M30 10V19M40 10V19M50 10V19M60 10V19M70 10V19M80 10V19M90 10V19M100 10V19"/><path class="srh-eave" d="M3 20L118 20"/><rect class="srh-wall" x="6" y="20.7" width="108" height="27"/><path class="srh-bat" d="M11 21V48M16 21V48M21 21V48M26 21V48M31 21V48M36 21V48M41 21V48M46 21V48M51 21V48M56 21V48M61 21V48M66 21V48M71 21V48M76 21V48M81 21V48M86 21V48M91 21V48M96 21V48M101 21V48M106 21V48M111 21V48"/><rect class="srh-skirt" x="46" y="44" width="68" height="8"/><rect class="srh-win srh-frame" x="12" y="25" width="9" height="9"/><rect class="srh-door" x="30" y="25" width="9" height="19"/><rect class="srh-win" x="32" y="27" width="5" height="7"/><rect class="srh-win srh-frame" x="84" y="26" width="12" height="11"/><path class="srh-frame srh-thin" d="M90 26V37M84 31.5H96"/><path class="srh-proof" d="M1 26L46 26L46 22L4 22Z"/><path class="srh-woodline" d="M1 26.4L46 26.4"/><path class="srh-wood" d="M2.5 26h2.2v26h-2.2zM25 26h2v18h-2zM43 26h2.2v26h-2.2zM1.5 43.5h45v2.6h-45zM3 34h22v1.6H3z"/><path class="srh-rail" d="M6.5 35.5V43.5M9.5 35.5V43.5M12.5 35.5V43.5M15.5 35.5V43.5M18.5 35.5V43.5M21.5 35.5V43.5"/><path class="srh-step" d="M28 46.5h14v1.8H28zM27 49.2h16v1.8H27zM26 51.9h18v1.8H26z"/><path class="srh-stair" d="M27.5 45L25.5 54.5M42.5 45L44.5 54.5"/></g></svg>
 </div>
 <script>
 (function () {

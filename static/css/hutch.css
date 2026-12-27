@@ -612,6 +612,54 @@ html.hutch-hs #main-content,html.hutch-hs .skip-link{display:none !important}
 .hh-ridge-wide{display:none}
 /* feet on the right peak: x 300/400, y 100/260 of the ridge */
 .hh-bunny{position:absolute;left:calc(75% - 11px);bottom:61.5%;width:21px;height:25px}
+/* Dec 27, 2026 (Toby): the blue house beside the rabbit (hutch.js housePlace); lit windows at dusk and night */
+.hh-house{position:absolute;display:none;height:auto;pointer-events:none}
+.hh-house.on{display:block}
+.srh-rib, .srh-eave, .srh-bat, .srh-frame, .srh-woodline, .srh-rail, .srh-stair { fill: none; }
+.srh-rib { stroke-width: .6; } .srh-eave { stroke-width: 1.4; } .srh-bat { stroke-width: .8; }
+.srh-frame { stroke-width: 1.3; } .srh-thin { stroke-width: .9; } .srh-woodline { stroke-width: 1.6; }
+.srh-rail { stroke-width: .9; } .srh-stair { stroke-width: 1.2; }
+#hutch-home .srh-roof { fill: #DCE2EB; }
+#hutch-home .srh-rib { stroke: #C3CBD8; }
+#hutch-home .srh-eave { stroke: #AEB8C8; }
+#hutch-home .srh-wall { fill: #4E78AE; }
+#hutch-home .srh-bat { stroke: #3D6597; }
+#hutch-home .srh-skirt { fill: #2D5C95; }
+#hutch-home .srh-door { fill: #F3EEE7; }
+#hutch-home .srh-frame { stroke: #F3EEE7; }
+#hutch-home .srh-win { fill: #CFE0EE; }
+#hutch-home .srh-proof { fill: #E6EAF1; }
+#hutch-home .srh-wood { fill: #C9753C; }
+#hutch-home .srh-woodline, #hutch-home .srh-rail, #hutch-home .srh-stair { stroke: #C9753C; }
+#hutch-home .srh-step { fill: #D98A4E; }
+#hutch-home[data-sky="dusk"] .srh-roof { fill: #9AA6B8; }
+#hutch-home[data-sky="dusk"] .srh-rib { stroke: #7F8BA0; }
+#hutch-home[data-sky="dusk"] .srh-eave { stroke: #7A8699; }
+#hutch-home[data-sky="dusk"] .srh-wall { fill: #35537F; }
+#hutch-home[data-sky="dusk"] .srh-bat { stroke: #2B4569; }
+#hutch-home[data-sky="dusk"] .srh-skirt { fill: #223F66; }
+#hutch-home[data-sky="dusk"] .srh-door { fill: #B9B3A9; }
+#hutch-home[data-sky="dusk"] .srh-frame { stroke: #B9B3A9; }
+#hutch-home[data-sky="dusk"] .srh-win { fill: #FFD46B; }
+#hutch-home[data-sky="dusk"] .srh-proof { fill: #A3AEC0; }
+#hutch-home[data-sky="dusk"] .srh-wood { fill: #8E5A33; }
+#hutch-home[data-sky="dusk"] .srh-woodline, #hutch-home[data-sky="dusk"] .srh-rail, #hutch-home[data-sky="dusk"] .srh-stair { stroke: #8E5A33; }
+#hutch-home[data-sky="dusk"] .srh-step { fill: #9B6439; }
+#hutch-home[data-sky="dusk"] .srh-win { filter: drop-shadow(0 0 2px rgba(255, 212, 107, .7)); }
+#hutch-home[data-sky="night"] .srh-roof { fill: #9AA6B8; }
+#hutch-home[data-sky="night"] .srh-rib { stroke: #7F8BA0; }
+#hutch-home[data-sky="night"] .srh-eave { stroke: #7A8699; }
+#hutch-home[data-sky="night"] .srh-wall { fill: #35537F; }
+#hutch-home[data-sky="night"] .srh-bat { stroke: #2B4569; }
+#hutch-home[data-sky="night"] .srh-skirt { fill: #223F66; }
+#hutch-home[data-sky="night"] .srh-door { fill: #B9B3A9; }
+#hutch-home[data-sky="night"] .srh-frame { stroke: #B9B3A9; }
+#hutch-home[data-sky="night"] .srh-win { fill: #FFD46B; }
+#hutch-home[data-sky="night"] .srh-proof { fill: #A3AEC0; }
+#hutch-home[data-sky="night"] .srh-wood { fill: #8E5A33; }
+#hutch-home[data-sky="night"] .srh-woodline, #hutch-home[data-sky="night"] .srh-rail, #hutch-home[data-sky="night"] .srh-stair { stroke: #8E5A33; }
+#hutch-home[data-sky="night"] .srh-step { fill: #9B6439; }
+#hutch-home[data-sky="night"] .srh-win { filter: drop-shadow(0 0 2px rgba(255, 212, 107, .7)); }
 
 .hh-area{position:relative;flex:1;min-height:0;overflow:hidden;padding:16px 16px 4px;
   display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);align-content:start;

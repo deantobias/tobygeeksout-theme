@@ -19865,6 +19865,38 @@ body.tgo-night .post-body .marker { --marker: rgba(217, 122, 69, 0.42); }
 }
 .season-ridge.is-waiting svg { opacity: 0; transform: translateY(10px); }
 .season-ridge.is-waiting.is-in svg { opacity: 1; transform: none; transition: opacity 1.1s ease, transform 1.1s ease-out; }
+/* Dec 27, 2026 (Toby): the blue house at the foot of the mountains; lit windows when the Sky is dark */
+.srh-rib, .srh-eave, .srh-bat, .srh-frame, .srh-woodline, .srh-rail, .srh-stair { fill: none; }
+.srh-rib { stroke-width: .6; } .srh-eave { stroke-width: 1.4; } .srh-bat { stroke-width: .8; }
+.srh-frame { stroke-width: 1.3; } .srh-thin { stroke-width: .9; } .srh-woodline { stroke-width: 1.6; }
+.srh-rail { stroke-width: .9; } .srh-stair { stroke-width: 1.2; }
+.season-ridge .srh-roof { fill: #DCE2EB; }
+.season-ridge .srh-rib { stroke: #C3CBD8; }
+.season-ridge .srh-eave { stroke: #AEB8C8; }
+.season-ridge .srh-wall { fill: #4E78AE; }
+.season-ridge .srh-bat { stroke: #3D6597; }
+.season-ridge .srh-skirt { fill: #2D5C95; }
+.season-ridge .srh-door { fill: #F3EEE7; }
+.season-ridge .srh-frame { stroke: #F3EEE7; }
+.season-ridge .srh-win { fill: #CFE0EE; }
+.season-ridge .srh-proof { fill: #E6EAF1; }
+.season-ridge .srh-wood { fill: #C9753C; }
+.season-ridge .srh-woodline, .season-ridge .srh-rail, .season-ridge .srh-stair { stroke: #C9753C; }
+.season-ridge .srh-step { fill: #D98A4E; }
+body.tgo-night .season-ridge .srh-roof { fill: #9AA6B8; }
+body.tgo-night .season-ridge .srh-rib { stroke: #7F8BA0; }
+body.tgo-night .season-ridge .srh-eave { stroke: #7A8699; }
+body.tgo-night .season-ridge .srh-wall { fill: #35537F; }
+body.tgo-night .season-ridge .srh-bat { stroke: #2B4569; }
+body.tgo-night .season-ridge .srh-skirt { fill: #223F66; }
+body.tgo-night .season-ridge .srh-door { fill: #B9B3A9; }
+body.tgo-night .season-ridge .srh-frame { stroke: #B9B3A9; }
+body.tgo-night .season-ridge .srh-win { fill: #FFD46B; }
+body.tgo-night .season-ridge .srh-proof { fill: #A3AEC0; }
+body.tgo-night .season-ridge .srh-wood { fill: #8E5A33; }
+body.tgo-night .season-ridge .srh-woodline, body.tgo-night .season-ridge .srh-rail, body.tgo-night .season-ridge .srh-stair { stroke: #8E5A33; }
+body.tgo-night .season-ridge .srh-step { fill: #9B6439; }
+body.tgo-night .season-ridge .srh-win { filter: drop-shadow(0 0 2px rgba(255, 212, 107, .7)); }
 
 .season-ridge[data-season="winter"] { --m1: #DFE4EB; --s1: #CFD6DF; --m2: #EFF2F6; --s2: #DAE0E8; --m3: #FBFCFD; --u1: #C6CFDA; --w1: #ABABB0; --w2: #7F7B7B; --pb: #A9B9B4; --pa: #87A096; }
 .season-ridge[data-season="spring"] { --m1: #D6E2E0; --s1: #C6D6D2; --m2: #CDE0BC; --s2: #BAD3A5; --m3: #B4D09A; --u1: #A6C78C; --u2: #98BD7C; --u3: #B2CF97; --b1: #A9CB88; --b2: #B7D398; --b3: #9CC27B; --pb: #8DB58A; --a1: #86B06A; --a2: #95BC78; --a3: #7AA660; --a4: #A3C684; --pa: #6F9C74; }

@@ -2623,7 +2623,10 @@
          a deeper cap on the tallest one */
       '<path class="hh-snow" d="M332.5 122 L360 96 L384 122 L379 119 L374 123.5 L368 119 L362 124 L356 119.5 L350 124 L344 119.5 L338 123Z M147 172 L160 166 L176 172 L170 171 L165 173.5 L159 171 L153 173.5Z M39.6 181 L50 176 L63.9 181 L58 180 L54 182 L49 180 L44 182Z"/>' +
       '<path fill="var(--r2)" opacity=".8" d="M0 226 L70 202 L130 220 L195 196 L255 216 L320 198 L360 206 L400 196 L400 260 L0 260Z"/></svg>' +
-      '<svg class="hh-bunny" viewBox="0 0 20 24"><g fill="var(--r2)" opacity=".8" transform="translate(1 1)"><ellipse cx="9" cy="17" rx="8" ry="6.5"/><circle cx="15" cy="10" r="4.6"/><ellipse cx="13" cy="2" rx="1.6" ry="6"/><ellipse cx="17" cy="2" rx="1.6" ry="6"/><circle cx="2" cy="16" r="2.2"/></g></svg></div>';
+      '<svg class="hh-bunny" viewBox="0 0 20 24"><g fill="var(--r2)" opacity=".8" transform="translate(1 1)"><ellipse cx="9" cy="17" rx="8" ry="6.5"/><circle cx="15" cy="10" r="4.6"/><ellipse cx="13" cy="2" rx="1.6" ry="6"/><ellipse cx="17" cy="2" rx="1.6" ry="6"/><circle cx="2" cy="16" r="2.2"/></g></svg>' +
+      /* Dec 27, 2026 (Toby: "my blue house"; mockups v402a-c): his tiny house beside the rabbit,
+         laptops and tablets held sideways only (housePlace) */
+      '<svg class="hh-house" viewBox="0 0 120 60" aria-hidden="true"><path class="srh-roof" d="M2 20L119 20L112 9L10 9Z"/><path class="srh-rib" d="M20 10V19M30 10V19M40 10V19M50 10V19M60 10V19M70 10V19M80 10V19M90 10V19M100 10V19"/><path class="srh-eave" d="M3 20L118 20"/><rect class="srh-wall" x="6" y="20.7" width="108" height="27"/><path class="srh-bat" d="M11 21V48M16 21V48M21 21V48M26 21V48M31 21V48M36 21V48M41 21V48M46 21V48M51 21V48M56 21V48M61 21V48M66 21V48M71 21V48M76 21V48M81 21V48M86 21V48M91 21V48M96 21V48M101 21V48M106 21V48M111 21V48"/><rect class="srh-skirt" x="46" y="44" width="68" height="8"/><rect class="srh-win srh-frame" x="12" y="25" width="9" height="9"/><rect class="srh-door" x="30" y="25" width="9" height="19"/><rect class="srh-win" x="32" y="27" width="5" height="7"/><rect class="srh-win srh-frame" x="84" y="26" width="12" height="11"/><path class="srh-frame srh-thin" d="M90 26V37M84 31.5H96"/><path class="srh-proof" d="M1 26L46 26L46 22L4 22Z"/><path class="srh-woodline" d="M1 26.4L46 26.4"/><path class="srh-wood" d="M2.5 26h2.2v26h-2.2zM25 26h2v18h-2zM43 26h2.2v26h-2.2zM1.5 43.5h45v2.6h-45zM3 34h22v1.6H3z"/><path class="srh-rail" d="M6.5 35.5V43.5M9.5 35.5V43.5M12.5 35.5V43.5M15.5 35.5V43.5M18.5 35.5V43.5M21.5 35.5V43.5"/><path class="srh-step" d="M28 46.5h14v1.8H28zM27 49.2h16v1.8H27zM26 51.9h18v1.8H26z"/><path class="srh-stair" d="M27.5 45L25.5 54.5M42.5 45L44.5 54.5"/></svg></div>';
     /* Nov 25 (Toby, mockups v215-v219): a status bar across the top, like a
        phone or tablet: the greeting on the left, the date on the right
        (the day in orange, opens Calendar). The corner where the big date
@@ -2875,7 +2878,7 @@
       var sg2 = homeEl.querySelector('.hh-status .hh-sg');
       if (sg2) { sg2.appendChild(wChip); wChip.classList.remove('bot', 'ic'); wChip.style.top = ''; homeEl.classList.remove('wnew'); homeEl.style.removeProperty('--wnw'); nb = false; }
     }
-    bunnyPlace();
+    bunnyPlace(); housePlace();
     /* the button lines up with the middle of the face */
     if (nb) {
       var fc = b.querySelector('.face'), fr = (fc && !b.classList.contains('off') ? fc : b).getBoundingClientRect(), hr = homeEl.getBoundingClientRect();
@@ -2898,6 +2901,30 @@
     for (var i = 1; i < R2.length; i++) if (vx <= R2[i][0]) { var a = R2[i - 1], c = R2[i]; y = a[1] + (c[1] - a[1]) * (vx - a[0]) / (c[0] - a[0]); break; }
     bun.style.left = Math.round(x - bx.left) + 'px';
     bun.style.bottom = ((1 - y / 260) * 100 - 1.2).toFixed(1) + '%';
+  }
+  /* The blue house (Dec 27, 2026, Toby: "there is room for it on the right
+     next to rabbit on desktop ... not on phone"): on the front hill past
+     the rabbit and his "Hey!", on laptops and tablets held sideways only.
+     Upright tablets, the Fold held upright and phones keep the hills
+     behind the dock, so there's no open ground for it there. It never
+     sits on the dock or the search bar. */
+  function housePlace() {
+    var hs = homeEl && homeEl.querySelector('.hh-house'), bun = homeEl && homeEl.querySelector('.hh-bunny'), box = homeEl && homeEl.querySelector('.hh-ridgebox');
+    if (!hs) return;
+    hs.classList.remove('on');
+    if (!bun || !box || innerWidth < 1000 || innerWidth <= innerHeight) return;
+    var bx = box.getBoundingClientRect(), br = bun.getBoundingClientRect(); if (!bx.width || !br.width) return;
+    var hw = innerWidth >= 1280 ? 96 : 84, x = Math.min(br.right - bx.left + 116, bx.width - hw - 10);
+    if (x < br.right - bx.left + 12) return;
+    /* the front hill's line under the middle of the house (the same line the rabbit stands on) */
+    var vx = (x + hw / 2) / bx.width * 400, y = 226;
+    for (var i = 1; i < R2.length; i++) if (vx <= R2[i][0]) { var a = R2[i - 1], c = R2[i]; y = a[1] + (c[1] - a[1]) * (vx - a[0]) / (c[0] - a[0]); break; }
+    hs.style.width = hw + 'px';
+    hs.style.left = Math.round(x) + 'px';
+    hs.style.bottom = Math.max(4, Math.round((1 - y / 260) * bx.height - hw * 0.2)) + 'px'; /* a little into the front hill, steps always on screen */
+    hs.classList.add('on');
+    var dk = homeEl.querySelector('.hh-bottom'), hr = hs.getBoundingClientRect(), d = dk && dk.getBoundingClientRect();
+    if (d && d.width && hr.left < d.right && hr.right > d.left && hr.top < d.bottom && hr.bottom > d.top) hs.classList.remove('on');
   }
   /* "New here?" lives by the greeting, or on the laptop at the bottom
      left before the face and logo (Dec 1, Toby) */

@@ -125,7 +125,7 @@
         if (!ok && Date.now() - rb.t > 20 * 60000) sessionStorage.removeItem('hx-reply-back');
         else if (ok && rb.post === location.pathname && rb.back && rb.back !== location.pathname + location.search) {
           sessionStorage.removeItem('hx-reply-back');
-          sessionStorage.setItem('hx-reply-open', JSON.stringify({ t: Date.now(), post: rb.post, hash: gr ? location.hash : '#replies' }));
+          sessionStorage.setItem('hx-reply-open', JSON.stringify({ t: Date.now(), post: rb.post, app: rb.app || '', hash: gr ? location.hash : '#replies' }));
           location.replace(rb.back);
         }
       }

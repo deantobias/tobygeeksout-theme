@@ -579,6 +579,12 @@ html.hutch.hutch-embed #replies{scroll-margin-top:12px}
 /* ---------- 3. Home screen ---------- */
 html.hutch-hs,html.hutch-hs body{overflow:hidden !important;height:100%;overscroll-behavior:none}
 html.hutch-hs #main-content,html.hutch-hs .skip-link{display:none !important}
+/* the home screen's own skip link (Dec 27, Hutch audit): hidden until Tab
+   reaches it; navy and cream, 13:1 */
+#hutch-home .hx-skip{position:absolute;top:10px;left:10px;z-index:20;background:#1E2D4A;color:#FAF8F5;font:700 15px/1 var(--h-ui);padding:12px 18px;border-radius:999px;text-decoration:none;transform:translateY(-300%);user-select:none}
+#hutch-home .hx-skip:focus{transform:none;outline:3px solid #F4C542;outline-offset:2px}
+#hutch-home #hh-latest:focus{outline:none}
+#hutch-home #hh-latest:focus-visible{outline:3px solid #F4C542;outline-offset:3px}
 
 #hutch-home{--sky1:#8FC1E6;--sky2:#EAF3F8;--r1:#5D7A99;--r2:#1E2D4A;--ht:#1E2D4A;--accent:#C4622D;
   --glass:rgba(255,255,255,.9);--gap:12px;

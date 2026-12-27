@@ -2545,6 +2545,13 @@
     return out;
   }
 
+  document.addEventListener('click', function (e) {
+    var sk = e.target.closest && e.target.closest('.hx-skip'); if (!sk) return;
+    e.preventDefault();
+    var t = document.getElementById('hh-latest');
+    if (!t || !t.getClientRects().length) t = homeEl && [].filter.call(homeEl.querySelectorAll('.hh-wg'), function (x) { return x.getClientRects().length; })[0];
+    if (t) { if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1'); try { t.focus({ preventScroll: false }); } catch (er) {} }
+  });
   function buildHome() {
     var now = new Date();
     var day = now.toLocaleDateString('en-US', { weekday: 'long' }), mon = now.toLocaleDateString('en-US', { month: 'long' });
@@ -2626,7 +2633,11 @@
       '<a class="hh-sd" href="/calendar/" aria-label="Open Calendar"><span class="dl"><em>' + day + '</em>, ' + mon + ' ' + now.getDate() + '</span><span class="ds"><em>' + sday + '</em>, ' + smon + ' ' + now.getDate() + '</span></a>' +
       /* Dec 16: the Settings gear, after the date with a gap between (v344) */
       '<button type="button" class="hh-gear" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>';
-    homeEl = el('<div id="hutch-home" data-sky="' + PHASE + '" role="main" aria-label="Hutch home screen"><div class="hh-stars"></div>' + ridge + status +
+    /* Dec 27 (Hutch audit, Toby: "yes"): a skip link, the home screen's
+       first stop for the Tab key, hidden until then. It jumps past the
+       status bar, sky and icons to Recent Geekouts (Classic has its own,
+       which the home screen hides). */
+    homeEl = el('<div id="hutch-home" data-sky="' + PHASE + '" role="main" aria-label="Hutch home screen"><a class="hx-skip" href="#hh-latest">Skip to Recent Geekouts</a><div class="hh-stars"></div>' + ridge + status +
       '<div class="hh-area">' +
         '<div class="hh-hello"><div class="hh-tx">' + (otdCard() || '<div class="hh-g">' + greeting() + '</div><a class="hh-s" href="/calendar/" aria-label="Open Calendar">It\'s <em>' + day + '</em>,<br> <span class="nw">' + mon + ' ' + ordinal(now.getDate()) + '.</span></a><div class="hh-p">' + esc(postsThisWeek()) + '</div>') + '</div>' +
         /* phones show QUAD, unfolded and tablets TQUAD (Nov 8): each icon
@@ -2642,7 +2653,7 @@
         '<div class="hh-dkapps">' + DKAPPS.map(function (k) { return '<span class="' + (TQUAD.indexOf(k) > -1 ? 'hh-dkq' : DK10.indexOf(k) > -1 ? 'hh-dk2' : 'hh-dkx') + '">' + appIcon(k) + '</span>'; }).join('') +
           /* Dec 16 (Toby): All apps at the end of the two rows in an upright laptop window (hutch.css) */
           '<span class="hh-dka">' + allIcon('') + '</span></div></div>' +
-        '<section class="hh-wg hh-posts" aria-label="Recent Geekouts"><div class="hh-wtag">Recent Geekouts<a href="/?app=blog">See all ›</a></div>' + rows + '</section>' +
+        '<section class="hh-wg hh-posts" id="hh-latest" tabindex="-1" aria-label="Recent Geekouts"><div class="hh-wtag">Recent Geekouts<a href="/?app=blog">See all ›</a></div>' + rows + '</section>' +
         photo + photos + word + bigDesk() +
       '</div>' +
       '<button type="button" class="hh-handle" data-sheet="apps" aria-label="All apps">' + ic('up', 2.4) + '<span>All apps</span></button>' +
@@ -5651,7 +5662,11 @@
   if (isWin) {
     var replyNote = function (kind, from) {
       var cv = from && from.closest && from.closest('[data-cvbox]'), post = cv ? cv.getAttribute('data-cvbox') : location.pathname;
-      try { sessionStorage.setItem('hx-reply-back', JSON.stringify({ t: Date.now(), kind: kind, post: post, back: window.top.location.pathname + window.top.location.search })); } catch (er) {}
+      /* which window it was (Dec 27, Toby: "why does blog set as phone,
+         should be window"): the post comes back in the same kind, so a
+         Blog window opens at the Blog's Window size again */
+      var wk = null; try { wk = winTop && winTop.kind(window); } catch (er) {}
+      try { sessionStorage.setItem('hx-reply-back', JSON.stringify({ t: Date.now(), kind: kind, post: post, app: wk ? wk.app : '', back: window.top.location.pathname + window.top.location.search })); } catch (er) {}
     };
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href^="https://micro.blog/account/comments/"]');
@@ -5665,7 +5680,8 @@
   if (!isWin && !isEmbed) (function () {
     var ro = null; try { ro = JSON.parse(sessionStorage.getItem('hx-reply-open') || 'null'); sessionStorage.removeItem('hx-reply-open'); } catch (e) {}
     if (!ro || Date.now() - ro.t > 60000 || !ro.post) return;
-    setTimeout(function () { if (window.hutchWin && window.hutchWin.page) window.hutchWin.page(ro.post + (ro.hash || '#replies')); else location.href = ro.post + (ro.hash || '#replies'); }, 400);
+    var go = ro.post + (ro.hash || '#replies'), hw = window.hutchWin;
+    setTimeout(function () { if (hw && hw.open) { if (ro.app === 'page') hw.page(go); else hw.open(go); } else location.href = go; }, 400);
   })();
   var isBlogApp = !isEmbed && path === '/' && /[?&]app=blog\b/.test(location.search) && HOME && HOME.tl && HOME.tl.length > 0;
   if (isEmbed) buildEmbed();

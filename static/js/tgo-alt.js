@@ -19,9 +19,11 @@
     return a.length >= 3 && !/^(image|photo|picture|img)$/i.test(a) ? a : '';
   }
   function hostFor(img) {
-    /* the Memories app's photo is itself a button (it opens the photo big) */
-    var pb = img.closest('button');
-    if (pb) return pb;
+    /* the Memories app's print: its own open button covers the photo, and
+       the badge sits beside that button in the same box (Dec 27, 2026; the
+       print used to be a button with the badge inside it) */
+    var pr = img.closest('.hxm-ph');
+    if (pr) return pr;
     var f = img.closest('figure, .wif-in');
     if (f && f.querySelector('img') === img) return f;
     var w = document.createElement('span');
@@ -62,11 +64,9 @@
       if (img.complete && img.naturalWidth && w && w < MIN) return;
       var h = hostFor(img);
       h.classList.add('tgo-alth');
-      /* inside a button the badge can't be a button too, so it's a span
-         that acts like one */
-      var inBtn = h.tagName === 'BUTTON' || !!h.closest('button');
-      var b = document.createElement(inBtn ? 'span' : 'button');
-      if (inBtn) { b.setAttribute('role', 'button'); b.tabIndex = 0; } else b.type = 'button';
+      if (h.closest('button')) return; /* never a button inside a button */
+      var b = document.createElement('button');
+      b.type = 'button';
       b.className = 'tgo-alt-b';
       b.textContent = 'ALT';
       b.setAttribute('aria-expanded', 'false');
@@ -111,6 +111,9 @@
          unless you had already moved on to something else */
       var oh = document.querySelector('.tgo-alt-open');
       if (oh) {
+        /* this Esc only closes the description: in the Memories app it
+           used to close the whole memory too */
+        e.preventDefault(); e.stopPropagation();
         var ae = document.activeElement, inside = !ae || ae === document.body || oh.contains(ae);
         closeAll(null);
         var ob = inside && oh.querySelector(':scope > .tgo-alt-b');
@@ -118,8 +121,6 @@
         return;
       }
     }
-    var b = e.target.closest && e.target.closest('span.tgo-alt-b');
-    if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); b.click(); }
   }, true);
 
   function start() {

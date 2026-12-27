@@ -142,8 +142,11 @@ html.hx-dark .hx-mem{
    now a bit bigger, darker, with a thin white edge so it shows on any photo */
 .hxm-exp{position:absolute;left:18px;bottom:calc(var(--lh) * 1.1 + 14px);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(20,22,28,.62);box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 2px 6px rgba(0,0,0,.25);color:#fff;transition:background .2s}
 .hxm-exp svg{width:15px;height:15px;stroke-width:2.2}
-.hxm-ph:hover .hxm-exp,.hxm-ph:focus-visible .hxm-exp{background:rgba(20,22,28,.82)}
-.hx-mem .hxm-ph:focus-visible{outline:3px solid var(--terra);outline-offset:4px}
+.hxm-ph:hover .hxm-exp,.hxm-open:focus-visible ~ .hxm-exp{background:rgba(20,22,28,.82)}
+/* Dec 27, 2026: the print is a <div>; this see-through button over it opens the photo (the ALT button sits above it, z-index 3) */
+div.hxm-ph{width:fit-content;box-sizing:border-box}
+.hxm-open{position:absolute;inset:0;z-index:2;margin:0;padding:0;border:0;border-radius:inherit;background:none;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.hx-mem .hxm-open:focus-visible{outline:3px solid var(--terra);outline-offset:4px}
 /* the little map, tucked beside the polaroid like a second print */
 .hxm-map{position:absolute;right:calc(var(--lh) * -3.4);bottom:calc(var(--lh) * .9);width:calc(var(--lh) * 4.2);z-index:3;display:block;text-decoration:none;
   background:var(--polar);padding:5px 5px 0;border-radius:10px;transform:rotate(7deg);box-shadow:0 1px 1px rgba(38,42,54,.08),0 12px 26px -10px rgba(38,42,54,.38)}
@@ -348,7 +351,7 @@ html.hx-dark .hx-mem{
 .hx-mem .hxm-ph{padding:9px;border-radius:3px}
 .hx-mem .hxm-ph .hxm-cap{display:none}
 .hx-mem .hxm-tape{top:4px;left:-16px;width:70px;height:20px;margin-left:0;transform:rotate(-36deg)}
-.hx-mem button.hxm-ph::after{content:"";position:absolute;top:4px;right:-16px;width:70px;height:20px;background:rgba(236,214,192,.72);transform:rotate(36deg);z-index:1;pointer-events:none}
+.hx-mem div.hxm-ph::after{content:"";position:absolute;top:4px;right:-16px;width:70px;height:20px;background:rgba(236,214,192,.72);transform:rotate(36deg);z-index:1;pointer-events:none}
 .hx-mem .hxm-exp{bottom:19px;left:19px}
 .hx-mem .hxm-stamp{position:absolute;right:20px;bottom:17px;font:700 15px/1 "DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#FF9A3D;text-shadow:0 0 3px rgba(255,110,20,.85),0 0 8px rgba(255,110,20,.45);opacity:.92;pointer-events:none}
 .hx-mem .hxm-ph img.fit + .hxm-cap + .hxm-stamp{display:none}

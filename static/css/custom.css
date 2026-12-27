@@ -19896,7 +19896,7 @@ body.tgo-night .season-ridge[data-season="fall"] { --m1: #2D2B42; --s1: #252438;
 /* (beside the round "see it big" button, on the same line) */
 .hxm-ph>.tgo-alt-b{left:58px;bottom:calc(var(--lh, 22px) * 1.1 + 17px)}
 .hx-mem .hxm-ph>.tgo-alt-b{bottom:22px;left:59px}
-.hxm-ph>.tgo-alt-p{left:16px;right:16px;bottom:60px}
+.hxm-ph>.tgo-alt-p{left:16px;right:16px;bottom:60px;z-index:4}
 @media print{.tgo-alt-b,.tgo-alt-p{display:none}}
 
 /* Dec 24, 2026 (Toby: gingerbread post, "photos are too big"): the ALT

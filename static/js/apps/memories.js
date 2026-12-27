@@ -195,7 +195,7 @@
     function arOf(ph) { return ph && AR[ph.s] ? AR[ph.s] : 0; }
     root.addEventListener('load', function (e) {
       var t = e.target;
-      if (!t || t.tagName !== 'IMG' || !t.closest('button.hxm-ph') || !t.naturalWidth) return;
+      if (!t || t.tagName !== 'IMG' || !t.closest('div.hxm-ph') || !t.naturalWidth) return;
       var r0 = t.naturalWidth / t.naturalHeight, r = Math.round(Math.max(0.75, Math.min(16 / 9, r0)) * 1000) / 1000, o = t.getAttribute('data-o');
       /* past 3:4 or 16:9 (a screenshot, a panorama) the whole photo fits inside, with polaroid paper around it */
       t.classList.toggle('fit', Math.abs(r0 - r) > 0.02);
@@ -259,9 +259,14 @@
     function pageHTML(i) {
       var p = P[i], ph = p.ph || [], n = ph.length, s = '', pl = place(p), sp = pl ? spot(p) : null;
       for (var k = Math.min(n, 3) - 1; k >= 1; k--) s += '<span class="hxm-ph hxm-b' + k + '" aria-hidden="true">' + img(ph[k], 800, '', true) + '<span class="hxm-cap">&nbsp;</span></span>';
-      s += '<button type="button" class="hxm-ph" data-k="0" aria-label="' + esc('See the whole photo' + (n > 1 ? ', 1 of ' + n : '')) + '"><i class="hxm-tape" aria-hidden="true"></i>' +
+      /* Dec 27, 2026: the print is a plain box now. It used to be a button
+         with the ALT badge inside it, and a button can't hold another one
+         (keyboards and screen readers get lost). A see-through button
+         (.hxm-open) covers the print to open the photo, and tgo-alt.js puts
+         the ALT button beside it. Looks the same. */
+      s += '<div class="hxm-ph" data-k="0"><button type="button" class="hxm-open" aria-label="' + esc('See the whole photo' + (n > 1 ? ', 1 of ' + n : '')) + '"></button><i class="hxm-tape" aria-hidden="true"></i>' +
         (n ? img(ph[0], 800, ph[0].a || p.t) : '<span class="hxm-blank">' + esc(p.t) + '</span>') +
-        '<span class="hxm-cap">' + esc(p.tk || p.dl) + '</span>' + (n ? stamp(p) + '<span class="hxm-exp" aria-hidden="true">' + ic('big') + '</span>' : '') + (n > 1 ? '<span class="hxm-cnt">' + ic('stack') + n + ' photos</span>' : '') + '</button>';
+        '<span class="hxm-cap">' + esc(p.tk || p.dl) + '</span>' + (n ? stamp(p) + '<span class="hxm-exp" aria-hidden="true">' + ic('big') + '</span>' : '') + (n > 1 ? '<span class="hxm-cnt">' + ic('stack') + n + ' photos</span>' : '') + '</div>';
       var ms = !p.ln && maps(p), chip;
       if (ms && ms.length > 1) {
         /* Nov 29 (Toby): two places, two little maps stacked like prints,
@@ -478,7 +483,7 @@
         if (deep) { deep = false; try { history.replaceState({ hxm: 1 }, ''); } catch (er) {} setLevel(1); } else back();
         return;
       }
-      var ph = e.target.closest('.hxm-pg button.hxm-ph');
+      var ph = e.target.closest('.hxm-pg .hxm-open');
       if (ph) bigOpen(0);
     });
 
@@ -544,7 +549,7 @@
       if (e.key === 'ArrowLeft' && cur > 0) { e.preventDefault(); go(cur - 1); }
       else if (e.key === 'ArrowRight' && cur < P.length - 1) { e.preventDefault(); go(cur + 1); }
     });
-    pg.addEventListener('pointerdown', function (e) { if (e.target.closest('button.hxm-ph') && P[cur]) warmPage(cur); }, { passive: true });
+    pg.addEventListener('pointerdown', function (e) { if (e.target.closest('.hxm-open') && P[cur]) warmPage(cur); }, { passive: true });
     var sx = null, sy = 0;
     pg.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } else sx = null; }, { passive: true });
     pg.addEventListener('touchend', function (e) {

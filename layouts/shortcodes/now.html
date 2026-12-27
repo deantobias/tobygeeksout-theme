@@ -30,6 +30,7 @@
                      Hidden when there is no book.
        Latest photo  the newest post in the Photos category with one of
                      Toby's own uploads - same rules as the /photo/ page.
+                     On This Day posts never count (Dec 27, 2026, Toby).
        Writing       ONLY once a #100DaysToOffload post exists: the dot
                      grid, one dot per post. Hidden until then.
        Building      hand-written, evergreen lines (edit $builds below).
@@ -122,11 +123,13 @@
   {{- $bookURL = "/reading/" | absURL -}}
 {{- end -}}
 
-{{/* ---- LATEST PHOTO (same rules as shortcodes/photo.html) */}}
+{{/* ---- LATEST PHOTO (same rules as shortcodes/photo.html).
+     Dec 27, 2026 (Toby): On This Day posts are skipped here too. */}}
 {{- $shot := dict -}}
 {{- range (where (where site.RegularPages "Type" "post") "Params.categories" "intersect" (slice "Photos")).ByDate.Reverse -}}
   {{- $p := . -}}
-  {{- if and (not (index $shot "src")) (not (in (lower $p.Content) "credit:")) -}}
+  {{- $otd := or (in (lower (delimit ($p.Params.categories | default (slice)) "|")) "on this day") (findRE "^[^A-Za-z0-9]*On This Day" (trim $p.Title " \n\t") 1) -}}
+  {{- if and (not $otd) (not (index $shot "src")) (not (in (lower $p.Content) "credit:")) -}}
     {{- $posters := slice -}}
     {{- range findRE `(?s)(?:book|movie)-card-poster[^>]*>\s*<img[^>]+src="[^"]+"` $p.Content -}}
       {{- $posters = $posters | append (htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" .)) -}}

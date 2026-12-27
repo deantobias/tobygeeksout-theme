@@ -114,9 +114,11 @@
 {{- range $shots.ByDate.Reverse -}}
   {{- if lt (len $photos6) 10 -}}{{/* up to 10: a shorter strip fits more, each kept near 4:3 (Nov 3) */}}
   {{- $p := . -}}
-  {{/* Nov 25 (Toby): Latest photos is his new photos; On This Day has its own card */}}
+  {{/* Nov 25 (Toby): Latest photos is his new photos; On This Day has its own card.
+       Dec 27: found by the category too, not only the title */}}
+  {{- $otdShot := or (in (lower (delimit ($p.Params.categories | default (slice)) "|")) "on this day") (findRE "^[^A-Za-z0-9]*On This Day" (trim $p.Title " \n\t") 1) -}}
   {{/* Dec 15 (Toby): the Photo widget's titles leave out emoji (the post and the Blog app keep them) */}}
-  {{- if and (not (in (lower $p.Content) "credit:")) (not (findRE "^[^A-Za-z0-9]*On This Day" (trim $p.Title " ") 1)) -}}
+  {{- if and (not (in (lower $p.Content) "credit:")) (not $otdShot) -}}
     {{- $posters := slice -}}
     {{- range findRE `(?s)(?:book|movie)-card-poster[^>]*>\s*<img[^>]+src="[^"]+"` $p.Content -}}
       {{- $posters = $posters | append (htmlUnescape (replaceRE `(?s)^.*?<img[^>]+src="([^"]+)".*$` "$1" .)) -}}

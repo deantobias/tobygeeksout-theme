@@ -4158,11 +4158,17 @@
        the photo, so it only shows above the white edge */
     var MCLIP = '<svg class="mclp-b" viewBox="0 0 28 76" aria-hidden="true"><path d="M6 14V66" fill="none" stroke="#4E535C" stroke-width="3.8" stroke-linecap="round"/><path d="M6 14V66" fill="none" stroke="#A9AEB6" stroke-width="2.2" stroke-linecap="round"/></svg>' +
       '<svg class="mclp" viewBox="0 0 28 76" aria-hidden="true"><path d="M12 22V58a5 5 0 0 0 10 0V14a8 8 0 0 0-16 0" fill="none" stroke="#5F6570" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 22V58a5 5 0 0 0 10 0V14a8 8 0 0 0-16 0" fill="none" stroke="#C9CED6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 15.5a6.6 6.6 0 0 1 4.2-6" fill="none" stroke="#F4F6F8" stroke-width="1" stroke-linecap="round"/></svg>';
+    /* Dec 27, 2026 (Toby: photos in micros load slowly): Micro.blog makes a
+       smaller copy the first time anyone asks for that size (1 to 2 seconds),
+       then keeps it. The cards used to ask for 600, 700 and 1200, sizes
+       nothing else used. Now they share the Photos app's: 400 for the paper
+       clip and blurs, 800 for phones and grids, 1200 for one big photo. */
+    function pw(one) { return one && innerWidth >= 520 ? 1200 : 800; }
     function microSnap(x) {
       var im = x.imgs || [], u = im[0];
       if (!u || isOtd(x) || isWif(x) || !/cdn\.uploads\.micro\.blog|\/uploads\//.test(u) || (x.em || []).some(function (e) { return e.i === u; })) return '';
       var n = x.ni || im.length;
-      return '<button type="button" class="hbl-pc mclip" data-pi="0" aria-label="' + (n > 1 ? 'Photo 1 of ' + n : 'Open the photo') + '"><img src="' + esc(hsz(u, 600)) + '" alt="" loading="lazy" decoding="async">' + (n > 1 ? '<em>+' + (n - 1) + '</em>' : '') + MCLIP + '</button>';
+      return '<button type="button" class="hbl-pc mclip" data-pi="0" aria-label="' + (n > 1 ? 'Photo 1 of ' + n : 'Open the photo') + '"><img src="' + esc(hsz(u, 400)) + '" alt="" loading="lazy" decoding="async">' + (n > 1 ? '<em>+' + (n - 1) + '</em>' : '') + MCLIP + '</button>';
     }
     function pics(x) {
       var im = x.imgs || [], n = x.ni || im.length;
@@ -4175,7 +4181,7 @@
          blurred copy of itself. His other photo posts stay as they are. */
       if (im.length === 1 && isOtd(x)) {
         var one = pics1(x, im, n);
-        return '<div class="hbl-pics one hbl-otdp"><span class="hbl-obg" aria-hidden="true" style="background-image:url(&quot;' + esc(hsz(im[0], 700)) + '&quot;)"></span>' +
+        return '<div class="hbl-pics one hbl-otdp"><span class="hbl-obg" aria-hidden="true" style="background-image:url(&quot;' + esc(hsz(im[0], 400)) + '&quot;)"></span>' +
           '<span class="hbl-opr">' + one + otdStamp(x) + '</span></div>';
       }
       /* Dec 12 (Toby, mockup v1-photo-styles): a #WinterinFocus post's one
@@ -4227,8 +4233,8 @@
            reel, a YouTube video and such says so in its corner, and opens
            it on that site */
         var em = (x.em || []).filter(function (e) { return e.i === u; })[0];
-        if (em) return '<a class="hbl-pc hbl-pce" href="' + esc(em.u) + '" target="_blank" rel="noopener" aria-label="Watch on ' + esc(em.s) + ' (opens ' + esc(em.s) + ')"><img src="' + esc(hsz(u, im.length === 1 ? 1200 : 700)) + '" alt="" loading="lazy" decoding="async">' + (j === 2 && n > 3 ? '<em>+' + (n - 3) + '</em>' : '') + '<span class="hbl-emb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5l12.5 7.5L7 19.5z"/></svg>' + esc(em.s) + '</span></a>';
-        return '<button type="button" class="hbl-pc" data-pi="' + j + '" aria-label="Photo ' + (j + 1) + ' of ' + n + '">' + (j === 0 ? '<span class="hbl-big" aria-hidden="true">' + sv('big', 2.2) + '</span>' : '') + '<img src="' + esc(hsz(u, im.length === 1 ? 1200 : 700)) + '" alt="" loading="lazy" decoding="async">' + extra + '</button>';
+        if (em) return '<a class="hbl-pc hbl-pce" href="' + esc(em.u) + '" target="_blank" rel="noopener" aria-label="Watch on ' + esc(em.s) + ' (opens ' + esc(em.s) + ')"><img src="' + esc(hsz(u, pw(im.length === 1))) + '" alt="" loading="lazy" decoding="async">' + (j === 2 && n > 3 ? '<em>+' + (n - 3) + '</em>' : '') + '<span class="hbl-emb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5l12.5 7.5L7 19.5z"/></svg>' + esc(em.s) + '</span></a>';
+        return '<button type="button" class="hbl-pc" data-pi="' + j + '" aria-label="Photo ' + (j + 1) + ' of ' + n + '">' + (j === 0 ? '<span class="hbl-big" aria-hidden="true">' + sv('big', 2.2) + '</span>' : '') + '<img src="' + esc(hsz(u, pw(im.length === 1))) + '" alt="" loading="lazy" decoding="async">' + extra + '</button>';
       }).join('');
     }
     function inside(x) {
@@ -4412,7 +4418,7 @@
         (x.x ? '<p' + (mi ? ' class="mx"' : x.sh ? ' class="mx fold"' : '') + '>' + esc(x.x) + '</p>' : '') +
         (x.sh ? '<button type="button" class="hbl-rm">Show more</button>' : '') +
         (mi && x.xf ? '<button type="button" class="hbl-rm">Show more</button>' : '')) + '</div>' +
-        (x.imgs && x.imgs.length ? pics(x) : x.img ? '<div class="hbl-pics one"><span class="hbl-pc"><img src="' + esc(hsz(x.img, 1200)) + '" alt="" loading="lazy" decoding="async"></span></div>' : '') +
+        (x.imgs && x.imgs.length ? pics(x) : x.img ? '<div class="hbl-pics one"><span class="hbl-pc"><img src="' + esc(hsz(x.img, pw(true))) + '" alt="" loading="lazy" decoding="async"></span></div>' : '') +
         archActs(x) + '</article>';
     }
     /* Nov 22 (Toby): the same Reply rule as the feed. A titled archive post
@@ -4525,6 +4531,25 @@
       requestAnimationFrame(folds);
       if (paneArrows) paneArrows.refresh();
       archConv();
+      loadAhead();
+    }
+    /* Dec 27, 2026: photos a few screens down start loading before you reach
+       them, so the first-time wait happens out of sight. A hidden copy (a
+       card can hold two layouts of its photo) is left alone, and so is
+       everything when the reader asked to save data. */
+    var laIO = null;
+    function loadAhead() {
+      if (!window.IntersectionObserver) return;
+      if (laIO) laIO.disconnect();
+      var cn = navigator.connection; if (cn && (cn.saveData || /2g/.test(cn.effectiveType || ''))) return;
+      laIO = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          laIO.unobserve(e.target);
+          [].forEach.call(e.target.querySelectorAll('img[loading="lazy"]'), function (im) { if (im.getClientRects().length) im.loading = 'eager'; });
+        });
+      }, { root: paned() ? left : null, rootMargin: '0px 0px 3500px 0px' });
+      [].forEach.call(list.querySelectorAll('.hbl-it'), function (c) { if (c.querySelector('img[loading="lazy"]')) laIO.observe(c); });
     }
     /* Nov 22 (Toby: "every post should include if it has replies"): an
        archive post is older than Micro.blog's list covers, so each one on

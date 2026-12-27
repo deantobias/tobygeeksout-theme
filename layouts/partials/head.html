@@ -1,10 +1,11 @@
-<!-- Halloween season (Oct 2026). Decides, before first paint, whether the
+<!-- Halloween season (first run Oct 2026, every year since Dec 27, 2026,
+     Toby). Decides, before first paint, whether the
      Halloween skin is on: <html class="season-in"> = it is the season (the
      Season pill shows), <html class="season-hal"> = the skin is on.
-     Window: Oct 13 through Oct 31, 2026, on the reader's own clock, and it
-     ends itself Nov 1 (the class is simply never set again).
+     Window: Oct 13 through Oct 31, every year, on the reader's own clock, and it
+     ends itself Nov 1 (the class is simply not set again until next year).
      Default is ON in season. A reader who turns it off gets
-     tgo-season=off-2026 in localStorage (tied to this year, so next
+     tgo-season=off-<year> in localStorage (tied to that year, so next
      October starts fresh). ?season=halloween previews it out of season
      (this tab only), ?season=off clears the preview.
      The Look choice (70s / Modern) is never touched: Halloween only swaps
@@ -15,7 +16,7 @@
   var de = document.documentElement, inSeason = false, preview = false, off = false;
   try {
     var d = new Date();
-    inSeason = d.getFullYear() === 2026 && d.getMonth() === 9 && d.getDate() >= 13;
+    inSeason = d.getMonth() === 9 && d.getDate() >= 13;
     var q = location.search.match(/[?&]season=([^&#]*)/);
     if (q) {
       var v = q[1].toLowerCase();
@@ -25,7 +26,7 @@
     preview = sessionStorage.getItem('tgo-season-test') === '1';
     if (preview) inSeason = true;
     var store = preview ? sessionStorage : localStorage;
-    off = store.getItem('tgo-season') === 'off-2026';
+    off = store.getItem('tgo-season') === 'off-' + d.getFullYear();
   } catch (e) {}
   window.tgoSeason = { inSeason: inSeason, preview: preview };
   if (!inSeason) return;

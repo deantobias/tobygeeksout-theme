@@ -1326,7 +1326,7 @@ document.addEventListener('click', function (e) {
   function toggle() {
     var on = !isOn();
     de.classList.toggle('season-hal', on);
-    try { if (on) store().removeItem(KEY); else store().setItem(KEY, 'off-2026'); } catch (e) {}
+    try { if (on) store().removeItem(KEY); else store().setItem(KEY, 'off-' + new Date().getFullYear()); } catch (e) {}
     if (on) ensureFont();
     if (window.tgoSkyTick) window.tgoSkyTick();
     apply();

@@ -111,6 +111,25 @@
       de.style.setProperty('--hx-sbg', sp.bg);
       de.style.setProperty('--hx-sic', 'url("' + sp.ic + '")');
     }
+    /* Back to Hutch after signing in to reply, or after posting a reply
+       (Dec 27, 2026, Toby; hutch.js "Replying comes back to Hutch"): the
+       post came back from Micro.blog by itself, so go back to where Hutch
+       was and let hutch.js open the post's window there, carrying the
+       one-time pass. Only for a note made in the last few minutes, for this
+       very post, and only in the top page, before anything paints. */
+    try {
+      var rb = JSON.parse(sessionStorage.getItem('hx-reply-back') || 'null');
+      if (rb && window.self === window.top) {
+        var gr = /(?:^#|&)microblog_reply=[a-f0-9]{32}(?:&|$)/.test(location.hash);
+        var ok = rb.kind === 'in' ? gr && Date.now() - rb.t < 20 * 60000 : Date.now() - rb.t < 5 * 60000;
+        if (!ok && Date.now() - rb.t > 20 * 60000) sessionStorage.removeItem('hx-reply-back');
+        else if (ok && rb.post === location.pathname && rb.back && rb.back !== location.pathname + location.search) {
+          sessionStorage.removeItem('hx-reply-back');
+          sessionStorage.setItem('hx-reply-open', JSON.stringify({ t: Date.now(), post: rb.post, hash: gr ? location.hash : '#replies' }));
+          location.replace(rb.back);
+        }
+      }
+    } catch (er) {}
     /* A way out (Dec 27, 2026; ChatGPT's Hutch audit, Toby: "fix what you
        think we should fix"): Hutch hides Classic and builds its screen from
        hutch.js. If that file never arrives or stops with an error partway,

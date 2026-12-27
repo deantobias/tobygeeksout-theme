@@ -484,6 +484,9 @@
     (function () {
       var box = document.getElementById('replies'), url = box && box.getAttribute('data-conv');
       if (!url) return;
+      /* Dec 27, 2026 (Toby): back from signing in to reply, the page shows
+         the reply box, not the top of the post */
+      var signedIn = /(?:^#|&)microblog_reply=/.test(location.hash);
       function run(code, src) {
         var buf = '', H = window.History && History.prototype;
         document.write = function () { buf += [].join.call(arguments, ''); };
@@ -499,6 +502,7 @@
           var lb = box.querySelector('.post-conversation-label');
           if (lb && w.querySelector('.microblog_post')) lb.textContent = 'Replies';
           while (w.firstChild) box.appendChild(w.firstChild);
+          if (signedIn) setTimeout(function () { try { box.scrollIntoView({ block: 'start' }); var ta = box.querySelector('textarea:not([disabled])'); if (ta) ta.focus({ preventScroll: true }); } catch (e) {} }, 60);
         }
         var s = document.createElement('script');
         if (code != null) { s.textContent = code; document.body.appendChild(s); done(); }

@@ -5639,6 +5639,34 @@
   }
   /* a form sent from the window (the newsletter signup) answers in the full window too */
   if (isWin) document.addEventListener('submit', function (e) { if (e.target && e.target.tagName === 'FORM' && !e.target.target) e.target.target = '_top'; }, true);
+  /* Replying comes back to Hutch (Dec 27, Toby: "can it stay in hutch
+     without leaving?", picked B). Signing in to reply has to happen on
+     Micro.blog's own page, and Micro.blog then sends you to the post by
+     itself (with a one-time pass in the address, #microblog_reply=...).
+     Posting a reply also ends on Micro.blog's side. So when either starts
+     in a desktop window, a note remembers where Hutch was; when the post
+     comes back with the pass (or right after posting), head.html takes you
+     back there, and the post opens in its window again, pass and all,
+     signed in and scrolled to the reply box. */
+  if (isWin) {
+    var replyNote = function (kind, from) {
+      var cv = from && from.closest && from.closest('[data-cvbox]'), post = cv ? cv.getAttribute('data-cvbox') : location.pathname;
+      try { sessionStorage.setItem('hx-reply-back', JSON.stringify({ t: Date.now(), kind: kind, post: post, back: window.top.location.pathname + window.top.location.search })); } catch (er) {}
+    };
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="https://micro.blog/account/comments/"]');
+      if (a) { replyNote('in', a); a.target = '_top'; }
+    }, true);
+    document.addEventListener('submit', function (e) {
+      var f = e.target; if (f && f.classList && f.classList.contains('microblog_reply_form')) replyNote('post', f);
+    }, true);
+  }
+  /* back on the home screen (or the page you were on): the post's window again */
+  if (!isWin && !isEmbed) (function () {
+    var ro = null; try { ro = JSON.parse(sessionStorage.getItem('hx-reply-open') || 'null'); sessionStorage.removeItem('hx-reply-open'); } catch (e) {}
+    if (!ro || Date.now() - ro.t > 60000 || !ro.post) return;
+    setTimeout(function () { if (window.hutchWin && window.hutchWin.page) window.hutchWin.page(ro.post + (ro.hash || '#replies')); else location.href = ro.post + (ro.hash || '#replies'); }, 400);
+  })();
   var isBlogApp = !isEmbed && path === '/' && /[?&]app=blog\b/.test(location.search) && HOME && HOME.tl && HOME.tl.length > 0;
   if (isEmbed) buildEmbed();
   else if (isHome && HOME) { buildHome(); boot(false); welcome(); hello(); snowCaps(); hey(); setTimeout(preload, 1500); }

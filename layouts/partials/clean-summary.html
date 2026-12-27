@@ -17,9 +17,9 @@
         - Never cuts mid-sentence, never adds an ellipsis.
         - Decimal numbers (5.8, $4.99, 4.5 stars, etc.) are protected from
           being misread as sentence-ending periods (fixed 2026-09-09 - see
-          "Mine has a 5." bug on the iPhone Duo post, same class of issue
-          as the pre-existing "Dr." abbreviation limitation, which is not
-          fixed by this change).
+          "Mine has a 5." bug on the iPhone Duo post).
+        - So are U.S., D.C., a.m., Dr. and initials (Dec 27, 2026; see
+          abbr-dots.html).
     {{ partial "clean-summary.html" (dict "page" . "cut" 80) }}
         Cut mode: the post's summary cut to about 80 visible characters
         on a word boundary, "..." added. Hugo's truncate is HTML-aware, so
@@ -154,6 +154,8 @@
            sentence splitter below doesn't mistake that period for a
            sentence end - restored right before output */ -}}
     {{- $text = replaceRE `(\d)\.(\d)` "${1}@@DOT@@${2}" $text -}}
+    {{- /* Dec 27, 2026: and U.S., D.C., a.m., Dr., initials (abbr-dots.html) */ -}}
+    {{- $text = partial "abbr-dots.html" $text -}}
 
     {{- /* split into sentences: anything up to . ! or ? (optionally followed by a closing quote) */ -}}
     {{- $sentences := findRE `[^.!?]+[.!?]+["”’)]?` $text -}}

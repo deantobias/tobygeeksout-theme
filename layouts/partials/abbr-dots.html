@@ -1,0 +1,22 @@
+{{- /* partials/abbr-dots.html (Dec 27, 2026, Toby + Claude)
+     The home page's On This Day blurb read "That's the U. S." because the
+     blurb code takes every period as the end of a sentence. This hides the
+     periods that aren't (as @@DOT@@) before the text is split; the caller
+     puts them back with replaceRE after.
+       U.S.  D.C.  a.m.  e.g.  Ph.D.     letters with periods
+       Dr.  Mr.  Mrs.  St.  Mt.  vs.     short forms before a space
+       John F. Kennedy, J. K. Rowling    initials in a name ("I" left out)
+     One at the very end of the text keeps its period: that one does end
+     the sentence. "No." is not here, since it is usually an answer.
+     Takes and returns a string.
+     Call: {{ $text = partial "abbr-dots.html" $text }} */ -}}
+{{- $t := string . -}}
+{{- range uniq (findRE `\bPh\.D\.|\b(?:[A-Za-z]\.){2,}` $t) -}}
+  {{- $t = replace $t . (replace . "." "@@DOT@@") -}}
+{{- end -}}
+{{- $t = replaceRE `\b(Dr|Mr|Mrs|Ms|Jr|Sr|St|Mt|Ft|Prof|Rev|Gov|Sen|vs)\.(\s)` "${1}@@DOT@@${2}" $t -}}
+{{- /* twice: "J. K. Rowling" shares a letter between its two matches */ -}}
+{{- $t = replaceRE `\b([A-HJ-Z])\.(\s+[A-Z])` "${1}@@DOT@@${2}" $t -}}
+{{- $t = replaceRE `\b([A-HJ-Z])\.(\s+[A-Z])` "${1}@@DOT@@${2}" $t -}}
+{{- $t = replaceRE `@@DOT@@(\s*)$` ".${1}" $t -}}
+{{- return $t -}}

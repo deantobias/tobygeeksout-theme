@@ -4,9 +4,10 @@
    pg-*.css). Don't edit those by hand. (Dec 25, 2026) */
 /* Nov 15, 2026: when you change this file, also bump the number in
    layouts/partials/hutch-ver.html, or browsers keep the old copy. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap');
+/* Dec 27, 2026 (speed): three Google Fonts @imports used to be here and
+   made every page wait. All fonts load in partials/head.html now (Inter
+   gained its 600 weight there). Playfair Display and Cormorant Garamond
+   were not used; the /ouldhh/ page loads its own Playfair. */
 
 /* ============================================================
   TOBY GEEKS OUT! — custom.css

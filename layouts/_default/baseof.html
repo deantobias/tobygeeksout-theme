@@ -67,9 +67,10 @@
   <!-- Micro.blog: custom footer partial (plugins inject content here) -->
   {{ partial "custom_footer.html" . }}
   <!-- Micro.blog: plugin JavaScript -->
-  {{/* Nov 5, 2026 (speed): Classic loads the plugin scripts exactly as
-       before. Hutch loads them without holding up the page, and skips the
-       video ones (hls, studio) on pages that have no video. */}}
+  {{/* Nov 5, 2026 (speed): Classic loads the plugin scripts in
+       order, as before. Hutch loads them without holding up the page. Both
+       skip the video ones (hls, studio) on pages that have no video
+       (Classic since Dec 27, 2026). */}}
   {{ with .Site.Params.plugins_js }}
   <script>
   (function () {
@@ -78,8 +79,10 @@
     L.forEach(function (u) {
       /* Dec 1, 2026: the theme has its own copy of the snow (tgo-flakes.js below) */
       if (/snowfall\.js/i.test(u)) return;
-      if (!H) { document.write('<script src="' + u + '"><\/script>'); return; }
+      /* Dec 27, 2026 (speed): Classic skips the video scripts on pages with
+         no video too. hls.js is 155 KB and the page waited for it. */
       if (/hls|studio/i.test(u) && !vid) return;
+      if (!H) { document.write('<script src="' + u + '"><\/script>'); return; }
       var sc = document.createElement('script'); sc.src = u; sc.async = false; document.body.appendChild(sc);
     });
   })();

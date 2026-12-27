@@ -35,6 +35,8 @@
        Building      hand-written, evergreen lines (edit $builds below).
        Making        ONLY when a post in the Making category (default
                      "LEGO") is under 30 days old: its photo and title.
+                     On This Day posts never count, even in LEGO (Dec
+                     27, 2026, Toby): they are old builds.
                      A small script removes it on day 30 even if the
                      site has not rebuilt. Every new post resets the 30.
        Directory     "Take a look around": one card that opens the
@@ -159,10 +161,17 @@
 {{- end -}}
 {{- with $offLast -}}{{- if gt .Date.Unix $latest -}}{{- $latest = .Date.Unix -}}{{- $latestT = .Date -}}{{- end -}}{{- end -}}
 
-{{/* ---- MAKING: newest post in the Making category, if under 30 days */}}
+{{/* ---- MAKING: newest post in the Making category, if under 30 days.
+     Dec 27, 2026 (Toby): On This Day posts are skipped, found by the
+     category or the title, the same check as the home page. */}}
 {{- $make := false -}}{{- $makeSrc := "" -}}
 {{- $makeCutoff := now.AddDate 0 0 -30 -}}
-{{- with first 1 (where (where site.RegularPages "Type" "post") "Params.categories" "intersect" (slice $makingCat)).ByDate.Reverse -}}
+{{- $makePool := slice -}}
+{{- range (where (where site.RegularPages "Type" "post") "Params.categories" "intersect" (slice $makingCat)).ByDate.Reverse -}}
+  {{- $otd := or (in (lower (delimit (.Params.categories | default (slice)) "|")) "on this day") (findRE "^[^A-Za-z0-9]*On This Day" (trim .Title " \n\t") 1) -}}
+  {{- if not $otd -}}{{- $makePool = $makePool | append . -}}{{- end -}}
+{{- end -}}
+{{- with first 1 $makePool -}}
   {{- $m := index . 0 -}}
   {{- if not ($m.Date.Before $makeCutoff) -}}
     {{- $make = $m -}}

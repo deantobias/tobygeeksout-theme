@@ -536,28 +536,32 @@
     {{ $scored := slice }}
     {{ $fallback := slice }}
 
-    {{ range .Site.RegularPages }}
-      {{ if and (eq .Type "post") (ne .Permalink $currentPermalink) }}
-        {{ $score := 0 }}
-        {{ $matchCat := "" }}
-        {{ $candidateCats := .Params.categories }}
-        {{ range $currentCats }}
-          {{ $thisCat := . }}
-          {{ range $candidateCats }}
-            {{ if eq . $thisCat }}
-              {{ $score = add $score 1 }}
-              {{ if eq $matchCat "" }}{{ $matchCat = $thisCat }}{{ end }}
-            {{ end }}
-          {{ end }}
-        {{ end }}
-        {{ if gt $score 0 }}
-          {{ $key := add (mul $score 10000000000) .Date.Unix }}
-          {{ $scored = $scored | append (dict "page" . "key" $key "cat" $matchCat) }}
-        {{ else if .Title }}
-          {{ $fallback = $fallback | append (dict "page" . "key" .Date.Unix "cat" "") }}
-        {{ end }}
-      {{ end }}
-    {{ end }}
+    {{/* Dec 27, 2026 (Toby + Claude, speed): the dashes in the two loops
+         below matter. They run once per post on the whole blog, and
+         without them every pass left empty lines in the page: about 173 KB
+         of blank space on a one-line post. */}}
+    {{- range .Site.RegularPages -}}
+      {{- if and (eq .Type "post") (ne .Permalink $currentPermalink) -}}
+        {{- $score := 0 -}}
+        {{- $matchCat := "" -}}
+        {{- $candidateCats := .Params.categories -}}
+        {{- range $currentCats -}}
+          {{- $thisCat := . -}}
+          {{- range $candidateCats -}}
+            {{- if eq . $thisCat -}}
+              {{- $score = add $score 1 -}}
+              {{- if eq $matchCat "" -}}{{- $matchCat = $thisCat -}}{{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if gt $score 0 -}}
+          {{- $key := add (mul $score 10000000000) .Date.Unix -}}
+          {{- $scored = $scored | append (dict "page" . "key" $key "cat" $matchCat) -}}
+        {{- else if .Title -}}
+          {{- $fallback = $fallback | append (dict "page" . "key" .Date.Unix "cat" "") -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
 
     {{ $top := slice }}
     {{ if $scored }}
@@ -568,11 +572,11 @@
 
     {{/* Not enough category matches — fill with recent titled posts */}}
     {{ if and (lt (len $top) 6) $fallback }}
-      {{ range sort $fallback "key" "desc" }}
-        {{ if lt (len $top) 6 }}
-          {{ $top = $top | append . }}
-        {{ end }}
-      {{ end }}
+      {{- range sort $fallback "key" "desc" -}}
+        {{- if lt (len $top) 6 -}}
+          {{- $top = $top | append . -}}
+        {{- end -}}
+      {{- end -}}
     {{ end }}
 
     {{ if $top }}

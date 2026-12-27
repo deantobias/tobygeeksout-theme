@@ -98,17 +98,20 @@
      archive (same title-only rule as "Now Watching:"). */}}
 {{ $excluded := slice "Movie Reviews" "TV Reviews" "Book Reviews" "Micro" "Currently Reading" "Word of the Day" }}
 {{ $recentPool := slice }}
-{{ range where .Site.Pages.ByDate.Reverse "Type" "post" }}
-  {{ $skip := false }}
-  {{ range .Params.categories }}
-    {{ if in $excluded . }}{{ $skip = true }}{{ end }}
-  {{ end }}
-  {{ if not .Title }}{{ $skip = true }}{{ end }}
-  {{ if findRE `(?i)^\W*(now watching|watchlist|currently reading|want to read)\b` .Title 1 }}{{ $skip = true }}{{ end }}
-  {{ if or (in .Content "watch-log-head") (in .Content "watch-log-md-head") }}{{ $skip = false }}{{ end }}
-  {{ if or (in (lower (delimit (.Params.categories | default (slice)) "|")) "on this day") (findRE "^[^A-Za-z0-9]*On This Day" (trim .Title " ") 1) }}{{ $skip = true }}{{ end }}
-  {{ if not $skip }}{{ $recentPool = $recentPool | append . }}{{ end }}
-{{ end }}
+{{/* Dec 27, 2026 (Toby + Claude, speed): the dashes in the loops that go
+     through every post (here, Micros and Word Nerd below) keep them from
+     leaving about 100 KB of empty lines in the page. */}}
+{{- range where .Site.Pages.ByDate.Reverse "Type" "post" -}}
+  {{- $skip := false -}}
+  {{- range .Params.categories -}}
+    {{- if in $excluded . -}}{{- $skip = true -}}{{- end -}}
+  {{- end -}}
+  {{- if not .Title -}}{{- $skip = true -}}{{- end -}}
+  {{- if findRE `(?i)^\W*(now watching|watchlist|currently reading|want to read)\b` .Title 1 -}}{{- $skip = true -}}{{- end -}}
+  {{- if or (in .Content "watch-log-head") (in .Content "watch-log-md-head") -}}{{- $skip = false -}}{{- end -}}
+  {{- if or (in (lower (delimit (.Params.categories | default (slice)) "|")) "on this day") (findRE "^[^A-Za-z0-9]*On This Day" (trim .Title " ") 1) -}}{{- $skip = true -}}{{- end -}}
+  {{- if not $skip -}}{{- $recentPool = $recentPool | append . -}}{{- end -}}
+{{- end -}}
 {{/* PINNED SPOTLIGHT (Sept 30, 2026, Toby picked "top of Recent
      Geekouts"): the newest titled Spotlight post is pinned in a slim row
      right under the Recent Geekouts heading, until a newer Spotlight
@@ -518,17 +521,17 @@
        Hidden until the category has posts — appears on its own with
        the first one, like every other section built today. */}}
   {{ $microPool := slice }}
-  {{ range where .Site.Pages.ByDate.Reverse "Type" "post" }}
-    {{ $isMicro := false }}
-    {{ range .Params.categories }}
-      {{ if eq . "Micro" }}{{ $isMicro = true }}{{ end }}
-    {{ end }}
-    {{/* Nov 15, 2026 (Toby): a Watch Log tagged Micro stays out of this
+  {{- range where .Site.Pages.ByDate.Reverse "Type" "post" -}}
+    {{- $isMicro := false -}}
+    {{- range .Params.categories -}}
+      {{- if eq . "Micro" -}}{{- $isMicro = true -}}{{- end -}}
+    {{- end -}}
+    {{- /* Nov 15, 2026 (Toby): a Watch Log tagged Micro stays out of this
          box - it shows in Recent Geekouts now (see rg-title.html), so it
-         would be on the home page twice. It is still on /categories/micro/. */}}
-    {{ if or (in .Content "watch-log-head") (in .Content "watch-log-md-head") }}{{ $isMicro = false }}{{ end }}
-    {{ if $isMicro }}{{ $microPool = $microPool | append . }}{{ end }}
-  {{ end }}
+         would be on the home page twice. It is still on /categories/micro/. */ -}}
+    {{- if or (in .Content "watch-log-head") (in .Content "watch-log-md-head") -}}{{- $isMicro = false -}}{{- end -}}
+    {{- if $isMicro -}}{{- $microPool = $microPool | append . -}}{{- end -}}
+  {{- end -}}
   {{/* Aug 29, 2026 (Toby): ONE micro, not three. Three full-width
        Lora paragraphs were eating a lot of page for 300-character
        statuses. The newest shows in full with the ledger's day
@@ -546,11 +549,11 @@
        thing on screen.
        ============================================================ */}}
   {{ $wordPool := slice }}
-  {{ range where .Site.Pages.ByDate.Reverse "Type" "post" }}
-    {{ if in .Params.categories "Word of the Day" }}
-      {{ $wordPool = $wordPool | append . }}
-    {{ end }}
-  {{ end }}
+  {{- range where .Site.Pages.ByDate.Reverse "Type" "post" -}}
+    {{- if in .Params.categories "Word of the Day" -}}
+      {{- $wordPool = $wordPool | append . -}}
+    {{- end -}}
+  {{- end -}}
   {{/* HUTCH OS home data (Nov 2, 2026): JSON for the Hutch home screen. Inert unless ?hutch=on. */}}
   {{/* "me" (Nov 14): name, avatar and username for the Blog app header. Read
        here, written exactly as head.html does (.Site.Author...), because

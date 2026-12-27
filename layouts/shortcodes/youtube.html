@@ -1,5 +1,10 @@
 {{ $id := .Get "id" }}
 {{ $title := .Get "title" | default "Watch on YouTube" }}
+{{/* Dec 27, 2026: the player's name for screen readers: the title given in
+     the shortcode, else the post's title, else "YouTube video" */}}
+{{ $frameTitle := "YouTube video" }}
+{{ with .Page.Title }}{{ $frameTitle = printf "YouTube video: %s" . }}{{ end }}
+{{ with .Get "title" }}{{ $frameTitle = printf "YouTube video: %s" . }}{{ end }}
 {{ $shorts := .Get "shorts" | default "false" }}
 {{ $newsletter := .Get "newsletter" | default "false" }}
 {{ $thumb := printf "https://img.youtube.com/vi/%s/maxresdefault.jpg" $id }}
@@ -21,10 +26,10 @@
   </a>
 {{ else if eq $shorts "true" }}
   <div class="yt-embed yt-shorts">
-    <iframe src="https://www.youtube.com/embed/{{ $id }}" frameborder="0" allowfullscreen loading="lazy"></iframe>
+    <iframe src="https://www.youtube.com/embed/{{ $id }}" title="{{ $frameTitle }}" frameborder="0" allowfullscreen loading="lazy"></iframe>
   </div>
 {{ else }}
   <div class="yt-embed">
-    <iframe src="https://www.youtube.com/embed/{{ $id }}" frameborder="0" allowfullscreen loading="lazy"></iframe>
+    <iframe src="https://www.youtube.com/embed/{{ $id }}" title="{{ $frameTitle }}" frameborder="0" allowfullscreen loading="lazy"></iframe>
   </div>
 {{ end }}

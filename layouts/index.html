@@ -96,17 +96,23 @@
      The old retired "Want to Read - ..." posts are tagged Bookshelf, so "want to read" joined
      the title list below to keep them out of the rows and From the
      archive (same title-only rule as "Now Watching:"). */}}
-{{ $excluded := slice "Movie Reviews" "TV Reviews" "Book Reviews" "Micro" "Currently Reading" "Word of the Day" }}
+{{/* Dec 27, 2026 (Toby): micros come through, on Classic and Hutch. He
+     doesn't post them often enough for their own section, so "Micro" came
+     OFF this list and the Micros section is gone. An untitled micro shows
+     its first sentence as the title (rg-title.html). Other untitled posts
+     still stay out. From the archive skips untitled micros, as before.
+     Micros left: /categories/micro/. */}}
+{{ $excluded := slice "Movie Reviews" "TV Reviews" "Book Reviews" "Currently Reading" "Word of the Day" }}
 {{ $recentPool := slice }}
 {{/* Dec 27, 2026 (Toby + Claude, speed): the dashes in the loops that go
-     through every post (here, Micros and Word Nerd below) keep them from
+     through every post (here, and Word Nerd below) keep them from
      leaving about 100 KB of empty lines in the page. */}}
 {{- range where .Site.Pages.ByDate.Reverse "Type" "post" -}}
   {{- $skip := false -}}
   {{- range .Params.categories -}}
     {{- if in $excluded . -}}{{- $skip = true -}}{{- end -}}
   {{- end -}}
-  {{- if not .Title -}}{{- $skip = true -}}{{- end -}}
+  {{- if and (not .Title) (not (in (.Params.categories | default (slice)) "Micro")) -}}{{- $skip = true -}}{{- end -}}
   {{- if findRE `(?i)^\W*(now watching|watchlist|currently reading|want to read)\b` .Title 1 -}}{{- $skip = true -}}{{- end -}}
   {{- if or (in .Content "watch-log-head") (in .Content "watch-log-md-head") -}}{{- $skip = false -}}{{- end -}}
   {{- if or (in (lower (delimit (.Params.categories | default (slice)) "|")) "on this day") (findRE "^[^A-Za-z0-9]*On This Day" (trim .Title " ") 1) -}}{{- $skip = true -}}{{- end -}}
@@ -315,7 +321,7 @@
       <span class="journal-feature-text">
         <span class="journal-kicker"><a class="spot-tag" href="{{ $spotURL }}">★ Spotlight</a><time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "Jan 2" }}</time></span>
         <a href="{{ .Permalink }}" class="journal-feature-title journal-stretch p-name u-url">{{ $rg.t }}</a>
-        <span class="journal-feature-sum">{{ if $rg.s }}{{ $rg.s }}{{ else }}{{ partial "clean-summary.html" . }}{{ end }}</span>
+        {{ if or $rg.s (not $rg.m) }}<span class="journal-feature-sum">{{ if $rg.s }}{{ $rg.s }}{{ else }}{{ partial "clean-summary.html" . }}{{ end }}</span>{{ end }}
         {{ partial "rg-read.html" (dict "p" . "t" $rg.t) }}
       </span>
       {{ if $thumb }}<img class="journal-feature-img" src="{{ $thumb | safeURL }}" alt="" loading="lazy" decoding="async" width="640" height="480">{{ end }}
@@ -328,7 +334,7 @@
       <span class="journal-feature-text">
         <span class="journal-kicker"><time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "Jan 2" }}</time></span>
         <a href="{{ .Permalink }}" class="journal-feature-title journal-stretch p-name u-url">{{ $rg.t }}</a>
-        <span class="journal-feature-sum">{{ if $rg.s }}{{ $rg.s }}{{ else }}{{ partial "clean-summary.html" . }}{{ end }}</span>
+        {{ if or $rg.s (not $rg.m) }}<span class="journal-feature-sum">{{ if $rg.s }}{{ $rg.s }}{{ else }}{{ partial "clean-summary.html" . }}{{ end }}</span>{{ end }}
         {{ partial "rg-read.html" (dict "p" . "t" $rg.t) }}
       </span>
       {{ if $thumb }}<img class="journal-feature-img" src="{{ $thumb | safeURL }}" alt="" loading="lazy" decoding="async" width="640" height="480">{{ end }}
@@ -344,7 +350,7 @@
       {{ if $thumb }}<img class="journal-thumb" src="{{ $thumb | safeURL }}" alt="" loading="lazy" decoding="async" width="168" height="112">{{ else }}<span class="journal-slot" aria-hidden="true"></span>{{ end }}
       <span class="journal-text">
         <a href="{{ .Permalink }}" class="journal-title journal-stretch u-url">{{ $rg.t }}</a>
-        <span class="journal-sum">{{ if $rg.s }}{{ $rg.s }}{{ else }}{{ partial "clean-summary.html" . }}{{ end }}</span>
+        {{ if or $rg.s (not $rg.m) }}<span class="journal-sum">{{ if $rg.s }}{{ $rg.s }}{{ else }}{{ partial "clean-summary.html" . }}{{ end }}</span>{{ end }}
         <span class="journal-meta"><a class="spot-tag" href="{{ $spotURL }}">★ Spotlight</a></span>
         {{ partial "rg-read.html" (dict "p" . "t" $rg.t) }}
       </span>
@@ -361,7 +367,7 @@
       {{ if $thumb }}<img class="journal-thumb" src="{{ $thumb | safeURL }}" alt="" loading="lazy" decoding="async" width="168" height="112">{{ else }}<span class="journal-slot" aria-hidden="true"></span>{{ end }}
       <span class="journal-text">
         <a href="{{ .Permalink }}" class="journal-title journal-stretch u-url">{{ $rg.t }}</a>
-        <span class="journal-sum">{{ if $rg.s }}{{ $rg.s }}{{ else }}{{ partial "clean-summary.html" . }}{{ end }}</span>
+        {{ if or $rg.s (not $rg.m) }}<span class="journal-sum">{{ if $rg.s }}{{ $rg.s }}{{ else }}{{ partial "clean-summary.html" . }}{{ end }}</span>{{ end }}
         {{ partial "rg-read.html" (dict "p" . "t" $rg.t) }}
       </span>
     </div>
@@ -393,8 +399,10 @@
   {{- $archData := slice -}}
   {{- $archFirst := slice -}}
   {{- range first 250 $archAll -}}
+    {{- if or .Title (not (partial "rg-title.html" .).m) -}}
     {{- $archData = $archData | append (dict "t" (partial "rg-title.html" .).t "u" .RelPermalink "d" (.Date.Format "Jan 2, 2006") "s" (in .Params.categories "Spotlight") "p" (eq .RelPermalink $pinURL)) -}}
     {{- if lt (len $archFirst) 3 -}}{{- $archFirst = $archFirst | append . -}}{{- end -}}
+    {{- end -}}
   {{- end -}}
   {{ if $archData }}
   <section class="arch" aria-labelledby="arch-heading">
@@ -515,28 +523,6 @@
   </div>
   {{ end }}
 
-  {{/* MICROS (July 22, 2026, Toby's design) — quick untitled thoughts,
-       300 chars or less, category "Micro". FULL content shown (they're
-       short by definition), Lora reading text, date links to the post.
-       Hidden until the category has posts — appears on its own with
-       the first one, like every other section built today. */}}
-  {{ $microPool := slice }}
-  {{- range where .Site.Pages.ByDate.Reverse "Type" "post" -}}
-    {{- $isMicro := false -}}
-    {{- range .Params.categories -}}
-      {{- if eq . "Micro" -}}{{- $isMicro = true -}}{{- end -}}
-    {{- end -}}
-    {{- /* Nov 15, 2026 (Toby): a Watch Log tagged Micro stays out of this
-         box - it shows in Recent Geekouts now (see rg-title.html), so it
-         would be on the home page twice. It is still on /categories/micro/. */ -}}
-    {{- if or (in .Content "watch-log-head") (in .Content "watch-log-md-head") -}}{{- $isMicro = false -}}{{- end -}}
-    {{- if $isMicro -}}{{- $microPool = $microPool | append . -}}{{- end -}}
-  {{- end -}}
-  {{/* Aug 29, 2026 (Toby): ONE micro, not three. Three full-width
-       Lora paragraphs were eating a lot of page for 300-character
-       statuses. The newest shows in full with the ledger's day
-       numeral beside it; "More micros" carries the rest. */}}
-  {{ $micros := first 1 $microPool }}
   {{/* ============================================================
        WORD NERD ALERT (Aug 19, 2026, Toby)
        Renders the newest "Word of the Day" post IN FULL, exactly like
@@ -559,45 +545,9 @@
        here, written exactly as head.html does (.Site.Author...), because
        Micro.blog's newer Hugo only understands it in that form. */}}
   {{ partial "hutch-home-data.html" (dict "recent" (first 3 $recentPool) "pool" $recentPool "words" $wordPool "site" .Site "me" (dict "n" .Site.Author.name "av" .Site.Author.avatar "user" .Site.Author.username)) }}
-  {{/* Sept 30, 2026 (Toby): Micro and Word Nerd Alert share one row
-       from 1024 up - the word card stretched across the full column
-       left a lot of empty space on its right. Below 1024 they stack,
-       micro first. The band used to sit ABOVE Recent Geekouts, outside
-       .feed-wrapper; it lives inside it now, so section 95 undoes the
-       gutter math section 86 gave it as a sibling. Band markup and
-       the pill-swap script (custom_footer.html) are unchanged. */}}
-  {{/* Oct 9, 2026 (Toby): Micro stands ALONE again, full width, open
-       section with the ledger date (the Sept 30 pair with Word Nerd
-       Alert is gone - the word moved to "Bookshelf & Define" below).
-       No "Keep reading" link: nothing cuts the micro anymore, so it
-       shows in full like it did before the pair. The fit script and
-       the pair-only styles (section 95) are no longer used. */}}
-  {{ if $micros }}
-  <div class="micro-section">
-    <div class="feed-head">
-      <h2 class="feed-label">💬 Micros</h2>
-      <a class="feed-more" href="{{ "/categories/micro/" | absURL }}">More micros →</a>
-    </div>
-    {{ range $micros }}
-    {{/* Dec 15, 2026 (Toby): the micro's photo is a small square beside the
-         text instead of filling the column (partials/micro-photo.html,
-         CSS section 158). Clicking it opens the post. */}}
-    {{ $mp := partial "micro-photo.html" (dict "html" (partial "loc-strip.html" (dict "page" . "html" .Content))) }}
-    <div class="micro-entry h-entry{{ if $mp.photo }} micro-entry--photo{{ end }}">
-      <span class="journal-date" aria-hidden="true">
-        <span class="journal-date-day">{{ .Date.Format "2" }}</span>
-        <span class="journal-date-month">{{ .Date.Format "Jan" }}</span>
-        <span class="journal-date-year">{{ .Date.Format "2006" }}</span>
-      </span>
-      <div class="micro-entry-main">
-        {{ if $mp.photo }}<a class="micro-thumb" href="{{ .Permalink }}"><img class="u-photo" src="{{ $mp.photo | safeURL }}" alt="{{ $mp.alt | default "Photo from this post" }}" loading="lazy" decoding="async" width="168" height="168">{{ if $mp.more }}<span class="micro-thumb-more">+{{ $mp.more }}</span>{{ end }}</a>{{ end }}
-        <div class="micro-entry-text e-content">{{ $mp.html | safeHTML }}</div>
-        <a href="{{ .Permalink }}" class="micro-entry-date u-url">{{ .Date.Format "January 2, 2006" }} ∞</a>
-      </div>
-    </div>
-    {{ end }}
-  </div>
-  {{ end }}
+  {{/* Dec 27, 2026 (Toby): the Micros section used to sit here. Micros are
+       rows in Recent Geekouts now; its markup is in git history (last in
+       commit 4cb6ac9), with partials/micro-photo.html. */}}
 
   {{/* ============================================================
        WATCHING & READING (Sept 30, 2026, Toby)

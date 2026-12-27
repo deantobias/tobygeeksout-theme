@@ -1,0 +1,31 @@
+{{- /* partials/lead-words.html (Dec 27, 2026, Toby + Claude)
+     An untitled post's own first words, for the places that need a title.
+       t = its first sentence (a very short one takes the next along, a
+           very long one is cut at a word with an ellipsis)
+       s = the words after t, so a row never says the same thing twice
+           ("" when t is the whole post)
+     Both are plain text. t is "" when the post has no words (photo only).
+     Left out: the check-in place name, the check-in map, photos and an
+     embed's "View on Instagram" line.
+     Used by: rg-title.html (micros in Recent Geekouts), page-title.html.
+     Call: {{ $lw := partialCached "lead-words.html" . .RelPermalink }} */ -}}
+{{- $h := partial "loc-strip.html" (dict "page" . "html" .Content) -}}
+{{- $h = replaceRE `(?is)<(script|style)\b.*?</(script|style)>` " " $h -}}
+{{- $h = replaceRE `(?is)<table[^>]*post-inline-map.*?</table>|<div[^>]*>\s*<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>\s*</div>|<p>\s*<a[^>]+openstreetmap\.org/[^>]*>\s*<img[^>]*>\s*</a>.*?</p>` " " $h -}}
+{{- $h = replaceRE `(?s)<div\b[^>]*class="[^"]*\bembed-md-caption\b[^"]*"[^>]*>.*?</div>|<span\b[^>]*class="[^"]*\bsocial-embed-caption\b[^"]*"[^>]*>.*?</span>|<p>\s*<a\b[^>]*>\s*▶[^<]*</a>\s*</p>` " " $h -}}
+{{- $h = replaceRE `(?i)<br\s*/?>|</(p|h[1-6]|li|td|th|tr|div|blockquote|figcaption)>` " " $h -}}
+{{- $x := trim (replaceRE `[\s\x{00A0}]+` " " ($h | plainify | htmlUnescape | htmlUnescape)) " " -}}
+{{- $t := $x -}}{{- $s := "" -}}
+{{- with findRE `^.{20,}?[.!?…]+["”’)]*(?:\s|$)` $x 1 -}}
+  {{- $t = trim (index . 0) " " -}}
+  {{- $s = trim (strings.TrimPrefix (index . 0) $x) " " -}}
+{{- end -}}
+{{- if gt (strings.RuneCount $t) 110 -}}
+  {{- $cut := "" -}}
+  {{- with findRE `^.{1,90}\s` $x 1 -}}{{- $cut = index . 0 -}}{{- end -}}
+  {{- if $cut -}}
+    {{- $t = printf "%s…" (trim $cut " ,;:") -}}
+    {{- $s = printf "…%s" (trim (strings.TrimPrefix $cut $x) " ") -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "t" $t "s" $s) -}}

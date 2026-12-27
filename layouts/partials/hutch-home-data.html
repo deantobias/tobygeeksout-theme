@@ -10,7 +10,8 @@
        photo   - the newest "Photos" post with an uploaded photo,
                  same rules as shortcodes/photo.html
        dates   - dates of the newest Recent Geekouts posts, for
-                 "N posts this week" (Micro, Watching etc. don't count)
+                 "N posts this week" (Watching etc. don't count; micros
+                 do since Dec 27, 2026, when they joined the list)
        cats    - every category with its count, for Hutch Search
        words   - every word, for Hutch Search
      Only used when Hutch OS is switched on (?hutch=on). Traditional
@@ -39,8 +40,8 @@
        Nov 9" here too instead of a bare date */}}
   {{- $rg := partial "rg-title.html" . -}}
   {{/* Nov 24 (Toby): the next two get their first lines too (one line on laptops) */}}
-  {{- $x := "" -}}{{- if lt (len $recent) 3 -}}{{- if $rg.s -}}{{- $x = $rg.s | htmlUnescape -}}{{/* Nov 25: "Lee Cronin&#39;s" showed its code */}}{{- else -}}{{- $x = partial "clean-summary.html" (dict "page" .) | plainify | htmlUnescape | replaceRE `\s+` " " | truncate (cond (eq (len $recent) 0) 220 160) | htmlUnescape -}}{{- end -}}{{- end -}}
-  {{- $recent = $recent | append (dict "t" $rg.t "u" .RelPermalink "d" (.Date.Format "Jan 2") "img" $thumb "x" (trim $x " ")) -}}
+  {{- $x := "" -}}{{- if lt (len $recent) 3 -}}{{- if or $rg.s $rg.m -}}{{- $x = $rg.s | htmlUnescape -}}{{/* Nov 25: "Lee Cronin&#39;s" showed its code */}}{{- else -}}{{- $x = partial "clean-summary.html" (dict "page" .) | plainify | htmlUnescape | replaceRE `\s+` " " | truncate (cond (eq (len $recent) 0) 220 160) | htmlUnescape -}}{{- end -}}{{- end -}}
+  {{- $recent = $recent | append (dict "t" $rg.t "u" .RelPermalink "d" (.Date.Format "Jan 2") "img" $thumb "x" (trim $x " ") "m" $rg.m) -}}
 {{- end -}}{{- end -}}
 
 {{- $word := dict -}}

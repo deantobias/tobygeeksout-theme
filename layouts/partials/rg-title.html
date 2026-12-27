@@ -9,6 +9,10 @@
       "Watch Log · Week of Nov 9".
     - The blurb is Toby's note when the log has one, otherwise the shows
       and movies in that week's log, so the row never shows table text.
+    - Dec 27, 2026 (Toby: micros go in Recent Geekouts): an untitled micro
+      gives its first sentence as the title and the rest as the blurb
+      (lead-words.html). m = true tells the row the title already says it
+      all when s is "", so it shows no blurb instead of repeating itself.
   Returns a dict: t = title (plain text), s = blurb (plain text, "" when
   the row should use clean-summary).
   Call: {{ $rg := partial "rg-title.html" . }} ... {{ $rg.t }}
@@ -48,4 +52,14 @@
     {{- with $names -}}{{- $s = delimit . ", " | truncate 160 -}}{{- end -}}
   {{- end -}}
 {{- end -}}
-{{- return (dict "t" $t "s" $s) -}}
+{{- $m := false -}}
+{{- if not $t -}}
+  {{- range .Params.categories -}}{{- if eq (lower .) "micro" -}}{{- $m = true -}}{{- end -}}{{- end -}}
+  {{- if $m -}}
+    {{- $lw := partialCached "lead-words.html" . .RelPermalink -}}
+    {{- $t = $lw.t -}}
+    {{- $s = $lw.s | truncate 180 | htmlUnescape -}}
+    {{- if not $t -}}{{- $t = printf "Photo from %s" (.Date.Format "January 2") -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "t" $t "s" $s "m" $m) -}}

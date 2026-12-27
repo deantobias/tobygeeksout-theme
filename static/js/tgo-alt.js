@@ -106,7 +106,18 @@
     closeAll(null);
   }, true);
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && document.querySelector('.tgo-alt-open')) { closeAll(null); return; }
+    if (e.key === 'Escape') {
+      /* Dec 27, 2026: Esc puts you back on the ALT badge, like the x does,
+         unless you had already moved on to something else */
+      var oh = document.querySelector('.tgo-alt-open');
+      if (oh) {
+        var ae = document.activeElement, inside = !ae || ae === document.body || oh.contains(ae);
+        closeAll(null);
+        var ob = inside && oh.querySelector(':scope > .tgo-alt-b');
+        if (ob) try { ob.focus({ preventScroll: true }); } catch (er) {}
+        return;
+      }
+    }
     var b = e.target.closest && e.target.closest('span.tgo-alt-b');
     if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); b.click(); }
   }, true);

@@ -2135,21 +2135,9 @@
     var t = e.target;
     if (t && t.tagName === 'IMG' && /i\.ytimg\.com\/vi\/[^/]+\/(hq720|oardefault)\.jpg/.test(t.src)) t.src = t.src.replace(/(hq720|oardefault)\.jpg/, 'hqdefault.jpg');
   }, true);
-  /* Dec 15 (Toby, mockup v321: "how do they know that i have new micro
-     posts, it won't show in recent geekouts"): one quiet line at the bottom
-     of Recent Geekouts, "3 new micros this week", only in a week with
-     micros (the last 7 days, today included). It opens the Blog app with
-     Micros on. Hutch only: Classic has its own micro section */
-  function microLine() {
-    var tl = (HOME && HOME.tl) || [], d = new Date(); d.setDate(d.getDate() - 6);
-    var from = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-    var n = tl.filter(function (x) { return x.iso >= from && x.k !== 'wl' && (x.cs || [x.c]).some(function (c) { return /^micro$/i.test(c || ''); }); }).length;
-    if (!n) return '';
-    var w = n + ' new micro' + (n === 1 ? '' : 's');
-    return '<a class="hh-mfoot" href="/?app=blog&amp;show=micro" aria-label="' + w + ' this week: open them in the Blog app">' +
-      '<span class="l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>' +
-      '<span><b>' + w + '</b> this week</span></span><span class="r">Micros ›</span></a>';
-  }
+  /* Dec 27, 2026 (Toby): the "3 new micros this week" line (Dec 15) is
+     gone. Micros are rows in Recent Geekouts now, like on Classic, so
+     there was nothing left for it to point out. */
   function otdCard() {
     var o = HOME.otd; if (!o || !o.u) return '';
     var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
@@ -2533,7 +2521,8 @@
     /* Dec 1 (Toby): every post on the laptop home gets its first line */
     (HOME.recent || []).forEach(function (r) {
       var tlx = (HOME.tl || []).filter(function (t) { return t.u === r.u; })[0];
-      if (tlx && tlx.x && !(tlx.wl && tlx.wl.it)) r.x = tlx.x;
+      /* Dec 27: a micro's title is its own first words (r.m), and r.x is the rest */
+      if (tlx && tlx.x && !r.m && !(tlx.wl && tlx.wl.it)) r.x = tlx.x;
     });
     var rows = (HOME.recent || []).map(function (r, i) {
       /* Nov 5 (v64, Toby): the newest post is featured, its title bigger
@@ -2621,7 +2610,7 @@
         '<div class="hh-dkapps">' + DKAPPS.map(function (k) { return '<span class="' + (TQUAD.indexOf(k) > -1 ? 'hh-dkq' : DK10.indexOf(k) > -1 ? 'hh-dk2' : 'hh-dkx') + '">' + appIcon(k) + '</span>'; }).join('') +
           /* Dec 16 (Toby): All apps at the end of the two rows in an upright laptop window (hutch.css) */
           '<span class="hh-dka">' + allIcon('') + '</span></div></div>' +
-        '<section class="hh-wg hh-posts" aria-label="Recent Geekouts"><div class="hh-wtag">Recent Geekouts<a href="/?app=blog">See all ›</a></div>' + rows + microLine() + '</section>' +
+        '<section class="hh-wg hh-posts" aria-label="Recent Geekouts"><div class="hh-wtag">Recent Geekouts<a href="/?app=blog">See all ›</a></div>' + rows + '</section>' +
         photo + photos + word + bigDesk() +
       '</div>' +
       '<button type="button" class="hh-handle" data-sheet="apps" aria-label="All apps">' + ic('up', 2.4) + '<span>All apps</span></button>' +
@@ -3227,10 +3216,7 @@
       for (var xi = 0; xi < xr.length; xi++) {
         xr[xi].classList.add('on');
         var pr = pc.getBoundingClientRect();
-        /* (Dec 16, Toby's Lenovo window 884 wide: "3 new micros this week"
-           ran out below the card) the micros line has to fit too */
-        var mf = pc.querySelector('.hh-mfoot'), mb = mf ? mf.getBoundingClientRect().bottom : 0;
-        if (pr.height > h0 + 1 + slack || xr[xi].getBoundingClientRect().bottom > pr.bottom - padB + 1 || mb > pr.bottom + 1 || areaOver()) { xr[xi].classList.remove('on'); break; }
+        if (pr.height > h0 + 1 + slack || xr[xi].getBoundingClientRect().bottom > pr.bottom - padB + 1 || areaOver()) { xr[xi].classList.remove('on'); break; }
       }
     };
     addRows();

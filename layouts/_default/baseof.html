@@ -92,10 +92,13 @@
        copy of the snow (static/js/tgo-flakes.js). Blockers stop the
        plugin's snowfall.js for many readers; this name gets through. */}}
   {{ with .Site.Params.plugins_js }}{{ range . }}{{ if in . "snowfall" }}
-  <script src="{{ "js/tgo-flakes.js" | relURL }}?{{ now.Unix }}" defer></script>
+  <script src="{{ "js/tgo-flakes.js" | relURL }}?{{ partial "hutch-ver.html" . | chomp }}" defer></script>
   {{ end }}{{ end }}{{ end }}
-  {{/* Dec 23, 2026: the ALT badge on photos with a description (single posts, Photos, Memories) */}}
-  <script src="{{ "js/tgo-alt.js" | relURL }}?{{ now.Unix }}" defer></script>
+  {{/* Dec 23, 2026: the ALT badge on photos with a description (single posts, Photos, Memories).
+       Dec 27, 2026: this and the snow carry the theme's version number, not
+       now.Unix, so a new post no longer makes browsers download them again.
+       BUMP partials/hutch-ver.html when either file changes. */}}
+  <script src="{{ "js/tgo-alt.js" | relURL }}?{{ partial "hutch-ver.html" . | chomp }}" defer></script>
   <!-- Scroll progress bar -->
   <script>
     (function () {

@@ -1,0 +1,16 @@
+{{- /* partials/page-title.html (Dec 27, 2026, Toby + Claude)
+     The title a page gives the browser tab, bookmarks and shared links.
+     A post with a title gives its own. An untitled post used to give
+     nothing (the tab read "| Toby Geeks Out!" and shared links had an
+     empty title), so now:
+       a Watch Log   "Watch Log · Week of December 20–26"
+       other posts   its first words (lead-words.html)
+       photo only    its date, "December 27, 2026"
+     The post itself still has no title; only the tab and shares do. */ -}}
+{{- $t := .Title -}}
+{{- if and (not $t) .IsPage -}}
+  {{- $t = (partial "rg-title.html" .).t -}}
+  {{- if not $t -}}{{- $t = (partialCached "lead-words.html" . .RelPermalink).t -}}{{- end -}}
+  {{- if not $t -}}{{- $t = .Date.Format "January 2, 2006" -}}{{- end -}}
+{{- end -}}
+{{- return $t -}}

@@ -16741,6 +16741,7 @@ body.tgo-night .colo-chip { border-color: rgba(243, 238, 231, .45); box-shadow: 
 .page-body .colophon-page.colophon-page.colophon-page .colo-skytile { position: relative; padding: .9rem .4rem 1.6rem; text-align: center; font-size: .95rem; font-weight: 700; line-height: 1.3; }
 .colo-skytile svg { width: 28px; height: 28px; margin: 0 auto .35rem; }
 .colo-skytile em { display: block; font-style: normal; font-weight: 500; font-size: .8rem; opacity: .85; }
+.colo-skyhex { display: block; white-space: nowrap; margin-top: .3rem; font-weight: 500; font-size: .78rem; font-variant-numeric: tabular-nums; letter-spacing: .01em; opacity: .9; } /* Dec 27, 2026: the stage's page color */
 .colophon-page .sky-dawn   { background: #F6E7D2; color: #1E2D4A; }
 .colophon-page .sky-day    { background: #FAF8F5; color: #1E2D4A; }
 .colophon-page .sky-sunset { background: #F0D7B8; color: #1E2D4A; }
@@ -16753,7 +16754,9 @@ body.tgo-night .colo-chip { border-color: rgba(243, 238, 231, .45); box-shadow: 
   .colo-skytile em { display: none; }
   .colo-skytile svg { width: 22px; height: 22px; }
   .colo-skytile.is-now::after { content: "Now"; }
+  .colo-skyhex { font-size: .66rem; letter-spacing: 0; margin-top: .2rem; }
 }
+@container (max-width: 340px) { .colo-skyhex { font-size: .58rem; } } /* the narrowest phones: still one line */
 .page-body .colophon-page.colophon-page.colophon-page .colo-skyline + .colo-look-tip { margin-top: .6rem; }
 
 /* Short history timeline */

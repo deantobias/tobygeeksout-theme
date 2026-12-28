@@ -15,8 +15,7 @@
   the sky tokens.
   HOW A CARD SHOWS UP: each entry lists slugs to try, first one that
   exists on the site wins. A page that doesn't exist (yet) drops out
-  instead of linking to a 404, so /ai shows up on its own the day it's
-  published. Archive is the home page's archive output, not a page, so
+  instead of linking to a 404. Archive is the home page's archive output, not a page, so
   it's always shown. If no page at all is found (page detection failed
   on this Hugo), every card shows with its first slug.
   NAMES come from each page's own title (leading symbols like the ★
@@ -28,12 +27,19 @@
   "added"; otherwise "Updated" shows for 30 days after "updated".
   A small script takes the tag off on day 30 even without a rebuild.
   To tag a page: add "added" "2026-12-01" or "updated" "2026-12-01".
+  COMING SOON cards (Toby, Dec 28): "soon" on an entry shows a dashed
+  card with a "Coming soon" tag and NO link, after the finished pages
+  in its group.
+    "soon" "auto"  only until the page exists, then it turns into a
+                   normal link by itself (/ai).
+    "soon" "hold"  even though the page already exists, because it
+                   isn't ready for readers (100 Days To Offload, The
+                   2026 Issue). Take "soon" "hold" off to open it, and
+                   add an "added" date for the New tag.
   LEFT OUT ON PURPOSE (Toby, Nov 27): the old pages (/about, /now-old,
   /photos, /photos-i-took, /posts, /post-lists, /long-posts, /replies,
   /test, /micro.blog), The Pulse: 2026 (/the-pulse already shows the
-  current year), OULDHH, The Bookmark (for now), and two that aren't
-  ready yet: 100 Days To Offload (/days-to-offload) and The 2026
-  Issue (/the-2026-issue).
+  current year), OULDHH and The Bookmark (for now).
   Nov 28 (Toby): Archive and Search moved from Slashes to More pages
   (neither is on slashpages.net). Calendar stays in More pages: the
   slashpages /calendar is for dates you observe; Toby's is his posts.
@@ -64,14 +70,13 @@
   (dict "try" (slice "/photo/")              "name" "Photo"                 "desc" "Every photo, newest first"                     "art" "photo")
   (dict "try" (slice "/chipotle/")           "name" "My Chipotle Order"     "desc" "My go-to burrito, in build order"              "art" "chipotle" "added" "2026-11-27")
   (dict "try" (slice "/colophon/" "/under-the-hood/") "name" "Under the Hood" "desc" "How this site is built"                    "art" "hood" "added" "2026-11-27")
-  (dict "try" (slice "/ai/")                 "name" "AI"                    "desc" "How I use AI here, and how I don't"            "art" "ai")
+  (dict "try" (slice "/ai/")                 "name" "AI"                    "desc" "How I use AI here, and how I don't"            "art" "ai" "soon" "auto")
   (dict "try" (slice "/changelog/" "/tinkering/") "name" "The Tinkering Log" "desc" "What's changed on the site lately"           "art" "tinker")
   (dict "try" (slice "/contact/")            "name" "Contact"               "desc" "How to reach me"                               "art" "contact")
 -}}
 {{- /* More pages are shown in groups (Toby, Nov 27; Hutch sends its
      Directory here too). Order of the groups is $moreGroups; a group
-     with no live pages drops out. 100 Days To Offload goes in "Up for
-     a Challenge" once it's ready. */ -}}
+     with no live pages drops out. */ -}}
 {{- $moreGroups := slice "On the Screen & Page" "Through the Lens" "Behind the Blog" "Up for a Challenge" "Stick Around" -}}
 {{- $moreDefs := slice
   (dict "group" "On the Screen & Page" "try" (slice "/watching/")           "name" "Watching"           "desc" "Shows and movies I'm partway through"         "art" "watching")
@@ -86,8 +91,10 @@
   (dict "group" "Behind the Blog"      "try" (slice "/archive/")            "name" "Archive"            "desc" "Every post, by month and category"            "art" "archive")
   (dict "group" "Behind the Blog"      "try" (slice "/calendar/")           "name" "Calendar"           "desc" "Every post, day by day"                       "art" "calendar")
   (dict "group" "Behind the Blog"      "try" (slice "/the-pulse/" "/pulse/") "name" "The Pulse"         "desc" "This year's blog numbers"                     "art" "pulse")
+  (dict "group" "Behind the Blog"      "try" (slice "/the-2026-issue/")     "name" "The 2026 Issue"     "desc" "The best of my 2026 posts, made like a magazine" "art" "issue" "soon" "hold")
   (dict "group" "Up for a Challenge"   "try" (slice "/blaugust/" "/blaugust-2026/") "name" "Blaugust"   "desc" "My 31 days of posting in August"              "art" "blaugust")
   (dict "group" "Up for a Challenge"   "try" (slice "/blogvent/" "/blogvent-2026/") "name" "Blogvent" "desc" "A post a day, December 1 to 25"               "art" "blogvent" "added" "2026-12-03")
+  (dict "group" "Up for a Challenge"   "try" (slice "/days-to-offload/")    "name" "100 Days To Offload" "desc" "Writing 100 posts in a year"                 "art" "offload" "soon" "hold")
   (dict "group" "Stick Around"         "try" (slice "/search/")             "name" "Search"             "desc" "Find any post I've written"                   "art" "search")
   (dict "group" "Stick Around"         "try" (slice "/subscribe/")          "name" "Subscribe"          "desc" "New posts, right to your inbox"               "art" "mailbox")
   (dict "group" "Stick Around"         "try" (slice "/surprise-me/")        "name" "Surprise Me!"       "desc" "Takes you to a random post"                   "art" "dice")
@@ -108,14 +115,18 @@
 {{- $groups := dict -}}
 {{- range $g := slice "slash" "more" -}}
   {{- $defs := cond (eq $g "slash") $slashDefs $moreDefs -}}
-  {{- $out := slice -}}
+  {{- $out := slice -}}{{- $later := slice -}}
   {{- range $d := $defs -}}
     {{- $hit := "" -}}{{- $p := false -}}
     {{- range $d.try -}}
       {{- $k := replaceRE `/+$` "" . -}}
       {{- if and (not $hit) (or (in $always $k) (index $pg $k)) -}}{{- $hit = . -}}{{- with index $pg $k -}}{{- $p = . -}}{{- end -}}{{- end -}}
     {{- end -}}
-    {{- if and (not $hit) (not $trust) -}}{{- $hit = index $d.try 0 -}}{{- end -}}
+    {{- $soon := or (eq ($d.soon | default "") "hold") (and (eq ($d.soon | default "") "auto") (not $hit)) -}}
+    {{- if $soon -}}
+      {{- $hit = "" -}}
+      {{- $later = $later | append (dict "slug" (replaceRE `/+$` "" (index $d.try 0)) "name" $d.name "desc" $d.desc "art" $d.art "group" ($d.group | default "") "soon" true) -}}
+    {{- else if and (not $hit) (not $trust) -}}{{- $hit = index $d.try 0 -}}{{- end -}}
     {{- with $hit -}}
       {{- $name := $d.name -}}{{- $tag := "" -}}{{- $exp := "" -}}
       {{- with $p -}}
@@ -124,13 +135,16 @@
       {{- end -}}
       {{- with $d.added -}}{{- $t := time . -}}{{- if $t.After $cut -}}{{- $tag = "New" -}}{{- $exp = ($t.AddDate 0 0 30).Format "2006-01-02T15:04:05-07:00" -}}{{- end -}}{{- end -}}
       {{- if not $tag -}}{{- with $d.updated -}}{{- $t := time . -}}{{- if $t.After $cut -}}{{- $tag = "Updated" -}}{{- $exp = ($t.AddDate 0 0 30).Format "2006-01-02T15:04:05-07:00" -}}{{- end -}}{{- end -}}{{- end -}}
-      {{- $out = $out | append (dict "url" (. | absURL) "slug" (replaceRE `/+$` "" .) "name" $name "desc" $d.desc "art" $d.art "group" ($d.group | default "") "tag" $tag "exp" $exp) -}}
+      {{- $out = $out | append (dict "url" (. | absURL) "slug" (replaceRE `/+$` "" .) "name" $name "desc" $d.desc "art" $d.art "group" ($d.group | default "") "tag" $tag "exp" $exp "soon" false) -}}
     {{- end -}}
   {{- end -}}
+  {{- range $later -}}{{- $out = $out | append . -}}{{- end -}}
   {{- $groups = merge $groups (dict $g $out) -}}
 {{- end -}}
 {{- $slash := index $groups "slash" -}}
 {{- $more := index $groups "more" -}}
+{{- $nSlash := len (where $slash "soon" false) -}}{{- $nMore := len (where $more "soon" false) -}}
+{{- $nSoon := sub (add (len $slash) (len $more)) (add $nSlash $nMore) -}}
 {{- $chev := `<svg class="dr-chev" aria-hidden="true" focusable="false"><use href="#dr-i-chev"/></svg>` -}}
 <div class="dir-page">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -144,7 +158,9 @@
   <symbol id="dr-a-photo" viewBox="0 0 48 48"><path d="M17 14l3-5h8l3 5z" fill="#1E2D4A"/><rect x="5" y="14" width="38" height="25" rx="4" fill="#1E2D4A"/><rect x="9" y="17" width="7" height="4" rx="1" fill="#E9A23B"/><circle cx="24" cy="27" r="9" fill="#FFFFFF" stroke="#2E4470" stroke-width="2"/><circle cx="24" cy="27" r="5" fill="#C4622D"/><circle cx="22" cy="25" r="1.6" fill="#FFFFFF"/></symbol>
   <symbol id="dr-a-chipotle" viewBox="0 0 48 48"><g transform="rotate(-24 24 24)"><rect x="5" y="16" width="38" height="17" rx="8.5" fill="#EBC88F" stroke="#1E2D4A" stroke-width="2.2"/><path d="M24 16h10.5a8.5 8.5 0 0 1 0 17H24z" fill="#D9DEE5" stroke="#1E2D4A" stroke-width="2.2" stroke-linejoin="round"/><path d="M28 19l2 3-2 3 2 3M34 18l1.5 3-1.5 3 1.5 3" fill="none" stroke="#9AA5B4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="9" cy="24.5" rx="3.4" ry="6.6" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="1.8"/><circle cx="8.6" cy="21.6" r="1.4" fill="#1E2D4A"/><circle cx="9.6" cy="25.4" r="1.4" fill="#C4622D"/><circle cx="8.4" cy="28.2" r="1.2" fill="#E9A23B"/></g></symbol>
   <symbol id="dr-a-hood" viewBox="0 0 48 48"><g transform="translate(20 22)"><circle r="11" fill="#C4622D" stroke="#1E2D4A" stroke-width="2.2"/><path d="M0-15v4M0 11v4M-15 0h4M11 0h4M-10.6-10.6l2.8 2.8M7.8 7.8l2.8 2.8M-10.6 10.6l2.8-2.8M7.8-7.8l2.8-2.8" stroke="#1E2D4A" stroke-width="3.2" stroke-linecap="round"/><circle r="4" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="2"/></g><path d="M30 32l10 10" stroke="#1E2D4A" stroke-width="5" stroke-linecap="round"/><path d="M27 26a6 6 0 0 0 7 8l-3-3 1-3 3-1 3 3a6 6 0 0 0-8-7" fill="#E9A23B" stroke="#1E2D4A" stroke-width="2" stroke-linejoin="round"/></symbol>
-  <symbol id="dr-a-ai" viewBox="0 0 48 48"><path d="M17 6v6M24 6v6M31 6v6M17 36v6M24 36v6M31 36v6M6 17h6M6 24h6M6 31h6M36 17h6M36 24h6M36 31h6" stroke="#1E2D4A" stroke-width="2.4" stroke-linecap="round"/><rect x="11" y="11" width="26" height="26" rx="4" fill="#1E2D4A"/><path d="M24 15c1 5 3 7 8 9-5 1-7 3-8 8-1-5-3-7-8-8 5-2 7-4 8-9z" fill="#E9A23B"/></symbol>
+  <symbol id="dr-a-ai" viewBox="0 0 48 48"><rect x="8" y="7" width="32" height="26" rx="3.5" fill="#1E2D4A"/><rect x="11" y="10" width="26" height="20" rx="1.5" fill="#FAF8F5"/><path d="M23 12.500h10a2 2 0 0 1 2 2v6l-3-1.700h-9a2 2 0 0 1-2-2v-2.300a2 2 0 0 1 2-2z" fill="#C4622D"/><path d="M15 21.500h9a2 2 0 0 1 2 2v2.600a2 2 0 0 1-2 2h-8l-3 1.200v-5.800a2 2 0 0 1 2-2z" fill="#1E2D4A"/><g fill="#FFFFFF"><circle cx="16.700" cy="24.800" r="1.200"/><circle cx="19.900" cy="24.800" r="1.200"/><circle cx="23.100" cy="24.800" r="1.200"/></g><path d="M4 34h40l-3 6H7z" fill="#E9A23B" stroke="#1E2D4A" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="dr-a-issue" viewBox="0 0 48 48"><rect x="13" y="7" width="27" height="36" rx="2" fill="#E5DDD5" stroke="#1E2D4A" stroke-width="2"/><rect x="8" y="4" width="28" height="37" rx="2" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="2.2"/><path d="M9.100 6a.9.9 0 0 1 .9-.9h24a.9.9 0 0 1 .9.9v9H9.100z" fill="#C4622D"/><text x="22" y="13.200" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="8.500" fill="#FFFFFF">2026</text><path d="M12 34l7-10 5 6 3-4 5 8z" fill="#2E4470"/><circle cx="28.500" cy="21" r="2.600" fill="#E9A23B"/><path d="M12 37.500h14" stroke="#C4622D" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="dr-a-offload" viewBox="0 0 48 48"><g transform="rotate(-10 24 24)"><circle cx="24" cy="24" r="19" fill="#FFFFFF" stroke="#C4622D" stroke-width="3"/><circle cx="24" cy="24" r="14.500" fill="none" stroke="#C4622D" stroke-width="1.600" stroke-dasharray="2.600 2.600"/><text x="24" y="29" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="13.500" fill="#1E2D4A">100</text></g></symbol>
   <symbol id="dr-a-tinker" viewBox="0 0 48 48"><path d="M18 16v-5h12v5" fill="none" stroke="#1E2D4A" stroke-width="3" stroke-linejoin="round"/><path d="M33 14l6-9" stroke="#1E2D4A" stroke-width="3.2" stroke-linecap="round"/><circle cx="40" cy="4.5" r="3" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="1.8"/><rect x="5" y="16" width="38" height="24" rx="3" fill="#C4622D" stroke="#1E2D4A" stroke-width="2.2"/><path d="M5 25h38" stroke="#1E2D4A" stroke-width="2.2"/><rect x="20" y="22" width="8" height="6" rx="1.5" fill="#E9A23B" stroke="#1E2D4A" stroke-width="1.8"/></symbol>
   <symbol id="dr-a-archive" viewBox="0 0 48 48"><rect x="12" y="7" width="18" height="14" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="2" transform="rotate(-8 21 14)"/><rect x="19" y="6" width="17" height="15" fill="#FAF8F5" stroke="#1E2D4A" stroke-width="2" transform="rotate(6 27 13)"/><rect x="8" y="19" width="32" height="21" rx="1.5" fill="#C4622D" stroke="#1E2D4A" stroke-width="2.2"/><rect x="6" y="16" width="36" height="7" rx="1.5" fill="#8B3E18" stroke="#1E2D4A" stroke-width="2.2"/><rect x="19" y="28" width="10" height="4" rx="2" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="1.8"/></symbol>
   <symbol id="dr-a-search" viewBox="0 0 48 48"><rect x="6" y="6" width="24" height="30" rx="2" fill="#FFFFFF" stroke="#1E2D4A" stroke-width="2"/><path d="M11 13h14M11 18h10M11 23h12" stroke="#E5DDD5" stroke-width="2.2" stroke-linecap="round"/><path d="M33 33l9 9" stroke="#1E2D4A" stroke-width="5" stroke-linecap="round"/><circle cx="26" cy="26" r="10" fill="#F0DDD3" fill-opacity=".85" stroke="#1E2D4A" stroke-width="3"/><path d="M21 23a6 6 0 0 1 5-4" fill="none" stroke="#C4622D" stroke-width="2.4" stroke-linecap="round"/></symbol>
@@ -206,7 +222,7 @@
 <div class="dr-intro-text">
 <p class="dr-lede">Every page on Toby Geeks Out! that isn't a blog post, all in one spot. Poke around, open a few, and see what's tucked away.</p>
 <p class="dr-note">Up top are my slash pages, the easy-to-guess addresses a lot of personal sites share, like /now and /uses. Below that is everything else I've built along the way.</p>
-<p class="dr-count"><span><b>{{ len $slash }}</b> slash pages</span> <span><b>{{ len $more }}</b> more pages</span></p>
+<p class="dr-count"><span><b>{{ $nSlash }}</b> slash pages</span> <span><b>{{ $nMore }}</b> more pages</span>{{ if $nSoon }} <span><b>{{ $nSoon }}</b> coming soon</span>{{ end }}</p>
 </div>
 </section>
 <section class="dr-sec" aria-labelledby="dr-slash-h">
@@ -217,7 +233,11 @@
 <p class="dr-sub">The well-known ones. Add the word after the slash to my address and you'll land right on it.</p>
 <ul class="dr-slashes">
 {{- range $slash }}
+{{- if .soon }}
+<li><div class="dr-tile dr-soon"><span class="dr-ico"><svg aria-hidden="true" focusable="false"><use href="#dr-a-{{ .art }}"/></svg></span><span class="dr-txt"><span class="dr-slug">{{ .slug }}</span><span class="dr-name">{{ .name }}</span><span class="dr-desc">{{ .desc }}</span><span class="dr-new dr-new--upd">Coming soon</span></span></div></li>
+{{- else }}
 <li><a class="dr-tile{{ if .tag }} has-new{{ if eq .tag "Updated" }} has-upd{{ end }}{{ end }}" href="{{ .url }}">{{ if .tag }}<span class="dr-new{{ if eq .tag "Updated" }} dr-new--upd{{ end }}" data-exp="{{ .exp }}">{{ .tag }}</span>{{ end }}<span class="dr-ico"><svg aria-hidden="true" focusable="false"><use href="#dr-a-{{ .art }}"/></svg></span><span class="dr-txt"><span class="dr-slug">{{ .slug }}</span><span class="dr-name">{{ .name }}</span><span class="dr-desc">{{ .desc }}</span></span></a></li>
+{{- end }}
 {{- end }}
 </ul>
 </section>
@@ -232,7 +252,11 @@
 <h3 class="dr-group" id="dr-g{{ $gi }}">{{ $gn }}</h3>
 <ul class="dr-more" aria-labelledby="dr-g{{ $gi }}">
 {{- range . }}
+{{- if .soon }}
+<li><div class="dr-row dr-soon"><span class="dr-ico dr-ico--sm"><svg aria-hidden="true" focusable="false"><use href="#dr-a-{{ .art }}"/></svg></span><span class="dr-txt"><span class="dr-name">{{ .name }}</span><span class="dr-desc">{{ .desc }}</span><span class="dr-new dr-new--upd">Coming soon</span></span></div></li>
+{{- else }}
 <li><a class="dr-row" href="{{ .url }}"><span class="dr-ico dr-ico--sm"><svg aria-hidden="true" focusable="false"><use href="#dr-a-{{ .art }}"/></svg></span><span class="dr-txt"><span class="dr-name">{{ .name }}</span><span class="dr-desc">{{ .desc }}</span></span>{{ if .tag }}<span class="dr-new{{ if eq .tag "Updated" }} dr-new--upd{{ end }}" data-exp="{{ .exp }}">{{ .tag }}</span>{{ end }}{{ $chev | safeHTML }}</a></li>
+{{- end }}
 {{- end }}
 </ul>
 {{- end }}

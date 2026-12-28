@@ -16916,6 +16916,15 @@ body.tgo-night .colo-chip { border-color: rgba(243, 238, 231, .45); box-shadow: 
 .dir-page .dr-new--upd { background: transparent; color: var(--color-navy); box-shadow: inset 0 0 0 1.5px var(--color-navy); }
 .dir-page .dr-tile.has-upd .dr-txt { padding-right: 5.2rem; }
 @container dir (min-width: 440px) { .dir-page .dr-tile.has-upd .dr-txt { padding-right: 0; } }
+/* "Coming soon" cards (Toby, Dec 28): not links, so a dashed outline,
+   no arrow and no hover lift. The tag reuses the outline pill and sits
+   under the description, so it never squeezes the text or covers the
+   picture on narrow cards. */
+.page-body .dir-page div.dr-soon { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: .9rem; height: 100%; color: var(--color-text); background: transparent; border: 2px dashed var(--color-terra); border-radius: 8px; padding: .75rem .85rem; }
+.page-body .dir-page div.dr-soon .dr-new { position: static; align-self: flex-start; margin-top: .4rem; white-space: nowrap; }
+@container dir (min-width: 440px) {
+  .page-body .dir-page div.dr-tile.dr-soon { flex-direction: column; align-items: flex-start; gap: 0; padding: 1.05rem 1.05rem .95rem; }
+}
 /* end section 137 */
 
 /* ============================================================

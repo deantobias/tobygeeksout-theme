@@ -128,6 +128,16 @@
   .post-content .review-md-facts strong { color: #69635C; }
   .post-content .review-md-tagline p { color: #1E2D4A; }
   .post-content .review-md-note, .post-content .review-md-trailer, .post-content .review-md-links { border-top: 1px solid #E5DDD5; margin-top: 14px; padding-top: 14px; }
+  /* Photos in posts (Dec 27, 2026, Toby): smaller in email so they don't
+     fill the whole screen. Width and height capped, shape kept, nothing
+     cropped, centered. Only single photos (p > img and the like); photo
+     grids in tables keep their own sizes. */
+  .post-content p > img, .post-content p > a > img, .post-content figure > img, .post-content .center > img {
+    width: auto !important; max-width: 100% !important; max-height: 420px !important; margin: 0 auto !important;
+  }
+  @media only screen and (min-width: 481px) {
+    .post-content p > img, .post-content p > a > img, .post-content figure > img, .post-content .center > img { max-width: 440px !important; }
+  }
   @media only screen and (max-width: 599px) {
     .post-content .review-stars { font-size: 26px !important; }
     .post-content .review-head, .post-content .review-facts, .post-content .review-about,

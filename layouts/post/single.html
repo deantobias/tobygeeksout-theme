@@ -262,10 +262,12 @@
            (challenge-count.html) instead — the box only remains for
            untitled posts, which keep their old layout untouched. */}}
       {{ if not .Title }}{{ partial "blaugust-badge.html" . }}{{ end }}
-      {{/* Mountains (Dec 23, Toby): written posts only (partials/is-written.html).
-           A check-in post gets them after its map card, further down. */}}
-      {{ $written := partial "is-written.html" . }}
-      {{ if and $written (not $hasLocCard) }}{{ partial "season-ridge.html" . }}{{ end }}
+      {{/* Mountains: on every post, like a signature (Dec 27, Toby: "it
+           should be on every post"). Dec 23 to 27 they were on written
+           posts only. A check-in post gets them after its map card,
+           further down. partials/is-written.html (which decided it) is no
+           longer used; kept in case. */}}
+      {{ if not $hasLocCard }}{{ partial "season-ridge.html" . }}{{ end }}
       {{ $wordLinks.boxes }}
     </div>
     {{ if $isLongRead }}
@@ -345,8 +347,9 @@
     {{ end }}
   {{ end }}{{ end }}
 
-  {{ if and $written $hasLocCard }}{{ partial "season-ridge.html" . }}{{ end }}
-  {{ if or $written (in $postContent "wn-word") (in $postContent `class="marker"`) (in $postContent "footnote-ref") }}{{ partial "fun-reading.html" . }}{{ end }}
+  {{ if $hasLocCard }}{{ partial "season-ridge.html" . }}{{ end }}
+  {{/* Every post has the mountains now (Dec 27), so the script that fades them in comes on every post. */}}
+  {{ partial "fun-reading.html" . }}
 
   {{/* This post (Sept 29, 2026) — Copy link + Reply by email moved out
        of Connect & Share to sit right under the post body: they're

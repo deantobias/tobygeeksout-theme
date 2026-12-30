@@ -71,10 +71,20 @@
        uploads load as they are. Same as coverU() in hutch.js. */
     function coverU(u) { u = String(u || ''); return /^https?:\/\//.test(u) && !/image\.tmdb\.org\/|micro\.blog\//.test(u) ? 'https://cdn.micro.blog/photos/400x/' + encodeURIComponent(u) : u; }
     function img(u, cls) { return u ? '<img class="' + (cls || 'pic') + '" src="' + esc(coverU(u)) + '" alt="" loading="lazy" decoding="async">' : ''; }
+    /* Dec 27 (Toby): History mixes movies, TV and books, so each poster
+       and cover there says what it is: Movie, TV (with its season), Book. */
+    function kindTag(x) {
+      if (x.sec !== 'history') return '';
+      var b = x.kind === 'Book', tv = x.kind === 'TV';
+      var k = b ? 'Book' : tv ? 'TV' + (x.season ? ' · S' + x.season : '') : 'Movie';
+      var ico = b ? '<path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5zM12 6.5v13"/>'
+        : tv ? '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M9 3l3 3 3-3"/>'
+        : '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>';
+      return '<span class="badge kt kt-' + (b ? 'book' : tv ? 'tv' : 'movie') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ico + '</svg>' + esc(k) + '</span>';
+    }
     function art(x) {
-      if (x.kind === 'Book') return '<div class="cover" style="background:' + bookBg(x) + '"><div class="ct">' + esc(x.t) + '</div><div class="ca">' + esc(x.who || '') + '</div>' + img(x.cover) + '</div>';
-      return '<div class="poster" style="background:' + grad(x) + '"><div class="pn">' + esc(x.t) + '</div>' + img(x.cover) +
-        (x.season && (x.sec === 'history') ? '<span class="badge">S' + x.season + '</span>' : '') + '</div>';
+      if (x.kind === 'Book') return '<div class="cover" style="background:' + bookBg(x) + '"><div class="ct">' + esc(x.t) + '</div><div class="ca">' + esc(x.who || '') + '</div>' + img(x.cover) + kindTag(x) + '</div>';
+      return '<div class="poster" style="background:' + grad(x) + '"><div class="pn">' + esc(x.t) + '</div>' + img(x.cover) + kindTag(x) + '</div>';
     }
     function pct(x) {
       if (x.kind === 'Book') return x.pct >= 0 ? Math.min(100, x.pct) : (x.total ? Math.round(x.page / x.total * 100) : -1);

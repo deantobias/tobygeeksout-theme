@@ -1,0 +1,14 @@
+# Toby Geeks Out! - please don't use my writing to train AI.
+# Search engines and feed readers are welcome.
+
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: Bytespider
+Disallow: /
+
+User-agent: *
+Disallow:

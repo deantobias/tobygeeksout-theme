@@ -26,7 +26,7 @@ Never edit a file in the right column by hand. If you change the left one and do
 
 ### Always bump the version number
 
-After ANY change to CSS or JavaScript, raise the number in `layouts/partials/hutch-ver.html`. Browsers keep the old files until it changes. Keep the file to just the number.
+After ANY change to CSS or JavaScript, raise the number in `layouts/partials/hutch-ver.html`. Browsers keep the old files until it changes. Keep the file to just the number. It must always be 11 digits and BIGGER than every number before it (add 1 each time): Hutch's page helper (`static/hutch-sw.js`) keeps the biggest number it has seen, so a smaller one leaves people on old code. That happened December 28, 2026 to January 1, 2027, when it dropped to 10 digits.
 
 ### Things that break easily
 

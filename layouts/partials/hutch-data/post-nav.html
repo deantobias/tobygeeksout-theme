@@ -1,0 +1,31 @@
+{{- /* Jan 1, 2027: the older / newer neighbours for EVERY titled post, worked
+     out ONCE per build (call it with partialCached). hutch-data/post.html used
+     to rebuild the whole list of posts for each post, over a million checks
+     per build, which was most of the site's build time.
+     Returns {o: {address: {t,u}}, n: {address: {t,u}}}. Posts that are left
+     out as neighbours (Watchlist / Want to Watch) still get their own. */ -}}
+{{- $s := newScratch -}}
+{{- $s.Set "o" dict -}}{{- $s.Set "n" dict -}}
+{{- $all := slice -}}
+{{- range (where site.RegularPages "Type" "post").ByDate -}}
+  {{- if .Title -}}
+    {{- $skip := false -}}
+    {{- if and (in .Content "movie-card") (findRE `(?i)want to watch` .Content 1) -}}{{- $skip = true -}}{{- end -}}
+    {{- if and (in .Content "review-card--plain") (findRE `(?i)^\W*watchlist:` .Title 1) -}}{{- $skip = true -}}{{- end -}}
+    {{- if (partialCached "card-md.html" . .RelPermalink).wl -}}{{- $skip = true -}}{{- end -}}
+    {{- $all = $all | append (dict "k" $skip "t" (.Title | plainify | htmlUnescape) "u" .RelPermalink) -}}
+  {{- end -}}
+{{- end -}}
+{{- $last := dict -}}
+{{- range $all -}}
+  {{- $s.SetInMap "o" .u $last -}}
+  {{- if not .k -}}{{- $last = dict "t" .t "u" .u -}}{{- end -}}
+{{- end -}}
+{{- $last = dict -}}
+{{- $max := sub (len $all) 1 -}}
+{{- range $i, $x := $all -}}
+  {{- $p := index $all (sub $max $i) -}}
+  {{- $s.SetInMap "n" $p.u $last -}}
+  {{- if not $p.k -}}{{- $last = dict "t" $p.t "u" $p.u -}}{{- end -}}
+{{- end -}}
+{{- return (dict "o" ($s.Get "o") "n" ($s.Get "n")) -}}

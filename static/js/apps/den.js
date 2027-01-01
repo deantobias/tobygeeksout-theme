@@ -99,6 +99,8 @@
       if (x.kind === 'TV' && x.ep && x.eps) return Math.min(100, Math.round(x.ep / x.eps * 100));
       return -1;
     }
+    /* Jan 1, 2027 (Toby): a book's line carries its percent at the end */
+    function bookBar(x) { var p = pct(x); return p >= 0 ? '<span class="pbar">' + bar(x) + '<em>' + p + '%</em></span>' : ''; }
     function bar(x) { var p = pct(x); return p >= 0 ? '<div class="bar"><i style="width:' + p + '%"></i></div>' : ''; }
     /* "5 left · 4h 50m", like Trakt's Continue Watching (episodes after the
        one he last watched, times the show's episode length) */
@@ -143,7 +145,7 @@
     root.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG') t.parentNode && t.parentNode.removeChild(t); }, true);
 
     function bookTile(x) {
-      return '<button type="button" class="it it-book" data-pick="' + x.id + '">' + art(x) + '<span class="cap"><span class="tt">' + esc(x.t) + '</span><span class="tm">' + esc(where(x)).replace(/^Page /, '<span class="pgw">Page </span>') + '</span>' + bar(x) + '</span></button>';
+      return '<button type="button" class="it it-book" data-pick="' + x.id + '">' + art(x) + '<span class="cap"><span class="tt">' + esc(x.t) + '</span><span class="tm">' + esc(where(x)).replace(/^Page /, '<span class="pgw">Page </span>') + '</span>' + bookBar(x) + '</span></button>';
     }
     /* Dec 30 (Toby): his last finished book, after the ones in progress.
        Drawn here, not with art(), so it carries FINISHED (not BOOK). */
@@ -433,7 +435,7 @@
           : x.kind === 'Book' ? esc(where(x)) + (x.who ? ' · ' + esc(x.who) : '')
           : x.kind === 'TV' ? 'TV · ' + esc(where(x)) + (x.epn ? ' · ' + esc(x.epn) : '') : esc(where(x));
         return '<button type="button" class="li' + (two() && x.id === state.id ? ' sel' : '') + '" data-pick="' + x.id + '"><span class="mini">' + art(x) + '</span><span class="m"><span class="tt">' + esc(x.t) + '</span>' +
-          '<span class="tm">' + meta + '</span>' + (h ? rate(x) : bar(x)) + '</span></button>';
+          '<span class="tm">' + meta + '</span>' + (h ? rate(x) : x.kind === 'Book' ? bookBar(x) : bar(x)) + '</span></button>';
       }).join('') + extLink();
     }
     function filtersHtml() {

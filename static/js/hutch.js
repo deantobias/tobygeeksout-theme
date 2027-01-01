@@ -4354,7 +4354,9 @@
           if (dn.who) meta.push('by ' + dn.who);
         } else if (dn.season) meta.push('Season ' + dn.season);
         var lab = x.k === 'rv' ? '' : kind === 'Book' ? 'Reading' : 'Watching';
-        var prog = x.k === 'rd' && kind === 'Book' && dn.page ? '<small class="pg">Page ' + dn.page + (dn.total ? ' of ' + dn.total : '') + (dn.pct >= 0 && dn.total ? ' · ' + dn.pct + '%' : '') + '</small>' : '';
+        var prog = x.k === 'rd' && kind === 'Book' && dn.page ? '<small class="pg">Page ' + dn.page + (dn.total ? ' of ' + dn.total : '') + '</small>' +
+          /* Jan 1, 2027 (Toby): the progress as a line with the percent at its end, like the Den */
+          (dn.pct >= 0 && dn.total ? '<span class="pgb"><span class="tr" aria-hidden="true"><i style="width:' + Math.min(100, dn.pct) + '%"></i></span><em>' + dn.pct + '%</em></span>' : '') : '';
         var line = x.k === 'rv' ? (dn.sum || '') : '';
         /* Nov 14 (Toby): a review with a wide backdrop shows it whole at the
            bottom of the card; otherwise the poster or book cover sits on the

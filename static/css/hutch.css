@@ -3959,3 +3959,10 @@ html.hutch[data-ts] #hutch-blog .mnote .hbl-html.fold{max-height:calc(16em * var
   #hutch-home.dkden .hh-dsec:is(.w,.h):has(> .hh-dshelf > .hh-dp:nth-child(2)){flex:2 1 0 !important}
   #hutch-home.dkden .hh-dsec:is(.w,.h):has(> .hh-dshelf > .hh-dp:nth-child(3)){flex:3 1 0 !important}
 }
+/* Jan 1, 2027 (Toby): a book card in the Blog app shows its progress as a
+   line with the percent at the end, like the Den */
+.hbl-rv .rt:has(.pgb){flex:1}
+.hbl-rv .pgb{display:flex;align-items:center;gap:10px;max-width:340px;margin-top:8px}
+.hbl-rv .pgb .tr{flex:1;min-width:0;height:5px;border-radius:3px;background:var(--ln);overflow:hidden}
+.hbl-rv .pgb .tr i{display:block;height:100%;border-radius:3px;background:var(--acct)}
+.hbl-rv .pgb em{flex:none;font:600 13.5px/1.2 var(--h-ui);color:var(--sub);font-variant-numeric:tabular-nums}

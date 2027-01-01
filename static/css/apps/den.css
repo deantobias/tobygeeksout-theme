@@ -512,3 +512,7 @@ html.hxd-rcal,html.hxd-rcal body{overflow:hidden}
 .hx-den .jlog li.hl{background:rgba(233,135,95,.12);box-shadow:inset 3px 0 0 var(--acc);margin:0 -12px;padding:0 12px;border-radius:8px}
 .hx-den .jlog li.hl .mini i{background:var(--acc)}
 .hx-den .jlog .jtag{display:inline-block;margin-left:8px;font:700 11px/1 var(--h-ui);letter-spacing:.08em;text-transform:uppercase;color:#C9A3C6;vertical-align:2px}
+/* Jan 1, 2027 (Toby): a book's progress line with its percent at the end */
+.hx-den .pbar{display:flex;align-items:center;gap:8px;margin-top:5px}
+.hx-den .pbar .bar{flex:1;min-width:0;margin-top:0}
+.hx-den .pbar em{flex:none;font:600 12.5px/1.2 var(--h-ui);color:var(--sub);font-variant-numeric:tabular-nums}

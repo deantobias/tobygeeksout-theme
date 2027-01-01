@@ -707,6 +707,7 @@
       ['/categories/word-of-the-day/', 'words'], ['/memories/', 'memories'], ['/calendar/', 'calendar'], ['/the-pulse/', 'pulse'], ['/pulse/', 'pulse'],
       ['/reading/', 'reading'], ['/blaugust', 'blaugust'], ['/blogvent', 'blogvent'], ['/winter-in-focus', 'winterinfocus'], ['/changelog/', 'tinkering'], ['/tinkering/', 'tinkering']];
     for (var i = 0; i < map.length; i++) if (path.indexOf(map[i][0]) === 0) return map[i][1];
+    if (/^\/\d{4}-the-pulse(\/|\.html|$)/.test(path)) return 'pulse'; /* /2026-the-pulse/ gets the Pulse icon too (Jan 1, 2027) */
     if (path.indexOf('/categories/') === 0) return 'archive';
     return 'blog';
   }

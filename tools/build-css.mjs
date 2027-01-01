@@ -60,6 +60,8 @@ const PAGES = {
 };
 /* Hutch's own part for a page only ever runs on that page */
 const SAME_PAGE = { 'js/apps/now.js': 'now' };
+/* ...and a partial that only one page's shortcode draws */
+const SAME_PARTIAL = { 'pulse-year.html': 'pulse' };
 /* built copies and joined sources: the originals are read instead */
 const SKIP = /\.min\.js$|js\/hx\/|js\/hutch-apps\.js$/;
 /* Never moved. A page file loads after custom.min.css, so a moved rule
@@ -104,6 +106,7 @@ const OWN_NAMES = {
 const owner = {};
 for (const [k, v] of Object.entries(PAGES)) owner['layouts/' + v] = k;
 for (const [k, v] of Object.entries(SAME_PAGE)) owner['static/' + k] = v;
+for (const [k, v] of Object.entries(SAME_PARTIAL)) owner['layouts/partials/' + k] = v;
 const where = new Map(); /* word -> Set of pages, or 'ALL' */
 for (const f of [...walk(path.join(ROOT, 'layouts')), ...walk(path.join(ROOT, 'static'))]) {
   const rel = path.relative(ROOT, f).split(path.sep).join('/');

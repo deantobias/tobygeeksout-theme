@@ -9583,6 +9583,39 @@ body.tgo-night {
   margin:0;
 }
 
+/* --- year buttons (Jan 1, 2027) ---
+   Buttons on /the-pulse/, links on /2026-the-pulse/. Three classes deep so
+   they beat the section 6 LINKS group. Navy flips to the sky's own text
+   color at night. */
+.pulse .pulse-years{display:flex;flex-wrap:wrap;gap:10px;margin:0.5rem 0 1rem}
+.pulse .pulse-years .pulse-year-btn.pulse-year-btn{
+  --pulse-year-ink:var(--color-navy);
+  --pulse-year-on:#FDF6EC;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  min-width:84px;
+  min-height:44px;
+  padding:0 20px;
+  border:2px solid var(--pulse-year-ink);
+  border-radius:999px;
+  background:transparent;
+  color:var(--pulse-year-ink);
+  font-family:var(--font-body);
+  font-size:0.9rem;
+  font-weight:700;
+  line-height:1;
+  text-decoration:none;
+  cursor:pointer;
+}
+.pulse .pulse-years .pulse-year-btn.pulse-year-btn:hover{text-decoration:underline;text-underline-offset:4px}
+.pulse .pulse-years .pulse-year-btn.pulse-year-btn:focus-visible{outline:3px solid var(--color-terra-text);outline-offset:3px}
+.pulse .pulse-years .pulse-year-btn.pulse-year-btn:is([aria-pressed="true"],[aria-current]){background:var(--pulse-year-ink);color:var(--pulse-year-on)}
+body.tgo-night .pulse .pulse-years .pulse-year-btn.pulse-year-btn{--pulse-year-ink:var(--color-text);--pulse-year-on:#171E30}
+.pulse .pulse-year[hidden]{display:none}
+@media print{.pulse .pulse-years{display:none}}
+
 /* --- section heads --- */
 .pulse-sec{padding:1.4rem 0 0}
 .pulse-head{

@@ -3,6 +3,18 @@
      (partials/md-reader.html). Every other page is unchanged. */ -}}
 {{- if eq .RelPermalink "/reader/" -}}
 {{ partial "md-reader.html" . }}
+{{- /* Annual Issue (Jan 1, 2027, Toby): a post in the "Annual Issue"
+     category draws its own magazine page and skips everything below.
+     The file is named for the year the post was published:
+     partials/issues/2027.html is The 2026 Issue (Issue 01). If a year
+     has no file yet, the post looks like any other post. */ -}}
+{{- else if and (eq .Kind "page") (in (lower (delimit (.Params.categories | default slice) "|")) "annual issue") (templates.Exists (printf "partials/issues/%s.html" (.Date.Format "2006"))) -}}
+{{ partial (printf "issues/%s.html" (.Date.Format "2006")) . }}
+{{- /* Test page for the issue (a Micro.blog page titled "Issue Test"),
+     so Toby can look at it live before the post goes out. Remove this
+     line after January 26, 2027. */ -}}
+{{- else if eq .RelPermalink "/issue-test/" -}}
+{{ partial "issues/2027.html" . }}
 {{- else -}}
 <!DOCTYPE html>
 <html lang="en" class="fonts-70s{{ if and (eq .Type "newsletter") (eq .Kind "page") }} is-newsletter-reader{{ end }}">

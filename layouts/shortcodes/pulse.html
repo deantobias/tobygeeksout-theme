@@ -2,7 +2,16 @@
 
 {{/* Year comes from the shortcode param, defaulting to the current year.
      /the-pulse/ uses {{< pulse >}} and rolls over on January 1.
-     Archived years use {{< pulse year="2026" >}} against this same file. */}}
+     Archived years use {{< pulse year="2026" >}} against this same file.
+     Jan 1, 2027 (Toby): first rollover. Each past year gets its own page
+     at /YEAR-the-pulse/ (/2026-the-pulse/ is the first) and the two link
+     to each other in The longer view. The link to last year shows only
+     when that page exists. Also: "1 post" not "1 posts", Per day counts
+     today (it was blank on January 1), the years blogging count itself,
+     past years say "in 2026" / "Last post of 2026", and a year with no
+     posts yet shows a short note instead of stopping the whole build.
+     Keep the past-year pages OUT of the navigation: Hutch's Pulse icon
+     follows any menu item with "pulse" in its name. */}}
 {{ $year := int (.Get "year" | default (now.Format "2006")) }}
 {{ $isCurrent := eq $year (int (now.Format "2006")) }}
 {{ $excluded := slice "Bookshelf" "Book Reviews" "Currently Reading" "Movie Reviews" "TV Reviews" "Reel and Remote" "Short Stack" }}
@@ -88,8 +97,12 @@
 {{ $readM := mod (int $readMins) 60 }}
 
 {{ $sorted := sort $posts "Date" "asc" }}
-{{ $firstPost := index $sorted 0 }}
-{{ $lastPost := index (sort $posts "Date" "desc") 0 }}
+{{ $firstPost := false }}
+{{ $lastPost := false }}
+{{ if gt $totalPosts 0 }}
+  {{ $firstPost = index $sorted 0 }}
+  {{ $lastPost = index (sort $posts "Date" "desc") 0 }}
+{{ end }}
 
 {{ $uniqDays := uniq (sort $days) }}
 {{ $maxGap := 0 }}
@@ -111,8 +124,8 @@
 {{ end }}
 
 {{ $perDay := "" }}
-{{ $elapsed := 365 }}
-{{ if $isCurrent }}{{ $elapsed = int (div (sub now.Unix (time.AsTime (printf "%d-01-01" $year)).Unix) 86400) }}{{ end }}
+{{ $elapsed := (time.AsTime (printf "%d-12-31" $year)).YearDay }}
+{{ if $isCurrent }}{{ $elapsed = now.YearDay }}{{ end }}
 {{ if gt $elapsed 0 }}{{ $perDay = printf "%.1f" (div (float $totalPosts) (float $elapsed)) }}{{ end }}
 
 {{/* Photo tile: the "Photos" category (was "Caught My Eyes" until
@@ -146,21 +159,44 @@
 {{ $nowMonth := 11 }}
 {{ if $isCurrent }}{{ $nowMonth = int (sub (int (now.Format "1")) 1) }}{{ end }}
 
+{{/* Link between this year's page and last year's */}}
+{{ $pastYear := sub $year 1 }}
+{{ $pastURL := "" }}
+{{- if $isCurrent -}}
+  {{- $want := printf "/%d-the-pulse" $pastYear -}}
+  {{- range site.Pages -}}
+    {{- if eq (replaceRE `(\.html|/)+$` "" .RelPermalink) $want -}}{{- $pastURL = .RelPermalink -}}{{- end -}}
+  {{- end -}}
+{{- end }}
+
+{{/* How long he's been blogging, spelled out like the sentence always was */}}
+{{ $blogYears := sub $year 2004 }}
+{{ $tens := dict "20" "Twenty" "30" "Thirty" "40" "Forty" "50" "Fifty" }}
+{{ $ones := slice "" "one" "two" "three" "four" "five" "six" "seven" "eight" "nine" }}
+{{ $blogYearsText := string $blogYears }}
+{{ with index $tens (string (mul (div $blogYears 10) 10)) }}
+  {{ $one := index $ones (mod $blogYears 10) }}
+  {{ $blogYearsText = cond (eq $one "") . (printf "%s-%s" . $one) }}
+{{ end }}
+
 <div class="pulse">
 
   <header class="pulse-hero">
     <p class="pulse-eyebrow">{{ if $isCurrent }}{{ $year }} so far &middot; through {{ now.Format "January 2" }}{{ else }}{{ $year }} &middot; the full year{{ end }}</p>
-    <h1 class="pulse-h1">{{ $totalPosts }} posts {{ if $isCurrent }}this year{{ else }}in {{ $year }}{{ end }}. <em>All over the place,</em> like usual.</h1>
+    <h1 class="pulse-h1">{{ $totalPosts }} post{{ if ne $totalPosts 1 }}s{{ end }} {{ if $isCurrent }}this year{{ else }}in {{ $year }}{{ end }}. <em>All over the place,</em> like usual.</h1>
     <p class="pulse-sub">This is what the blog looks like from the inside. Not traffic, not readers, just what I made and what I kept coming back to.</p>
   </header>
 
+  {{ if eq $totalPosts 0 }}
+  <p class="pulse-note">{{ if $isCurrent }}Nothing posted yet this year. The numbers show up with the first post.{{ else }}No posts here from {{ $year }}.{{ end }}</p>
+  {{ else }}
   <section class="pulse-sec">
     <div class="pulse-head"><h2>Odds and ends</h2></div>
     <div class="factgrid">
       <div class="fact a-words">
-        <span class="fact-label">Words this year</span>
+        <span class="fact-label">Words {{ if $isCurrent }}this year{{ else }}in {{ $year }}{{ end }}</span>
         <span class="fact-value">{{ lang.FormatNumberCustom 0 $words }}<a class="fact-ast" href="#pulse-words-note" aria-label="How words are counted">*</a></span>
-        <span class="fact-note">Across {{ $counted }} posts</span>
+        <span class="fact-note">Across {{ $counted }} post{{ if ne $counted 1 }}s{{ end }}</span>
       </div>
       <div class="fact a-first">
         <span class="fact-label">First post of {{ $year }}</span>
@@ -168,7 +204,7 @@
         <span class="fact-note">{{ $firstPost.Date.Format "January 2" }}</span>
       </div>
       <div class="fact a-recent">
-        <span class="fact-label">Most recent</span>
+        <span class="fact-label">{{ if $isCurrent }}Most recent{{ else }}Last post of {{ $year }}{{ end }}</span>
         <span class="fact-value fact-value--title"><a href="{{ $lastPost.RelPermalink }}">{{ with $lastPost.Title }}{{ . }}{{ else }}{{ $lastPost.Summary | htmlUnescape | plainify | truncate 80 }}{{ end }}</a></span>
         <span class="fact-note">{{ $lastPost.Date.Format "January 2" }}</span>
       </div>
@@ -192,7 +228,7 @@
       <div class="fact a-gap">
         <span class="fact-label">Longest gap</span>
         <span class="fact-value">{{ $maxGap }}</span>
-        <span class="fact-note">days</span>
+        <span class="fact-note">day{{ if ne $maxGap 1 }}s{{ end }}</span>
       </div>
       <div class="fact a-perday">
         <span class="fact-label">Per day</span>
@@ -206,7 +242,7 @@
       <div class="fact a-streak">
         <span class="fact-label">Longest streak</span>
         <span class="fact-value">{{ $maxStreak }}</span>
-        <span class="fact-note">days</span>
+        <span class="fact-note">day{{ if ne $maxStreak 1 }}s{{ end }}</span>
       </div>
       <div class="fact a-short">
         <span class="fact-label">Shortest post</span>
@@ -247,15 +283,15 @@
       <div class="split-b"><span>{{ $micro }}</span></div>
     </div>
     <div class="split-key">
-      <span><i class="dot dot-a"></i><b>{{ $titled }} titled posts</b> &mdash; the ones with a headline</span>
-      <span><i class="dot dot-b"></i><b>{{ $micro }} micros</b> &mdash; a thought, a photo, a link</span>
+      <span><i class="dot dot-a"></i><b>{{ $titled }} titled post{{ if ne $titled 1 }}s{{ end }}</b> &mdash; the ones with a headline</span>
+      <span><i class="dot dot-b"></i><b>{{ $micro }} micro{{ if ne $micro 1 }}s{{ end }}</b> &mdash; a thought, a photo, a link</span>
     </div>
   </section>
 
   <section class="pulse-sec">
     <div class="pulse-head">
       <h2>What I actually write about</h2>
-      <p class="pulse-note">Top 20 of {{ $catCount }} categories<a class="fact-ast" href="#pulse-bars-note" aria-label="How the bars are scaled">**</a></p>
+      <p class="pulse-note">{{ if gt $catCount 20 }}Top 20 of {{ end }}{{ $catCount }} categor{{ if eq $catCount 1 }}y{{ else }}ies{{ end }}<a class="fact-ast" href="#pulse-bars-note" aria-label="How the bars are scaled">**</a></p>
     </div>
     <div class="catmap">
       {{ range first 20 $top }}
@@ -270,15 +306,22 @@
       {{ range after 20 (first 40 $top) }}
         <a class="chip" href="/categories/{{ .name | urlize }}/">{{ .name }} <b>{{ .count }}</b></a>
       {{ end }}
-      <a class="chip chip--all" href="/archive/">See all {{ $catCount }} categories &rarr;</a>
+      <a class="chip chip--all" href="/archive/">{{ if gt $catCount 20 }}See all {{ $catCount }} categories{{ else }}Browse the archive{{ end }} &rarr;</a>
     </div>
   </section>
+
+  {{ end }}
 
   <div class="longview">
     <h2>The longer view</h2>
     <p>These numbers cover {{ $year }} only, and only what I've posted here on Micro.blog. They aren't where the blog starts.</p>
-    <p>I've been at this since <strong>2004</strong>. Twenty-two years, eight platforms, and a lot of writing that lives in exports and old databases rather than here. This page counts platform number eight.</p>
+    <p>I've been at this since <strong>2004</strong>. {{ $blogYearsText }} years, eight platforms, and a lot of writing that lives in exports and old databases rather than here. This page counts platform number eight.</p>
     <p><a class="longview-link" href="/the-long-road-here/">Every blog I've had, in order &rarr;</a></p>
+    {{- if $isCurrent }}{{ with $pastURL }}
+    <p><a class="longview-link" href="{{ . }}">The Pulse for {{ $pastYear }}, the full year &rarr;</a></p>
+    {{- end }}{{ else }}
+    <p><a class="longview-link" href="/the-pulse/">The Pulse for this year &rarr;</a></p>
+    {{- end }}
   </div>
 
   <div class="pulse-notes">

@@ -22,3 +22,6 @@ c=Math.cos(90.833*q)/(Math.cos(lat*q)*Math.cos(e))-Math.tan(lat*q)*Math.tan(e);i
 const go=()=>{let off=false;try{off=localStorage.getItem('tgo-sky')==='off'}catch(e){}const d=new Date(),m=d.getHours()*60+d.getMinutes(),[a,b]=sun();r.classList.toggle('rl',!off&&(m>=b||m<=a))};go();setInterval(go,60000)})();
 
 ;(()=>{document.querySelectorAll('.bar a[href^="#"],.contents a[href^="#"],.ltr a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{const t=document.querySelector(a.getAttribute('href')),h=t&&t.querySelector('h2');if(h){h.tabIndex=-1;setTimeout(()=>h.focus({preventScroll:true}),60)}}))})();
+;(()=>{const b=document.getElementById('copylink');if(b)b.addEventListener('click',()=>{const s=b.querySelector('span'),ok=()=>{s.textContent='Link copied';setTimeout(()=>s.textContent='Copy link',2500)};navigator.clipboard?navigator.clipboard.writeText(b.dataset.url).then(ok,()=>prompt('Copy this link:',b.dataset.url)):prompt('Copy this link:',b.dataset.url)})
+/* Micro.blog's reply box comes without a name for screen readers */
+const r=document.getElementById('replies');if(r)new MutationObserver(()=>r.querySelectorAll('textarea:not([aria-label])').forEach(t=>t.setAttribute('aria-label','Write a reply'))).observe(r,{childList:true,subtree:true})})();

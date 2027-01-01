@@ -1,0 +1,53 @@
+{{- /* "Write to me" (Jan 1, 2027, Toby): what the end of a regular post
+     has, drawn in the magazine's own look. The conversation part is a copy
+     of the one in post/single.html. */ -}}
+<section class="write" id="write"><div class="wrap">
+<h2>Write to me</h2>
+<p class="dek">Which post was your favorite? I’d love to know.</p>
+<div class="acts">
+{{- if templates.Exists "partials/reply-by-email.html" }}
+{{ $rbe := partial "reply-by-email.html" . }}{{ replaceRE `\x{270D}\x{FE0F}?\s*` (printf "%s " (partial "icon.html" (dict "name" "mail"))) (string $rbe) | safeHTML }}
+{{- end }}
+<button type="button" id="copylink" data-url="{{ .Permalink }}">{{ partial "icon.html" (dict "name" "link") }}<span aria-live="polite">Copy link</span></button>
+</div>
+{{ if and .Site.Params.include_conversation .Permalink }}
+<div class="post-conversation" id="replies" data-conv="https://micro.blog/conversation.js?url={{ .Permalink }}">
+  <h3 class="post-conversation-label">Join the conversation</h3>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('replies'), url = box && box.getAttribute('data-conv');
+  if (!url) return;
+  /* Dec 27, 2026 (Toby): back from signing in to reply, the page shows
+     the reply box, not the top of the post */
+  var signedIn = /(?:^#|&)microblog_reply=/.test(location.hash);
+  function run(code, src) {
+    var buf = '', H = window.History && History.prototype;
+    document.write = function () { buf += [].join.call(arguments, ''); };
+    document.writeln = function () { buf += [].join.call(arguments, '') + '\n'; };
+    var ps = history.pushState;
+    history.pushState = function (st, t, u) { if (location.search && H) H.replaceState.call(history, history.state, t, u); };
+    function done() {
+      delete document.write; delete document.writeln; history.pushState = ps;
+      if (!buf) return;
+      var w = document.createElement('div'); w.innerHTML = buf;
+      /* Nov 22 (Toby, mockup v189): "Replies" over a conversation that
+         has replies; "Join the conversation" stays while it's empty */
+      var lb = box.querySelector('.post-conversation-label');
+      if (lb && w.querySelector('.microblog_post')) lb.textContent = 'Replies';
+      while (w.firstChild) box.appendChild(w.firstChild);
+      if (signedIn) setTimeout(function () { try { box.scrollIntoView({ block: 'start' }); var ta = box.querySelector('textarea:not([disabled])'); if (ta) ta.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    }
+    var s = document.createElement('script');
+    if (code != null) { s.textContent = code; document.body.appendChild(s); done(); }
+    else { s.src = src; s.onload = s.onerror = done; document.body.appendChild(s); }
+  }
+  function go() {
+    fetch(url).then(function (r) { if (!r.ok) throw r; return r.text(); })
+      .then(function (code) { run(code); }, function () { run(null, url); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+{{ end }}
+</div></section>

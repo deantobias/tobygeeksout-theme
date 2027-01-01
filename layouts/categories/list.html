@@ -83,7 +83,7 @@
       <p class="cat-feature-summary">{{ $sum }}{{ if and (not .Title) $more }} <a href="{{ .Permalink }}" class="cat-more">Keep reading<span aria-hidden="true"> &rarr;</span></a>{{ end }}</p>
       <p class="cat-feature-meta">
         <a href="{{ .Permalink }}" class="u-url"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time></a>
-        {{ if and .Title .ReadingTime }} · {{ .ReadingTime }} min read{{ end }}
+        {{ if and .Title .ReadingTime (not (in .Params.categories "Annual Issue")) }} · {{ .ReadingTime }} min read{{ end }}
       </p>
     </div>
     {{ if $photo }}
@@ -118,7 +118,7 @@
         </span>
         <time class="cat-row-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
         {{ if .Title }}
-          <span class="cat-row-blurb">{{ $sum }}{{ if .ReadingTime }} <span class="cat-row-time">&middot; {{ .ReadingTime }} min read</span>{{ end }}</span>
+          <span class="cat-row-blurb">{{ $sum }}{{ if and .ReadingTime (not (in .Params.categories "Annual Issue")) }} <span class="cat-row-time">&middot; {{ .ReadingTime }} min read</span>{{ end }}</span>
         {{ end }}
       </a>
     {{ end }}

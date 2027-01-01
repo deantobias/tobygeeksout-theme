@@ -2,11 +2,13 @@
      post in the "Annual Issue" category to this file. It has its own
      fonts, colors and menu on purpose: like a printed magazine, it
      should look the same even after the theme changes. No snow, no
-     theme header, no Hutch. The post's own text is only the short
+     Hutch. The blog's own menu sits above the cover (a tab bar at the
+     bottom on phones), and "Write to me" before the back cover has
+     Reply by email, Copy link and the conversation (Jan 1, Toby). The post's own text is only the short
      note that the newsletter and the feed send; readers see
      2026-body.html instead.
      Files: static/issue/2026/ (issue.css, issue.js, fonts, cover). */ -}}
-{{- $v := "1" -}}
+{{- $v := "2" -}}
 {{- $title := "The 2026 Issue" -}}
 {{- $desc := "One year of stories, photos, and opinions from a tiny house in Elkhorn City, Kentucky. A special edition of Toby Geeks Out!" -}}
 {{- $cover := "issue/2026/cover-share.jpg" | absURL -}}
@@ -35,9 +37,20 @@
   <link rel="webmention" href="https://micro.blog/webmention">
   <link rel="preload" href="{{ "issue/2026/caprasimo.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ "issue/2026/issue.css" | relURL }}?v={{ $v }}">
+  {{- /* the Reply by email plug-in's script, so its link opens the mail app */ -}}
+  {{- range .Site.Params.plugins_html }}{{ if in . "reply-by-email" }}{{ partial . $ }}{{ end }}{{ end }}
 </head>
 <body class="h-entry">
-<a class="home" href="{{ "/" | relURL }}"><span>Back to Toby Geeks Out!</span></a>
+<a class="skip" href="#main">Skip to the issue</a>
+<header class="top">
+  <a class="top-id" href="{{ .Site.BaseURL }}" aria-label="Toby Geeks Out! home"><img src="https://tobygeeksout.micro.blog/uploads/2026/tobyavatartrans.png" alt="" width="40" height="40"><img class="top-logo" src="https://tobygeeksout.micro.blog/uploads/2026/night-v2-toby-geeks-out-new-logo-1500-x-600-px.png" alt="" width="1500" height="600"></a>
+  <nav class="top-nav" aria-label="Blog menu">
+    <a href="{{ .Site.BaseURL }}">{{ partial "icon.html" (dict "name" "home") }}<span>Home</span></a>
+    {{- range .Site.Menus.main }}{{ if not (in .URL "/stats/") }}
+    <a href="{{ .URL }}">{{ partial "icon.html" (dict "name" (partial "nav-icon.html" .)) }}<span>{{ cond (in (lower .URL) "/directory") "Directory" .Name }}</span></a>
+    {{- end }}{{ end }}
+  </nav>
+</header>
 <div hidden><a class="u-url p-name" href="{{ .Permalink }}">{{ .Title }}</a><time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}"></time><p class="p-summary">{{ $desc }}</p><a class="p-author h-card" href="{{ .Site.BaseURL }}">Toby Overstreet</a></div>
 {{ partial "issues/2026-body.html" . }}
 <script src="{{ "issue/2026/issue.js" | relURL }}?v={{ $v }}"></script>

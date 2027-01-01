@@ -285,6 +285,10 @@
       {{ $u := htmlUnescape (replaceRE `(?s)^.*?src="([^"]+)".*$` "$1" .) }}
       {{ if and (not $thumb) (in $u "cdn.uploads.micro.blog") (not (in $posters $u)) }}{{ $thumb = $u }}{{ end }}
     {{ end }}
+    {{/* Jan 1, 2027 (Toby): the yearly magazine shows its cover. The cover
+         picture lives in the theme, so the rule above skips it;
+         cover-home.jpg is the same cover in the home page shape. */}}
+    {{ if in .Params.categories "Annual Issue" }}{{ range findRE `/issue/\d{4}/cover-share\.jpg` .Content 1 }}{{ $thumb = replace . "cover-share" "cover-home" | absURL }}{{ end }}{{ end }}
     {{/* Aug 19, 2026 (Toby): thumbnail moved BEFORE the title. It used
          to sit last, and .journal-title filled the leftover row width,
          so the gap between a title and its picture changed size on

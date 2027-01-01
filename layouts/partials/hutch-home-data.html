@@ -214,6 +214,11 @@
   {{- $b := . -}}
   {{- range .log -}}{{- if .url -}}{{- $denBy = merge $denBy (dict .url (dict "k" "rd" "t" $b.t "kind" "Book" "who" $b.who "cover" $b.cover "page" .page "total" .total "pct" .pct)) -}}{{- end -}}{{- end -}}
 {{- end -}}
+{{/* Jan 1, 2027 (Toby: "how can it keep that layout"): a book's progress
+     posts keep their book card after the book is finished (the Den's
+     reading list drops a finished book, but its Reading calendar keeps
+     every update) */}}
+{{- range $denD.rcal -}}{{- if and .u (not (index $denBy .u)) -}}{{- $denBy = merge $denBy (dict .u (dict "k" "rd" "t" .t "kind" "Book" "who" .w "cover" .c "page" .pg "total" .tot "pct" .pct)) -}}{{- end -}}{{- end -}}
 {{- range $denD.watching -}}{{- if and .url (ne .url "/watching/") -}}{{- $denBy = merge $denBy (dict .url (dict "k" "rd" "t" .t "kind" .kind "cover" .cover "season" .season)) -}}{{- end -}}{{- end -}}
 {{- $wnBy := dict -}}
 {{- with $site.GetPage "/categories/word-of-the-day" -}}

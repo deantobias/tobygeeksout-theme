@@ -18,6 +18,13 @@
    #watching-grid after its Trakt fetch (it caches 30 minutes), so the
    page's own rules (hide list, Trakt ratings) decide what is listed.
    No Watchlist anywhere: it is private to Toby.
+   Dec 30, 2026 (Toby, mockups v410-v413): Currently reading shows the
+   books in progress (with a count), a thin line, then his last finished
+   book (FINISHED tag at the bottom of the cover, his stars, a full plum
+   bar) until the next one is finished; it stays in History too. The
+   calendar is a button by the heading, not a tile. Every row's See all
+   opens its list here, like the heading; the outside page (Reading,
+   Watched) is a link at the bottom of that list. Waiting for is gone.
    Back: opening a list or a detail pushes a history entry, so the
    phone's back gesture (and the app bar's back) closes it first.
    ================================================================== */
@@ -136,7 +143,20 @@
     root.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG') t.parentNode && t.parentNode.removeChild(t); }, true);
 
     function bookTile(x) {
-      return '<button type="button" class="it it-book" data-pick="' + x.id + '">' + art(x) + '<span class="cap"><span class="tt">' + esc(x.t) + '</span><span class="tm">' + esc(where(x)) + '</span>' + bar(x) + '</span></button>';
+      return '<button type="button" class="it it-book" data-pick="' + x.id + '">' + art(x) + '<span class="cap"><span class="tt">' + esc(x.t) + '</span><span class="tm">' + esc(where(x)).replace(/^Page /, '<span class="pgw">Page </span>') + '</span>' + bar(x) + '</span></button>';
+    }
+    /* Dec 30 (Toby): his last finished book, after the ones in progress.
+       Drawn here, not with art(), so it carries FINISHED (not BOOK). */
+    function lastBook() {
+      var b = null;
+      HIST.forEach(function (x) { if (x.kind === 'Book' && (!b || (x.iso || '') > (b.iso || ''))) b = x; });
+      return b;
+    }
+    var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+    function finTile(x) {
+      return '<button type="button" class="it it-book it-fin" data-pick="' + x.id + '"><div class="cover" style="background:' + bookBg(x) + '"><div class="ct">' + esc(x.t) + '</div><div class="ca">' + esc(x.who || '') + '</div>' + img(x.cover) +
+        '<span class="badge kt kt-book kt-fin">' + CHECK + 'Finished</span></div><span class="cap"><span class="tt">' + esc(x.t) + '</span>' +
+        (x.r ? stars(x.r) : '<span class="tm">Finished ' + esc(x.d || '') + '</span>') + '<div class="bar"><i style="width:100%"></i></div></span></button>';
     }
     /* Nov 12 (mockup v119, A): the still on top, the words on their own
        panel under it. The picture is the episode's still when Perch has
@@ -222,13 +242,19 @@
        open their list here) and, on the right, See all for the full page
        (Nov 5, Toby: like the home screen widgets) */
     function section(key, tiles, count) {
-      var S = SECTIONS[key], items = S.items(), page = LINKS[key];
-      var head = key === 'queue' && page
-        ? '<a class="shead" href="' + esc(page) + '"><h2>' + S.title + '</h2>' + ic('chev') + (count ? '<small>' + items.length + '</small>' : '') + '</a>'
-        : '<button type="button" class="shead" data-open="' + key + '"><h2>' + S.title + '</h2>' + ic('chev') + (count ? '<small>' + items.length + '</small>' : '') + '</button>';
-      return '<section class="sec sec-' + key + '"><div class="shead-row">' + head + (page ? '<a class="sall" href="' + esc(page) + '">See all ›</a>' : '') + '</div>' +
-        (items.length ? '<div class="row">' + items.slice(0, 24).map(tiles).join('') + (key === 'reading' ? rcalTile() : '') + '</div>' : '<p class="none">' + S.empty + '</p>') + '</section>';
+      var S = SECTIONS[key], items = S.items();
+      var head = '<button type="button" class="shead" data-open="' + key + '"><h2>' + S.title + '</h2>' + ic('chev') + (count && items.length ? '<small>' + items.length + '</small>' : '') + '</button>';
+      /* Dec 30 (Toby): the calendar is a button by the heading; See all opens the list here, like the heading */
+      var cal = key === 'reading' && RC.length ? '<button type="button" class="calbtn" data-rcopen="1" aria-label="Reading calendar">' + CAL + '<span>Calendar</span></button>' : '';
+      var fin = key === 'reading' ? lastBook() : null, shown = items.slice(0, 24), tilesHtml = shown.map(tiles).join('');
+      var n = shown.length + (fin ? 1 : 0);
+      var row = fin
+        ? '<div class="row' + (n === 3 ? (shown.length ? ' fit3 fitd' : ' fit3') : '') + '">' + tilesHtml + (shown.length ? '<span class="rdiv" aria-hidden="true"></span>' : '') + finTile(fin) + '</div>'
+        : (shown.length ? '<div class="row' + (n === 3 && key === 'reading' ? ' fit3' : '') + '">' + tilesHtml + '</div>' : '');
+      return '<section class="sec sec-' + key + '"><div class="shead-row">' + head + cal + (items.length ? '<button type="button" class="sall" data-open="' + key + '">See all ›</button>' : '') + '</div>' +
+        (items.length ? '' : '<p class="none">' + S.empty + '</p>') + row + '</section>';
     }
+    var CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
     /* Waiting for leaves out what Toby has started (Nov 5): anything
        watched on Trakt after it was queued (partials/queue-trakt.html), or
        with a "Now watching:" post newer than the queue post (checked when
@@ -378,7 +404,7 @@
       var keepX = {};
       [].forEach.call(homeEl.querySelectorAll('.row'), function (r) { keepX[r.parentNode.className] = r.scrollLeft; });
       applyQueue();
-      homeEl.innerHTML = section('reading', bookTile) + section('watching', watchCard) + (QUEUE.length ? section('queue', queueTile, true) : '') + monthsSection() + section('history', histTile, true);
+      homeEl.innerHTML = section('reading', bookTile, true) + section('watching', watchCard) + monthsSection() /* Waiting for row removed Dec 30, 2026 (Toby): it was just for him; The Queue page still has the list */ + section('history', histTile, true);
       fillPosters();
       WATCH.slice(0, 8).forEach(function (x) { if (x.kind === 'TV') loadShow(x).then(function () { paintCards(); }); });
       [].forEach.call(homeEl.querySelectorAll('.row'), function (r) { if (keepX[r.parentNode.className]) r.scrollLeft = keepX[r.parentNode.className]; });
@@ -393,16 +419,22 @@
       FILTERS.forEach(function (p) { if (p[0] === state.filter) f = p[1]; });
       return state.sec === 'history' && f ? items.filter(function (x) { return x.kind === f; }) : items;
     }
+    /* Dec 30 (Toby): the outside page sits at the bottom of the list */
+    var EXT = { reading: 'Open the Reading page', history: 'Open the Watched page' };
+    function extLink() {
+      var page = LINKS[state.sec], label = EXT[state.sec];
+      return page && label ? '<a class="extlink" href="' + esc(page) + '"><span>' + label + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>' : '';
+    }
     function listRows() {
       var items = listItems(), h = state.sec === 'history';
-      if (!items.length) return '<p class="none">' + (h && state.filter !== 'All' ? 'Nothing here yet.' : SECTIONS[state.sec].empty) + '</p>';
+      if (!items.length) return '<p class="none">' + (h && state.filter !== 'All' ? 'Nothing here yet.' : SECTIONS[state.sec].empty) + '</p>' + extLink();
       return items.map(function (x) {
         var meta = x.sec === 'queue' ? esc(x.kind + ' · ' + relLine(x)) : h ? (x.kind === 'Book' ? (x.who ? esc(x.who) + ' · ' : '') : x.kind + (x.kind === 'TV' && x.season ? ' · Season ' + x.season : '') + ' · ') + esc(x.kind === 'Book' ? x.d : whenList(x))
           : x.kind === 'Book' ? esc(where(x)) + (x.who ? ' · ' + esc(x.who) : '')
           : x.kind === 'TV' ? 'TV · ' + esc(where(x)) + (x.epn ? ' · ' + esc(x.epn) : '') : esc(where(x));
         return '<button type="button" class="li' + (two() && x.id === state.id ? ' sel' : '') + '" data-pick="' + x.id + '"><span class="mini">' + art(x) + '</span><span class="m"><span class="tt">' + esc(x.t) + '</span>' +
           '<span class="tm">' + meta + '</span>' + (h ? rate(x) : bar(x)) + '</span></button>';
-      }).join('');
+      }).join('') + extLink();
     }
     function filtersHtml() {
       if (state.sec !== 'history') return '';
@@ -811,6 +843,31 @@
           (pc >= 0 ? '<span class="mini"><i style="width:' + pc + '%"></i></span>' : '') + '</span><span class="lgp">' + (pc >= 0 && s.page ? pc + '%' : '') + '</span></a></li>';
       }).join('') + '</ul>';
     }
+    /* Jan 1, 2027 (Toby: "when currently reading becomes a rating it should
+       carry its journal log with the rating"): a finished book keeps its
+       reading story. Every progress post from the Reading calendar, newest
+       first, under Finished; the oldest one says Started (Toby: "yeah",
+       one row, not a repeat of that date). The post that opened it from
+       the Blog app is marked. */
+    var HL = '';
+    function shortDay(iso) { var d = new Date(iso + 'T12:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+    function journeyHtml(x) {
+      var key = x.n || norm(x.t), steps = RC.filter(function (r) { return r.n === key && r.u !== x.url && (r.pg || r.pct >= 0); })
+        .sort(function (a, b) { return a.iso < b.iso ? 1 : a.iso > b.iso ? -1 : 0; });
+      steps = steps.filter(function (s, i) { var o = steps[i + 1]; return !(o && o.pg === s.pg && o.pct === s.pct); });
+      if (!steps.length) return '';
+      var row = function (cls, d, b, pc, right, url) {
+        var inner = '<span class="lgd">' + esc(d) + '</span><span class="lgm"><b>' + b + '</b>' + (pc >= 0 ? '<span class="mini"><i style="width:' + pc + '%"></i></span>' : '') + '</span><span class="lgp">' + right + '</span>';
+        return '<li class="' + cls + '">' + (url ? '<a href="' + esc(url) + '">' + inner + '</a>' : '<div class="jrow">' + inner + '</div>') + '</li>';
+      };
+      return '<div class="lbl">Reading journey</div><ul class="plog jlog">' +
+        row('jend jfin', x.d || '', 'Finished', 100, x.r ? '<span class="jst" aria-label="' + x.r + ' of 5 stars">' + Array(Math.round(x.r) + 1).join('★') + '</span>' : '', '') +
+        steps.map(function (s, i) {
+          var pc = s.pct >= 0 ? Math.min(100, s.pct) : (s.tot ? Math.round(s.pg / s.tot * 100) : -1);
+          var b = (s.pg ? 'Page ' + s.pg + (s.tot ? ' of ' + s.tot : '') : pc + '% read') + (i === steps.length - 1 ? '<span class="jtag">Started</span>' : '');
+          return row(s.u === HL ? 'hl' : '', shortDay(s.iso), b, pc, pc >= 0 && s.pg ? pc + '%' : '', s.u);
+        }).join('') + '</ul>';
+    }
     function bookLinks(x, p) {
       var isbn = p && p.isbn, qv = isbn || (x.t + (x.who ? ' ' + x.who : ''));
       if (!qv) return '';
@@ -880,7 +937,7 @@
         var bf = p && p.facts.length ? p.facts : [['Author', x.who], ['Published', x.y]];
         h += factsHtml(bf);
         h += synHtml(p, x, 'About the book');
-        var lg = done ? '' : logHtml(x);
+        var lg = done ? journeyHtml(x) : logHtml(x);
         h += lg;
         h += bookLinks(x, p);
         /* "Started" is the first post about the book. Nov 13 (Toby): when the progress log is
@@ -1283,6 +1340,15 @@
       /* Dec 5: a movie from his Trakt history with no review yet (the home screen's Recently watched links it by its Trakt address) */
       if (want[1] === 'u') [HIST, READ, WATCH, FIN_MV, FIN_TV].forEach(function (L) { (L || []).forEach(function (q) { if (!x && (q.url === n || (q.log || []).some(function (s) { return s.url === n; }))) x = q; }); });
       else list.forEach(function (q) { if (!x && (q.n || norm(q.t)) === n) x = q; });
+      /* Jan 1, 2027 (Toby): a progress post of a book he has since finished
+         opens that book (its review in History), found through the Reading
+         calendar, which keeps every update */
+      if (!x && want[1] === 'u') RC.some(function (r) {
+        if (r.u !== n) return false;
+        [READ, HIST].forEach(function (L) { (L || []).forEach(function (q) { if (!x && q.kind === 'Book' && (q.n || norm(q.t)) === r.n) x = q; }); });
+        HL = n;
+        return true;
+      });
       if (!x) return;
       want = null;
       try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}

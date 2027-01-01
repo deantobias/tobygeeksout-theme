@@ -466,3 +466,49 @@ html.hxd-rcal,html.hxd-rcal body{overflow:hidden}
   .hx-den .rc small{display:block}
   .hx-den .rdow span{font-size:0}.hx-den .rdow span::after{content:attr(data-l);font-size:12px}
 }
+
+/* ==================================================================
+   Dec 30, 2026 (Toby, mockups v410-v413): Currently reading
+   - calendar button by the heading (round icon on phones, with the
+     word from 601px up); See all is a button that opens the list here
+   - a thin line, then his last finished book: FINISHED (plum) at the
+     bottom of the cover, his stars, a full plum bar
+   - three tiles in all fit a phone without sideways scrolling (fit3;
+     fitd when the line is there too); more than three keep their size
+     so the next one peeks in
+   - "Page" drops on the smallest phones so "212 of 480" isn't cut
+   - the outside page (Reading, Watched) at the bottom of its list
+   ================================================================== */
+.hx-den .calbtn{flex:none;display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:6px 11px;min-height:36px;border:1px solid var(--ln);background:var(--surf);border-radius:999px;font:600 13.5px var(--h-ui);color:var(--ink)}
+.hx-den .calbtn svg{width:15px;height:15px;color:var(--acct)}
+.hx-den .calbtn:focus-visible,.hx-den .sall:focus-visible,.hx-den .extlink:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hx-den button.sall{cursor:pointer}
+@media (max-width:600px){
+  .hx-den .calbtn{width:38px;height:38px;padding:0;justify-content:center}
+  .hx-den .calbtn span{display:none}
+  .hx-den .calbtn svg{width:18px;height:18px}
+}
+.hx-den .sec-reading .row{align-items:flex-start}
+.hx-den .rdiv{flex:0 0 1px;align-self:stretch;background:#3A302A;margin:4px 2px 30px}
+.hx-den .cover .kt-fin{top:auto;bottom:8px;left:8px}
+.hx-den .it-fin .bar i{background:#9A7598}
+@media (max-width:430px){
+  .hx-den .row.fit3 .it-book{width:calc((100% - 24px) / 3)}
+  .hx-den .row.fitd .it-book{width:calc((100% - 41px) / 3)}
+}
+@media (max-width:380px){.hx-den .row .pgw{display:none}}
+.hx-den .extlink{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px var(--pad) 24px;padding:14px 16px;border:1px solid var(--ln);background:var(--surf);border-radius:12px;color:var(--acct);font:600 15.5px var(--h-ui);text-decoration:none}
+.hx-den .extlink svg{width:18px;height:18px;flex:none}
+@media (max-width:380px){
+  .hx-den .shead-row{gap:8px}
+  .hx-den .sec-reading .shead h2{font-size:18px;white-space:nowrap}
+}
+/* Jan 1, 2027 (Toby): a finished book's Reading journey (Finished on top,
+   his progress posts, Started at the bottom); the post he came from is marked */
+.hx-den .jlog .jrow{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;min-height:44px;padding:8px 0}
+.hx-den .jlog .jend .lgm b{color:#C9A3C6}
+.hx-den .jlog .jfin .mini i{background:#9A7598}
+.hx-den .jlog .jst{color:var(--gold,#E2AE4A);letter-spacing:1px}
+.hx-den .jlog li.hl{background:rgba(233,135,95,.12);box-shadow:inset 3px 0 0 var(--acc);margin:0 -12px;padding:0 12px;border-radius:8px}
+.hx-den .jlog li.hl .mini i{background:var(--acc)}
+.hx-den .jlog .jtag{display:inline-block;margin-left:8px;font:700 11px/1 var(--h-ui);letter-spacing:.08em;text-transform:uppercase;color:#C9A3C6;vertical-align:2px}

@@ -11,7 +11,7 @@
 <button type="button" id="copylink" data-url="{{ .Permalink }}">{{ partial "icon.html" (dict "name" "link") }}<span aria-live="polite">Copy link</span></button>
 </div>
 {{ if and .Site.Params.include_conversation .Permalink }}
-<div class="post-conversation" id="replies" data-conv="https://micro.blog/conversation.js?url={{ .Permalink }}">
+<div class="post-conversation" id="replies" hidden data-conv="https://micro.blog/conversation.js?url={{ .Permalink }}">
   <h3 class="post-conversation-label">Join the conversation</h3>
 </div>
 <script>
@@ -30,6 +30,7 @@
     function done() {
       delete document.write; delete document.writeln; history.pushState = ps;
       if (!buf) return;
+      box.hidden = false; /* no title over an empty space */
       var w = document.createElement('div'); w.innerHTML = buf;
       /* Nov 22 (Toby, mockup v189): "Replies" over a conversation that
          has replies; "Join the conversation" stays while it's empty */

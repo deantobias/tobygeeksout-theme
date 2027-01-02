@@ -14,7 +14,7 @@ new MutationObserver(now).observe(w,{subtree:true,attributes:true,attributeFilte
 /* The house in the letter turns its lights on when the blog's Sky is
    night (same sunset and sunrise math as the theme's head.html). Sky
    off on the blog means it stays day here too. */
-(()=>{const r=document.querySelector('.ltr .season-ridge');
+(()=>{const r=document.querySelector('.ltr .season-ridge');if(!r)return;
 const sun=()=>{const d=new Date(),q=Math.PI/180,tz=-d.getTimezoneOffset(),lon=tz/4,lat=38,n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),g=2*Math.PI/365*(n-1),
 eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),
 e=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),

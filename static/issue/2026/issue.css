@@ -191,3 +191,5 @@ h1 .dot{color:#C4622D}
 @media(min-width:600px){h1{font-size:min(11.2vw,9.1rem)!important}}
 /* phones: a smaller drop cap, two lines tall */
 @media(max-width:767px){.drop-cap::first-letter{font-size:3.6em;line-height:.7;margin:.07em .1em 0 0}}
+/* small credit lines */
+.facecap{font:400 .875rem/1.5 Inter,Arial,sans-serif;margin:14px 0 0}.back .colo .mine{font-size:.875rem;margin-top:14px}

@@ -189,3 +189,5 @@ h1 .dot{color:#C4622D}
 /* drop cap: the letter and the six long reads only */
 .drop-cap::first-letter{font-family:Caprasimo,Georgia,serif;font-weight:400;font-size:5.5em;line-height:.74;float:left;margin:.07em .09em 0 0;color:#A8481A}
 @media(min-width:600px){h1{font-size:min(11.2vw,9.1rem)!important}}
+/* phones: a smaller drop cap, two lines tall */
+@media(max-width:767px){.drop-cap::first-letter{font-size:3.6em;line-height:.7;margin:.07em .1em 0 0}}
